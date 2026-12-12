@@ -59,6 +59,13 @@ class Habits {
     static_assert(sizeof(Data)==16384);
     Mapping mapping_;
     Data* data_{};
+    // Four competing continuations per bucket. Keep only references to
+    // dictionary records, never text from an application or literal input.
+    struct Link { LONG tag, record, ageCount; };
+    struct Links { Link groups[256][4]; };
+    static_assert(sizeof(Links)==12288);
+    Mapping linkMapping_;
+    Links* links_{};
     static uint32_t hash(std::string_view code, std::wstring_view text={}) {
         uint32_t h=2166136261u;
         for (char c : code) h=(h ^ c)*16777619u;
@@ -78,10 +85,45 @@ class Habits {
 public:
     void open(const std::wstring& profile) {
         data_=nullptr;
+        links_=nullptr;
         if (profile==L":disabled:") return;
         auto file=profile.empty() ? userFile(L"habits-v1.bin") : profile+L".habits";
         uint32_t unused{};
         if (!file.empty()) data_=static_cast<Data*>(mapping_.map(file,sizeof(Data),unused));
+        auto links=profile.empty() ? userFile(L"links-v1.bin") : profile+L".links";
+        if (!links.empty()) links_=static_cast<Links*>(linkMapping_.map(links,sizeof(Links),unused));
+    }
+    void connect(std::wstring_view prior, unsigned dictSize, unsigned record, bool deliberate) {
+        if (!links_ || prior.empty() || !record) return;
+        const unsigned key=pairKey({},prior)^dictSize;
+        auto& group=links_->groups[key&255];
+        auto* slot=&group[0];
+        unsigned low=256,count=0,now=today();
+        for (auto& row:group) {
+            const auto r=load(&row.record), tag=load(&row.tag), stamp=load(&row.ageCount);
+            const auto age=(now-(stamp>>8))&4095u;
+            const unsigned weight=tag && age<56 ? (stamp&255) >> (age/14) : 0;
+            if (r==record && tag==((key^(r*0x9e3779b1u))|1u)) {
+                count=weight; slot=&row; break;
+            }
+            if (weight<low) { low=weight; slot=&row; }
+        }
+        InterlockedExchange(&slot->tag,0);
+        InterlockedExchange(&slot->record,LONG(record));
+        InterlockedExchange(&slot->ageCount,LONG((now<<8)|std::min(255u,count+(deliberate ? 4u : 1u))));
+        InterlockedExchange(&slot->tag,LONG((key^(record*0x9e3779b1u))|1u));
+    }
+    template<class Visitor>
+    void continuations(std::wstring_view prior,unsigned dictSize,Visitor&& visit) const {
+        if (!links_ || prior.empty()) return;
+        const unsigned key=pairKey({},prior)^dictSize,now=today();
+        for (auto& row:links_->groups[key&255]) {
+            const auto tag=load(&row.tag), r=load(&row.record), stamp=load(&row.ageCount);
+            const auto age=(now-(stamp>>8))&4095u;
+            if (age>=56 || !r || tag!=((key^(r*0x9e3779b1u))|1u) || tag!=load(&row.tag)) continue;
+            const auto strength=(stamp&255) >> (age/14);
+            if (strength) visit(r,strength);
+        }
     }
     void selected(std::string_view code, std::wstring_view word, std::wstring_view previous, bool manual) {
         if (!data_ || code.empty()) return;

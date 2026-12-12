@@ -14,14 +14,15 @@ $target = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'QingIME'
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
 $product = '白纸输入法'
-$version = '0.6.0'
+$version = '0.7.0'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\QingIME'
 $hostExe = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
 $clsid = '{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}'
 $tipProfileId = '{4D5A329F-0B9B-4DA7-8BAF-F587C32EA36A}'
 # Only these names are ever installed or removed. The marker holds hashes, never paths.
 $extras = @('QingProfile.exe', 'LICENSE.llvm.txt', 'LICENSE.rime-ice.txt', 'LICENSE.unicode.txt')
-$payload = @('QingIME03.dll', 'x86\QingIME03.dll', 'qing.lex', 'x86\qing.lex', 'QingDict.exe') + $extras
+$added070 = @('wubi.lex', 'x86\wubi.lex', 'LICENSE.wubi.txt', 'LICENSE.txt', 'BaiZhiSettings.exe')
+$payload = @('QingIME03.dll', 'x86\QingIME03.dll', 'qing.lex', 'x86\qing.lex', 'QingDict.exe') + $extras + $added070
 $scripts = @('Setup.ps1', 'Uninstall.cmd')
 $files = $payload + $scripts
 $oldDlls = @('10C7FE003AF388FA804577291C5FC069D69F95190A6ABFD12BB7DB2936635A15',
@@ -37,6 +38,10 @@ $patch040 = @('0BA10B7DDD5B94A8D4009E34B13BF380D3114982C40CE0A975A5E16E1D5B74BC'
               '8D3DF24A07DC24D95B87169E63E9AB53F4E401BD51F9588266C3C87ED5A1B986')
 $patch050 = @('48309585B66B9544E62C139836489A6428D8DD4EC702CC8065EAB89078A963BA',
               '4EBEF87C39B7E05D206B85695207A966F12FA6F91C6A2D4E0F5E889732381EDF')
+$patch060 = @('8A976537AB934CACAE70D00B5B7FA57B7657012F7C47093DC8F8BE1DD2138626',
+              'D37B95B3268BA6E757A6D67590A347942B548ACD08DB329C089682486547A801')
+$editor060 = '059980E57E55A44F857406561286E073CA18BACFC299728C3213C06DD8582A7B'
+$profile060 = 'E2C746A118A322A604269C1D8501DD907C43DA659D712C87576ED4DC2680BC4A'
 $priorEditor = '6DCE2BE42D02C1BB46D54CA74DA3FDA47258C946DCBD592C32199531A534CDC5'
 $codes = @{
     15 = '未能清理旧键盘条目。请在 Windows 语言设置中检查已安装的键盘。'
@@ -70,7 +75,7 @@ function Test-PlainPath([string] $Path, [bool] $Directory) {
 
 function Test-Package {
     foreach ($name in $files) {
-        if ($name -eq 'x86\qing.lex') { continue }
+        if ($name -in 'x86\qing.lex','x86\wubi.lex') { continue }
         $path = Join-Path $PSScriptRoot $name
         if (!(Test-Path -LiteralPath $path -PathType Leaf) -or
             !(Test-PlainPath $path $false) -or ([IO.FileInfo]::new($path)).Length -eq 0) {
@@ -164,25 +169,43 @@ function Register-Uninstaller {
     $command = '"' + $hostExe + '" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -WindowStyle Hidden -File "' +
         (Join-Path $target 'Setup.ps1') + '" -Action Uninstall -FromSettings'
     $bytes = 0L
-    foreach ($file in $files) { $bytes += ([IO.FileInfo]::new((Join-Path $target $file))).Length }
+    foreach ($file in $files) {
+        if ($file -notin 'x86\qing.lex','x86\wubi.lex') {
+            $bytes += ([IO.FileInfo]::new((Join-Path $target $file))).Length
+        }
+    }
     $base = [Microsoft.Win32.Registry]::LocalMachine
     $key = $base.CreateSubKey($uninstallKey)
+    $previous = @{}
     try {
-        try {
-            $key.SetValue('ServiceCLSID',$clsid)
-            $key.SetValue('InstallLocation',$target)
-            $key.SetValue('DisplayVersion',$version)
-            $key.SetValue('DisplayIcon',('"' + (Get-DllPath 64) + '",0'))
-            $key.SetValue('UninstallString',$command)
-            $key.SetValue('EstimatedSize',[int][Math]::Ceiling($bytes / 1KB))
-            $key.SetValue('NoModify',1)
-            $key.SetValue('NoRepair',1)
-            $key.SetValue('DisplayName',$product)
-        } finally { $key.Dispose() }
+        $values = [ordered]@{
+            ServiceCLSID=$clsid; InstallLocation=$target; DisplayIcon=('"' + (Get-DllPath 64) + '",0')
+            UninstallString=$command; EstimatedSize=[int][Math]::Ceiling($bytes / 1KB)
+            NoModify=1; NoRepair=1; DisplayName=$product; DisplayVersion=$version
+        }
+        foreach ($field in $values.Keys) {
+            $value = $key.GetValue($field,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+            if ($null -ne $value -and $value -eq $values[$field]) { continue }
+            $previous[$field] = if ($null -ne $value) { @{ Value=$value; Kind=$key.GetValueKind($field) } }
+            $key.SetValue($field,$values[$field])
+        }
     } catch {
-        if ($state -eq 'Absent') { $base.DeleteSubKey($uninstallKey,$false) }
+        # Preserve an existing 0.6 entry if updating any one of its values fails.
+        try {
+            if ($state -eq 'Absent') { $base.DeleteSubKey($uninstallKey,$false) }
+            else {
+                foreach ($field in $previous.Keys) {
+                    $saved = $previous[$field]
+                    if ($null -eq $saved) { $key.DeleteValue($field,$false) }
+                    else { $key.SetValue($field,$saved.Value,$saved.Kind) }
+                }
+            }
+        } catch {
+            $_.Exception.Data['UninstallRollbackFailed'] = $true
+            throw
+        }
         throw
-    }
+    } finally { $key.Dispose() }
 }
 
 function Remove-Uninstaller {
@@ -225,7 +248,18 @@ function Get-FileDigest([string] $Path) {
     return (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash
 }
 
-function Test-Installation {
+function Copy-PayloadFile([string] $Name) {
+    $dst = Join-Path $target $Name
+    if ($Name -in 'x86\qing.lex','x86\wubi.lex') {
+        $src = Join-Path $target (Split-Path -Leaf $Name)
+        try { New-Item -ItemType HardLink -Path $dst -Target $src | Out-Null }
+        catch { [IO.File]::Copy($src,$dst) }
+    } else {
+        [IO.File]::Copy((Join-Path $PSScriptRoot $Name),$dst)
+    }
+}
+
+function Test-Installation([switch] $Complete) {
     if (!(Test-PlainPath $target $true) -or !(Test-PlainPath $stamp $false)) { return $false }
     if ((Test-Path -LiteralPath $x86) -and !(Test-PlainPath $x86 $true)) { return $false }
     $record = [IO.File]::ReadAllLines($stamp)
@@ -233,7 +267,10 @@ function Test-Installation {
     for ($i = 0; $i -lt $files.Count; $i++) {
         $path = Join-Path $target $files[$i]
         # A previous cleanup may have removed some files before hitting a lock.
-        if (!(Test-Path -LiteralPath $path)) { continue }
+        if (!(Test-Path -LiteralPath $path)) {
+            if ($Complete) { return $false }
+            continue
+        }
         if (!(Test-PlainPath $path $false) -or (Get-FileDigest $path) -ne $record[$i+1]) {
             return $false
         }
@@ -287,12 +324,13 @@ function Invoke-Legacy([string] $Operation) {
 function Remove-OldImages {
     foreach ($i in 0,1) {
         # A process can still map 0.3.0's .prev when 0.3.1 is upgraded.
-        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev') {
+        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev') {
             $previous = Join-Path $target ($payload[$i] + $suffix)
             $known = if ($suffix -eq '.prev') { $initial03[$i] }
                      elseif ($suffix -eq '.031.prev') { $patch031[$i] }
                      elseif ($suffix -eq '.040.prev') { $patch040[$i] }
-                     else { $patch050[$i] }
+                     elseif ($suffix -eq '.050.prev') { $patch050[$i] }
+                     else { $patch060[$i] }
             try {
                 if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
                     (Get-FileDigest $previous) -eq $known) { [IO.File]::Delete($previous) }
@@ -307,17 +345,21 @@ function Remove-OldImages {
             }
         }
     }
-    $previous = Join-Path $target 'QingDict.exe.prev'
-    if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
-        (Get-FileDigest $previous) -eq $priorEditor) {
-        try { [IO.File]::Delete($previous) } catch { } # The old editor is open.
+    $tools = @{ 'QingDict.exe.prev'=$priorEditor; 'QingDict.exe.060.prev'=$editor060; 'QingProfile.exe.060.prev'=$profile060 }
+    foreach ($file in $tools.Keys) {
+        $previous = Join-Path $target $file
+        if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
+            (Get-FileDigest $previous) -eq $tools[$file]) {
+            try { [IO.File]::Delete($previous) } catch { } # The old tool is still open.
+        }
     }
 }
 
-function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict) {
+function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict, [switch] $WithProfile) {
     # 0.3.0 had no QingDict.exe and a shorter manifest.
     $files = $payload[0..3] + $scripts
     if ($WithDict) { $files = $payload[0..4] + $scripts }
+    if ($WithProfile) { $files = $payload[0..8] + $scripts }
     $old = [IO.File]::ReadAllLines($stamp)
     if ($old.Count -ne ($files.Count + 1) -or $old[1] -ne $KnownDlls[0] -or $old[2] -ne $KnownDlls[1]) {
         return $false
@@ -327,7 +369,9 @@ function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict) {
     foreach ($name in $files) {
         if (!(Test-Path -LiteralPath (Join-Path $target $name) -PathType Leaf)) { return $false }
     }
-    if ($WithDict -and $old[5] -ne $priorEditor) { return $false }
+    if ($WithProfile) {
+        if ($old[5] -ne $editor060 -or $old[6] -ne $profile060) { return $false }
+    } elseif ($WithDict -and $old[5] -ne $priorEditor) { return $false }
     return ($old[3] -eq (Get-FileDigest (Join-Path $PSScriptRoot 'qing.lex'))) -and ($old[3] -eq $old[4])
 }
 
@@ -335,13 +379,17 @@ function Update-QingIME {
     if (!(Test-Package)) { return 3 }
     if (!(Test-PlainPath $target $true) -or !(Test-Path -LiteralPath $stamp -PathType Leaf) -or
         !(Test-PlainPath $stamp $false)) { return 6 }
-    $from050 = Test-ExistingService $patch050 $true
-    $from040 = !$from050 -and (Test-ExistingService $patch040 $true)
-    $hasTray = $from040 -or $from050
+    $from060 = Test-ExistingService $patch060 $true -WithProfile
+    if (!$from060 -and (Get-UninstallerState) -ne 'Absent') { return 6 }
+    $from050 = !$from060 -and (Test-ExistingService $patch050 $true)
+    $from040 = !$from060 -and !$from050 -and (Test-ExistingService $patch040 $true)
+    $hasTray = $from040 -or $from050 -or $from060
     $from031 = !$hasTray -and (Test-ExistingService $patch031 $true)
     $patch = $hasTray -or $from031 -or (Test-ExistingService $initial03 $false)
-    $add = $extras
+    $add = $added070
     $replace = $scripts + @('.qingime-files')
+    if ($from060) { $replace = $extras + $replace }
+    else { $add = $extras + $add }
     if ($from031 -or $hasTray) { $replace = @('QingDict.exe') + $replace }
     else { $add += 'QingDict.exe' }
     $labels = @()
@@ -361,7 +409,7 @@ function Update-QingIME {
     try {
         foreach ($file in $add) {
             $dest = Join-Path $target $file
-            [IO.File]::Copy((Join-Path $PSScriptRoot $file),$dest)
+            Copy-PayloadFile $file
             $created += $dest
         }
         $hashes = @($clsid)
@@ -372,7 +420,10 @@ function Update-QingIME {
         }
         foreach ($file in $replace) {
             $dest = Join-Path $target $file
-            $backup = if ($from050 -and $file -like '*.dll') { "$dest.050.prev" }
+            if ($file -ne '.qingime-files' -and
+                (Get-FileDigest $dest) -eq (Get-FileDigest (Join-Path $PSScriptRoot $file))) { continue }
+            $backup = if ($from060) { "$dest.060.prev" }
+                      elseif ($from050 -and $file -like '*.dll') { "$dest.050.prev" }
                       elseif ($from040 -and $file -like '*.dll') { "$dest.040.prev" }
                       elseif ($from031 -and $file -like '*.dll') { "$dest.031.prev" }
                       else { "$dest.prev" }
@@ -383,8 +434,8 @@ function Update-QingIME {
             [IO.File]::Replace("$dest.next",$dest,$backup)
             $changed = @(@{ Path = $dest; Backup = $backup }) + $changed
         }
-        if (!(Test-Installation)) { throw 'Package verification failed' }
-        # 0.4/0.5 already have the same DLL paths, classes and tray category.
+        if (!(Test-Installation -Complete)) { throw 'Package verification failed' }
+        # 0.4 and later already have the same DLL paths, classes and tray category.
         $renaming = $patch
         if (!$hasTray) {
             foreach ($bits in 32,64) {
@@ -399,7 +450,7 @@ function Update-QingIME {
         }
         Register-Uninstaller
     } catch {
-        $restored = $true
+        $restored = !$_.Exception.Data.Contains('UninstallRollbackFailed')
         if ($patch) {
             # Undo even a partial registration before replacing the new DLLs.
             foreach ($bits in $attempted) {
@@ -427,7 +478,7 @@ function Update-QingIME {
         return 11
     }
     foreach ($item in $changed) {
-        if ($item.Path -notlike '*.dll' -and $item.Path -notlike '*\QingDict.exe') {
+        if ($item.Path -notlike '*.dll' -and $item.Path -notlike '*.exe') {
             try { [IO.File]::Delete($item.Backup) } catch { }
         }
     }
@@ -443,8 +494,8 @@ function Install-QingIME {
         Register-Uninstaller
         return 0
     }
-    if ($state -eq 'Owned') { return 6 }
     if (Test-Path -LiteralPath $target) { return (Update-QingIME) }
+    if ($state -eq 'Owned') { return 6 }
     foreach ($bits in 32,64) {
         if ((Get-ComState $bits) -ne 'Absent') { return 6 }
     }
@@ -455,18 +506,11 @@ function Install-QingIME {
         $hashes = @($clsid)
         foreach ($name in $files) {
             $dst = Join-Path $target $name
-            if ($name -eq 'x86\qing.lex') {
-                $src = Join-Path $target 'qing.lex'
-                try { New-Item -ItemType HardLink -Path $dst -Target $src | Out-Null }
-                catch { [IO.File]::Copy($src, $dst) }
-            } else {
-                $src = Join-Path $PSScriptRoot $name
-                [IO.File]::Copy($src, $dst)
-            }
+            Copy-PayloadFile $name
             $hashes += Get-FileDigest $dst
         }
         [IO.File]::WriteAllLines($stamp, [string[]] $hashes)
-        if (!(Test-Installation)) { throw 'Package verification failed' }
+        if (!(Test-Installation -Complete)) { throw 'Package verification failed' }
         $registering = $true
         Invoke-Registration 32 $false
         Invoke-Registration 64 $false
@@ -527,6 +571,14 @@ function Remove-LegacyKeyboard([switch] $Uninstall) {
     if (!$Uninstall -and !$found) { throw 'New keyboard is missing' }
 }
 
+function Test-UserKeyboard {
+    $id = "0804:$clsid$tipProfileId"
+    foreach ($language in (Get-WinUserLanguageList)) {
+        if ($id -in $language.InputMethodTips) { return $true }
+    }
+    return $false
+}
+
 function Invoke-UserSetup {
     if ($Action -eq 'Uninstall') {
         foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Absent') { return 13 } }
@@ -540,9 +592,13 @@ function Invoke-UserSetup {
         foreach ($label in (Get-ServiceLabels)) { if ($label.Text -ne $product) { return 13 } }
     } catch { return 13 }
     try {
-        $profileTool = Join-Path $target 'QingProfile.exe'
-        & $profileTool --enable | Out-Host
-        if ($LASTEXITCODE -ne 0) { return 14 }
+        # An upgrade keeps the original service and profile IDs. Avoid
+        # re-adding an existing keyboard or changing its order in Win+Space.
+        if (!(Test-UserKeyboard)) {
+            $profileTool = Join-Path $target 'QingProfile.exe'
+            $result = Start-Process -FilePath $profileTool -ArgumentList '--enable' -WorkingDirectory $target -WindowStyle Hidden -Wait -PassThru
+            if ($result.ExitCode -ne 0 -and !(Test-UserKeyboard)) { return 14 }
+        }
     } catch { return 14 }
     try { Remove-LegacyKeyboard } catch { return 15 }
     return 0
@@ -551,15 +607,15 @@ function Invoke-UserSetup {
 # Re-running the same package can repair the Win+Space list without touching
 # files or re-registering the DLLs that applications may already be using.
 function Test-CurrentPayload {
-    if (!(Test-Path -LiteralPath $stamp -PathType Leaf) -or !(Test-Installation)) { return $false }
+    if (!(Test-Path -LiteralPath $stamp -PathType Leaf) -or !(Test-Installation -Complete)) { return $false }
     foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Owned') { return $false } }
-    foreach ($name in $files) {
-        if (!(Test-Path -LiteralPath (Join-Path $target $name) -PathType Leaf)) { return $false }
-    }
-    foreach ($name in $files) {
-        $source = if ($name -eq 'x86\qing.lex') { 'qing.lex' } else { $name }
-        if ((Get-FileDigest (Join-Path $PSScriptRoot $source)) -ne
-            (Get-FileDigest (Join-Path $target $name))) { return $false }
+    # The installed script has already verified all bytes against its manifest.
+    if ($PSScriptRoot -eq $target) { return $true }
+    $record = [IO.File]::ReadAllLines($stamp)
+    for ($i = 0; $i -lt $files.Count; ++$i) {
+        $name = $files[$i]
+        $source = if ($name -in 'x86\qing.lex','x86\wubi.lex') { Split-Path -Leaf $name } else { $name }
+        if ((Get-FileDigest (Join-Path $PSScriptRoot $source)) -ne $record[$i+1]) { return $false }
     }
     return $true
 }
@@ -605,6 +661,11 @@ if (!$FromSettings -and (Read-Host '确认继续请输入 Y，直接回车取消
 
 if ($repair) {
     $rc = 0
+} elseif (Test-Administrator) {
+    try {
+        if ($Action -eq 'Install') { $rc = Install-QingIME }
+        else { $rc = Uninstall-QingIME }
+    } catch { $rc = 1 }
 } else {
     try {
         $arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "' + $PSCommandPath + '" -Action ' + $Action + ' -Worker'

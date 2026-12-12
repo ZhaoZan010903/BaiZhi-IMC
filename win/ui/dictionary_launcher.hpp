@@ -23,14 +23,15 @@ inline std::wstring dictionaryDirectory(std::wstring_view modulePath, bool x86Se
 
 // A null module selects the trial executable. Never search the host's working
 // directory or PATH, inherit handles, or include the composing text in argv.
-inline bool launchDictionary(HMODULE module) {
+enum class Companion { dictionary, settings };
+inline bool launchCompanion(HMODULE module, Companion tool) {
     std::wstring source(32768, L'\0');
     const auto n = GetModuleFileNameW(module, source.data(), static_cast<DWORD>(source.size()));
     if (!n || n >= source.size()) return false;
     source.resize(n);
     const auto directory = dictionaryDirectory(source, module != nullptr && sizeof(void*) == 4);
     if (directory.empty()) return false;
-    const auto path = directory + L"QingDict.exe";
+    const auto path = directory + (tool == Companion::settings ? L"BaiZhiSettings.exe" : L"QingDict.exe");
     std::wstring command = L"\"" + path + L"\"";
     STARTUPINFOW startup{};
     startup.cb = sizeof startup;
@@ -41,4 +42,6 @@ inline bool launchDictionary(HMODULE module) {
     CloseHandle(process.hProcess);
     return true;
 }
+inline bool launchDictionary(HMODULE module) { return launchCompanion(module, Companion::dictionary); }
+inline bool launchSettings(HMODULE module) { return launchCompanion(module, Companion::settings); }
 } // namespace qing

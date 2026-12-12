@@ -21,6 +21,8 @@ struct View {
     bool fullWidth = false;
     bool emoji = false;
     bool statusBarVisible = true;
+    unsigned scheme = 0;
+    bool shiftEnabled = true;
 };
 
 class Session {
@@ -35,6 +37,8 @@ public:
     // Read only the 64-byte preferences block on focus. Defer the dictionary
     // and personal ranking until a key needs them.
     void prepareModes();
+    void refreshModes();
+    bool shiftEnabled() const;
     bool statusBarVisible() const;
     bool inlineMode() const;
     void toggleStatusBar();

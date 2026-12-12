@@ -69,10 +69,10 @@ struct StatusBarTest {
         MENUBARINFO info{};
         info.cbSize = sizeof info;
         if (!GetMenuBarInfo(w,OBJID_CLIENT,0,&info) || !info.hMenu) return TRUE;
-        CHECK(GetMenuItemCount(info.hMenu)==3 && GetMenuItemID(info.hMenu,desired)==UINT(desired+1));
+        CHECK(GetMenuItemCount(info.hMenu)==4 && GetMenuItemID(info.hMenu,desired)==UINT(desired+1));
         wchar_t caption[40]{};
         CHECK(GetMenuStringW(info.hMenu,desired,caption,40,MF_BYPOSITION)>0);
-        constexpr const wchar_t* items[]{L"恢复默认位置",L"隐藏悬浮栏",L"切换拼音显示位置"};
+        constexpr const wchar_t* items[]{L"恢复默认位置",L"隐藏悬浮栏",L"切换拼音显示位置",L"输入设置…"};
         CHECK(!std::wcscmp(caption,items[desired]));
         // Directed only to the private test thread. No input enters the shared keyboard queue.
         const bool hot = GetMenuState(info.hMenu,desired,MF_BYPOSITION) & MF_HILITE;
@@ -112,6 +112,12 @@ struct StatusBarTest {
         constexpr LONG styles=WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_TOPMOST|WS_EX_LAYERED;
         CHECK((GetWindowLongW(bar.window,GWL_EXSTYLE)&styles)==styles);
         CHECK(reads==1 && writes==0);
+        status.show(true,true,false,false,bar.callback,bar.context,false);
+        CHECK(!std::wcscmp(bar.hint(language),L"切换到英文"));
+        show(true);
+        CHECK(std::wcsstr(bar.hint(language),L"Shift"));
+        const auto handleBefore=bar.window;
+        const auto bitmapBefore=bar.image.dib;
         const auto start = std::chrono::steady_clock::now();
         for (int i=0; i<1000; ++i) show(true);
         const auto elapsed = std::chrono::steady_clock::now()-start;
@@ -119,6 +125,7 @@ struct StatusBarTest {
                     std::chrono::duration<double,std::milli>(elapsed).count());
         CHECK(reads==1 && writes==0);
         show(false);
+        CHECK(bar.window==handleBefore && bar.image.dib==bitmapBefore && bar.hidden==0);
         CHECK(!bar.modes.chinese && !bar.modes.punctuation && bar.modes.full);
         auto point = [&](int i) { return MAKELPARAM(bar.px(centers[i]),bar.px(centerY)); };
         for (int i=1;i<=book;++i) {
@@ -146,8 +153,13 @@ struct StatusBarTest {
         CHECK(clamped.x==-1920 && clamped.y==970);
         contextMenu(bar,2);
         CHECK(action==-13 && IsWindowVisible(bar.window));
+        contextMenu(bar,3);
+        CHECK(action==CandidateWindow::settingsCommand && IsWindowVisible(bar.window));
         contextMenu(bar,1);
         CHECK(action==-12 && !IsWindowVisible(bar.window));
+        const auto hidden=bar.hidden;
+        status.hide();
+        CHECK(hidden==bar.hidden);
         status.resetPosition();
         CHECK(writes==3 && !remembered && !IsWindowVisible(bar.window));
     }

@@ -42,6 +42,7 @@ struct LocalProfile {
         std::error_code ec;
         fs::remove(path / L"QingIME" / L"ranking-v1.bin", ec);
         fs::remove(path / L"QingIME" / L"habits-v1.bin", ec);
+        fs::remove(path / L"QingIME" / L"links-v1.bin", ec);
         fs::remove(path / L"QingIME" / L"modes-v1.bin", ec);
         fs::remove(path / L"QingIME", ec);
         fs::remove(path, ec);

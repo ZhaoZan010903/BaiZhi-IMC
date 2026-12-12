@@ -65,6 +65,43 @@ struct CandidateWindowTest {
         const CLSID encoder{0x557cf406, 0x1a04, 0x11d3, {0x9a, 0x73, 0, 0, 0xf8, 0x1e, 0xf3, 0x2e}};
         return png.Save(filename, &encoder, nullptr) == Gdiplus::Ok;
     }
+    // Exercise real native focus and button messages on an inactive desktop.
+    static int interact(App& app) {
+        app.command(clear);
+        ShowWindow(app.window,SW_SHOW);
+        SetActiveWindow(app.window);
+        SetFocus(app.edit);
+        if (GetFocus()!=app.edit || !app.active) return 74;
+        auto press=[&](UINT key){ return app.key(key,false,false,false,false,false); };
+        if (!press('N') || !app.popup.popup_) return 75;
+        auto& p=*app.popup.popup_;
+        const auto window=p.window;
+        const auto hides=p.hideCount;
+        auto stable=[&] {
+            return GetFocus()==app.edit && p.window==window && IsWindowVisible(window) && p.hideCount==hides;
+        };
+        auto click=[&](int button) {
+            auto control=app.buttons[button];
+            SendMessageW(control,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(8,8));
+            if (!stable()) return false;
+            SendMessageW(control,WM_LBUTTONUP,0,MAKELPARAM(8,8));
+            return stable();
+        };
+        if (!stable()) return 76;
+        const auto punctuation=app.session.chinesePunctuation();
+        if (!click(5) || app.session.chinesePunctuation()==punctuation || !click(5)) return 77;
+        app.action(CandidateWindow::preeditCommand);
+        const auto left=p.origin.x;
+        for (char c : std::string("IHAO")) {
+            if (!press(c) || !stable() || p.origin.x!=left) return 78;
+            for (int i=0;i<10;++i) app.present();
+        }
+        if (!click(4) || !app.session.emoji() || !click(4) || app.session.emoji()) return 79;
+        if (!press(VK_SPACE) || app.text()!=L"你好" || IsWindowVisible(window)) return 80;
+        if (!press('N') || p.window!=window || !IsWindowVisible(window) || p.hideCount!=hides+1) return 81;
+        if (!press(VK_ESCAPE) || IsWindowVisible(window) || app.text()!=L"你好") return 82;
+        return 0;
+    }
     static int run() {
         App app;
         if (!app.session.open(L"..\\..\\release\\qing.lex", L":disabled:") ||
@@ -103,17 +140,23 @@ struct CandidateWindowTest {
             for (wchar_t c : raw) if (!press('A' + c - 'a')) return 61;
             if (!saveCandidates(app,raw)) return 62;
         }
-        return 0;
+        return interact(app);
     }
 };
 } // namespace qing
 
 int main() {
+    const auto name=L"QingTry.Private."+std::to_wstring(GetCurrentProcessId());
+    HDESK original=GetThreadDesktop(GetCurrentThreadId());
+    HDESK isolated=CreateDesktopW(name.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
+    if (!isolated || !SetThreadDesktop(isolated)) return 83;
     Gdiplus::GdiplusStartupInput input;
     ULONG_PTR token{};
     if (Gdiplus::GdiplusStartup(&token, &input, nullptr) != Gdiplus::Ok) return 8;
     const int result = qing::CandidateWindowTest::run();
     Gdiplus::GdiplusShutdown(token);
+    if (!SetThreadDesktop(original)) return 84;
+    CloseDesktop(isolated);
     std::printf("Trial preview result: %d\n", result);
     return result;
 }

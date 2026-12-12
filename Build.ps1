@@ -36,16 +36,27 @@ try {
     Invoke-Tool $cc ($common + $link + @('tools/compile.cpp','-o','build/compile.exe'))
     Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/qing.lex')
     Copy-Item -LiteralPath 'build/qing.lex' -Destination 'release/qing.lex' -Force
+    Invoke-Tool $cc ($common + $link + @('tools/wubi.cpp','-o','build/wubi.exe'))
+    Invoke-Tool '.\build\wubi.exe' @('data/wubi/wubi86.txt','build/wubi.lex')
+    Copy-Item -LiteralPath 'build/wubi.lex' -Destination 'release/wubi.lex' -Force
     Invoke-Tool $cc ($common + $link + @('tools/icon.cpp','-o','build/icon.exe'))
     Invoke-Tool '.\build\icon.exe' @()
     Invoke-Tool $windres @('--codepage=65001','-I.','win/resources.rc','-o','build/tip.res','-O','res')
     Invoke-Tool $windres @('--codepage=65001','-DTRIAL=1','-I.','win/resources.rc','-o','build/try.res','-O','res')
     Invoke-Tool $windres @('--codepage=65001','-I.','win/dictionary.rc','-o','build/dict.res','-O','res')
+    Invoke-Tool $windres @('--codepage=65001','-DSETTINGS=1','-I.','win/resources.rc','-o','build/settings.res','-O','res')
+    Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/settings.cpp','build/settings.res',
+            '-o','release/BaiZhiSettings.exe','-lgdiplus','-lole32','-luuid') + $win)
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/dictionary.cpp','build/dict.res',
             '-o','release/QingDict.exe','-lcomdlg32') + $win)
     if ($Test) {
         $editor = Start-Process -FilePath '.\release\QingDict.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
         if ($editor.ExitCode -ne 0) { throw 'Dictionary window smoke test failed' }
+        foreach ($mode in '--smoke','--preview') {
+            $settings = Start-Process -FilePath '.\release\BaiZhiSettings.exe' -ArgumentList $mode -WorkingDirectory (Resolve-Path 'build').Path -WindowStyle Hidden -PassThru -Wait
+            if ($settings.ExitCode -ne 0) { throw "Settings $mode failed" }
+            Write-Output "PASS settings $mode"
+        }
     }
     foreach ($arch in 'x86_64','i686') {
         $compiler = Join-Path $ToolBin "$arch-w64-mingw32-clang++.exe"
@@ -67,6 +78,8 @@ try {
                 Invoke-Tool '.\build\engine.exe' @('release/qing.lex','--bench')
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/corrections.cpp','-lpsapi','-o','build/corrections.exe'))
                 Invoke-Tool '.\build\corrections.exe' @('release/qing.lex')
+                Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
+                Invoke-Tool '.\build\schemes.exe' @('release/qing.lex')
                 $app = Start-Process -FilePath '.\release\QingTry.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
                 Write-Output 'PASS trial'
@@ -96,6 +109,10 @@ try {
         Copy-Item -LiteralPath "packaging/$file" -Destination 'release' -Force
     }
     Copy-Item -LiteralPath 'data/LICENSE.rime-ice.txt' -Destination 'release' -Force
+    Copy-Item -LiteralPath 'LICENSE' -Destination 'release/LICENSE.txt' -Force
+    $notice = (Get-Content -LiteralPath 'data/wubi/AUTHORS' -Raw -Encoding UTF8) + "`n" +
+              (Get-Content -LiteralPath 'data/wubi/LICENSE.txt' -Raw -Encoding UTF8)
+    [IO.File]::WriteAllText((Join-Path $PWD 'release/LICENSE.wubi.txt'),$notice,[Text.UTF8Encoding]::new($false))
     Copy-Item -LiteralPath 'data/emoji/LICENSE.txt' -Destination 'release/LICENSE.unicode.txt' -Force
     Copy-Item -LiteralPath 'packaging/README.md' -Destination 'release' -Force
     if ($Installer) {

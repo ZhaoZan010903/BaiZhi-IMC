@@ -2,7 +2,20 @@
 #include "habits.hpp"
 
 namespace qing {
+inline std::string scopedCode(unsigned scheme, std::string_view raw) {
+    std::string code;
+    if (scheme) code+=char('0'+scheme);
+    code+=raw;
+    return code;
+}
 struct Modes {
+    enum : unsigned {
+        EnglishMarks=1, ChineseMarks=2, Wide=4, HideBar=8, Inline=16,
+        Scheme=3u<<5, NoCorrection=1u<<7, NoFuzzy=1u<<8, NoLearning=1u<<9,
+        NoContext=1u<<10, NoQuick=1u<<11, NoEmoji=1u<<12,
+        StartEnglish=1u<<13, Traditional=1u<<14, NoShift=1u<<15,
+        Known=0xffff
+    };
     struct Storage { LONG flags; LONG recent[15]; } local{};
     Storage* data=&local;
     Mapping mapping;
@@ -15,6 +28,14 @@ struct Modes {
         if (!path.empty()) if(auto p=mapping.map(path,sizeof(Storage),size)) data=static_cast<Storage*>(p);
     }
     unsigned flags() const {return static_cast<const volatile Storage*>(data)->flags;}
+    unsigned scheme() const {return (flags()&Scheme)>>5;}
+    void set(unsigned mask, unsigned value) {
+        for (;;) {
+            const LONG before=LONG(flags());
+            const LONG after=LONG((before&~mask)|(value&mask));
+            if (InterlockedCompareExchange(&data->flags,after,before)==before) return;
+        }
+    }
     bool wide() const {return (flags()&4)!=0;}
     bool statusBarVisible() const {return !(flags()&8);}
     bool inlineMode() const {return (flags()&16)!=0;}

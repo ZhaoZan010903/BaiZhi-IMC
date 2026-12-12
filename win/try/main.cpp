@@ -2,6 +2,7 @@
 #define WINVER 0x0A00
 #endif
 #include <windows.h>
+#include <windowsx.h>
 #include <commctrl.h>
 #include <dwmapi.h>
 #include <imm.h>
@@ -17,7 +18,7 @@
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
-constexpr int faces = 24, marks = 25, width = 26, dictionary = 27;
+constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
 
 std::wstring lexPath() {
@@ -58,9 +59,11 @@ struct App {
     qing::CandidateWindow popup;
     qing::StatusBar status;
     bool active{};
-    int iconId{};
+    int iconId{}, shownModes = -1;
+    unsigned scheme{};
     HWND window{}, edit{};
-    std::array<HWND, 8> buttons{};
+    HWND tips{};
+    std::array<HWND, 9> buttons{};
     int dpi = 96;
     HFONT heading{}, body{}, small{}, keycap{};
     HBRUSH paper{};
@@ -68,6 +71,8 @@ struct App {
     Palette pal{};
     bool copied{}, showingEmoji{};
     ULONGLONG shiftTime{};
+    POINT lastCaret{};
+    bool haveCaret{};
     // Only an inline draft owns an editable range. Selected text is left intact until commit.
     DWORD start{};
     std::wstring draft;
@@ -134,6 +139,7 @@ struct App {
         MoveWindow(buttons[5], left + px(76), bottom - px(47), px(82), px(34), TRUE);
         MoveWindow(buttons[6], left + px(160), bottom - px(47), px(56), px(34), TRUE);
         MoveWindow(buttons[7], left + px(220), bottom - px(47), px(56), px(34), TRUE);
+        MoveWindow(buttons[8], segment.left - px(108), segment.top + px(2), px(96), px(34), TRUE);
         InvalidateRect(window, nullptr, FALSE);
         present();
     }
@@ -142,7 +148,7 @@ struct App {
         GetClientRect(window, &client);
         rect(dc, client, pal.background);
         label(dc, {card.left, segment.top, segment.left, segment.bottom},
-              L"拼音试打", heading, pal.text, DT_LEFT);
+              scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left, segment.bottom},
               L"仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
@@ -157,7 +163,9 @@ struct App {
                            {L"Esc", L"取消", 38}, {L"Shift", L"切换中英文", 44}};
         const int gap = std::clamp<int>((card.right - card.left - px(441)) / 4, px(8), px(30));
         int x = card.left + px(2), y = card.bottom + px(18);
-        for (auto& h : hints) {
+        const size_t hintCount=std::size(hints)-(session.shiftEnabled() ? 0 : 1);
+        for (size_t i=0;i<hintCount;++i) {
+            const auto& h=hints[i];
             RECT cap{x, y, x + px(h.width), y + px(25)};
             rect(dc, cap, pal.rail, px(6));
             label(dc, cap, h.key, keycap, pal.text);
@@ -174,6 +182,10 @@ struct App {
             rect(dc, r, pal.rail);
             if (active || pressed) rect(dc, r, pal.tab, px(9));
             label(dc, r, id == chinese ? L"中文" : L"英文", small, active ? pal.selected : pal.muted);
+        } else if (id==settings) {
+            rect(dc,r,pal.background);
+            if (pressed) rect(dc,r,pal.rail,px(9));
+            label(dc,r,L"输入设置…",small,pal.blue);
         } else {
             rect(dc, r, pal.card);
             if (id >= faces) {
@@ -207,6 +219,7 @@ struct App {
     }
     void finish() {
         shiftTime = 0;
+        haveCaret = false;
         draft.clear();
         session.reset();
         popup.hide();
@@ -215,6 +228,32 @@ struct App {
     }
     void reflectModes() {
         if (!window) return;
+        const int modes = session.chinese() | (session.chinesePunctuation()<<1) |
+                          (session.fullWidth()<<2) | (session.shiftEnabled()<<3);
+        if (modes!=shownModes || scheme!=session.view().scheme) {
+            const int delta=modes^shownModes;
+            if (delta&1) for (int i:{0,1}) InvalidateRect(buttons[i],nullptr,FALSE);
+            if (delta&2) InvalidateRect(buttons[5],nullptr,FALSE);
+            if (delta&4) InvalidateRect(buttons[6],nullptr,FALSE);
+            if ((delta&8) && tips) {
+                for (int i:{0,1}) {
+                    TOOLINFOW tip{};
+                    tip.cbSize=sizeof tip;
+                    tip.hwnd=window;
+                    tip.uFlags=TTF_IDISHWND|TTF_SUBCLASS;
+                    tip.uId=reinterpret_cast<UINT_PTR>(buttons[i]);
+                    const auto text=session.shiftEnabled() ? (i ? L"英文输入  Shift" : L"中文输入  Shift")
+                                                           : (i ? L"英文输入" : L"中文输入");
+                    tip.lpszText=const_cast<wchar_t*>(text);
+                    SendMessageW(tips,TTM_UPDATETIPTEXTW,0,reinterpret_cast<LPARAM>(&tip));
+                }
+            }
+            if (((delta&1) || scheme!=session.view().scheme) && !GetWindowTextLengthW(edit))
+                InvalidateRect(edit,nullptr,FALSE);
+            if ((delta&8) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
+            shownModes=modes;
+            scheme=session.view().scheme;
+        }
         const int id = session.chinese() ? 102 : 103;
         if (id != iconId) {
             iconId = id;
@@ -228,22 +267,31 @@ struct App {
         if (!active || !session.statusBarVisible() || !IsWindowVisible(window) || IsIconic(window))
             return status.hide();
         status.show(session.chinese(),session.chinesePunctuation(),session.fullWidth(),session.emoji(),
-            [](void* p,int index) { static_cast<App*>(p)->action(index); },this);
+            [](void* p,int index) { static_cast<App*>(p)->action(index); },this,session.shiftEnabled());
     }
     void refreshEmoji() {
         const bool typing = session.composing() || session.emoji();
         if (suppressHint != typing) {
             suppressHint = typing;
-            if (edit && !GetWindowTextLengthW(edit)) InvalidateRect(edit,nullptr,TRUE);
+            if (edit && !GetWindowTextLengthW(edit)) InvalidateRect(edit,nullptr,FALSE);
         }
         if (showingEmoji == session.emoji()) return;
         showingEmoji = session.emoji();
         InvalidateRect(buttons[4], nullptr, FALSE);
     }
-    RECT anchor() const {
+    RECT anchor() {
         POINT p{};
-        if (!IsWindowVisible(window) || GetFocus() != edit || !GetCaretPos(&p)) return {};
-        ClientToScreen(edit, &p);
+        if (!active || !IsWindowVisible(window) || IsIconic(window) || GetFocus()!=edit) return {};
+        if (GetCaretPos(&p)) { lastCaret=p; haveCaret=true; }
+        else if (haveCaret) p=lastCaret;
+        else return {};
+        if (!draft.empty()) {
+            // Keep the popup at the start of the draft while keys extend it.
+            // If wrapping puts the caret on another line follow the new line.
+            const auto pos=SendMessageW(edit,EM_POSFROMCHAR,start,0);
+            if (pos!=-1 && GET_Y_LPARAM(pos)==p.y) p.x=GET_X_LPARAM(pos);
+        }
+        if (!ClientToScreen(edit, &p)) return {};
         return {p.x, p.y, p.x + 1, p.y + px(27)};
     }
     bool forceReading() const {
@@ -253,7 +301,10 @@ struct App {
         refreshEmoji();
         reflectModes();
         auto r = anchor();
-        if (IsRectEmpty(&r)) return popup.hide();
+        if (IsRectEmpty(&r)) {
+            if (!active || IsIconic(window) || (!session.composing() && !session.emoji())) popup.hide();
+            return;
+        }
         popup.show(r, session.view(), [](void* ctx, int index) {
             static_cast<App*>(ctx)->action(index);
         }, this, forceReading());
@@ -261,20 +312,28 @@ struct App {
     void apply(const std::wstring& commit) {
         const auto& target = session.view().inlinePreedit;
         if (commit.empty() && draft == target) return present();
-        const bool revising = !draft.empty() && commit.empty() && !target.empty();
+        if (!draft.empty() && commit.empty() && !target.empty()) {
+            // A normal letter appends to the draft. Do not select and repaint
+            // the entire spelling, or flash the selection on every keystroke.
+            size_t prefix=0;
+            while (prefix<draft.size() && prefix<target.size() && draft[prefix]==target[prefix]) ++prefix;
+            if (prefix<draft.size()) SendMessageW(edit,EM_SETSEL,start+prefix,start+draft.size());
+            SendMessageW(edit,EM_REPLACESEL,FALSE,reinterpret_cast<LPARAM>(target.c_str()+prefix));
+            draft=target;
+            SendMessageW(edit,EM_SCROLLCARET,0,0);
+            return present();
+        }
         if (!draft.empty()) {
             SendMessageW(edit, EM_SETSEL, start, start + draft.size());
             // The undo record for a final commit must never contain temporary spelling.
-            if (!commit.empty() || target.empty()) replace({}, false);
+            replace({}, false);
             draft.clear();
         }
         if (!commit.empty()) replace(commit, true);
         if (!target.empty()) {
-            if (!revising) {
-                DWORD end{};
-                SendMessageW(edit,EM_GETSEL,reinterpret_cast<WPARAM>(&start),reinterpret_cast<LPARAM>(&end));
-                if (start != end) return present();
-            }
+            DWORD end{};
+            SendMessageW(edit,EM_GETSEL,reinterpret_cast<WPARAM>(&start),reinterpret_cast<LPARAM>(&end));
+            if (start != end) return present();
             replace(target, false);
             draft = target;
         }
@@ -284,6 +343,7 @@ struct App {
     void action(int index) {
         shiftTime = 0;
         if (index == qing::CandidateWindow::dictionaryCommand) return command(dictionary);
+        if (index == qing::CandidateWindow::settingsCommand) return command(settings);
         if (index == qing::CandidateWindow::statusCommand) {
             session.toggleStatusBar();
             return present();
@@ -295,8 +355,6 @@ struct App {
             return;
         }
         if (index < -5 || index > -3) return;
-        for (auto b : {buttons[0], buttons[1], buttons[5], buttons[6], edit})
-            InvalidateRect(b, nullptr, TRUE);
         const auto r = anchor();
         if (!IsRectEmpty(&r)) {
             popup.notify(r, index == -3 ? (session.chinese() ? L"中文" : L"英文") :
@@ -305,10 +363,15 @@ struct App {
         }
     }
     bool key(UINT vk, bool up, bool shift, bool shortcut, bool caps, bool repeated, bool ctrlOnly = false) {
+        if (!up && !repeated && !session.composing() && !session.emoji()) {
+            session.refreshModes();
+            reflectModes();
+        }
         if (vk == VK_SHIFT || vk == VK_LSHIFT || vk == VK_RSHIFT) {
-            if (!up && !repeated) shiftTime = shortcut ? 0 : GetTickCount64();
+            if (!up && !repeated) shiftTime = shortcut || !session.shiftEnabled() ? 0 : GetTickCount64();
             if (up) {
-                if (shiftTime && !shortcut && GetTickCount64() - shiftTime < 600) action(-3);
+                if (shiftTime && !shortcut && session.shiftEnabled() && GetTickCount64()-shiftTime<600)
+                    action(-3);
                 shiftTime = 0;
             }
             return false;
@@ -371,7 +434,7 @@ struct App {
         return ok;
     }
     void command(int id) {
-        SetFocus(edit);
+        if (active && GetFocus()!=edit) SetFocus(edit);
         if (id == chinese || id == english) {
             if ((id == chinese) != session.chinese()) action(-3);
             else present();
@@ -392,15 +455,67 @@ struct App {
             replace({}, true);
         } else if (id == dictionary && !qing::launchDictionary(nullptr)) {
             MessageBoxW(window, L"无法打开个人词库。请检查 QingDict.exe。", title, MB_ICONERROR);
+        } else if (id == settings && !qing::launchSettings(nullptr)) {
+            MessageBoxW(window, L"无法打开输入设置。请检查 BaiZhiSettings.exe。", title, MB_ICONERROR);
         }
+    }
+    HMENU makeMenu() const {
+        HMENU menu=CreatePopupMenu();
+        if (!menu) return nullptr;
+        AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::dictionaryCommand,L"个人词库…");
+        AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::statusCommand,
+                    session.statusBarVisible() ? L"隐藏悬浮栏" : L"显示悬浮栏");
+        AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::settingsCommand,L"输入设置…");
+        return menu;
+    }
+    void contextMenu(POINT pt) {
+        HMENU menu=makeMenu();
+        if (!menu) return;
+        if (pt.x==-1 && pt.y==-1) {
+            pt={segment.left,segment.bottom};
+            ClientToScreen(window,&pt);
+        }
+        const int selected=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,
+                                         pt.x,pt.y,0,window,nullptr);
+        DestroyMenu(menu);
+        if (selected && window && active) action(-selected);
+    }
+    // Native buttons normally take focus on mouse-down. Keep the edit and
+    // caret active throughout a mode click, including a drag out to cancel.
+    static LRESULT CALLBACK buttonProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR ref) {
+        auto& a=*reinterpret_cast<App*>(ref);
+        if ((msg==WM_LBUTTONDOWN || msg==WM_LBUTTONDBLCLK) && a.active && GetFocus()==a.edit) {
+            a.shiftTime=0;
+            SetCapture(hwnd);
+            SendMessageW(hwnd,BM_SETSTATE,TRUE,0);
+            return 0;
+        }
+        if ((msg==WM_MOUSEMOVE || msg==WM_LBUTTONUP) && GetCapture()==hwnd && GetFocus()==a.edit) {
+            RECT bounds{};
+            GetClientRect(hwnd,&bounds);
+            const bool inside=PtInRect(&bounds,{GET_X_LPARAM(lp),GET_Y_LPARAM(lp)});
+            if (msg==WM_MOUSEMOVE) SendMessageW(hwnd,BM_SETSTATE,inside,0);
+            else {
+                ReleaseCapture();
+                if (inside) SendMessageW(a.window,WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(hwnd),BN_CLICKED),
+                                         reinterpret_cast<LPARAM>(hwnd));
+            }
+            return 0;
+        }
+        if (msg==WM_CAPTURECHANGED) SendMessageW(hwnd,BM_SETSTATE,FALSE,0);
+        return DefSubclassProc(hwnd,msg,wp,lp);
     }
     static LRESULT CALLBACK editProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR ref) {
         auto& a = *reinterpret_cast<App*>(ref);
+        if (msg==WM_SETFOCUS) {
+            a.session.refreshModes();
+            a.reflectModes();
+        }
         if (msg == WM_KILLFOCUS) {
             HWND to = reinterpret_cast<HWND>(wp);
-            if (to && (to == a.buttons[0] || to == a.buttons[1] || to == a.buttons[4] ||
-                       to == a.buttons[5] || to == a.buttons[6])) a.popup.hide();
-            else a.finish();
+            const bool mode = to && (to==a.buttons[0] || to==a.buttons[1] || to==a.buttons[4] ||
+                                     to==a.buttons[5] || to==a.buttons[6]);
+            if (!mode) a.finish();
         }
         if (msg == WM_LBUTTONDOWN || msg == WM_RBUTTONDOWN ||
             msg == WM_MOUSEWHEEL || msg == WM_PASTE || msg == WM_CUT || msg == WM_UNDO)
@@ -412,8 +527,11 @@ struct App {
             r.left += a.px(2);
             r.bottom = a.px(26);
             HDC dc = msg == WM_PRINTCLIENT ? reinterpret_cast<HDC>(wp) : GetDC(hwnd);
-            label(dc, r, a.session.chinese() ? L"试试输入 nihao，再按空格" : L"在这里输入英文",
-                  a.body, a.pal.hint, DT_LEFT);
+            const auto hint=!a.session.chinese() ? L"在这里输入英文" :
+                a.scheme==1 ? L"小鹤双拼 · 试试输入 nihc，再按空格" :
+                a.scheme==2 ? L"自然码双拼 · 试试输入 nihk，再按空格" :
+                a.scheme==3 ? L"五笔 86 · 试试输入 wqvb，再按空格" : L"试试输入 nihao，再按空格";
+            label(dc,r,hint,a.body,a.pal.hint,DT_LEFT);
             if (msg != WM_PRINTCLIENT) ReleaseDC(hwnd, dc);
         }
         return result;
@@ -427,21 +545,24 @@ struct App {
         ImmAssociateContextEx(window, nullptr, 0);
         ImmAssociateContextEx(edit, nullptr, 0);
         SendMessageW(edit, EM_SETLIMITTEXT, 0, 0);
-        constexpr const wchar_t* labels[]{L"中文", L"英文", L"清空", L"复制", L"表情", L"标点", L"全半角", L"词库"};
+        constexpr const wchar_t* labels[]{L"中文", L"英文", L"清空", L"复制", L"表情", L"标点", L"全半角", L"词库", L"输入设置…"};
+        static_assert(std::size(labels)==std::tuple_size_v<decltype(buttons)>);
         for (int i = 0; i < static_cast<int>(buttons.size()); ++i) {
             buttons[i] = CreateWindowExW(0, L"BUTTON", labels[i], WS_CHILD | WS_VISIBLE | WS_TABSTOP |
                                          BS_OWNERDRAW, 0,0,0,0, window,
                                          reinterpret_cast<HMENU>(static_cast<INT_PTR>(chinese + i)), instance, nullptr);
-            if (!buttons[i]) return false;
+            if (!buttons[i] || !SetWindowSubclass(buttons[i],buttonProc,1,reinterpret_cast<DWORD_PTR>(this)))
+                return false;
             if (i == 2 || i == 3) EnableWindow(buttons[i], FALSE);
         }
-        auto tips = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr,
+        tips = CreateWindowExW(WS_EX_TOPMOST | WS_EX_NOACTIVATE, TOOLTIPS_CLASSW, nullptr,
                                     WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
                                     0, 0, 0, 0, window, nullptr, instance, nullptr);
         if (tips) {
             constexpr const wchar_t* hints[]{L"中文输入  Shift", L"英文输入  Shift", L"清空文本", L"复制全部",
                 L"打开或关闭表情  Ctrl+Shift+E", L"切换中英文标点  Ctrl+.", L"切换全角与半角  Shift+Space",
-                L"管理本地自定义词库"};
+                L"管理本地自定义词库",L"输入设置…"};
+            static_assert(std::size(hints)==std::size(labels));
             for (size_t i = 0; i < buttons.size(); ++i) {
                 TOOLINFOW tip{};
                 tip.cbSize = sizeof tip;
@@ -476,7 +597,7 @@ struct App {
         }
         case WM_SIZE:
             if (wp != SIZE_MINIMIZED && a->edit) a->layout();
-            if (wp == SIZE_MINIMIZED) a->status.hide();
+            if (wp == SIZE_MINIMIZED) { a->status.hide(); a->popup.hide(); }
             break;
         case WM_MOVE:
             if (a->edit) a->present();
@@ -496,6 +617,8 @@ struct App {
             return 0;
         case WM_ACTIVATE:
             a->active = LOWORD(wp) != WA_INACTIVE && !HIWORD(wp);
+            if (a->active) a->session.refreshModes();
+            else { a->shiftTime=0; a->popup.hide(); }
             a->reflectModes();
             break;
         case WM_SETFOCUS:
@@ -508,13 +631,17 @@ struct App {
             SetBkColor(dc, a->pal.card);
             return reinterpret_cast<LRESULT>(a->paper);
         }
+        case WM_CONTEXTMENU:
+            if (reinterpret_cast<HWND>(wp)==a->edit) break;
+            a->contextMenu({GET_X_LPARAM(lp),GET_Y_LPARAM(lp)});
+            return 0;
         case WM_COMMAND:
             if (reinterpret_cast<HWND>(lp) == a->edit && HIWORD(wp) == EN_CHANGE) {
                 const bool any = GetWindowTextLengthW(a->edit) > 0;
                 if (any != static_cast<bool>(IsWindowEnabled(a->buttons[2]))) {
                     // The native edit normally repaints only the changed glyphs.
                     // Repaint all of it when our empty-state hint appears or disappears.
-                    InvalidateRect(a->edit, nullptr, TRUE);
+                    InvalidateRect(a->edit, nullptr, FALSE);
                     for (auto b : {a->buttons[2], a->buttons[3]}) {
                         EnableWindow(b, any);
                         InvalidateRect(b, nullptr, FALSE);
@@ -524,8 +651,9 @@ struct App {
                     a->copied = false;
                     InvalidateRect(a->buttons[3], nullptr, FALSE);
                 }
-            } else if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= chinese && LOWORD(wp) <= dictionary) {
-                a->command(LOWORD(wp));
+            } else if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= chinese && LOWORD(wp) <= settings) {
+                if (LOWORD(wp)==settings) a->action(qing::CandidateWindow::settingsCommand);
+                else a->command(LOWORD(wp));
             }
             return 0;
         case WM_TIMER:
@@ -681,6 +809,27 @@ struct App {
         if (text()!=L"你hao" || !session.composing()) return 49;
         if (!positionKey() || text()!=L"你" || session.view().preedit!=L"hao") return 50;
         if (!press(VK_SPACE) || text()!=L"你好") return 51;
+        command(clear);
+        if (!GetWindowTextW(buttons[8],name,32) || std::wstring_view(name)!=L"输入设置…") return 65;
+        auto menu=makeMenu();
+        const bool valid=menu && GetMenuItemID(menu,2)==-qing::CandidateWindow::settingsCommand;
+        if (menu) DestroyMenu(menu);
+        if (!valid) return 66;
+        for (char c : std::string("NIHAO")) if (!press(c)) return 67;
+        press(VK_SHIFT);
+        if (!key('A',false,true,false,false,false)) return 68;
+        key(VK_SHIFT,true,false,false,false,false);
+        if (!session.chinese() || session.composing() || text()!=L"你好A") return 69;
+        command(clear);
+        for (char c : std::string("NIHAO")) if (!press(c)) return 70;
+        press(VK_SHIFT);
+        key(VK_SHIFT,true,false,false,false,false);
+        if (session.chinese() || session.composing() || text()!=L"你好") return 71;
+        command(chinese);
+        command(clear);
+        if (!press('N') || !press('I') || session.view().items.size()<2) return 72;
+        const auto second=session.view().items[1];
+        if (!press('2') || text()!=second || session.composing()) return 73;
         command(clear);
         return 0;
     }

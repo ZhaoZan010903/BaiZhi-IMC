@@ -108,7 +108,7 @@ inline bool sensitive(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel) {
     return blocked;
 }
 
-inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel) {
+inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, const RECT* last=nullptr) {
     RECT bounds{};
     BOOL clipped{};
     ComPtr<ITfContextView> view;
@@ -124,6 +124,8 @@ inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel) {
         MapWindowPoints(info.hwndCaret, nullptr, reinterpret_cast<POINT*>(&bounds), 2);
         if (bounds.bottom > bounds.top) return bounds;
     }
+    // A pending layout must not make the candidate strip jump to the mouse.
+    if (last) return *last;
     POINT cursor{};
     GetCursorPos(&cursor);
     return {cursor.x, cursor.y, cursor.x + 1, cursor.y + 1};

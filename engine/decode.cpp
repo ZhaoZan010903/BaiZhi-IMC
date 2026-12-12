@@ -1,4 +1,5 @@
 #include "lexicon.hpp"
+#include "context.hpp"
 #include <bit>
 
 namespace qing {
@@ -151,7 +152,7 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out) {
 // Only touch the mapped word index for edits which can still be split into
 // whole syllables. The spelling trie is already resident in the Lexicon.
 void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
-                 std::vector<Candidate>& out) {
+                 std::vector<Candidate>& out, bool typos, bool fuzzy) {
     if (c.n < 3 || c.n > 22 || c.split[0] || c.split[c.n] ||
         c.key.find_first_of("aeiouv") == std::string::npos) return;
 
@@ -185,7 +186,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         return true;
     };
     std::string guess=c.key;
-    unsigned budget=48;
+    unsigned budget=c.n<=13 ? 96 : 48;
     // Replace [at,at+remove) by 'added' letters. Any valid parse consists of
     // an untouched prefix, the affected syllable(s) and an untouched suffix.
     auto probe = [&](unsigned at, unsigned remove, unsigned added, float penalty) {
@@ -214,24 +215,35 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         });
     };
     for (unsigned i=0; i<c.n; ++i) {
-        if (i+1 < c.n && !c.split[i+1] && guess[i]!=guess[i+1]) {
+        if (typos && i+1 < c.n && !c.split[i+1] && guess[i]!=guess[i+1]) {
             std::swap(guess[i],guess[i+1]);
             probe(i,2,2,4.5f);
             std::swap(guess[i],guess[i+1]);
         }
         char ch=c.key[i];
+        // n/l and f/h are often confused even though their keys are far
+        // apart. Only try them at an actual syllable boundary.
+        if (fuzzy && reachable[i] && c.n>=4) {
+            char alt=ch=='n' ? 'l' : ch=='l' ? 'n' : ch=='f' ? 'h' : ch=='h' ? 'f' : 0;
+            if (alt) {
+                guess[i]=alt;
+                probe(i,1,1,4.8f);
+                guess[i]=ch;
+            }
+        }
         if (i && !c.split[i] && ch==c.key[i-1]) continue;
         bool repeated = i+1<c.n && ch==c.key[i+1];
         if (repeated || c.n>=4) {
-            bool fuzzy = i && ((ch=='g' && c.key[i-1]=='n') ||
+            bool sound = i && ((ch=='g' && c.key[i-1]=='n') ||
                 (ch=='h' && (c.key[i-1]=='z' || c.key[i-1]=='c' || c.key[i-1]=='s')));
+            if (!(sound && !repeated ? fuzzy : typos)) continue;
             guess.erase(i,1);
-            probe(i,1,0,repeated ? 4.f : fuzzy ? 4.8f : 5.f);
+            probe(i,1,0,repeated ? 4.f : sound ? 4.8f : 5.f);
             guess=c.key;
         }
     }
     // A final missing g also matters when no multi-character completion exists.
-    if (c.key.back()=='n') {
+    if (fuzzy && c.key.back()=='n') {
         guess.push_back('g');
         probe(c.n,0,1,4.8f);
         guess.pop_back();
@@ -245,7 +257,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         "ipkl","ol","wa","etdf","awedxz","ryfg","yihj","cfgb",
         "qeas","zsdc","tugh","asx"
     };
-    for (unsigned i=0; i<c.n && budget; ++i) {
+    for (unsigned i=0; typos && i<c.n && budget; ++i) {
         char typed=c.key[i];
         if (typed<'a' || typed>'z') continue;
         for (char ch:nearby[typed-'a']) {
@@ -264,6 +276,9 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
                 std::string_view("aeiouvh").find(c.key[i])==std::string_view::npos)) continue;
             guess.insert(i,1,'a');
             for (char ch:letters) {
+                bool sound=i && ((ch=='g' && c.key[i-1]=='n' && ch!=c.key[i]) ||
+                    (ch=='h' && (c.key[i-1]=='z'||c.key[i-1]=='c'||c.key[i-1]=='s')));
+                if (!(sound ? fuzzy : typos)) continue;
                 if (i && !c.split[i] && ch==c.key[i-1]) continue; // Same edit as before the run.
                 guess[i]=ch;
                 bool doubled = ch==c.key[i] && (ch=='g'||ch=='n');
@@ -330,7 +345,8 @@ std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, st
 }
 
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
-                              std::string_view input, std::wstring_view previous, std::wstring* reading) {
+                              std::string_view input, std::wstring_view previous, std::wstring* reading,
+                              bool typoCorrections, bool fuzzy) {
     if (!lex || input.empty() || input.size() > maxInput) {
         if (reading) reading->clear();
         return {};
@@ -399,7 +415,56 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
     }
     if (!strong) {
         mixed(lex, c, pool);
-        corrections(lex, c, reachable, pool);
+        if (typoCorrections || fuzzy) {
+            // Try at most one edit search per keystroke. For longer sequences
+            // with a reliable prefix, search the tail instead of probing the
+            // dictionary for unlikely whole-sentence corrections.
+            bool searched=false;
+            if (!explicitBreaks && c.n>=11 && c.n<=32) {
+                unsigned split=0;
+                std::wstring_view prefix;
+                for (const auto& item:pool) {
+                    if (item.used>split && item.used+4<=c.n && item.used>=4 &&
+                        item.text.size()>=2 && item.record && item.score>=6.5f) {
+                        split=item.used;
+                        prefix=item.text;
+                    }
+                }
+                if (split && c.n-split<=14) {
+                    searched=true;
+                    Code tail(lex,key.substr(split));
+                    bool possible[maxInput+1]{true};
+                    for (unsigned i=0;i<tail.n;++i) if (possible[i])
+                        for (auto mask=tail.exact[i];mask;mask&=mask-1) possible[i+std::countr_zero(mask)]=true;
+                    if (tail.n<=7 || std::string_view("aeiouvngr").find(key.back())!=key.npos) {
+                        std::vector<Candidate> fixes;
+                        corrections(lex,tail,possible,fixes,typoCorrections,fuzzy);
+                        const Candidate* bestFix=nullptr;
+                        for (auto& fix:fixes) if (fix.corrected && fix.score>=12 && fix.text.size()>1 &&
+                            (!bestFix || fix.score>bestFix->score)) bestFix=&fix;
+                        if (bestFix) {
+                            const auto& fix=*bestFix;
+                            std::wstring text(prefix);
+                            text+=fix.text;
+                            const float score=fix.score-1.f+context_bonus(contextWords(lex,prefix),fix.text);
+                            // Retain the whole dictionary record when it exists.
+                            // A full record also remains eligible for phrase learning.
+                            std::string corrected(key.substr(0,split));
+                            for (auto ch:lex.pronunciation(fix.record,fix.text)) if (ch!=L'\'') corrected+=char(ch);
+                            unsigned record=0;
+                            lex.visit(Full,corrected,[&](Hit h) {
+                                if (h.text!=text) return true;
+                                record=h.record;
+                                return false;
+                            });
+                            pool.push_back({std::move(text),c.n,score,record?record:fix.record,true,false,
+                                            uint8_t(record ? 0 : tail.n)});
+                        }
+                    }
+                }
+            }
+            if (!searched) corrections(lex,c,reachable,pool,typoCorrections,fuzzy);
+        }
         if (c.n == input.size()) {
             lex.completions(key,[&](Hit h, size_t missing) {
                 if (h.weight < 12 || h.count < 2) return;
@@ -409,9 +474,11 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
             });
         }
     }
+    continuations(lex,habits,previous,input,pool);
     unsigned learnedTail=0;
     uint32_t lastRecord=0;
-    if (auto word=habits.recall(input,lex,&learnedTail,&lastRecord); !word.empty()) {
+    if (auto word=habits.recall(input,lex,&learnedTail,&lastRecord);
+        !word.empty() && (!learnedTail || typoCorrections)) {
         static_assert(maxInput<=255);
         pool.push_back({std::move(word),unsigned(input.size()),18.5f,
                         learnedTail ? lastRecord : 0,learnedTail!=0,false,static_cast<uint8_t>(learnedTail)});

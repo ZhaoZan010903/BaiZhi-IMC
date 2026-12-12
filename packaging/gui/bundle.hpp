@@ -18,7 +18,9 @@ inline constexpr Item files[] = {
     {L"QingIME03.dll",false}, {L"x86\\QingIME03.dll",false}, {L"qing.lex",true},
     {L"QingDict.exe",true}, {L"QingProfile.exe",false}, {L"Setup.ps1",false},
     {L"Uninstall.cmd",false}, {L"QingTry.exe",true}, {L"LICENSE.llvm.txt",true},
-    {L"LICENSE.rime-ice.txt",true}, {L"LICENSE.unicode.txt",true}
+    {L"LICENSE.rime-ice.txt",true}, {L"LICENSE.unicode.txt",true},
+    {L"wubi.lex",true}, {L"BaiZhiSettings.exe",true},
+    {L"LICENSE.wubi.txt",true}, {L"LICENSE.txt",true}
 };
 constexpr uint32_t maxBytes=100*1024*1024;
 constexpr int resourceId=201;

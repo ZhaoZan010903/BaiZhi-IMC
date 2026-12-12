@@ -2,6 +2,7 @@
 // No external window is focused and no synthesized input enters the OS queue.
 #include "../edit.hpp"
 #include "../language_bar.hpp"
+#include "modes.hpp"
 #include <cstdio>
 #include <algorithm>
 #include <array>
@@ -223,6 +224,7 @@ static void exercise(IClassFactory* factory, bool bench) {
         HR(keys->OnTestKeyUp(context.Get(), VK_SHIFT, 1, &eat));
         CHECK(eat);
         HR(keys->OnKeyUp(context.Get(), VK_SHIFT, 1, &eat));
+        CHECK(eat);
     };
 
     auto chord = [&](WPARAM key, bool ctrl, bool shifted, bool repeat = false) {
@@ -500,6 +502,23 @@ static void exercise(IClassFactory* factory, bool bench) {
     auto prefix = expected.substr(0, expected.size() - (prior.size() - 3));
     const auto suffix = prior.substr(3);
     auto with = [&](std::wstring_view middle) { return prefix + std::wstring(middle) + suffix; };
+    type("DUOLA");
+    CHECK(chord('A',false,true));
+    prefix+=L"哆啦A";
+    CHECK(document()==with(L"") && !visible_candidate());
+    check_indicator(manager.Get(),true);
+    type("MENG");
+    CHECK(press(VK_SPACE));
+    prefix+=L"梦";
+    CHECK(document()==with(L"") && !visible_candidate());
+    type("NIHAO");
+    shift();
+    prefix+=L"你好";
+    CHECK(document()==with(L"") && !press('Z'));
+    check_indicator(manager.Get(),false);
+    shift();
+    check_indicator(manager.Get(),true);
+    std::puts("PASS mixed Chinese and English, Shift letter and Shift tap stay in this service");
     type("SHOUDUAO");
     CHECK(document() == with(L"") && visible_candidate());
     CHECK(spelling(true)); // held shortcut must switch once
@@ -569,6 +588,32 @@ static void exercise(IClassFactory* factory, bool bench) {
     CHECK(!visible_candidate() && document() == with(L""));
     CHECK(!press(VK_SPACE) && !spelling());
     std::puts("PASS popup-only and inline spelling, correction, original literal, selection, partial commit and Tab");
+    type("SHENGRI");
+    CHECK(press(VK_SPACE) && !visible_candidate());
+    type("K");
+    CHECK(press(VK_SPACE) && document().starts_with(L"生日快乐"));
+    type("SHENGRI");
+    CHECK(press(VK_SPACE));
+    select_first(0);
+    type("K");
+    CHECK(press(VK_SPACE) && document().starts_with(L"看生日快乐"));
+    qing::Modes settings;
+    settings.open({});
+    settings.set(qing::Modes::Known,qing::Modes::NoShift);
+    BOOL handled=TRUE;
+    HR(keys->OnTestKeyDown(context.Get(),VK_SHIFT,1,&handled));
+    CHECK(!handled);
+    HR(keys->OnTestKeyUp(context.Get(),VK_SHIFT,1,&handled));
+    CHECK(!handled);
+    for (unsigned scheme=0;scheme<4;++scheme) {
+        constexpr const char* spellings[]{"NIHAO","NIHC","NIHK","WQVB"};
+        settings.set(qing::Modes::Known,scheme<<5);
+        select_first(0);
+        type(spellings[scheme]);
+        CHECK(press(VK_SPACE) && document().starts_with(L"你好"));
+    }
+    settings.set(qing::Modes::Known,0);
+    std::puts("PASS adjacent context, caret reset, shared settings, four schemes and disabled Shift");
     focus(false);
     HR(tip->Deactivate());
     CHECK(!keys);
@@ -601,6 +646,7 @@ int wmain(int argc, wchar_t** argv) {
     FreeLibrary(dll);
     fs::remove(profile / "QingIME" / "ranking-v1.bin");
     fs::remove(profile / "QingIME" / "habits-v1.bin");
+    fs::remove(profile / "QingIME" / "links-v1.bin");
     fs::remove(profile / "QingIME" / "modes-v1.bin");
     fs::remove(profile / "QingIME");
     fs::remove(profile);

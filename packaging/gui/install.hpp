@@ -46,6 +46,52 @@ inline int setup(const fs::path& dir,bool worker) {
          quoted(dir/L"Setup.ps1")+L" -Action Install "+(worker ? L"-Worker" : L"-UserOnly"));
 }
 
+// The same parser drives extraction and the read-only repair check. No file
+// path or command is ever taken from the packed resource.
+template<class F> void visitBundle(F visit) {
+    auto res=FindResourceW(nullptr,MAKEINTRESOURCEW(resourceId),RT_RCDATA);
+    require(res!=nullptr);
+    auto bytes=static_cast<const unsigned char*>(LockResource(LoadResource(nullptr,res)));
+    size_t left=SizeofResource(nullptr,res);
+    require(bytes!=nullptr);
+    for(size_t i=0;i<std::size(files);++i) {
+        require(left>=sizeof(Header));
+        Header h{};
+        memcpy(&h,bytes,sizeof(h));
+        bytes+=sizeof(h); left-=sizeof(h);
+        require(h.plain && h.plain<=maxBytes && h.compressed && h.compressed<=left);
+        visit(i,h,bytes);
+        bytes+=h.compressed; left-=h.compressed;
+    }
+    require(!left);
+}
+
+inline bool currentCopy(const fs::path& dir) try {
+    wchar_t version[32]{};
+    DWORD n=sizeof(version);
+    if(RegGetValueW(HKEY_LOCAL_MACHINE,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QingIME",
+        L"DisplayVersion",RRF_RT_REG_SZ,nullptr,version,&n)!=ERROR_SUCCESS ||
+        std::wstring_view(version)!=L"0.7.0") return false;
+    auto plain=[](const fs::path& path,bool folder=false) {
+        const DWORD a=GetFileAttributesW(path.c_str());
+        return a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_REPARSE_POINT)
+            && bool(a&FILE_ATTRIBUTE_DIRECTORY)==folder;
+    };
+    if(!plain(dir,true) || !plain(dir/L"x86",true) || !plain(dir/L".qingime-files")) return false;
+    visitBundle([&](size_t i,const Header& h,const unsigned char*){
+        const std::wstring_view name(files[i].path);
+        if(name==L"QingTry.exe") return;
+        auto verify=[&](const fs::path& file) {
+            require(plain(file) && fs::file_size(file)==h.plain);
+            auto data=readFile(file);
+            require(sha256(data)==h.sha256);
+        };
+        verify(dir/name);
+        if(name==L"qing.lex" || name==L"wubi.lex") verify(dir/L"x86"/name);
+    });
+    return true;
+} catch(...) {return false;}
+
 // The elevated process always expands its own resources into a fresh directory
 // under native Program Files. It never executes files from the user's temp dir.
 class Stage {
@@ -82,17 +128,7 @@ public:
             require(CreateDirectoryW((root/L"x86").c_str(),nullptr));
             subdir=true;
         }
-        auto res=FindResourceW(nullptr,MAKEINTRESOURCEW(resourceId),RT_RCDATA);
-        require(res!=nullptr);
-        auto bytes=static_cast<const unsigned char*>(LockResource(LoadResource(nullptr,res)));
-        size_t left=SizeofResource(nullptr,res);
-        require(bytes!=nullptr);
-        for(size_t i=0;i<std::size(files);++i) {
-            require(left>=sizeof(Header));
-            Header h{};
-            memcpy(&h,bytes,sizeof(h));
-            bytes+=sizeof(h); left-=sizeof(h);
-            require(h.plain && h.plain<=maxBytes && h.compressed && h.compressed<=left);
+        visitBundle([&](size_t i,const Header& h,const unsigned char* bytes) {
             if(!trialOnly || files[i].trial) {
                 Bytes data(h.plain);
                 DECOMPRESSOR_HANDLE codec{};
@@ -103,9 +139,7 @@ public:
                 require(ok && n==data.size() && sha256(data)==h.sha256);
                 save(root/files[i].path,data,created[i]);
             }
-            bytes+=h.compressed; left-=h.compressed;
-        }
-        require(!left);
+        });
     }
 };
 inline int machine() try {
@@ -117,14 +151,20 @@ inline int machine() try {
 inline int tryIt(bool check) try {
     Stage payload(false);
     payload.unpack(!check);
-    if(check && run(payload.path()/L"QingDict.exe",L"--smoke")) return trialFailed;
+    if(check && (run(payload.path()/L"QingDict.exe",L"--smoke") ||
+                 run(payload.path()/L"BaiZhiSettings.exe",L"--smoke"))) return trialFailed;
     return run(payload.path()/L"QingTry.exe",check ? L"--smoke" : L"",!check)==0 ? 0 : trialFailed;
 } catch(...) {return damaged;}
-inline int install(HWND parent) try {
+inline int requestMachine(HWND parent) {
+    if(IsUserAnAdmin()) {
+        PostMessageW(parent,progress,1,0);
+        return machine();
+    }
+    PostMessageW(parent,progress,3,0);
     auto exe=self();
     SHELLEXECUTEINFOW op{};
     op.cbSize=sizeof(op);
-    op.fMask=SEE_MASK_NOCLOSEPROCESS|SEE_MASK_NOASYNC|SEE_MASK_FLAG_NO_UI;
+    op.fMask=SEE_MASK_NOCLOSEPROCESS|SEE_MASK_NOASYNC;
     op.hwnd=parent;
     op.lpVerb=L"runas";
     op.lpFile=exe.c_str();
@@ -133,9 +173,16 @@ inline int install(HWND parent) try {
     if(!ShellExecuteExW(&op)) return GetLastError()==ERROR_CANCELLED ? cancelled : unavailable;
     if(!op.hProcess) return unavailable;
     PostMessageW(parent,progress,1,0);
-    auto status=waitFor(op.hProcess);
-    if(status) return status;
+    return waitFor(op.hProcess);
+}
+inline int install(HWND parent) try {
+    // Keep the interactive process at its original privilege level. Only
+    // the machine phase asks Windows for elevation, once per installation.
+    const auto dir=programs()/L"QingIME";
+    if(!currentCopy(dir)) {
+        if(int status=requestMachine(parent)) return status;
+    }
     PostMessageW(parent,progress,2,0);
-    return setup(programs()/L"QingIME",false);
+    return setup(dir,false);
 } catch(...) {return unavailable;}
 }

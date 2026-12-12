@@ -5,6 +5,7 @@
 #define _WIN32_WINNT 0x0A00
 #endif
 #include "status_bar.hpp"
+#include "candidate_window.hpp"
 #include "brand.hpp"
 #include <windows.h>
 #include <windowsx.h>
@@ -23,7 +24,7 @@ constexpr wchar_t positionValue[] = L"StatusPosition";
 constexpr int wide = 221, high = 50, centerY = 23;
 constexpr int handle = 0, language = 1, marks = 2, width = 3, faces = 4, book = 5;
 constexpr int centers[]{26, 63, 95, 127, 159, 191};
-constexpr int commands[]{0, -3, -4, -5, -6, -11};
+constexpr int commands[]{0, -3, -4, -5, -6, CandidateWindow::dictionaryCommand};
 
 bool readPosition(POINT& point) {
     DWORD bytes = sizeof point;
@@ -59,6 +60,7 @@ Style currentStyle() {
 }
 struct Modes {
     bool chinese, punctuation, full, emoji;
+    bool shiftEnabled = true;
     bool operator==(const Modes&) const = default;
 };
 
@@ -269,7 +271,9 @@ struct StatusBar::Bar {
     const wchar_t* hint(int i) const {
         switch (i) {
         case handle: return L"白纸输入法 · 拖动调整位置，右键显示菜单";
-        case language: return modes.chinese ? L"切换到英文  Shift" : L"切换到中文  Shift";
+        case language:
+            if (!modes.shiftEnabled) return modes.chinese ? L"切换到英文" : L"切换到中文";
+            return modes.chinese ? L"切换到英文  Shift" : L"切换到中文  Shift";
         case marks: return modes.punctuation ? L"切换为英文标点  Ctrl+." : L"切换为中文标点  Ctrl+.";
         case width: return modes.full ? L"切换为半角  Shift+Space" : L"切换为全角  Shift+Space";
         case faces: return modes.emoji ? L"关闭表情  Ctrl+Shift+E" : L"打开表情  Ctrl+Shift+E";
@@ -365,6 +369,7 @@ struct StatusBar::Bar {
         if (window && IsWindowVisible(window)) position({},true,false);
     }
     void hide() {
+        if (!callback && (!window || !IsWindowVisible(window))) return;
         ++hidden;
         callback = nullptr;
         context = nullptr;
@@ -383,18 +388,20 @@ struct StatusBar::Bar {
         AppendMenuW(list,MF_STRING,1,L"恢复默认位置");
         AppendMenuW(list,MF_STRING,2,L"隐藏悬浮栏");
         AppendMenuW(list,MF_STRING,3,L"切换拼音显示位置");
+        AppendMenuW(list,MF_STRING,4,L"输入设置…");
         const int action = TrackPopupMenu(list, TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,
                                           p.x,p.y,0,owner,nullptr);
         DestroyMenu(list);
         if (reinterpret_cast<Bar*>(GetWindowLongPtrW(owner,GWLP_USERDATA)) != this ||
             hidden != generation || !IsWindowVisible(owner)) return;
         if (action == 1) reset();
-        if (action == 3 && callback) return callback(context,-13);
+        if (action == 4 && callback) return callback(context,CandidateWindow::settingsCommand);
+        if (action == 3 && callback) return callback(context,CandidateWindow::preeditCommand);
         if (action == 2) {
             auto send = callback;
             auto data = context;
             hide();
-            if (send) send(data,-12);
+            if (send) send(data,CandidateWindow::statusCommand);
         }
     }
     static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
@@ -507,8 +514,8 @@ StatusBar::StatusBar() = default;
 StatusBar::~StatusBar() = default;
 
 void StatusBar::show(bool chinese, bool chinesePunctuation, bool fullWidth, bool emoji,
-                     void (*callback)(void*,int), void* context) {
-    Modes modes{chinese,chinesePunctuation,fullWidth,emoji};
+                     void (*callback)(void*,int), void* context, bool shiftEnabled) {
+    Modes modes{chinese,chinesePunctuation,fullWidth,emoji,shiftEnabled};
     if (!bar_) bar_ = std::make_unique<Bar>();
     auto& b = *bar_;
     b.callback = callback;
@@ -516,9 +523,11 @@ void StatusBar::show(bool chinese, bool chinesePunctuation, bool fullWidth, bool
     if (b.window && IsWindowVisible(b.window)) {
         if (b.modes != modes) {
             DpiScope aware;
+            const bool redraw=b.modes.chinese!=modes.chinese || b.modes.punctuation!=modes.punctuation ||
+                              b.modes.full!=modes.full || b.modes.emoji!=modes.emoji;
             b.modes = modes;
             b.updateTips();
-            b.paint();
+            if (redraw) b.paint();
         }
         return;
     }

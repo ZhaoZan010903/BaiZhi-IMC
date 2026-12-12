@@ -5,6 +5,13 @@ namespace qing {
 // preserves the references to phrases learned with the previous release.
 struct Term {const char *full,*initials; const wchar_t* word;};
 inline constexpr Term terms[]{
+    {"duola","",L"哆啦"},{"duolaameng","dlam",L"哆啦A梦"},{"duolameng","",L"哆啦A梦"},
+    {"bzhan","",L"B站"},{"upzhu","",L"UP主"},
+    {"ashare","",L"A股"},{"agu","",L"A股"},{"pitu","",L"P图"},
+    {"upan","",L"U盘"},{"usbjiekou","",L"USB 接口"},
+    {"cyuyan","",L"C语言"},
+    {"wifimima","",L"Wi-Fi 密码"},
+    {"pptmuban","",L"PPT 模板"},{"pdfwenjian","",L"PDF 文件"},
     {"baizhishurufa","bzsrf",L"白纸输入法"},
     {"quanbanjiao","qbj",L"全半角"},{"zhongyingwenbiaodian","zywbd",L"中英文标点"},
     {"yingwenbiaodian","ywbd",L"英文标点"},{"zhongwenbiaodian","zwbd",L"中文标点"},

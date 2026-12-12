@@ -23,10 +23,43 @@ struct Window {
     HWND window{}, buttons[6]{};
     State state;
     std::thread task;
-    std::unique_ptr<Bitmap> frame;
+    // The native BUTTON children own focus and accessibility. The parent
+    // composites their appearance with the surrounding artwork in one DIB.
+    struct Frame {
+        HDC dc=CreateCompatibleDC(nullptr);
+        HBITMAP bitmap{};
+        HGDIOBJ previous{};
+        int w{},h{};
+        RECT dirty{};
+        ~Frame() {
+            if(previous) SelectObject(dc,previous);
+            if(bitmap) DeleteObject(bitmap);
+            if(dc) DeleteDC(dc);
+        }
+        bool resize(int cx,int cy) {
+            if(!dc || cx<=0 || cy<=0) return false;
+            if(w==cx && h==cy) return true;
+            BITMAPINFO info{};
+            auto& header=info.bmiHeader;
+            header.biSize=sizeof(header);
+            header.biWidth=cx;header.biHeight=-cy;
+            header.biPlanes=1;header.biBitCount=32;
+            void* bits{};
+            HBITMAP next=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&bits,nullptr,0);
+            if(!next) return false;
+            HGDIOBJ old=SelectObject(dc,next);
+            if(!old) {DeleteObject(next);return false;}
+            if(!previous) previous=old;
+            if(bitmap) DeleteObject(bitmap);
+            bitmap=next; w=cx; h=cy;
+            dirty={0,0,cx,cy};
+            return true;
+        }
+    } frame;
     float scale=1;
     ULONGLONG started{};
     bool motion=true;
+    bool ticking=false;
     bool visible(int id) const {
         if(id==primary || id==closeBtn) return !state.locked();
         if(id==trial) return !state.locked() && state.page!=Page::success;
@@ -36,9 +69,21 @@ struct Window {
         auto self=reinterpret_cast<Window*>(ctx);
         auto& s=self->state;
         auto mark=[&](int& value,int next){
-            if(value!=next) {value=next; self->paint();}
+            if(value!=next) {
+                const int old=value;
+                value=next;
+                if(old) self->invalidate(bounds(old));
+                if(next) self->invalidate(bounds(next));
+            }
         };
         switch(msg) {
+        case WM_ERASEBKGND: return 1;
+        case WM_PAINT: {
+            PAINTSTRUCT p{};
+            BeginPaint(h,&p);
+            EndPaint(h,&p);
+            return 0;
+        }
         case WM_MOUSEMOVE:
             if(s.hot!=int(id)) {
                 TRACKMOUSEEVENT hover{sizeof(TRACKMOUSEEVENT),TME_LEAVE,h,0};
@@ -49,20 +94,36 @@ struct Window {
         case WM_MOUSELEAVE: if(s.hot==int(id)) mark(s.hot,0); break;
         case WM_SETFOCUS: if(GetKeyState(VK_LBUTTON)>=0) mark(s.focus,int(id)); break;
         case WM_KILLFOCUS: if(s.focus==int(id)) mark(s.focus,0); break;
-        case WM_LBUTTONDOWN: s.focus=0; mark(s.pressed,int(id)); break;
+        case WM_LBUTTONDOWN: mark(s.focus,0); mark(s.pressed,int(id)); break;
+        case WM_KEYDOWN: if(wp==VK_SPACE) mark(s.pressed,int(id)); break;
+        case WM_KEYUP: if(wp==VK_SPACE) mark(s.pressed,0); break;
         case WM_LBUTTONUP: case WM_CAPTURECHANGED: mark(s.pressed,0); break;
         case WM_SETCURSOR: SetCursor(LoadCursorW(nullptr,IDC_HAND)); return TRUE;
         }
         return DefSubclassProc(h,msg,wp,lp);
     }
+    void timer() {
+        const bool active=motion && state.page==Page::busy && (state.step==1 || state.step==2)
+            && !IsIconic(window);
+        if(active==ticking) return;
+        if(active) {
+            started=GetTickCount64();
+            ticking=SetTimer(window,1,40,nullptr)!=0;
+        } else {
+            KillTimer(window,1);
+            ticking=false;
+        }
+    }
     void buttonsForPage() {
         state.hot=state.pressed=state.focus=0;
+        state.phase=0;
         SetWindowTextW(buttons[primary],state.action());
-        for(int i=1;i<=5;++i) ShowWindow(buttons[i],visible(i)?SW_SHOWNOACTIVATE:SW_HIDE);
-        if(!state.locked()) SetFocus(window);
-        started=GetTickCount64();
-        SetTimer(window,1,40,nullptr);
-        paint();
+        for(int i=1;i<=5;++i)
+            if(bool(GetWindowLongPtrW(buttons[i],GWL_STYLE)&WS_VISIBLE)!=visible(i))
+                ShowWindow(buttons[i],visible(i)?SW_SHOWNOACTIVATE:SW_HIDE);
+        if(!state.locked() && GetForegroundWindow()==window) SetFocus(window);
+        timer();
+        invalidate();
     }
     void resize(int dpi, RECT* suggested=nullptr) {
         MONITORINFO m{};
@@ -73,20 +134,39 @@ struct Window {
         scale=std::min({dpi/96.f,(w-10.f)/width,(h-10.f)/height});
         auto scaled=[&](float n){return int(n*scale+.5f);};
         int cx=scaled(width),cy=scaled(height);
-        frame=std::make_unique<Bitmap>(cx,cy,PixelFormat32bppRGB);
+        if(!frame.resize(cx,cy)) return;
         SetWindowPos(window,nullptr,suggested?suggested->left:m.rcWork.left+(w-cx)/2,
                      suggested?suggested->top:m.rcWork.top+(h-cy)/2,cx,cy,SWP_NOZORDER|SWP_NOACTIVATE);
         for(int i=1;i<=5;i++) {
             auto b=bounds(i);
             SetWindowPos(buttons[i],nullptr,scaled(b.X),scaled(b.Y),scaled(b.Width),scaled(b.Height),
-                       SWP_NOACTIVATE|SWP_NOZORDER);
+                       SWP_NOACTIVATE|SWP_NOZORDER|SWP_NOREDRAW);
         }
-        paint();
+        invalidate();
     }
-    void paint() {
-        if(!frame) return;
-        {Graphics g(frame.get());g.ScaleTransform(scale,scale);render(g,state);}
-        RedrawWindow(window,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_NOERASE);
+    void invalidate(RectF area={0,0,width,height}) {
+        if(!frame.bitmap) return;
+        area.Inflate(5.f,5.f);
+        RECT rect{LONG(std::floor(area.X*scale)),LONG(std::floor(area.Y*scale)),
+            LONG(std::ceil(area.GetRight()*scale)),LONG(std::ceil(area.GetBottom()*scale))};
+        const RECT all{0,0,frame.w,frame.h};
+        if(IntersectRect(&rect,&rect,&all)) {
+            UnionRect(&frame.dirty,&frame.dirty,&rect);
+            InvalidateRect(window,&rect,FALSE);
+        }
+    }
+    void paint(HDC dc,const RECT& rect) {
+        if(!frame.bitmap) return;
+        if(!IsRectEmpty(&frame.dirty)) {
+            const RECT dirty=frame.dirty;
+            SetRectEmpty(&frame.dirty);
+            Graphics g(frame.dc);
+            g.SetClip(Rect(dirty.left,dirty.top,dirty.right-dirty.left,dirty.bottom-dirty.top));
+            g.ScaleTransform(scale,scale);
+            render(g,state);
+        }
+        BitBlt(dc,rect.left,rect.top,rect.right-rect.left,rect.bottom-rect.top,
+               frame.dc,rect.left,rect.top,SRCCOPY);
     }
     void start(bool testing) {
         if(state.locked()) return;
@@ -105,10 +185,10 @@ struct Window {
         case WM_CREATE: {
             const wchar_t* names[]={L"",state.action(),L"先试打",L"源码与许可",L"最小化",L"关闭"};
             for(int i=1;i<=5;i++) {
-                buttons[i]=CreateWindowExW(0,L"BUTTON",names[i],WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,
+                buttons[i]=CreateWindowExW(WS_EX_TRANSPARENT,L"BUTTON",names[i],WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,
                     0,0,1,1,window,reinterpret_cast<HMENU>(INT_PTR(i)),GetModuleHandleW(nullptr),nullptr);
                 if(!buttons[i]) return -1;
-                SetWindowSubclass(buttons[i],buttonProc,i,reinterpret_cast<DWORD_PTR>(this));
+                if(!SetWindowSubclass(buttons[i],buttonProc,i,reinterpret_cast<DWORD_PTR>(this))) return -1;
             }
             BOOL animation=TRUE;
             SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&animation,0);
@@ -118,35 +198,31 @@ struct Window {
             const MARGINS border{1,1,1,1};
             DwmExtendFrameIntoClientArea(window,&border);
             resize(GetDpiForWindow(window));
+            if(!frame.bitmap) return -1;
             buttonsForPage();
             return 0;
         }
-        case WM_TIMER: {
-            if(IsIconic(window)) return 0;
-            const float seconds=(GetTickCount64()-started)/1000.f;
-            if(!motion || (state.page!=Page::busy && seconds>2.5f)) {
-                KillTimer(window,1); state.phase=0;
-            } else state.phase=seconds*2.513274f;
-            paint(); return 0;
-        }
+        case WM_SIZE: timer();return 0;
+        case WM_TIMER:
+            if(wp==1 && ticking) {
+                state.phase=(GetTickCount64()-started)*.002513274f;
+                invalidate({48,342,320,6});
+            }
+            return 0;
         case WM_DPICHANGED: resize(HIWORD(wp),reinterpret_cast<RECT*>(lp)); return 0;
         case WM_LBUTTONDOWN:
             ReleaseCapture(); SendMessageW(window,WM_NCLBUTTONDOWN,HTCAPTION,lp); return 0;
         case WM_ERASEBKGND: return 1;
-        case WM_DRAWITEM: {
-            auto d=reinterpret_cast<DRAWITEMSTRUCT*>(lp);
-            if(frame) {
-                auto b=bounds(d->CtlID);
-                Graphics g(d->hDC);
-                g.DrawImage(frame.get(),0,0,INT(b.X*scale+.5f),INT(b.Y*scale+.5f),
-                            int(d->rcItem.right),int(d->rcItem.bottom),UnitPixel);
-            }
+        case WM_DRAWITEM: return TRUE;
+        case WM_PRINTCLIENT: {
+            RECT r{};GetClientRect(window,&r);
+            paint(reinterpret_cast<HDC>(wp),r);
             return TRUE;
         }
         case WM_PAINT: {
             PAINTSTRUCT p{};
             HDC dc=BeginPaint(window,&p);
-            if(frame) {Graphics g(dc);g.DrawImage(frame.get(),0,0,int(frame->GetWidth()),int(frame->GetHeight()));}
+            paint(dc,p.rcPaint);
             EndPaint(window,&p);return 0;
         }
         case WM_COMMAND:
@@ -156,13 +232,13 @@ struct Window {
                           else start(false);
                           break;
             case trial: start(true); break;
-            case source: ShellExecuteW(window,L"open",L"https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.6.0/NOTICE.md",
+            case source: ShellExecuteW(window,L"open",L"https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/main/NOTICE.md",
                                        nullptr,nullptr,SW_SHOWNORMAL); break;
             case minimize: ShowWindow(window,SW_MINIMIZE); break;
             case closeBtn: SendMessageW(window,WM_CLOSE,0,0); break;
             }
             return 0;
-        case progress: state.step=static_cast<int>(wp);paint();return 0;
+        case progress: state.step=static_cast<int>(wp);timer();invalidate({46,246,338,106});return 0;
         case finished:
             if(task.joinable()) task.join();
             state.error=static_cast<int>(wp);
@@ -191,11 +267,23 @@ struct Window {
         if(!RegisterClassW(&c)) return 2;
         state.upgrade=fs::is_regular_file(programs()/L"QingIME"/L".qingime-files");
         if(!CreateWindowExW(WS_EX_APPWINDOW,c.lpszClassName,L"白纸输入法 · 安装",
-            WS_POPUP|WS_MINIMIZEBOX|WS_SYSMENU|WS_CLIPCHILDREN,0,0,width,height,
+            WS_POPUP|WS_MINIMIZEBOX|WS_SYSMENU,0,0,width,height,
             nullptr,nullptr,instance,this)) return 3;
         if(smoke) {
             for(int dpi:{96,120,144,192}) {
                 resize(dpi);
+                Frame sample;
+                if(!sample.resize(frame.w,frame.h)) return 4;
+                auto capture=[&] {
+                    SendMessageW(window,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(sample.dc),PRF_CLIENT);
+                    return GetPixel(sample.dc,int(68*scale),int(347*scale));
+                };
+                const auto base=capture();
+                if(GetBValue(base)<150 || GetRValue(base)>100 || ticking) return 8;
+                SendMessageW(buttons[primary],WM_MOUSEMOVE,0,0);
+                if(capture()==base || !IsRectEmpty(&frame.dirty)) return 9;
+                SendMessageW(buttons[primary],WM_MOUSELEAVE,0,0);
+                if(capture()!=base) return 10;
                 for(int id=1;id<=5;id++) {
                     RECT b{};GetClientRect(buttons[id],&b);
                     if(b.right<=0 || b.bottom<=0) return 5;
@@ -208,6 +296,13 @@ struct Window {
             for(auto page:{Page::busy,Page::error,Page::testing,Page::success,Page::welcome}) {
                 state.page=page;
                 buttonsForPage();
+                if(ticking) return 11;
+                if(page==Page::busy) {
+                    SendMessageW(window,progress,1,0);
+                    if(ticking!=motion) return 12;
+                    SendMessageW(window,progress,0,0);
+                    if(ticking) return 13;
+                }
                 for(int i=1;i<=5;++i)
                     if(bool(GetWindowLongPtrW(buttons[i],GWL_STYLE)&WS_VISIBLE)!=visible(i)) return 7;
             }

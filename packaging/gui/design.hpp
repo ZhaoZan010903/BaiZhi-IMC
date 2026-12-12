@@ -1,10 +1,5 @@
 #pragma once
-#include <gdiplus.h>
-#include <cmath>
-#include <string>
-#include <string_view>
-#include <initializer_list>
-#include <vector>
+#include "../../win/paper.hpp"
 
 namespace paper {
 using namespace Gdiplus;
@@ -32,46 +27,6 @@ inline RectF bounds(int id) {
         case minimize: return {699,16,36,36};
         default: return {743,16,36,36};
     }
-}
-const Color ink(19,31,58), blue(31,89,235), gray(80,100,134);
-inline void box(Graphics& g,const RectF& r,REAL radius,const Brush& fill,const Pen* pen=nullptr) {
-    GraphicsPath path;
-    auto d=2*radius;
-    path.AddArc(r.X,r.Y,d,d,180,90);
-    path.AddArc(r.GetRight()-d,r.Y,d,d,270,90);
-    path.AddArc(r.GetRight()-d,r.GetBottom()-d,d,d,0,90);
-    path.AddArc(r.X,r.GetBottom()-d,d,d,90,90);
-    path.CloseFigure();
-    g.FillPath(&fill,&path);
-    if(pen) g.DrawPath(pen,&path);
-}
-inline void text(Graphics& g,std::wstring_view s,float x,float y,float size,Color color,
-                 bool bold=false,bool centered=false,LPCWSTR family=L"Microsoft YaHei UI") {
-    Font font(family,size,bold ? FontStyleBold : FontStyleRegular,UnitPixel);
-    SolidBrush brush(color);
-    StringFormat style(StringFormat::GenericTypographic());
-    style.SetAlignment(centered ? StringAlignmentCenter : StringAlignmentNear);
-    style.SetLineAlignment(StringAlignmentCenter);
-    style.SetFormatFlags(StringFormatFlagsNoWrap|StringFormatFlagsNoClip);
-    g.DrawString(s.data(),INT(s.size()),&font,PointF(x,y),&style,&brush);
-}
-inline void fold(Graphics& g,std::initializer_list<PointF> points,PointF from,PointF to,Color c1,Color c2) {
-    LinearGradientBrush fill(from,to,c1,c2);
-    fill.SetWrapMode(WrapModeTileFlipXY);
-    g.FillPolygon(&fill,points.begin(),INT(points.size()));
-}
-inline void plane(Graphics& g) {
-    // One shared nose, paper creases and a darker underside.
-    const PointF tip{747,94}, left{431,196}, mid{530,242}, bottom{547,335},
-                 seam{564,260}, tail{668,314}, inner{604,291};
-    fold(g,{mid,bottom,inner,tip},{530,236},bottom,Color(78,131,242),Color(15,65,190));
-    fold(g,{bottom,seam,inner},bottom,seam,Color(27,77,200),Color(20,43,139));
-    fold(g,{mid,bottom,seam,tip},mid,{572,261},Color(107,171,255),Color(205,229,255));
-    fold(g,{left,mid,tip},left,tip,Color(107,180,255),Color(27,86,245));
-    fold(g,{mid,tip,{524,239}},mid,tip,Color(244,251,255),Color(168,209,255));
-    fold(g,{seam,tail,tip},seam,{686,264},Color(38,112,255),Color(24,72,221));
-    Pen edge(Color(180,255,255,255),1.2f);
-    g.DrawLine(&edge,seam,tip);
 }
 inline void sketch(Graphics& g,float phase) {
     // A dotted construction grid and hand-drawn loop, behind the folded paper.
@@ -172,7 +127,7 @@ inline void render(Graphics& g,const State& s) {
     LinearGradientBrush paper(PointF(193,174),PointF(790,352),Color(254,254,253),Color(228,239,255));
     paper.SetWrapMode(WrapModeTileFlipXY);
     g.FillRectangle(&paper,0,0,width,height);
-    sketch(g,s.phase);
+    sketch(g,0);
     LinearGradientBrush logo(PointF(48,31),PointF(74,63),Color(44,135,255),Color(20,68,232));
     box(g,{48,31,34,34},9,logo);
     GraphicsState old=g.Save();
@@ -184,11 +139,12 @@ inline void render(Graphics& g,const State& s) {
     fold(g,{{422,1050},{470,746},{546,802}},{423,912},{495,798},Color(107,164,255),Color(79,137,246));
     g.Restore(old);
     text(g,L"白纸输入法",94,48,19,ink,true);
-    text(g,L"v0.6.0",205,49,14,gray,false,false,L"Segoe UI");
-    const wchar_t *first=L"让输入，", *second=L"轻一点。", *sub=L"离线拼音   ·   本机学习   ·   无广告";
+    text(g,L"v0.7.0",205,49,14,gray,false,false,L"Segoe UI");
+    const wchar_t *first=L"让输入，", *second=L"轻一点。", *sub=L"离线拼音与五笔   ·   本机学习   ·   无广告";
     if(s.page==Page::busy) {
         first=s.upgrade ? L"正在升级" : L"正在安装"; second=L"白纸输入法";
-        sub=s.step==0 ? L"正在等待 Windows 管理员授权…" :
+        sub=s.step==0 ? L"正在检查已安装的版本…" :
+            s.step==3 ? L"正在等待 Windows 管理员授权…" :
             s.step==1 ? L"校验文件，注册输入服务…" : L"正在为当前账户启用键盘…";
     } else if(s.page==Page::testing) {
         first=L"试着打出"; second=L"第一行字。"; sub=L"试打只在独立窗口生效，关闭后可继续安装。";

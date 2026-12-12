@@ -19,6 +19,7 @@ public:
     static constexpr int dictionaryCommand = -11;
     static constexpr int statusCommand = -12;
     static constexpr int preeditCommand = -13;
+    static constexpr int settingsCommand = -14;
     // Screen coordinates. All other choices are commands for Session::click.
     void show(RECT caret, const View& view, void (*callback)(void*, int), void* context,
               bool forceReading = false);

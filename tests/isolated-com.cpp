@@ -36,7 +36,7 @@ struct Scratch {
     }
     ~Scratch() {
         std::error_code ec;
-        for (auto leaf : {L"ranking-v1.bin", L"habits-v1.bin", L"modes-v1.bin"})
+        for (auto leaf : {L"ranking-v1.bin", L"habits-v1.bin", L"modes-v1.bin", L"links-v1.bin"})
             fs::remove(path / L"QingIME" / leaf, ec);
         fs::remove(path / L"QingIME", ec);
         fs::remove(path, ec);

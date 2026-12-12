@@ -69,6 +69,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     ComPtr<ITfSource> changes_;
     ComPtr<ITfComposition> composition_;
     ComPtr<ITfRange> expected_;
+    ComPtr<ITfRange> lastCommit_;
     DWORD edits_ = TF_INVALID_COOKIE, layout_ = TF_INVALID_COOKIE;
     bool editing_ = false, opened_ = false;
     ULONGLONG shift_pressed_{};
@@ -81,6 +82,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     bool canShowStatus_ = false;
     int shownModes_ = -1;
     RECT anchor_{};
+    bool anchorValid_ = false;
     std::wstring displayed_;
 
     ComPtr<ITfContext> focused_context() const {
@@ -100,11 +102,12 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         if (!canShowStatus_ || !threadFocus_ || !keyFocus_ || !session_.statusBarVisible())
             return hide_status();
         const int state = int(session_.chinese()) | (int(session_.chinesePunctuation()) << 1) |
-                          (int(session_.fullWidth()) << 2) | (int(session_.emoji()) << 3);
+                          (int(session_.fullWidth()) << 2) | (int(session_.emoji()) << 3) |
+                          (int(session_.shiftEnabled()) << 4);
         if (state == shownModes_) return;
         shownModes_ = state;
         statusBar_.show(session_.chinese(), session_.chinesePunctuation(), session_.fullWidth(),
-                        session_.emoji(), &Service::status_click, this);
+                        session_.emoji(), &Service::status_click, this, session_.shiftEnabled());
     }
 
     // A TIP may be active in many background processes. Only the focused TSF
@@ -120,6 +123,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
                 auto sel = selection(ctx.Get(), cookie);
                 if (!sel || sensitive(ctx.Get(), cookie, sel.Get())) return S_FALSE;
                 if (!modesReady_) { session_.prepareModes(); modesReady_ = true; }
+                else session_.refreshModes();
                 return S_OK;
             });
         editing_ = false;
@@ -165,6 +169,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
     void detach() {
+        anchorValid_ = false;
         popup_.hide();
         expected_.Reset();
         context_.Reset();
@@ -176,6 +181,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     // Focus or selection may change under a read lock. A delayed cancellation
     // must never delete replacement text or move the user's new selection.
     void abandon() {
+        lastCommit_.Reset();
         auto ctx = context_;
         auto old = std::move(composition_);
         auto spelling = std::move(displayed_);
@@ -243,13 +249,14 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             if (context_) show_candidates();
             return;
         }
-        if (index == CandidateWindow::dictionaryCommand) {
+        if (index == CandidateWindow::dictionaryCommand || index == CandidateWindow::settingsCommand) {
             // Process creation can change focus synchronously. In that case leave the
             // newly focused document alone. No dictionary command edits host text.
-            const bool launched = module && launchDictionary(module);
+            const bool settings = index == CandidateWindow::settingsCommand;
+            const bool launched = module && (settings ? launchSettings(module) : launchDictionary(module));
             if (focused_context().Get() != ctx) return;
             if (launched) lose_focus();
-            else popup_.notify(anchor_, L"无法打开个人词库");
+            else popup_.notify(anchor_, settings ? L"无法打开输入设置" : L"无法打开个人词库");
             return;
         }
         dispatch(ctx, {Action::click, index});
@@ -263,9 +270,10 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
     void present(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, bool refresh) {
-        const RECT caret = caret_rect(ctx, cookie, sel);
+        const RECT caret = caret_rect(ctx, cookie, sel, anchorValid_ ? &anchor_ : nullptr);
         if (refresh || !EqualRect(&anchor_, &caret)) {
             anchor_ = caret;
+            anchorValid_ = true;
             show_candidates();
         }
     }
@@ -363,6 +371,10 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         if (!sel || sensitive(ctx, cookie, sel.Get())) return S_FALSE;
         if (expected_ && !same_selection(cookie, sel.Get(), expected_.Get())) return S_FALSE;
         if (!open()) return E_FAIL;
+        // Only carry ranking across adjacent commits. A range comparison
+        // checks the caret without reading text on either side of it.
+        if (lastCommit_ && !same_selection(cookie,sel.Get(),lastCommit_.Get())) session_.reset();
+        lastCommit_.Reset();
 
         const auto commit = action.kind == Action::key
             ? session_.key(action.code, action.shift) : session_.click(action.code);
@@ -376,6 +388,10 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             if (FAILED(hr)) return hr;
         }
         if (!active || context_.Get() != ctx) {
+            if (!active && !commit.empty() && session_.chinese()) {
+                lastCommit_=selection(ctx,cookie);
+                if (!lastCommit_) session_.reset();
+            }
             detach();
         } else {
             expected_ = changed ? selection(ctx, cookie) : std::move(sel);
@@ -471,6 +487,10 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         const bool ordinary = !system && !ctrl && key != VK_TAB;
         const bool first = ordinary && !opened_;
         if (first && !prepare(ctx)) return false;
+        if (ordinary && opened_ && !session_.composing() && !session_.emoji()) {
+            session_.refreshModes();
+            sync_modes();
+        }
         if (ordinary &&
             (session_.emoji() || !(GetKeyState(VK_CAPITAL) & 1)) &&
             session_.wants(static_cast<unsigned>(key), shift)) {
@@ -481,7 +501,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         // No candidate window may outlive Tab, a shortcut, or an application
         // edit that moves the caret. Never replace a selection on this path.
         if (context_) abandon();
-        else session_.reset();
+        else {lastCommit_.Reset(); session_.reset();}
         // Only a digit needs to survive the reset. Check its field again:
         // another edit control in this thread can have a different input scope.
         const bool digit = (key >= '0' && key <= '9') || (key >= VK_NUMPAD0 && key <= VK_NUMPAD9);
@@ -491,7 +511,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
     bool shift_tap(WPARAM key) const {
-        return shift_key(key) && shift_pressed_ && !shortcut() &&
+        return shift_key(key) && shift_pressed_ && session_.shiftEnabled() && !shortcut() &&
             GetTickCount64() - shift_pressed_ < 600;
     }
 
@@ -595,7 +615,7 @@ public:
     HRESULT STDMETHODCALLTYPE OnKeyUp(ITfContext* ctx, WPARAM key, LPARAM, BOOL* eat) override {
         if (!eat) return E_POINTER;
         *eat = key < swallowed_.size() && std::exchange(swallowed_[key], Held::none) != Held::none;
-        if (shift_tap(key)) dispatch(ctx, {Action::click, language_mode});
+        if (shift_tap(key)) *eat = dispatch(ctx, {Action::click, language_mode});
         if (shift_key(key)) shift_pressed_ = 0;
         return S_OK;
     }
@@ -652,10 +672,9 @@ public:
     }
     HRESULT STDMETHODCALLTYPE OnLayoutChange(ITfContext* ctx, TfLayoutCode code, ITfContextView*) override {
         if (editing_ || !ctx || ctx != context_.Get()) return S_OK;
-        if (code == TF_LC_DESTROY) {
-            popup_.hide();
-            return S_OK;
-        }
+        // Hosts can replace a layout midway through a composition. The TSF
+        // context and its selection still own the popup until detach().
+        if (code == TF_LC_DESTROY) return S_OK;
         request(ctx, client_, TF_ES_SYNC | TF_ES_READ, [=, this](TfEditCookie cookie) {
             if (ctx == context_.Get()) present(ctx, cookie, expected_.Get(), code == TF_LC_CREATE);
             return S_OK;

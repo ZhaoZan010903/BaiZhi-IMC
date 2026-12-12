@@ -236,5 +236,6 @@ std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);
 std::wstring candidateReading(const Lexicon&, const Candidate&, std::string_view raw);
 std::vector<Candidate> decode(const Lexicon&, const Preferences&, const Habits&, std::string_view,
-                              std::wstring_view, std::wstring* reading = nullptr);
+                              std::wstring_view, std::wstring* reading = nullptr,
+                              bool typoCorrections = true, bool fuzzy = true);
 }

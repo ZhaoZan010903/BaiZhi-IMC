@@ -47,8 +47,15 @@ struct CandidateWindowTest {
         save(p, L"light.png");
         CHECK(!p.emojiPainter);
         CHECK(p.hit({p.menu.left + 2, p.menu.top + 2}) == more);
+        for (unsigned scheme : {1u,2u,3u}) {
+            p.view.scheme=scheme;
+            CHECK(p.layout(caret,144) && p.runCount==2 && p.runs[0].ink==Popup::schemeLabel);
+            if (scheme==1) save(p,L"scheme.png");
+        }
+        p.view.scheme=0;
+        CHECK(p.layout(caret,144) && p.runCount==1);
         HMENU list = p.makeMenu();
-        CHECK(list && GetMenuItemCount(list) == 9);
+        CHECK(list && GetMenuItemCount(list) == 10);
         CHECK(GetMenuItemID(list, 7) == -CandidateWindow::statusCommand);
         CHECK(GetMenuItemID(list, 0) == 3 && GetMenuItemID(list, 1) == 4 &&
               GetMenuItemID(list, 2) == 5 && GetMenuItemID(list, 4) == 6);
@@ -58,6 +65,9 @@ struct CandidateWindowTest {
         CHECK(std::wstring_view(caption) == L"个人词库…");
         CHECK(GetMenuStringW(list, 7, caption, 32, MF_BYPOSITION) > 0);
         CHECK(std::wstring_view(caption) == L"隐藏悬浮栏");
+        CHECK(GetMenuStringW(list, 9, caption, 32, MF_BYPOSITION) > 0);
+        CHECK(std::wstring_view(caption)==L"输入设置…");
+        CHECK(p.commandFor(GetMenuItemID(list,9))==CandidateWindow::settingsCommand);
         HMENU positions = GetSubMenu(list,8);
         CHECK(positions && GetMenuItemCount(positions)==2);
         CHECK((GetMenuState(positions,inCandidates,MF_BYCOMMAND)&MF_CHECKED)!=0);
@@ -65,7 +75,10 @@ struct CandidateWindowTest {
         DestroyMenu(list);
         p.view.statusBarVisible = false;
         p.view.inlineMode = true;
+        p.view.shiftEnabled = false;
         list = p.makeMenu();
+        CHECK(GetMenuStringW(list,0,caption,32,MF_BYPOSITION)>0);
+        CHECK(std::wstring_view(caption)==L"切换到英文");
         CHECK(GetMenuStringW(list, 7, caption, 32, MF_BYPOSITION) > 0);
         CHECK(std::wstring_view(caption) == L"显示悬浮栏");
         CHECK((GetMenuState(GetSubMenu(list,8),inEditor,MF_BYCOMMAND)&MF_CHECKED)!=0);
@@ -108,6 +121,8 @@ struct CandidateWindowTest {
         click(p.close, closeEmoji);
         click(p.choices[2], 2);
         CHECK(p.emojiPainter);
+        p.scheduleColor(true);
+        CHECK(!p.deferEmoji);
         p.view = {L"nihao", {L"你好", L"拟好", L"你", L"尼", L"👋"}, 0, 0, true, L"ni'hao", {}, {}};
         CHECK(p.layout(caret, 144));
         CHECK(!p.glyph[0] && p.glyph[4]);
@@ -134,6 +149,59 @@ struct CandidateWindowTest {
         CHECK(p.layout(caret, 144));
         save(p, L"sentence.png");
         CHECK(!IsWindowVisible(p.window));
+    }
+
+    // Use the same window across repeated layout callbacks, caret changes,
+    // transient missing caret information, page changes and emoji redraws.
+    static void typing() {
+        CandidateWindow host;
+        RECT caret{160,120,161,146};
+        int selected=none;
+        auto receive=[](void* context,int command) { *static_cast<int*>(context)=command; };
+        View v{L"nihao",{L"你好",L"你",L"拟",L"尼",L"泥"},0,0,true,L"ni'hao",{},{}};
+        host.show(caret,v,receive,&selected);
+        auto& p = *host.popup_;
+        const HWND window = p.window;
+        const auto bitmap = p.canvas.bitmap;
+        const auto pos = MAKELPARAM(p.choices[1].left+3,p.choices[1].top+3);
+        CHECK(IsWindowVisible(window) && GetForegroundWindow()!=window);
+        SendMessageW(window,WM_MOUSEMOVE,0,pos);
+        SendMessageW(window,WM_LBUTTONDOWN,MK_LBUTTON,pos);
+        CHECK(p.hover==1 && p.pressed==1);
+        const auto start=std::chrono::steady_clock::now();
+        for (int i=0;i<1000;++i) host.show(caret,v,receive,&selected);
+        std::printf("1000 unchanged candidate updates: %.3f ms\n",
+                    std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
+        CHECK(p.hover==1 && p.pressed==1 && p.canvas.bitmap==bitmap && p.hideCount==0);
+        SendMessageW(window,WM_LBUTTONUP,0,pos);
+        CHECK(selected==1);
+        const auto before=p.origin;
+        OffsetRect(&caret,10,0);
+        host.show(caret,v,receive,&selected);
+        CHECK(p.origin.x==before.x+10 && p.origin.y==before.y && p.canvas.bitmap==bitmap);
+        host.show({},v,receive,&selected);
+        CHECK(EqualRect(&p.anchor,&caret) && IsWindowVisible(window));
+        const auto width=p.size.cx, height=p.size.cy;
+        v.items[0]=L"你";
+        host.show(caret,v,receive,&selected);
+        CHECK(p.size.cx==width && p.size.cy==height && p.canvas.bitmap==bitmap);
+        v.items.clear();
+        host.show(caret,v,receive,&selected);
+        CHECK(p.size.cy==height && !p.count && IsWindowVisible(window));
+        v.emoji=true;
+        v.items={L"😀",L"🥳",L"😅",L"😆",L"😂"};
+        host.show(caret,v,receive,&selected);
+        CHECK(p.deferEmoji);
+        SendMessageW(window,WM_TIMER,colorTimer,0);
+        CHECK(p.emojiPainter && !p.deferEmoji);
+        auto painter=p.emojiPainter.get();
+        v.selected=1;
+        host.show(caret,v,receive,&selected);
+        CHECK(p.emojiPainter.get()==painter && !p.deferEmoji);
+        CHECK(p.window==window && IsWindowVisible(window) && p.hideCount==0);
+        host.hide();
+        host.hide();
+        CHECK(!IsWindowVisible(window) && p.hideCount==1);
     }
 
     static void cycle() {
@@ -180,6 +248,7 @@ struct CandidateWindowTest {
         CHECK(dictionaryDirectory(LR"(C:\Program Files\QingIME\other\QingIME03.dll)", true).empty());
         CHECK(dictionaryDirectory(LR"(.\QingTry.exe)", false).empty());
         previews();
+        typing();
         cycle();
         const auto user = GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS);
         const auto gdi = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
@@ -193,9 +262,15 @@ struct CandidateWindowTest {
 } // namespace qing
 
 int main() {
+    const auto name=L"QingPopup.Private."+std::to_wstring(GetCurrentProcessId());
+    HDESK original=GetThreadDesktop(GetCurrentThreadId());
+    HDESK desktop=CreateDesktopW(name.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
+    CHECK(desktop && SetThreadDesktop(desktop));
     Gdiplus::GdiplusStartupInput input;
     ULONG_PTR token{};
     CHECK(Gdiplus::GdiplusStartup(&token, &input, nullptr) == Gdiplus::Ok);
     qing::CandidateWindowTest::run();
     Gdiplus::GdiplusShutdown(token);
+    CHECK(SetThreadDesktop(original));
+    CloseDesktop(desktop);
 }

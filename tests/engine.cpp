@@ -1,6 +1,7 @@
 #include <qing/session.hpp>
 #include "custom.hpp"
 #include "quick.hpp"
+#include "modes.hpp"
 #include <windows.h>
 #include <psapi.h>
 #include <algorithm>
@@ -41,6 +42,18 @@ void test(Session& s, const std::wstring& lex) {
         }
     };
     first("nihao", L"你好"); first("nh", L"你好"); first("niha",L"你好");
+    first("duolaameng",L"哆啦A梦");first("duolameng",L"哆啦A梦");
+    first("duola",L"哆啦");
+    check(s.wants('A',true) && s.key('A',true)==L"哆啦A" && s.chinese() && !s.composing(),"shift letter mixed commit");
+    type(s,"meng");check(s.key(VK_SPACE,false)==L"梦","resume Chinese after Latin letter");
+    first("duola",L"哆啦");
+    check(s.click(-3)==L"哆啦" && !s.chinese() && !s.wants('A',true),"switch language within service");
+    s.click(-3);
+    first("jintianshouduao",L"今天收到");
+    check(s.view().markedReading==L"jin'tian'shou'duao" && s.view().strikeLength==1,"correct unmatched sentence tail");
+    first("shengri",L"生日");
+    check(s.key(VK_SPACE,false)==L"生日" && s.view().items.empty() && !s.wants(VK_TAB,false),"no passive predictions");
+    type(s,"k");check(std::count(s.view().items.begin(),s.view().items.end(),L"快乐")==1,"prefix context");
     first("github",L"GitHub"); check(s.view().reading==L"github","unsegmented English");
     first("quanbanjiao",L"全半角");
     first("nihap",L"你好"); first("beijng",L"北京");
@@ -242,6 +255,10 @@ void test(Session& s, const std::wstring& lex) {
         u.reset(); type(u,"shijie"); check(u.view().items.at(0)==L"世界","most recent correction");
         u.reset(); type(u,"wode"); check(choose(u,L"我的"), "restart with context");
         type(u,"shijie"); check(u.view().items.at(0)==L"师姐","context after restart");
+        u.reset(); type(u,"wode"); check(choose(u,L"我的"),"repeat context");
+        type(u,"s"); check(u.view().items.at(0)==L"师姐","typed initial recalls context across sessions");
+        type(u,"j"); check(u.view().items.at(0)==L"师姐","abbreviation recalls pair");
+        type(u,"z"); check(std::count(u.view().items.begin(),u.view().items.end(),L"师姐")==0,"unrelated suffix does not match");
     }
     {
         Session u; u.open(lex,path.wstring());
@@ -294,10 +311,53 @@ void test(Session& s, const std::wstring& lex) {
         u.click(-6);
         check(u.view().items.at(0)==L"👍","recent emoji survive restart");
     }
+    {
+        using M=qing::Modes;
+        M panel;
+        panel.open(path.wstring());
+        panel.set(M::Known,0);
+        Session u;u.open(lex,path.wstring());
+        auto enter=[&](std::string_view raw) {u.reset(); u.refreshModes(); type(u,raw);};
+        auto has=[&](std::wstring_view word){return std::count(u.view().items.begin(),u.view().items.end(),word)>0;};
+        enter("nihao");
+        panel.set(M::Scheme,1u<<5); u.refreshModes();
+        check(u.view().scheme==0 && u.key(VK_SPACE,false)==L"你好","in-flight composition keeps active scheme");
+        enter("nihc");
+        check(u.view().scheme==1 && u.view().reading==L"ni'hao" && u.key(VK_SPACE,false)==L"你好","flypy session");
+        panel.set(M::Scheme,2u<<5);enter("nihk");
+        check(u.view().scheme==2 && u.key(VK_SPACE,false)==L"你好","ziranma session");
+        panel.set(M::Scheme,3u<<5);enter("wqvbkhlg");
+        check(u.view().scheme==3 && u.key(VK_SPACE,false)==L"你好" && u.view().preedit==L"khlg" &&
+              u.key(VK_SPACE,false)==L"中国","Wubi continuous");
+        enter("wqvb"); check(choose(u,L"您好"),"deliberate Wubi alternate");
+        enter("wqvb");check(u.view().items.at(0)==L"您好","Wubi preferences");
+        panel.set(M::Known,M::Traditional);
+        enter("zhongguo"); check(has(L"中國") && u.key(VK_SPACE,false)==L"中國","traditional preview and commit");
+        panel.set(M::Known,M::NoCorrection|M::NoFuzzy|M::NoLearning|M::NoContext|M::NoQuick|M::NoEmoji|M::NoShift);
+        enter("shouduao");check(u.view().markedReading.empty() && !has(L"收到"),"correction disabled");
+        enter("sj");check(u.view().items.at(1).find(L':')==std::wstring::npos,"quick disabled");
+        enter("dianzan");check(!has(L"👍") && !u.shiftEnabled(),"inline emoji and shift disabled");
+        enter("shengri");u.key(VK_SPACE,false);type(u,"k"); check(!has(L"快乐"),"context disabled");
+        enter("shi");check(u.view().items.front()!=learned,"personal ranking paused");
+        check(u.key('3',false)!=L"","pick without storing");
+        panel.set(M::Known,M::NoCorrection);
+        enter("shi");check(u.view().items.front()==learned,"history preserved without writes");
+        enter("fuilai");check(has(L"回来"),"f/h association independent of typo correction");
+        panel.set(M::Known,M::NoFuzzy);
+        enter("fuilai");check(!has(L"回来"),"fuzzy independently disabled");
+        enter("shouduao");check(has(L"收到"),"typo independent of fuzzy");
+        panel.set(M::Known,M::StartEnglish);u.reset();u.refreshModes();
+        check(!u.chinese(),"initial English in active service");
+        u.toggle();u.refreshModes();check(u.chinese(),"manual switch survives focus");
+        Session other;other.open(lex,path.wstring());check(!other.chinese(),"new session default");
+        panel.set(M::Known,0);enter("nihao");
+        check(u.view().items.front()==L"你好","other schemes do not affect ordinary Pinyin");
+    }
     std::filesystem::remove(path);
     std::filesystem::remove(path.wstring()+L".words");
     std::filesystem::remove(path.wstring()+L".modes");
     std::filesystem::remove(path.wstring()+L".habits");
+    std::filesystem::remove(path.wstring()+L".links");
     std::mt19937 rng(482);
     for (int i=0; i<6000; ++i) {
         if (i%23==0) s.reset();

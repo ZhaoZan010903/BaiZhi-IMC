@@ -5,11 +5,19 @@
 #include "emoji.hpp"
 #include "terms.hpp"
 #include "quick.hpp"
+#include "schemes.hpp"
 #include <utility>
 
 namespace qing {
 namespace {
 constexpr int perPage = 5;
+std::wstring traditional(std::wstring_view text) {
+    if (text.empty()) return {};
+    wchar_t buffer[format::maxInput*2+2];
+    const int len=LCMapStringEx(L"zh-CN",LCMAP_TRADITIONAL_CHINESE,text.data(),int(text.size()),
+                                buffer,ARRAYSIZE(buffer),nullptr,nullptr,0);
+    return len>0 ? std::wstring(buffer,len) : std::wstring(text);
+}
 // The decoder proposes at most one edit. Locate its differing span without
 // aligning the syllable separators, then project it back onto the reading.
 // Only the extra letters are struck. Removing them leaves the corrected text.
@@ -105,6 +113,7 @@ std::wstring_view punctuation(unsigned vk, bool shift) {
 
 struct Session::State {
     Lexicon lex;
+    Wubi86 wubi;
     Preferences prefs;
     Habits habits;
     UserLexicon user;
@@ -121,8 +130,23 @@ struct Session::State {
     std::string beforeEmoji;
     uint32_t readingRecord{};
     bool latinReading{};
+    bool initialized{}, startEnglish{};
+    unsigned options{};
+    void refresh() {
+        const unsigned next=modes.flags();
+        const bool english=(next&Modes::StartEnglish)!=0;
+        if ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning)) previous.clear();
+        options=next;
+        if (!initialized || english!=startEnglish) modes.chinese=!english;
+        initialized=true;
+        startEnglish=english;
+        if (view.scheme==3 && (options&Modes::Scheme)!=Modes::Scheme) wubi.unload();
+        view.scheme=(options&Modes::Scheme)>>5;
+        reflect();
+    }
 
     void reflect() {
+        view.shiftEnabled=!(modes.flags()&Modes::NoShift);
         view.chinese=modes.chinese;
         view.chinesePunctuation=modes.cnPunct();
         view.fullWidth=modes.wide();
@@ -142,6 +166,10 @@ struct Session::State {
         v.markedReading.clear();
         v.inlinePreedit.clear();
         if (picking || raw.empty()) return;
+        if (v.scheme) {
+            if (v.inlineMode) v.inlinePreedit=v.preedit;
+            return;
+        }
         const auto* choice=selected();
         const auto record=choice && choice->used==raw.size() ? choice->record : 0;
         const bool latin=choice && !choice->transient && !record && choice->used==raw.size() &&
@@ -164,7 +192,11 @@ struct Session::State {
         auto& v = view;
         size_t start = static_cast<size_t>(v.page) * perPage;
         v.items.resize(std::min<size_t>(perPage,choices.size()-std::min(start,choices.size())));
-        for (size_t i=0; i<v.items.size(); ++i) v.items[i]=choices[start+i].text;
+        for (size_t i=0; i<v.items.size(); ++i) {
+            auto& choice=choices[start+i];
+            v.items[i]=(options&Modes::Traditional) && !picking && !choice.transient
+                ? traditional(choice.text) : choice.text;
+        }
         v.selected = std::clamp(v.selected, 0, std::max(0, int(v.items.size())-1));
         v.hasNext = start + perPage < choices.size();
         displayReading();
@@ -193,21 +225,41 @@ struct Session::State {
         if(picking) {
             view.reading=raw.empty()? std::wstring(emoji_data::titles[group])+L"  ·  输入拼音或英文"
                                     : L"表情  ·  "+view.preedit;
-            choices=emoji_data::choose(raw,group,modes.data->recent);
+            LONG blank[15]{};
+            choices=emoji_data::choose(raw,group,(options&Modes::NoLearning) ? blank : modes.data->recent);
             if(choices.empty()) view.reading+=L"  ·  无匹配";
             render();
             return;
         }
-        choices = decode(lex, prefs, habits, raw, previous, &view.reading);
+        const Preferences neutral;
+        const Habits empty;
+        const auto& ranking=options&Modes::NoLearning ? neutral : prefs;
+        const auto& memory=options&Modes::NoLearning ? empty : habits;
+        const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous);
+        if (view.scheme==3) {
+            choices=wubi.decode(raw);
+            view.reading=wubi.loaded() ? view.preedit : L"五笔词库不可用";
+            for (auto& c:choices) {
+                const auto code=scopedCode(3,std::string_view(raw).substr(0,c.used));
+                c.score+=ranking.bonus(code,c.text)+memory.boost(code,c.text,prior);
+            }
+            if (choices.size()>1) std::stable_sort(choices.begin(),choices.end(),
+                [](const Candidate& a,const Candidate& b){return a.score>b.score;});
+        } else if (view.scheme) {
+            choices=decodeDouble(lex,ranking,memory,raw,prior,view.scheme==1,&view.reading);
+        } else {
+            choices=decode(lex,ranking,memory,raw,prior,&view.reading,
+                           !(options&Modes::NoCorrection),!(options&Modes::NoFuzzy));
+            supplement(raw,choices);
+        }
         latinReading=false;
         readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
-        supplement(raw,choices);
-        if(auto icon=emoji_data::direct(raw); !icon.empty()) {
+        if(auto icon=emoji_data::direct(raw); !(options&Modes::NoEmoji) && !icon.empty()) {
             auto where=std::min<size_t>(choices.size(),2);
             choices.insert(choices.begin()+where,{std::wstring(icon),unsigned(raw.size()),0});
         }
-        quick::add(raw,choices);
-        user.add(choices,raw);
+        if (!(options&Modes::NoQuick)) quick::add(raw,choices);
+        if (!view.scheme) user.add(choices,raw);
         render();
     }
     void page(int direction) {
@@ -229,33 +281,42 @@ struct Session::State {
         if (item < 0 || item >= static_cast<int>(view.items.size())) return {};
         unsigned index = view.page * perPage + item;
         auto& c = choices[index];
-        std::wstring result = c.text;
+        std::wstring result = view.items[item];
+        const bool learn=!(modes.flags()&Modes::NoLearning);
         if (c.transient) {
             clear();
             previous.clear();
             return result;
         }
         if(picking || (c.used==raw.size() && result==emoji_data::direct(raw))) {
-            modes.used(emoji_data::indexOf(result));
+            if (learn) modes.used(emoji_data::indexOf(result));
             clear();
             previous.clear();
             return result;
         }
         auto code = std::string_view(raw).substr(0,c.used);
-        prefs.learn(code, result, index != 0);
-        habits.selected(code,result,previous,index != 0);
-        if (c.used<raw.size() || !pieces.empty()) {
+        if (learn) {
+            auto scoped=scopedCode(view.scheme,code);
+            prefs.learn(scoped,c.text,index != 0);
+            const auto prior=(modes.flags()&Modes::NoContext) ? std::wstring_view{} : std::wstring_view(previous);
+            habits.selected(scoped,c.text,prior,index != 0);
+            if (!view.scheme && c.record && !c.correctedTail)
+                habits.connect(prior,lex.size(),c.record,index!=0);
+        }
+        if (learn && view.scheme!=3 && (c.used<raw.size() || !pieces.empty())) {
             // A recalled phrase has a record for its corrected tail only.
             pieces.push_back(c.correctedTail ? 0 : c.record);
             joinedCode+=code;
-            joinedText+=result;
+            joinedText+=c.text;
             if (c.used==raw.size() && joinedCode.size()<=format::maxInput) {
-                habits.remember(joinedCode,joinedText,pieces,lex.size(),c.corrected ? c.used : 0);
-                habits.selected(joinedCode,joinedText,{},true);
+                auto scoped=scopedCode(view.scheme,joinedCode);
+                habits.remember(scoped,joinedText,pieces,lex.size(),c.corrected ? c.used : 0);
+                habits.selected(scoped,joinedText,{},true);
             }
         }
         raw.erase(0,c.used);
-        previous += result;
+        if (!(modes.flags()&Modes::NoContext)) previous += c.text;
+        else previous.clear();
         if (previous.size() > 8) previous.erase(0,previous.size()-8);
         if (!raw.empty()) update();
         else clear();
@@ -265,18 +326,21 @@ struct Session::State {
 
 Session::Session() : p(std::make_unique<State>()) {}
 Session::~Session() = default;
-void Session::prepareModes() { p->modes.open({}); p->reflect(); }
+void Session::prepareModes() { p->modes.open({}); p->refresh(); }
+void Session::refreshModes() { if (!composing() && !emoji()) p->refresh(); }
+bool Session::shiftEnabled() const { return !(p->modes.flags()&Modes::NoShift); }
 bool Session::statusBarVisible() const { return p->modes.statusBarVisible(); }
 bool Session::inlineMode() const { return p->modes.inlineMode(); }
 void Session::toggleStatusBar() { p->modes.toggleStatusBar(); p->reflect(); }
 bool Session::open(const std::wstring& path, const std::wstring& profile) {
     reset();
     if (!p->lex.open(path)) return false;
+    p->wubi.prepare(path);
     p->prefs.open(profile);
     p->habits.open(profile);
     p->user.open(profile);
     p->modes.open(profile);
-    p->reflect();
+    p->refresh();
     return true;
 }
 void Session::reset() {
@@ -292,12 +356,13 @@ bool Session::fullWidth() const {return p->modes.wide();}
 bool Session::emoji() const {return p->picking;}
 void Session::toggle() { p->modes.chinese=!chinese(); reset(); }
 void Session::passed(unsigned vk) {
+    p->previous.clear();
     p->lastDigit=(vk>='0' && vk<='9') || (vk>=VK_NUMPAD0 && vk<=VK_NUMPAD9);
 }
 
 bool Session::wants(unsigned vk, bool shift) const {
     if(vk==VK_TAB) return false;
-    if (vk >= 'A' && vk <= 'Z') return emoji() || (chinese() && !shift) || fullWidth();
+    if (vk >= 'A' && vk <= 'Z') return emoji() || (chinese() && (!shift || composing())) || fullWidth();
     if(emoji()) {
         if(vk==VK_ESCAPE || vk==VK_BACK || vk==VK_RETURN || vk==VK_SPACE ||
            vk==VK_NEXT || vk==VK_PRIOR || vk==VK_LEFT || vk==VK_RIGHT ||
@@ -320,6 +385,7 @@ bool Session::wants(unsigned vk, bool shift) const {
     }
 }
 std::wstring Session::click(int index) {
+    refreshModes();
     if (index == -13) {
         p->modes.toggleInline();
         p->render();
@@ -327,6 +393,11 @@ std::wstring Session::click(int index) {
     }
     if(index==-3) {
         std::wstring literal=emoji() ? std::wstring(p->beforeEmoji.begin(),p->beforeEmoji.end()) : p->view.preedit;
+        // An unambiguous Chinese phrase can be followed by English without
+        // dropping it. Preserve a lone key or an unconfirmed typo literally.
+        if (auto c=p->selected(); !emoji() && c && c->used==p->raw.size() && !c->corrected &&
+            !c->transient && c->text.size()>1 && c->text.front()>=0x3400 && p->raw.size()>1)
+            literal=p->take(p->view.selected);
         toggle(); return literal;
     }
     if(index==-4 || index==-5) {
@@ -351,6 +422,7 @@ std::wstring Session::click(int index) {
     return p->take(index);
 }
 std::wstring Session::key(unsigned vk, bool shift) {
+    refreshModes();
     if (!wants(vk,shift)) return {};
     auto& v = p->view;
     auto& raw = p->raw;
@@ -371,7 +443,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
     }
     if (vk == VK_ESCAPE) { reset(); return {}; }
     if (chinese() && !shift && vk >= 'A' && vk <= 'Z') {
-        if (raw.empty()) p->user.refresh();
+        if (raw.empty() && !v.scheme) p->user.refresh();
         std::wstring overflow;
         if (raw.size() >= format::maxInput) {
             overflow = v.preedit;
@@ -391,7 +463,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
     if (composing() && !shift && (vk==VK_OEM_4 || vk==VK_OEM_6)) {
         const auto* choice=p->selected();
         if (choice && choice->used==raw.size() && !choice->transient) {
-            auto part=quick::character(choice->text,vk==VK_OEM_6);
+            auto part=quick::character(v.items[v.selected],vk==VK_OEM_6);
             if (!part.empty()) {
                 std::wstring result(part);
                 reset();

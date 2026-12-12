@@ -18,7 +18,8 @@ namespace qing {
 namespace {
 constexpr int prev = -1, next = -2, category = -7, closeEmoji = -8, more = -9, none = -10;
 constexpr UINT_PTR noticeTimer = 1, colorTimer = 2, releaseTimer = 3;
-constexpr UINT inCandidates = 13, inEditor = 14;
+// Keep submenu IDs separate from the positive menu IDs of host commands.
+constexpr UINT inCandidates = 101, inEditor = 102;
 using Color = std::uint32_t; // 0xRRGGBB
 
 bool emojiGlyph(std::wstring_view s) {
@@ -95,8 +96,10 @@ struct Surface {
         BITMAPINFO info{};
         auto& h = info.bmiHeader;
         h.biSize = sizeof h;
-        h.biWidth = (width + 63) & ~63;
-        h.biHeight = -height;
+        // Keep the larger dimension when switching between the compact and
+        // two-row presentations. Otherwise alternating shapes churn bitmaps.
+        h.biWidth = std::max(stride, (width + 63) & ~63);
+        h.biHeight = -std::max(rows,height);
         h.biPlanes = 1;
         h.biBitCount = 32;
         h.biCompression = BI_RGB;
@@ -113,7 +116,7 @@ struct Surface {
         bitmap = replacement;
         pixels = static_cast<Color*>(data);
         stride = h.biWidth;
-        rows = height;
+        rows = -h.biHeight;
         return true;
     }
 
@@ -260,7 +263,7 @@ struct CandidateWindow::Popup {
     Surface canvas;
     std::unique_ptr<EmojiPainter> emojiPainter;
     Colors pal = colors();
-    RECT panel{}, header{}, back{}, forward{}, menu{}, close{}, group{};
+    RECT panel{}, header{}, back{}, forward{}, menu{}, close{}, group{}, anchor{}, work{};
     std::array<RECT, 5> choices{};
     std::array<int, 5> wordWidths{};
     std::array<bool, 5> glyph{};
@@ -268,7 +271,7 @@ struct CandidateWindow::Popup {
     SIZE size{};
     View view;
     int count{}, hover = none, pressed = none;
-    bool clipReading{}, notice{}, deferEmoji{}, forceReading{};
+    bool clipReading{}, notice{}, deferEmoji{}, forceReading{}, releasePending{};
     int hintWidth{};
     unsigned hideCount{};
     void (*callback)(void*, int){};
@@ -312,7 +315,16 @@ struct CandidateWindow::Popup {
         if (!view.emoji && !view.markedReading.empty()) return view.markedReading;
         return view.reading.empty() ? view.preedit : view.reading;
     }
-    enum Ink { normal, removed, added };
+    bool samePage(const View& next, bool force) const {
+        return forceReading == force && view.emoji == next.emoji && view.inlineMode == next.inlineMode &&
+            view.scheme == next.scheme && view.page == next.page && view.hasNext == next.hasNext &&
+            view.selected == next.selected && view.preedit == next.preedit && view.reading == next.reading &&
+            view.items == next.items && view.markedReading == next.markedReading &&
+            view.strikeStart == next.strikeStart && view.strikeLength == next.strikeLength &&
+            view.insertStart == next.insertStart && view.insertLength == next.insertLength;
+    }
+
+    enum Ink { normal, removed, added, schemeLabel };
     struct Run { std::wstring_view text; Ink ink; int width; };
     std::array<Run, 6> runs{};
     int runCount{}, runWidth{};
@@ -321,10 +333,19 @@ struct CandidateWindow::Popup {
         runCount = runWidth = 0;
         auto append = [&](std::wstring_view s, Ink ink) {
             if (s.empty() || runCount >= int(runs.size())) return;
-            const int width = canvas.width(s, fonts.code) + (ink==removed ? 2*px(1) : 0);
+            const int width = ink==schemeLabel ? canvas.width(s,fonts.number) + px(10)
+                : canvas.width(s, fonts.code) + (ink==removed ? 2*px(1) : 0);
             runs[runCount++] = {s,ink,width};
             runWidth += width;
         };
+        if (!notice && !view.emoji) {
+            switch (view.scheme) {
+                case 1: append(L"小鹤",schemeLabel); break;
+                case 2: append(L"自然码",schemeLabel); break;
+                case 3: append(L"五笔",schemeLabel); break;
+            }
+        }
+        const int prefix = runCount;
         if (view.emoji || view.markedReading.empty()) {
             append(reading(),normal);
         } else {
@@ -358,7 +379,7 @@ struct CandidateWindow::Popup {
                 }
             }
         }
-        if (compact() && !count && !runCount) append(L"暂无候选",normal);
+        if (compact() && !count && runCount==prefix) append(L"暂无候选",normal);
     }
 
     void drawReading() {
@@ -373,7 +394,7 @@ struct CandidateWindow::Popup {
             RECT r{left+inset,header.top,left+part.width-inset+px(1),header.bottom};
             const Color color = part.ink == removed ? (pal.dark ? 0xFFA098 : 0xD5645D) :
                                 part.ink == added ? pal.accent : pal.hint;
-            canvas.label(part.text,r,fonts.code,color,DT_LEFT);
+            canvas.label(part.text,r,part.ink==schemeLabel ? fonts.number : fonts.code,color,DT_LEFT);
             if (part.ink == removed) {
                 const int y = (r.top+r.bottom)/2 + px(1);
                 RECT line{left+inset,y,left+part.width-inset,y+std::max(1,px(1))};
@@ -385,12 +406,29 @@ struct CandidateWindow::Popup {
         if (saved) RestoreDC(canvas.dc,saved);
     }
 
-    bool layout(RECT caret, UINT dpi) {
+    static bool workArea(RECT caret, RECT& bounds) {
         const auto monitor = MonitorFromRect(&caret, MONITOR_DEFAULTTONEAREST);
         MONITORINFO info{};
         info.cbSize = sizeof info;
         if (!GetMonitorInfoW(monitor, &info)) return false;
-        const auto& work = info.rcWork;
+        bounds = info.rcWork;
+        return true;
+    }
+
+    // Keep the card in the work area and flip above the caret near the taskbar.
+    POINT position(RECT caret) const {
+        const auto x = std::clamp<LONG>(caret.left - panel.left - px(15), work.left,
+                                        std::max(work.left, work.right - size.cx));
+        const LONG below = caret.bottom + px(6) - panel.top;
+        const LONG above = caret.top - px(6) - size.cy + panel.top;
+        const bool preferAbove = notice ? above >= work.top : below + size.cy > work.bottom;
+        return {x,std::clamp(preferAbove ? above : below, work.top,
+                             std::max(work.top,work.bottom-size.cy))};
+    }
+
+    bool layout(RECT caret, UINT dpi, int priorWidth = 0) {
+        if (!workArea(caret,work) && IsRectEmpty(&work)) return false;
+        anchor = caret;
         if (int(dpi) != fonts.dpi) emojiPainter.reset();
         if (!canvas.dc) return false;
         fonts.update(dpi ? static_cast<int>(dpi) : 96, canvas.dc);
@@ -436,8 +474,11 @@ struct CandidateWindow::Popup {
             rowWidth = maxWidth;
         }
         const int text = compact() ? spacing : runWidth + px(view.emoji ? 52 : 30) + actions;
-        const int w = std::min(maxWidth, std::max({px(notice ? 64 : 112), text, rowWidth}));
-        const int h = pad * 2 + head + (count || compact() ? px(view.emoji ? 42 : 36) : 0);
+        int w = std::min(maxWidth, std::max({px(notice ? 64 : 112), text, rowWidth}));
+        // Hold modest width changes within a composition, especially against
+        // the right screen edge. A long sentence can still shrink back down.
+        if (priorWidth>w && priorWidth-w<=px(128)) w=std::min(priorWidth,maxWidth);
+        const int h = pad * 2 + head + (notice ? 0 : px(view.emoji ? 42 : 36));
         size = {w + 2 * margin, h + 2 * margin};
         panel = {margin, margin, margin + w, margin + h};
         header = {panel.left + px(15), panel.top + px(3),
@@ -476,27 +517,26 @@ struct CandidateWindow::Popup {
             choices[i] = {x, panel.top + head + pad, x + widths[i] + extra, panel.bottom - pad};
             x = choices[i].right + gap;
         }
-        // Keep the card inside the work area and flip it above the caret near the taskbar.
-        origin.x = std::clamp<LONG>(caret.left - margin - px(15), work.left, work.right - size.cx);
-        const LONG below = caret.bottom + px(6) - margin;
-        const LONG above = caret.top - px(6) - size.cy + margin;
-        const bool preferAbove = notice ? above >= work.top : below + size.cy > work.bottom;
-        origin.y = std::clamp(preferAbove ? above : below, work.top,
-                              std::max(work.top, work.bottom - size.cy));
+        origin = position(caret);
         return canvas.fit(size.cx, size.cy);
     }
 
     // Never put the first load of DirectWrite on a keystroke's critical path.
-    // A rapidly changing page gets an immediate Segoe UI Emoji fallback.
+    // After the first load keep drawing in color. Deferring every page change
+    // would briefly replace all color glyphs with monochrome ones on each key.
     void scheduleColor(bool visible) {
-        if (deferEmoji) KillTimer(window, colorTimer);
-        deferEmoji = false;
         if (visible && std::any_of(glyph.begin(), glyph.end(), [](bool on) { return on; })) {
-            if (emojiPainter) KillTimer(window, releaseTimer);
-            deferEmoji = true;
-            SetTimer(window, colorTimer, emojiPainter ? 16 : view.emoji ? 32 : 220, nullptr);
-        } else if (emojiPainter && !SetTimer(window, releaseTimer, 2500, nullptr)) {
-            emojiPainter.reset();
+            if (releasePending) KillTimer(window,releaseTimer);
+            releasePending = false;
+            if (!emojiPainter && (!deferEmoji || view.emoji))
+                deferEmoji = SetTimer(window,colorTimer,view.emoji ? 32 : 220,nullptr)!=0;
+        } else {
+            if (deferEmoji) KillTimer(window,colorTimer);
+            deferEmoji = false;
+            if (emojiPainter && !releasePending) {
+                releasePending = SetTimer(window,releaseTimer,2500,nullptr)!=0;
+                if (!releasePending) emojiPainter.reset();
+            }
         }
     }
 
@@ -528,6 +568,9 @@ struct CandidateWindow::Popup {
 
         SetBkMode(canvas.dc, TRANSPARENT);
         drawReading();
+        if (!notice && !compact() && !count)
+            canvas.label(L"暂无候选",{header.left,header.bottom,panel.right-px(6),panel.bottom-px(6)},
+                         fonts.number,pal.hint,DT_LEFT);
         if (view.emoji) {
             canvas.label(L"×", close, fonts.word, pal.hint);
             canvas.label(L"▾", {header.right, group.top, group.right, group.bottom}, fonts.code, pal.hint);
@@ -591,7 +634,9 @@ struct CandidateWindow::Popup {
     HMENU makeMenu() const {
         HMENU list = CreatePopupMenu();
         if (!list) return nullptr;
-        AppendMenuW(list, MF_STRING, 3, view.chinese ? L"切换到英文\tShift" : L"切换到中文\tShift");
+        const auto lang = view.shiftEnabled ? (view.chinese ? L"切换到英文\tShift" : L"切换到中文\tShift")
+                                            : (view.chinese ? L"切换到英文" : L"切换到中文");
+        AppendMenuW(list, MF_STRING, 3, lang);
         AppendMenuW(list, MF_STRING, 4, view.chinesePunctuation ?
                     L"使用英文标点\tCtrl+." : L"使用中文标点\tCtrl+.");
         AppendMenuW(list, MF_STRING, 5, view.fullWidth ?
@@ -612,6 +657,7 @@ struct CandidateWindow::Popup {
                              view.inlineMode ? L"拼音显示位置（编辑框）" : L"拼音显示位置（候选栏）"))
                 DestroyMenu(position);
         }
+        AppendMenuW(list, MF_STRING, -CandidateWindow::settingsCommand, L"输入设置…");
         return list;
     }
     int commandFor(UINT result) const {
@@ -639,6 +685,7 @@ struct CandidateWindow::Popup {
     }
 
     void hide() {
+        if (!callback && (!window || !IsWindowVisible(window))) return;
         ++hideCount;
         if (notice && window) KillTimer(window, noticeTimer);
         callback = nullptr;
@@ -667,8 +714,9 @@ struct CandidateWindow::Popup {
                 self->deferEmoji = false;
                 self->paint();
             }
-            if (wp == releaseTimer) {
+            if (wp == releaseTimer && self->releasePending) {
                 KillTimer(hwnd, releaseTimer);
+                self->releasePending = false;
                 self->emojiPainter.reset();
             }
             return 0;
@@ -735,20 +783,52 @@ CandidateWindow::~CandidateWindow() = default;
 
 void CandidateWindow::show(RECT caret, const View& view, void (*callback)(void*, int), void* context,
                            bool forceReading) {
-    if (!view.emoji && view.preedit.empty() && view.reading.empty() && view.items.empty()) return hide();
-    if (notice_) notice_->hide();
+    if (!view.emoji && view.preedit.empty() && view.reading.empty() && view.items.empty()) {
+        if (popup_) popup_->hide();
+        return;
+    }
     if (!popup_) popup_ = std::make_unique<Popup>();
     auto& p = *popup_;
     if (!p.create()) return hide();
+    const bool visible = IsWindowVisible(p.window);
+    if (visible && !caret.left && !caret.top && !caret.right && !caret.bottom) caret=p.anchor;
+    auto dpi = GetDpiForWindow(GetForegroundWindow());
+    if (!dpi) dpi = p.fonts.dpi ? p.fonts.dpi : 96;
+    const bool consistent = visible && int(dpi)==p.fonts.dpi && p.callback==callback && p.context==context;
+    if (consistent && p.samePage(view,forceReading)) {
+        // Menu state can change without changing the painted page. In particular
+        // do not cancel an in-flight candidate click on a TSF layout callback.
+        p.view.chinese = view.chinese;
+        p.view.shiftEnabled = view.shiftEnabled;
+        p.view.chinesePunctuation = view.chinesePunctuation;
+        p.view.fullWidth = view.fullWidth;
+        p.view.statusBarVisible = view.statusBarVisible;
+        if (EqualRect(&p.anchor,&caret)) return;
+        RECT work{};
+        if (!Popup::workArea(caret,work)) return;
+        if (EqualRect(&work,&p.work)) {
+            const auto dest=p.position(caret);
+            if (dest.x==p.origin.x && dest.y==p.origin.y) { p.anchor=caret; return; }
+            if (SetWindowPos(p.window,nullptr,dest.x,dest.y,0,0,
+                             SWP_NOSIZE|SWP_NOACTIVATE|SWP_NOZORDER)) {
+                p.origin=dest;
+                p.anchor=caret;
+            }
+            return;
+        }
+    }
+    if (notice_) notice_->hide();
+    const int priorWidth = consistent && p.view.emoji==view.emoji && p.view.inlineMode==view.inlineMode &&
+        p.forceReading==forceReading ? p.panel.right-p.panel.left : 0;
     p.view = view;
     p.forceReading = forceReading;
     p.hover = p.pressed = none;
     p.callback = callback;
     p.context = context;
-    if (!p.layout(caret, GetDpiForWindow(GetForegroundWindow()))) return hide();
+    if (!p.layout(caret,dpi,priorWidth)) return hide();
     p.scheduleColor(true);
     if (!p.paint()) return hide();
-    if (!IsWindowVisible(p.window))
+    if (!visible)
         SetWindowPos(p.window, HWND_TOPMOST, 0, 0, 0, 0,
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
@@ -772,8 +852,9 @@ void CandidateWindow::notify(RECT caret, std::wstring_view text) {
         }
     }
     if (!p.paint() || !SetTimer(p.window, noticeTimer, 850, nullptr)) return p.hide();
-    SetWindowPos(p.window, HWND_TOPMOST, 0, 0, 0, 0,
-                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    if (!IsWindowVisible(p.window))
+        SetWindowPos(p.window, HWND_TOPMOST, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
 
 void CandidateWindow::hide() {

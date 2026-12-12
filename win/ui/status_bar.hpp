@@ -11,9 +11,9 @@ public:
     StatusBar(const StatusBar&) = delete;
     StatusBar& operator=(const StatusBar&) = delete;
 
-    // -3 language, -4 punctuation, -5 width, -6 emoji, -11 dictionary, -12 hide.
+    // -3 language, -4 punctuation, -5 width, -6 emoji, plus CandidateWindow menu commands.
     void show(bool chinese, bool chinesePunctuation, bool fullWidth, bool emoji,
-              void (*callback)(void*, int), void* context);
+              void (*callback)(void*, int), void* context, bool shiftEnabled = true);
     void hide();
     void resetPosition();
 

@@ -10,7 +10,7 @@ try {
     $common=@('-std=c++20','-O2','-Wextra','-Wall','-static','-s','-municode','-DUNICODE','-D_UNICODE',
         '-DNOMINMAX','-D_WIN32_WINNT=0x0A00','-DWINVER=0x0A00','-ffunction-sections','-fdata-sections',
         '-Wl,--gc-sections','-Wl,--no-insert-timestamp')
-    $exe='release\BaiZhi-IMC-0.6.0-Setup.exe'
+    $exe='release\BaiZhi-IMC-0.7.0-Setup.exe'
     & $cc @common packaging/gui/pack.cpp -lcabinet -lbcrypt -o build/pack.exe
     if($LASTEXITCODE) { throw 'Packer build failed' }
     & .\build\pack.exe release build/baizhi.pack
@@ -26,5 +26,7 @@ try {
             Write-Output "PASS installer $mode"
         }
     }
-    Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List Path,Hash
+    $digest = Get-FileHash -LiteralPath $exe -Algorithm SHA256
+    $digest.Hash + '  ' + (Split-Path -Leaf $exe) | Set-Content -LiteralPath 'release\SHA256SUMS.txt' -Encoding Ascii
+    $digest | Format-List Path,Hash
 } finally { Pop-Location }
