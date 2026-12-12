@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="304" viewBox="0 0 960 304" role="img" aria-labelledby="t d">
+  <title id="t">白纸怎样记住松竹里</title>
+  <desc id="d">第一次打 songzhuli，按 4 选松竹，再按空格选里。下次打同一串拼音，松竹里排到第一位。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".3"><stop stop-color="#eef5ff"/><stop offset="1" stop-color="#e4edff"/></linearGradient>
+    <style>
+      text{font:28px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#172948}
+      .caption{font-size:24px;font-weight:600;fill:#34517d}
+      .py{font:26px Consolas,"Liberation Mono",monospace;fill:#54698c}
+      .n{font:21px Consolas,"Liberation Mono",monospace;fill:#637da5}
+      .chosen,.chosen .n{fill:#105eeb;font-weight:600}
+      .output{font-size:31px;font-weight:600}
+      .key{fill:#245de2;font-size:22px;font-weight:600;text-anchor:middle}
+      .step{opacity:0}
+      .again{opacity:1}
+      @media (prefers-reduced-motion:no-preference){
+        .one{animation:first 12s linear infinite}
+        .two{animation:second 12s linear infinite}
+        .done{animation:done 12s linear infinite}
+        .again{animation:again 12s linear infinite}
+        .four{animation:four 12s ease-in-out infinite}
+        .space{animation:space 12s ease-in-out infinite}
+        .focus{animation:focus 12s ease-in-out infinite}
+        .cursor{animation:blink 1.1s steps(1) infinite}
+      }
+      @keyframes first{0%,25%,100%{opacity:1}26%,99%{opacity:0}}
+      @keyframes second{0%,25%,47%,100%{opacity:0}26%,46%{opacity:1}}
+      @keyframes done{0%,46%,62%,100%{opacity:0}47%,61%{opacity:1}}
+      @keyframes again{0%,61%,100%{opacity:0}62%,99%{opacity:1}}
+      @keyframes four{0%,19%,25%,100%{transform:translateY(0)}21%,23%{transform:translateY(5px)}}
+      @keyframes space{0%,40%,46%,100%{transform:translateY(0)}42%,44%{transform:translateY(5px)}}
+      @keyframes focus{0%,18%,26%,100%{opacity:0}20%,25%{opacity:1}}
+      @keyframes blink{0%,65%{opacity:1}66%,100%{opacity:0}}
+    </style>
+    <g id="card">
+      <rect x="59" y="149" width="722" height="125" rx="18" fill="#c4d3e9" opacity=".4"/>
+      <rect x="59" y="144" width="722" height="125" rx="18" fill="#fbfcff" stroke="#ccd8ea"/>
+      <path d="m652 169-6 6 6 6m31-12 6 6-6 6" fill="none" stroke="#8ba0c2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M724 175h.1m9 0h.1m9 0h.1" stroke="#7288aa" stroke-width="4.7" stroke-linecap="round"/>
+    </g>
+    <path id="caret" d="M0 84v40" stroke="#2464ec" stroke-width="3" class="cursor"/>
+    <g id="keycap">
+      <rect x="818" y="181" width="92" height="62" rx="13" fill="#bfcef0"/>
+      <rect x="818" y="176" width="92" height="62" rx="13" fill="white" stroke="#bdcff1" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <rect width="960" height="304" rx="24" fill="url(#bg)"/>
+  <rect x="32" y="65" width="896" height="153" rx="18" fill="white"/>
+  <g class="step one">
+    <text x="46" y="43" class="caption">第一次打，按 4 选「松竹」</text>
+    <use href="#caret" x="64"/>
+    <use href="#card"/>
+    <text x="84" y="183" class="py">song'zhu'li</text>
+    <rect x="74" y="201" width="145" height="55" rx="11" fill="#e4efff"/>
+    <text x="86" y="239" class="chosen"><tspan class="n">1 </tspan>送助理</text>
+    <text x="253" y="239"><tspan class="n">2 </tspan>送</text>
+    <text x="379" y="239"><tspan class="n">3 </tspan>松</text>
+    <text x="505" y="239"><tspan class="n">4 </tspan>松竹</text>
+    <text x="663" y="239"><tspan class="n">5 </tspan>宋</text>
+    <rect x="487" y="201" width="124" height="55" rx="11" fill="none" stroke="#2464ec" stroke-width="3" class="focus"/>
+    <g class="four"><use href="#keycap"/><text x="864" y="216" class="key">4</text></g>
+  </g>
+  <g class="step two">
+    <text x="46" y="43" class="caption">还剩 li，按空格选「里」</text>
+    <text x="63" y="115" class="output">松竹</text>
+    <use href="#caret" x="129"/>
+    <use href="#card"/>
+    <text x="84" y="183" class="py">li</text>
+    <rect x="74" y="201" width="103" height="55" rx="11" fill="#e4efff"/>
+    <text x="94" y="239" class="chosen"><tspan class="n">1 </tspan>里</text>
+    <text x="235" y="239"><tspan class="n">2 </tspan>力</text>
+    <text x="376" y="239"><tspan class="n">3 </tspan>理</text>
+    <text x="517" y="239"><tspan class="n">4 </tspan>李</text>
+    <text x="658" y="239"><tspan class="n">5 </tspan>立</text>
+    <g class="space"><use href="#keycap"/><text x="864" y="216" class="key">空格</text></g>
+  </g>
+  <g class="step done">
+    <text x="46" y="43" class="caption">这两个词，白纸记在一起了</text>
+    <text x="63" y="115" class="output">松竹里</text>
+    <use href="#caret" x="160"/>
+  </g>
+  <g class="again">
+    <text x="46" y="43" class="caption">下次再打，直接选「松竹里」</text>
+    <use href="#caret" x="64"/>
+    <use href="#card"/>
+    <text x="84" y="183" class="py">song'zhu'li</text>
+    <rect x="74" y="201" width="145" height="55" rx="11" fill="#e4efff"/>
+    <text x="86" y="239" class="chosen"><tspan class="n">1 </tspan>松竹里</text>
+    <text x="243" y="239"><tspan class="n">2 </tspan>松竹</text>
+    <text x="391" y="239"><tspan class="n">3 </tspan>送</text>
+    <text x="523" y="239"><tspan class="n">4 </tspan>松</text>
+    <text x="663" y="239"><tspan class="n">5 </tspan>宋</text>
+    <use href="#keycap"/><text x="864" y="216" class="key">空格</text>
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="254" viewBox="0 0 960 254" role="img" aria-labelledby="t d">
+  <title id="t">输入 sj，选择当前时间</title>
+  <desc id="d">以晚上六点三十二分零七秒为例。sj 加 2 输入 18:32，sj 加 5 输入 18:32:07。时间来自电脑本地时钟。</desc>
+  <defs>
+    <linearGradient id="paper"><stop stop-color="#f1f6ff"/><stop offset="1" stop-color="#e1edff"/></linearGradient>
+    <style>
+      text{font:27px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#182c49}
+      .mono{font:29px Consolas,"Liberation Mono",monospace}
+      .code{font:25px Consolas,"Liberation Mono",monospace;fill:#536986}
+      .n{font:20px Consolas,"Liberation Mono",monospace;fill:#627b9f}
+      .picked{fill:#115ce8;font-weight:600}
+      .key{fill:#215bd9;font:600 25px Consolas,"Liberation Mono",monospace;text-anchor:middle}
+      .late,.short,.long,.keycap,.ring,.more{opacity:0}
+      @media (prefers-reduced-motion:no-preference){
+        .pop{animation:pop 10s ease-in-out infinite}
+        .more{animation:more 5s ease-in-out infinite}
+        .short{animation:short 10s ease-in-out infinite}
+        .long{animation:long 10s ease-in-out infinite}
+        .early{animation:early 10s steps(1) infinite}
+        .late{animation:late 10s steps(1) infinite}
+        .keycap,.ring{animation:press 5s ease-in-out infinite}
+        .blink{animation:blink 1.25s steps(1) infinite}
+      }
+      @keyframes pop{0%,24%,50%,74%,100%{opacity:1}26%,48%,76%,98%{opacity:0}}
+      @keyframes more{0%,52%,98%,100%{opacity:0}57%,94%{opacity:1}}
+      @keyframes short{0%,25%,50%,100%{opacity:0}27%,48%{opacity:1}}
+      @keyframes long{0%,75%,100%{opacity:0}77%,98%{opacity:1}}
+      @keyframes early{0%,100%{opacity:1}49%{opacity:0}}
+      @keyframes late{0%,100%{opacity:0}49%{opacity:1}}
+      @keyframes press{0%,30%,56%,100%{opacity:0}36%,49%{opacity:1}}
+      @keyframes blink{0%,69%{opacity:1}70%,100%{opacity:0}}
+    </style>
+    <g id="button">
+      <rect y="39" width="51" height="51" rx="10" fill="#c9d8ee"/>
+      <rect y="35" width="51" height="51" rx="10" fill="white" stroke="#bdcee9" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <rect width="960" height="254" rx="24" fill="url(#paper)"/>
+  <rect x="25" y="23" width="529" height="82" rx="15" fill="white"/>
+  <text x="49" y="74" font-weight="600">下班打卡</text>
+  <g class="blink" stroke="#2362ed" stroke-width="3">
+    <path d="M178 44v39" class="pop"/><path d="M268 44v39" class="short"/><path d="M320 44v39" class="long"/>
+  </g>
+  <text x="177" y="75" class="short mono picked">18:32</text>
+  <text x="177" y="75" class="long mono picked">18:32:07</text>
+  <use href="#button" x="637"/><text x="662" y="68" class="key">S</text>
+  <use href="#button" x="698"/><text x="723" y="68" class="key">J</text>
+  <path d="M768 60h21m-8-8 8 8-8 8" stroke="#5a79ad" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <use href="#button" x="810"/>
+  <rect x="810" y="35" width="51" height="51" rx="10" class="keycap" fill="#ccdeff"/>
+  <text x="835" y="68" class="key early">2</text>
+  <text x="835" y="68" class="key late">5</text>
+  <g class="more">
+    <rect x="25" y="127" width="910" height="104" rx="17" fill="#ffffff" opacity=".74"/>
+    <text x="75" y="189"><tspan class="mono picked">rq</tspan>　日期</text>
+    <text x="352" y="189"><tspan class="mono picked">xq</tspan>　星期</text>
+    <text x="624" y="189"><tspan class="mono picked">sjc</tspan>　时间戳</text>
+    <path d="M296 159v40M570 159v40" stroke="#d5e0ee" stroke-width="2"/>
+  </g>
+  <g class="pop">
+    <rect x="25" y="122" width="910" height="112" rx="17" fill="#c8d9fa" opacity=".55"/>
+    <rect x="25" y="117" width="910" height="112" rx="17" fill="#fcfdff" stroke="#c6d6ef" stroke-width="1.5"/>
+    <text x="49" y="151" class="code">s'j</text>
+    <path d="m806 133-6 6 6 6m31-12 6 6-6 6" fill="none" stroke="#8198c0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M878 139h.1m9 0h.1m9 0h.1" stroke="#7288aa" stroke-width="4.7" stroke-linecap="round"/>
+    <rect x="39" y="164" width="116" height="52" rx="11" fill="#e0eeff"/>
+    <text x="53" y="200" class="picked"><tspan class="n picked">1 </tspan>时间</text>
+    <text x="206" y="200" class="mono"><tspan class="n">2 </tspan>18:32</text>
+    <text x="380" y="200"><tspan class="n">3 </tspan>手机</text>
+    <text x="537" y="200"><tspan class="n">4 </tspan>世界</text>
+    <text x="703" y="200" class="mono"><tspan class="n">5 </tspan>18:32:07</text>
+    <g class="ring" stroke="#2563ed" stroke-width="3" fill="none">
+      <rect class="early" x="190" y="164" width="144" height="52" rx="11"/>
+      <rect class="late" x="687" y="164" width="198" height="52" rx="11"/>
+    </g>
+  </g>
+</svg>

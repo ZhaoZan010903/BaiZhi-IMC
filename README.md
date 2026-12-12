@@ -1,107 +1,119 @@
 <p align="center">
-  <img width="100%" src="docs/baizhi.svg" alt="白纸输入法。让输入，轻一点。拼错的 u 划掉，留下「收到」。">
+  <img width="100%" src="docs/baizhi.svg" alt="白纸输入法，Windows 离线拼音。输入 shouduao，多打的 u 被划掉，按空格得到「收到」。">
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.6.0/BaiZhi-IMC-0.6.0-Setup.exe">↓ 下载 Windows 安装包</a></strong>
- 　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.6.0">版本记录</a>
- 　·　<a href="docs/guide.md">使用指南</a>
- 　·　<a href="docs/verification.md">实测数据</a>
+  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.6.0/BaiZhi-IMC-0.6.0-Setup.exe">下载 Windows 版 · 0.6.0</a></strong>
+  　·　<a href="docs/guide.md">使用指南</a>
+  　·　<a href="docs/verification.md">性能实测</a>
+  　·　<a href="LICENSE">MIT 许可</a>
 </p>
-<p align="center"><sub>0.6.0　 /　 Windows 10、11 x64　 /　 C++20　 /　 本地拼音</sub></p>
 
----
+**白纸是一款给 Windows 10 / 11 x64 用的离线拼音输入法。** 全拼、简拼可以混着打，敲错了有纠错，常选的词会慢慢往前排。用 C++ 写的，装好就能用，不用注册账号。
 
-## 只想回一句「收到」。
+做白纸，最开始是因为我想关掉一个提示。
 
-赶着出门，手机响了，手已经在键盘上打完了 `shouduao`。多了一个 `u`。还得退三格，重打一遍？
+我打了两个字「收到」，按下空格，底下又冒出一排词，问我要不要按 Tab 继续写。可我这句话一共就两个字啊。
 
-**按一下空格就好。**
+所以在白纸里，**选完词，候选栏就收起来**。Tab 留给你切输入框、缩进代码。广告、皮肤商店、AI 助手和语音输入也都省了。
 
-<img src="docs/candidate-shouduao.png" width="480" alt="输入 shouduao，只有多余的 u 被红线划掉，首选收到">
+## 一句话，打到一半可以偷懒
 
-白纸把多敲的字母划掉，把漏掉的字母补成蓝色。你看得见它改了哪一笔。想保留原文，按 <kbd>Enter</kbd>，八个字母原样交还。
+比如「我想去北京」。前半句已经敲完了 `woxiang`，后面三个字懒得打全，直接接上 `qbj` 就行。整句只敲首字母 `wxqbj` 也能出来。三种打法用的是同一个输入框，随时换，不用开关。
 
-收到。候选栏收起。<kbd>Tab</kbd> 继续留给你正在用的编辑器。
+![全拼 woxiangqubeijing、混拼 woxiangqbj、简拼 wxqbj，首选都是我想去北京](docs/mixed.svg)
 
-## 在这页纸上试三笔
+拼音上面的撇号会跟着你选的词走。打 `fangan`，第一项是「方案」`fang'an`。按一下 <kbd>→</kbd> 移到「反感」，撇号也往左挪了一格，变成 `fan'gan`。想自己指定分法，可以直接打 `xi'an` 选「西安」。
 
-<table>
-<tr><td width="33%"><strong>01　拼音写到一半</strong><br><br><code>leisizhey</code><br><br>最后一个字只敲了声母，依然能选「类似这样」。</td>
-<td width="33%"><strong>02　手指慢了一拍</strong><br><br><code>beijng</code><br><br>北京的 <code>i</code> 漏了。蓝色字母告诉你补在何处。</td>
-<td width="34%"><strong>03　两颗键按反了</strong><br><br><code>nihoa</code><br><br>划去 <code>oa</code>，补上 <code>ao</code>。第一候选是「你好」。</td></tr>
-<tr><td><img src="docs/candidate-leisizhey.png" alt="lei'si'zhe'y"></td>
-<td><img src="docs/candidate-beijng.png" alt="bei'jing"></td>
-<td><img src="docs/candidate-nihoa.png" alt="ni'hao"></td></tr>
-</table>
+## 手比脑子快的时候
+
+`shouduao`，这串拼音就是我想做纠错的原因。多按了一个 `u`，发现时后面的 `ao` 也打完了。白纸把那个 `u` 划掉，「收到」照样排第一。
+
+| 多敲一个 `u` | 漏了一个 `i` | `ao` 按成了 `oa` |
+| :---: | :---: | :---: |
+| ![shouduao 纠正为收到](docs/candidate-shouduao.png) | ![beijng 补上 i 得到北京](docs/candidate-beijng.png) | ![nihoa 调换字母得到你好](docs/candidate-nihoa.png) |
+
+红线划掉多余或按错的字母，蓝色标出补回来的部分。猜对了按 <kbd>空格</kbd>，猜错了可以换个候选。要打的就是那串字母？按 <kbd>Enter</kbd> 原样填进输入框。退格也按你实际敲过的顺序删。
+
+## 我打的是「松竹里」，怎么成了「送助理」？
+
+这例子是实测时碰到的。第一次敲 `songzhuli`，白纸还真把「送助理」排在第一。
+
+这时先别清空重打。在同一串拼音里，按 <kbd>4</kbd> 选「松竹」，剩下的 `li` 按空格选「里」。**下次再打，第一项就是「松竹里」了。** 关掉应用再打开也记得。
+
+![逐段学词演示。第一次分两次选出松竹和里，下次直接选松竹里](docs/learn.svg)
+
+同音词也会看前文。比如你在「我的」后面选过「师姐」，单独打 `shijie` 时又选回「世界」。下次单打可以是「世界」，接在「我的」后面，白纸会优先考虑「师姐」。
+
+- **平时照常打字就能学。** 只记确认过的选择。翻一页看看、按 Esc 取消，都不算。
+- **固定短语可以自己加。** 点候选栏的「…」打开个人词库，写一行 `dz 松竹里北门`，以后打 `dz` 就能选。也支持批量导入 UTF-8 的 TXT、TSV 文件。
 
 <details>
-<summary><strong>有一道题，六个字母，两种读法。你会把 fangan 从哪里断开？</strong></summary>
+<summary>它在电脑里记了些什么？</summary>
 
-<br>
+词频和习惯各用一个 16 KiB 的文件，放在本机 `%LOCALAPPDATA%\QingIME`。里面有词条指纹、计数、前后搭配和词库位置，没有整段聊天记录。手工短语单独保存。文件没有加密，卸载时会保留，请别把密码和验证码存进个人词库。
 
-| 你想打的是 | 白纸在候选栏里写 |
-| --- | --- |
-| 方案 | <code>fang'an</code> |
-| 反感 | <code>fan'gan</code> |
-
-用方向键从「方案」移到「反感」，撇号也跟着挪了一格。你也可以亲手敲下单引号，例如 `xi'an` 指定「西安」。
+目录名沿用了旧版清简拼音，方便升级时接着用原来的数据。[查看详细说明](docs/guide.md#自动记住打字习惯)
 
 </details>
 
-## 把光标还给聊天框
+## 打两个字母，填上现在的时间
 
-默认只有候选栏显示拼音。喜欢在原文上组字？输入时按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>，白纸会记住你选的位置。空闲时，这个组合键仍然可以打开编辑器的命令面板。
+写工作记录时，敲 `sj`，通常按 <kbd>2</kbd> 就是当前时分，按 <kbd>5</kbd> 可以精确到秒。第一项还给「时间」这个词。下面用下班打卡举个例子。
 
-| 拼音在候选栏 | 拼音在编辑框 |
+![sj 的候选栏。按 2 输入 18:32，按 5 输入 18:32:07，实际使用时读取电脑当前时间](docs/clock.svg)
+
+| 想输入什么 | 怎么打 |
+| --- | --- |
+| 今天的日期、星期 | `rq`、`xq` |
+| 明天几月几号、周几 | `mingtian`，也可以试试 `zuotian`、`houtian` |
+| 日期加时间、Unix 秒级时间戳 | `dt`、`sjc` |
+| 只想要「收到」里的一个字 | 高亮「收到」，按 <kbd>[</kbd> 取「收」，按 <kbd>]</kbd> 取「到」 |
+| 👍 或 😂 | 打 `dianzan` 或 `xiaoku`，也能按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> 用拼音或英文搜表情 |
+
+## 聊天框和候选栏，拼音只显示一份
+
+默认把拼音放在候选栏里，选好词之前聊天框里的内容保持原样。习惯盯着光标打字的话，组字时按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> 就能换到右图的样子。白纸会记住上次的选择。
+
+| 默认，拼音在候选栏 | 拼音在编辑框 |
 | :---: | :---: |
-| ![候选栏模式](docs/shouduao-candidate.png) | ![编辑框模式](docs/shouduao-inline.png) |
+| ![聊天框为空，候选栏显示带删除线的拼音](docs/shouduao-candidate.png) | ![编辑框显示修正后的拼音，候选栏收成一行](docs/shouduao-inline.png) |
 
-<p align="center"><img src="docs/status-cn.png" width="295" alt="中文输入悬浮栏">　<img src="docs/status-en.png" width="295" alt="英文输入悬浮栏"></p>
+<p align="center"><img src="docs/status-cn.png" width="295" alt="中文悬浮栏">　<img src="docs/status-en.png" width="295" alt="英文悬浮栏"></p>
 
-拖动纸飞机就能挪走悬浮栏。轻按 <kbd>Shift</kbd> 切中英文，任务栏上的「中」和「A」会跟着切换。习惯用键盘的话，右键隐藏悬浮栏就好。
+轻按 <kbd>Shift</kbd> 切换中英文，任务栏图标也跟着在「中」和「A」之间切换。<kbd>Ctrl</kbd> + <kbd>.</kbd> 切换中英文标点，<kbd>Shift</kbd> + <kbd>空格</kbd> 切换全角和半角。拖着纸飞机可以移动悬浮栏，嫌挡地方就右键隐藏。
 
-## 有些字，可以少打几次
+## 先试打，再决定装不装
 
-| 想写的内容 | 怎么敲 |
-| --- | --- |
-| 现在几点了 | `sj`，通常按 2 取时分，按 5 精确到秒 |
-| 今天几号、星期几 | `rq`、`xq`，或者试试 `mingtian` |
-| 日期和时间、Unix 时间戳 | `dt`、`sjc` |
-| 从「收到」里取一个字 | <kbd>[</kbd> 取「收」，<kbd>]</kbd> 取「到」 |
-| 👍、😂、❤️ | `dianzan`、`xiaoku`，或 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> 搜表情 |
-| 中英文标点、全半角 | <kbd>Ctrl</kbd> + <kbd>.</kbd>、<kbd>Shift</kbd> + <kbd>空格</kbd> |
+<img align="right" src="docs/installer.png" width="44%" alt="白纸输入法安装器，立即安装和先试打两个入口">
 
-**还有一些字，只有你知道怎么选。** 比如你常去的「松竹里」。输入 `songzhuli`，先选「松竹」，再选「里」。下一次，白纸就能把「松竹里」作为整词候选。常用词、最近改选和前后搭配也会影响排序。翻页、浏览、取消都不算确认。
+**[下载白纸输入法 0.6.0](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.6.0/BaiZhi-IMC-0.6.0-Setup.exe)** · Windows 10 / 11 x64
 
-<details>
-<summary>这些记忆放在哪里？</summary>
+1. 打开 EXE，点「先试打」。可以把上面的例子敲一遍，不需要管理员权限。
+2. 点「立即安装」或「立即升级」，确认 Windows 管理员授权。原来的默认输入法会保留。
+3. 按 <kbd>Win</kbd> + <kbd>空格</kbd>，选择「白纸输入法」。
 
-词频与习惯各用一个 16 KiB 文件，放在本机 `%LOCALAPPDATA%\QingIME`。保存的是词条指纹、计数和词库位置，没有逐键输入日志。手工短语另存，卸载时保留。文件没有加密，请勿写入密码、验证码等敏感内容。[查看数据说明](docs/guide.md#自动记住打字习惯)
-
-日常输入在本机完成，无需登录。没有广告、云端 AI、语音服务、皮肤商店或独立驻留进程。
-
-</details>
-
-## 拆开这架纸飞机
-
-<img align="right" src="docs/installer.png" width="46%" alt="白纸输入法安装器，蓝色折纸飞机，立即安装与先试打">
-
-**[下载白纸输入法 0.6.0](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.6.0/BaiZhi-IMC-0.6.0-Setup.exe)**
-
-1. 双击 EXE，选「先试打」即可体验，无需管理员权限。
-2. 选「立即安装」或「立即升级」，确认 Windows 管理员授权。现有默认输入法保持不变。
-3. 按 <kbd>Win</kbd> + <kbd>空格</kbd>，选「白纸输入法」。
-
-从清简拼音升级可保留个人词库。旧窗口可能需要完全退出后重开。可在 Windows「已安装的应用」里卸载。
+从清简拼音升级会保留个人词库。已经打开的程序可能需要完全退出再重开。卸载入口在 Windows「已安装的应用」里。
 
 <br clear="all">
 
-> 此版本尚未进行代码签名。请从本仓库的 [Releases](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases) 下载，并对照发布页的 SHA-256 校验文件。
+> 当前安装包尚未进行代码签名。请从[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.6.0)下载，页面附有 SHA-256 校验值。
 
-## 留给喜欢看代码的人
+## 速度和内存怎么样？
 
-在 18,900 次预热后的固定按键样本里，0.6.0 的引擎 P50 为 **9.2 微秒**，P95 为 **19.7 微秒**。包含候选框调用的 64 位 Windows TSF 测试中，每键 P50 约 **0.49 毫秒**。两项测试的范围不同，详见[测试环境、样本和限制](docs/verification.md)。
+词库有 58 万多条读音记录，按需映射到内存。输入服务随应用加载，不用一直开着试打窗口，也没有单独常驻的后台进程。
+
+| 0.6.0 本机实测 | 每键耗时中位数 | 每键耗时 P95 |
+| --- | ---: | ---: |
+| 64 位引擎，预热后 18,900 次按键 | 9.2 微秒 | 19.7 微秒 |
+| 64 位 Windows 输入服务，含候选窗调用，120 次按键 | 0.49 毫秒 | 1.04 毫秒 |
+
+第二项测试跑完后，测试进程的私有提交量比加载前多约 2.09 MiB，包含测试文档和窗口的开销。具体数字会随机器和应用变化。[查看首键耗时、工作集和测试方法](docs/verification.md)
+
+<details>
+<summary>自己编译一份</summary>
+
+在 Windows PowerShell 中运行以下命令。构建脚本会下载并校验指定版本的 LLVM-MinGW，输出在 `release` 目录。构建和测试不会自动安装输入法。
 
 ```powershell
 git clone https://github.com/ZhaoZan010903/BaiZhi-IMC.git
@@ -109,11 +121,14 @@ cd BaiZhi-IMC
 .\Build.ps1 -FetchCompiler -Test -Installer
 ```
 
-构建脚本下载并校验指定版本的 LLVM-MinGW，输出位于 `release\`。构建和测试不会自动安装输入法。
+[拼音解码](engine/decode.cpp) · [组字与纠错](engine/session.cpp) · [本机学习](engine/habits.hpp) · [Windows TSF](win/tsf/) · [安装器](packaging/gui/)
 
-[音节切分与候选排序](engine/decode.cpp) · [错键标注与组字](engine/session.cpp) · [本机学习](engine/habits.hpp) · [Windows TSF](win/tsf/) · [安装器](packaging/gui/) · [词库来源](data/README.md) · [许可与致谢](NOTICE.md)
+</details>
+
+## 开源许可
+
+白纸输入法的原创代码和文档采用 [MIT 许可证](LICENSE)。中文词库及其派生数据沿用 GPL-3.0-only，表情数据与 LLVM 运行库各有相应许可。详见[词库来源](data/README.md)和[第三方许可说明](NOTICE.md)。
 
 ---
 
-<p align="center"><strong>字留下，白纸退场。</strong></p>
-<p align="center"><sub>如果有一串拼音总是选错，欢迎在 <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/issues">Issues</a> 留下拼音、期望结果和实际候选。请隐去私人聊天内容。</sub></p>
+**有哪串拼音让你每次都得翻页？** 欢迎[提一个 Issue](https://github.com/ZhaoZan010903/BaiZhi-IMC/issues/new)。写上你敲的拼音、想要的词，以及白纸实际给的第一项就够了。涉及人名或聊天内容时，记得先换成能复现问题的例子。
