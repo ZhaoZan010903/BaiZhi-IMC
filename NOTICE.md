@@ -17,7 +17,8 @@
 
 每个发布页均提供对应的源码和词库，下载与编译无需付费。
 
-- 0.7.1 离线预览版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1-preview.1.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.1-preview.1)
+- 0.7.1 正式版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.1)
+- 0.7.1 首个预览版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1-preview.1.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.1-preview.1)
 - 0.7.0 正式版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.0.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.0)
 
 - [原始词库快照](data/source/cn_dicts/) · [可编辑拼音与词频](data/lexicon.tsv) · [修改记录、来源及生成方式](data/README.md)

@@ -4,6 +4,7 @@
 #include "dictionary_launcher.hpp"
 #include "paper.hpp"
 #include "preview_profile.hpp"
+#include "../build/trends-info.hpp"
 
 namespace {
 using namespace paper;
@@ -134,7 +135,8 @@ struct Panel {
         }
         case 1: {
             toggle(101,L"长句联想",L"全拼和简拼混着打，结合句子里的词推测后半句。",Modes::NoLongSentences);
-            toggle(157,L"本地热梗词库",L"试试 xianyanbao 或 xyb。离线匹配，不发送输入内容。",Modes::NoTrends);
+            const auto info=std::wstring(L"全拼可用，随版本离线更新。词表日期  ")+trendsReviewed;
+            toggle(157,L"本地热梗词库",info.c_str(),Modes::NoTrends);
             toggle(213,L"全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
             toggle(269,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
             toggle(325,L"记住选词习惯",L"常选的词往前排。关闭后暂停学习，保留原有记录。",Modes::NoLearning);

@@ -11,16 +11,25 @@ function Invoke-Tool([string]$Program, [string[]]$Arguments) {
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($Preview -and $Installer) { throw 'A local trial cannot be packaged as an installer.' }
+    $appVersion = (Select-String -LiteralPath 'win/resources.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
+    $version = ([version]$appVersion.Replace(',','.')).ToString(3)
+    $snapshot = @(Select-String -LiteralPath 'data/trends.tsv' -Encoding UTF8 -Pattern '^# snapshot (\d+\.\d+\.\d+) (\d{4}-\d{2}-\d{2})$')
+    if ($snapshot.Count -ne 1) { throw 'Expected one # snapshot VERSION YYYY-MM-DD in data/trends.tsv.' }
+    $review = $snapshot[0].Matches[0].Groups
+    $date = $review[2].Value
+    [void][DateTime]::ParseExact($date,'yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
     if ($Installer) {
+        if ($review[1].Value -ne $version) {
+            throw "Review data/trends.tsv for $version and update its snapshot header before packaging."
+        }
         # A preview may advance ahead of the stable installer. Never overwrite
         # an existing setup executable with a payload for another version.
-        $appVersion = (Select-String -LiteralPath 'win/resources.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
         $setupVersion = (Select-String -LiteralPath 'packaging/gui/setup.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
         if ($appVersion -ne $setupVersion) {
             throw 'Application and installer versions differ. Use -Preview for the trial or build the installer from the stable release tag.'
         }
     }
-    $dest = if ($Preview) { 'build/BaiZhi-0.7.1' } else { 'release' }
+    $dest = if ($Preview) { "build/BaiZhi-$version" } else { 'release' }
     $name = 'llvm-mingw-20261202-ucrt-x86_64'
     if (!$ToolBin) { $ToolBin = Join-Path $PSScriptRoot ".tools\$name\bin" }
     $cc = Join-Path $ToolBin 'clang++.exe'
@@ -56,6 +65,9 @@ try {
     Copy-Item -LiteralPath 'build/qing.lex' -Destination "$dest/qing.lex" -Force
     Invoke-Tool $cc ($common + $link + @('tools/trends.cpp','-o','build/trends.exe'))
     Invoke-Tool '.\build\trends.exe' @('data/trends.tsv','build/qing.lex','build/trends.inc')
+    ('inline constexpr wchar_t trendsReviewed[] = L"' + $date + '";') |
+        Set-Content -LiteralPath 'build/trends-info.hpp' -Encoding ascii
+    Write-Output "Offline phrase list reviewed $date for $($review[1].Value)"
     Invoke-Tool $cc ($common + $link + @('tools/wubi.cpp','-o','build/wubi.exe'))
     Invoke-Tool '.\build\wubi.exe' @('data/wubi/wubi86.txt','build/wubi.lex')
     Copy-Item -LiteralPath 'build/wubi.lex' -Destination "$dest/wubi.lex" -Force
@@ -106,11 +118,9 @@ try {
                 }
                 $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
-                if ($Preview) {
-                    $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke-071' -WindowStyle Hidden -PassThru -Wait
-                    if ($app.ExitCode -ne 0) { throw "Offline preview test failed with exit code $($app.ExitCode)" }
-                    Write-Output 'PASS offline example buttons and isolated trial input'
-                }
+                $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke-071' -WindowStyle Hidden -PassThru -Wait
+                if ($app.ExitCode -ne 0) { throw "Offline preview test failed with exit code $($app.ExitCode)" }
+                Write-Output 'PASS offline example buttons and isolated trial input'
                 Write-Output 'PASS trial'
                 & .\win\ui\tests\preview.ps1 -Compiler $cc
                 & .\win\ui\tests\status_preview.ps1 -Compiler $cc

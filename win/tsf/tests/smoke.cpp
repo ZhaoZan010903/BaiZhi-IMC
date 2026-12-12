@@ -614,6 +614,15 @@ static void exercise(IClassFactory* factory, bool bench) {
     }
     settings.set(qing::Modes::Known,0);
     std::puts("PASS adjacent context, caret reset, shared settings, four schemes and disabled Shift");
+    select_first(0);
+    type("HANGBAOLE");
+    CHECK(visible_candidate() && press(VK_SPACE) && document().starts_with(L"夯爆了"));
+    CHECK(!visible_candidate() && !press(VK_TAB));
+    select_first(0);
+    type("JTWSWMYQQCFB");
+    CHECK(press(VK_SPACE) && document().starts_with(L"今天晚上我们一起去吃饭吧"));
+    CHECK(!visible_candidate() && !press(VK_TAB));
+    std::puts("PASS offline hot phrases and sentence conversion through TSF");
     focus(false);
     HR(tip->Deactivate());
     CHECK(!keys);

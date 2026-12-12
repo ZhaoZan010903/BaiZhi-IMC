@@ -1,17 +1,17 @@
-# 白纸输入法 0.7.0 使用指南
+# 白纸输入法 0.7.1 使用指南
 
 白纸适用于 **Windows 10 / 11 x64**，支持全拼、简拼、双拼和五笔 86。输入和学习都在本机完成，无需联网、登录或启动独立后台程序。
 
 ## 下载与安装
 
-1. [下载 0.7.0 单文件安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.0/BaiZhi-IMC-0.7.0-Setup.exe)，也可前往 [0.7.0 发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.0)核对版本与 SHA-256。
-2. 打开 `BaiZhi-IMC-0.7.0-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
+1. [下载 0.7.1 单文件安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe)，也可前往 [0.7.1 发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)核对版本与 SHA-256。
+2. 打开 `BaiZhi-IMC-0.7.1-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
 3. 安装后在记事本等应用中按 **Win + 空格** 选择 **白纸输入法**。默认使用全拼。输入 `nihao` 再按空格即可得到“你好”。安装会保留原来的默认键盘。
 
 要校验下载文件，在安装包所在文件夹打开 PowerShell，运行下列命令并与同一版本发布页的校验值比对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.7.0-Setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.7.1-Setup.exe
 ```
 
 ## 设置与输入方案
@@ -19,7 +19,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.7.0-Setup.exe
 右键点击**悬浮栏、候选栏或试打窗口**，选择 **输入设置…**。候选栏的“…”菜单和试打窗口也有设置入口。已安装的用户还可按 Win + R，运行 `%ProgramFiles%\QingIME\BaiZhiSettings.exe`。设置会自动保存到本机，下次开始输入时生效。“恢复默认设置”会保留个人词库和选词记录。
 
 - **输入方案**　选择全拼、小鹤双拼、自然码双拼或五笔 86，设置默认语言、简繁体和全半角。
-- **候选与学习**　控制全拼纠错、全拼模糊音、记住选词习惯和根据上文联想，或打开个人词库。
+- **候选与学习**　控制长句联想、本地热梗词库、全拼纠错、全拼模糊音、记住选词习惯和根据上文联想，或打开个人词库。
 - **标点与显示**　分别设置中文和英文状态下的标点，调整拼音位置、悬浮工具栏和候选中的 Emoji。
 - **快捷键**　查看常用组合键，选择是否启用轻按 Shift 切换中英文，以及时间和日期快捷输入。
 
@@ -31,6 +31,26 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.7.0-Setup.exe
 | 五笔 86 | `wqvb` | `wq` → 你，`ggtt` → 五笔，`ltif` → 输入法 |
 
 双拼的候选栏会显示完整读音，例如 `ni'hao`。五笔支持短码、前缀补全和连续输入。输入 `wqv` 可补全“你好”，输入 `wq'vb` 可分别选择“你”和“好”。繁体输出使用 Windows 简繁转换，部分地区用词仍需手动调整。
+
+## 长句和本地热梗
+
+在全拼方案下，不用切换模式就可以在一句话中混用完整拼音和首字母。长句混拼最多分析 24 个音节、96 个按键。联想依据已输入的拼音、词语搭配和本机选词习惯，有歧义时可以换选或补全拼音。
+
+| 输入 | 可以选到 |
+| --- | --- |
+| `jtwswmyqqcfb` | 今天晚上我们一起去吃饭吧 |
+| `ruguomingtianxiayuwomenjiugaichengxianshangkh` | 如果明天下雨我们就改成线上开会 |
+| `woxiangchibql` | 我想吃冰淇淋 |
+| `ruguomingtianxiayuwmjbql` | 如果明天下雨我们就不去了 |
+| `hangbaole` | 夯爆了 |
+| `cgcml` | 吃瓜吃懵了 |
+| `shoucuoppt`、`scppt` | 手搓PPT |
+
+![正式版试打窗口，用 hangbaole 选到夯爆了](trends-071.png)
+
+先打「银行」，按空格，再打 `kh`，可以选「开户」。换成「线上」再打 `kh`，就会提示「开会」。上屏后候选栏立即收起，等下一次输入才显示。选词不会占用 Tab。
+
+**输入设置 → 候选与学习** 里可以分别关闭「长句联想」和「本地热梗词库」。本版包含 [346 条网络用语与口语短句](../data/trends.md)，整理至 2026 年 12 月 13 日。新词随版本安装，不需要额外下载。关闭热梗词库后，基础词库或个人词库仍可能提供相同的词。关闭「候选中的 Emoji」会隐藏内置热梗的带表情版本，保留纯文字候选。
 
 ## 中英文混输
 
@@ -157,7 +177,9 @@ long cheng	龙城
 
 ## 升级、修复与卸载
 
-- **升级**　安装器可识别原版 0.6.0 及更早的受支持版本。直接运行新安装包并选择“立即升级”，个人设置与词库会保留。已打开的应用可能仍在使用旧版，保存工作后完全退出并重新打开。安装器遇到无法识别的已有目录时会停止，避免覆盖文件。
+用过 0.7.1 免安装预览版的用户请下载正式版安装包。预览版的 `PreviewData` 与正式版分开保存，试打时的学习记录不会自动转入日常输入。需要转移手工短语时，在预览版个人词库里导出，再到正式版导入。
+
+- **升级**　安装器可识别原版 0.7.0 及更早的受支持版本。直接运行新安装包并选择“立即升级”，个人设置与词库会保留。已打开的应用可能仍在使用旧版，保存工作后完全退出并重新打开。安装器遇到无法识别的已有目录时会停止，避免覆盖文件。
 - **键盘未显示**　若 Win + 空格没有列出白纸输入法，可重新运行同版安装包。校验通过后可修复当前用户的键盘列表。也可按 Win + R，运行 `"%ProgramFiles%\QingIME\QingProfile.exe" --enable`，再重新打开应用。
 - **卸载**　先切到其他输入法，退出正在使用白纸的程序、输入设置和个人词库。进入 Windows 设置 → 应用 → 已安装的应用（Windows 10 为“应用和功能”），选择白纸输入法并卸载。也可以运行 `%ProgramFiles%\QingIME\Uninstall.cmd`。若提示文件占用，注销并重新登录后重试。卸载会保留个人数据。
 
@@ -169,7 +191,7 @@ long cheng	龙城
 
 ## 自行构建和测试
 
-下载 [0.7.0 源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.0.zip)，在项目根目录打开 PowerShell，执行下列命令。首次构建会下载指定版本的 LLVM-MinGW 到项目的 `.tools` 目录并校验 SHA-256。已有工具链时可省略 `-FetchCompiler`，或用 `-ToolBin` 指定 LLVM-MinGW 的 bin 目录。
+下载 [0.7.1 源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1.zip)，在项目根目录打开 PowerShell，执行下列命令。首次构建会下载指定版本的 LLVM-MinGW 到项目的 `.tools` 目录并校验 SHA-256。已有工具链时可省略 `-FetchCompiler`，或用 `-ToolBin` 指定 LLVM-MinGW 的 bin 目录。
 
 ```powershell
 .\Build.ps1 -FetchCompiler -Test -Installer

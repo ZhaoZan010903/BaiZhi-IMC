@@ -228,9 +228,10 @@ struct Candidate {
     unsigned used; // raw ASCII bytes consumed, including apostrophes
     float score;
     uint32_t record = 0;
-    bool corrected = false;
-    bool transient = false; // Dynamic values such as the current time must not be learned.
+    bool corrected : 1 = false;
+    bool transient : 1 = false; // Dynamic values such as the current time must not be learned.
     uint8_t correctedTail = 0; // Raw bytes in a learned phrase's corrected final piece.
+    uint16_t trendOffset = UINT16_MAX; // Separate from learned qing.lex record IDs.
 };
 std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);

@@ -39,7 +39,7 @@ struct CandidateWindowTest {
             app.drawButton(dc, position(button), GetDlgCtrlID(button),
                            IsWindowEnabled(button) ? 0 : ODS_DISABLED);
         }
-        if (app.preview) for (auto button:app.sampleButtons)
+        for (auto button:app.sampleButtons)
             app.drawButton(dc,position(button),GetDlgCtrlID(button),IsWindowEnabled(button) ? 0 : ODS_DISABLED);
         auto editor = position(app.edit);
         const int saved = SaveDC(dc);
@@ -104,18 +104,16 @@ struct CandidateWindowTest {
         if (!press(VK_ESCAPE) || IsWindowVisible(window) || app.text()!=L"你好") return 82;
         return 0;
     }
-    static int preview071() {
-        App app;
-        app.preview=true;
-        if (!app.session.open(L"..\\qing.lex", L":disabled:") ||
-            !app.create(GetModuleHandleW(nullptr))) return 94;
+    static int examples(App& app) {
+        app.command(clear);
+        if (app.session.inlineMode()) app.action(CandidateWindow::preeditCommand);
         if (int result=app.previewSmoke()) return result;
         if (!save(app,L"preview-071.png")) return 95;
         ShowWindow(app.window,SW_SHOW);
         SetActiveWindow(app.window);
         SetFocus(app.edit);
         if (!app.active || GetFocus()!=app.edit) return 96;
-        const wchar_t* expected[]{L"显眼包",L"今天晚上我们一起去吃饭吧",L"我想知道明天北京的天气怎么样",
+        const wchar_t* expected[]{L"夯爆了",L"今天晚上我们一起去吃饭吧",L"我想知道明天北京的天气怎么样",
                                   L"如果明天下雨我们就改成线上开会"};
         static_assert(std::size(expected)==std::size(samples));
         for (size_t i=0;i<std::size(samples);++i) {
@@ -179,7 +177,12 @@ struct CandidateWindowTest {
             if (!saveCandidates(app,raw)) return 62;
         }
         if (int result=interact(app)) return result;
-        return preview071();
+        if (int result=examples(app)) return result;
+        App isolated;
+        isolated.preview=true;
+        if (!isolated.session.open(L"..\\qing.lex", L":disabled:") ||
+            !isolated.create(GetModuleHandleW(nullptr))) return 94;
+        return isolated.previewSmoke();
     }
 };
 } // namespace qing

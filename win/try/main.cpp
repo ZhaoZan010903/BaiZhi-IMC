@@ -28,7 +28,7 @@ struct Sample { const wchar_t *name, *keys, *caption; };
 // Examples supply keystrokes only. The visible suggestions must come from
 // the same dictionary, user profile and session as ordinary typed letters.
 constexpr Sample samples[]{
-    {L"热梗 · 显眼包", L"xianyanbao", L"xianyanbao"},
+    {L"热梗 · 夯爆了", L"hangbaole", L"hangbaole"},
     {L"简拼 · 约饭", L"jtwswmyqqcfb", L"jtwswmyqqcfb"},
     {L"混拼 · 问天气", L"woxiangzhidaomingtianbeijingdetqzmy", L"woxiang…tqzmy"},
     {L"长句 · 线上开会", L"ruguomingtianxiayuwomenjiugaichengxianshangkh", L"ruguo…kh"}
@@ -141,7 +141,7 @@ struct App {
         RECT client{};
         GetClientRect(window, &client);
         int right = client.right - px(26), bottom = client.bottom - px(64);
-        card = {px(26), px(preview ? 156 : 78), right, bottom};
+        card = {px(26), px(156), right, bottom};
         segment = {right - px(132), px(22), right, px(60)};
         footer = {card.left + px(20), bottom - px(59), right - px(16), bottom - px(1)};
         const int x = card.left + px(22), y = card.top + px(20);
@@ -157,7 +157,7 @@ struct App {
         MoveWindow(buttons[6], left + px(160), bottom - px(47), px(56), px(34), TRUE);
         MoveWindow(buttons[7], left + px(220), bottom - px(47), px(56), px(34), TRUE);
         MoveWindow(buttons[8], segment.left - px(108), segment.top + px(2), px(96), px(34), TRUE);
-        if (preview) {
+        {
             const int cellWidth=right-card.left+px(8);
             const int count=int(sampleButtons.size());
             for (int i=0;i<count;++i) {
@@ -176,8 +176,8 @@ struct App {
         label(dc, {card.left, segment.top, segment.left, segment.bottom},
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
-              !preview ? L"仅在此窗口生效" : (scheme || !session.chinese()) ?
-                  L"试填需要中文全拼" : L"0.7.1 · 离线预览", small, pal.muted, DT_LEFT);
+              (scheme || !session.chinese()) ? L"试填需要中文全拼" :
+                  preview ? L"0.7.1 · 离线预览" : L"0.7.1 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -204,7 +204,7 @@ struct App {
     void drawButton(HDC dc, RECT r, int id, UINT state) {
         const bool pressed = state & ODS_SELECTED;
         const bool disabled = state & ODS_DISABLED;
-        if (preview && id>=firstSample && id<=lastSample) {
+        if (id>=firstSample && id<=lastSample) {
             auto& sample=samples[id-firstSample];
             const bool highlighted=pressed || previewSample==id-firstSample;
             rect(dc,r,pal.background);
@@ -266,7 +266,7 @@ struct App {
     }
     void reflectModes() {
         if (!window) return;
-        if (preview && sampleButtons[0]) {
+        if (sampleButtons[0]) {
             if (previewSample>=0 && (session.emoji() || session.view().preedit!=samples[previewSample].keys)) {
                 InvalidateRect(sampleButtons[previewSample],nullptr,FALSE);
                 previewSample=-1;
@@ -304,7 +304,7 @@ struct App {
             if (((delta&1) || scheme!=session.view().scheme) && !GetWindowTextLengthW(edit))
                 InvalidateRect(edit,nullptr,FALSE);
             if ((delta&8) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
-            else if (preview && (delta&1)) {
+            else if (delta&1) {
                 RECT hint{card.left+px(112),segment.top,segment.left-px(108),segment.bottom};
                 InvalidateRect(window,&hint,FALSE);
             }
@@ -499,7 +499,7 @@ struct App {
     }
     void command(int id) {
         if (active && GetFocus()!=edit) SetFocus(edit);
-        if (preview && id>=firstSample && id<=lastSample) {
+        if (id>=firstSample && id<=lastSample) {
             session.refreshModes();
             if (!session.chinese() || session.view().scheme || session.composing() || session.emoji())
                 return reflectModes();
@@ -614,7 +614,7 @@ struct App {
                 a.scheme==1 ? L"小鹤双拼 · 试试输入 nihc，再按空格" :
                 a.scheme==2 ? L"自然码双拼 · 试试输入 nihk，再按空格" :
                 a.scheme==3 ? L"五笔 86 · 试试输入 wqvb，再按空格" :
-                a.preview ? L"直接打字，或点击上方示例试填拼音" : L"试试输入 nihao，再按空格";
+                L"直接打字，或点击上方示例试填拼音";
             label(dc,r,hint,a.body,a.pal.hint,DT_LEFT);
             if (msg != WM_PRINTCLIENT) ReleaseDC(hwnd, dc);
         }
@@ -639,7 +639,7 @@ struct App {
                 return false;
             if (i == 2 || i == 3) EnableWindow(buttons[i], FALSE);
         }
-        if (preview) for (size_t i=0;i<sampleButtons.size();++i) {
+        for (size_t i=0;i<sampleButtons.size();++i) {
             auto& button=sampleButtons[i];
             button=CreateWindowExW(0,L"BUTTON",samples[i].name,WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,
                 0,0,0,0,window,reinterpret_cast<HMENU>(INT_PTR(firstSample+i)),instance,nullptr);
@@ -664,7 +664,7 @@ struct App {
                 SendMessageW(tips, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tip));
             };
             for (size_t i=0;i<buttons.size();++i) addTip(buttons[i],hints[i]);
-            if(preview) for (size_t i=0;i<sampleButtons.size();++i) addTip(sampleButtons[i],samples[i].keys);
+            for (size_t i=0;i<sampleButtons.size();++i) addTip(sampleButtons[i],samples[i].keys);
         }
         dpi = static_cast<int>(GetDpiForWindow(window));
         fonts();
@@ -685,7 +685,7 @@ struct App {
             return a->controls(reinterpret_cast<CREATESTRUCTW*>(lp)->hInstance) ? 0 : -1;
         case WM_GETMINMAXINFO: {
             auto& track = reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize;
-            track = {a->px(570), a->px(a->preview ? 448 : 370)};
+            track = {a->px(570), a->px(448)};
             return 0;
         }
         case WM_SIZE:
@@ -744,7 +744,7 @@ struct App {
                     a->copied = false;
                     InvalidateRect(a->buttons[3], nullptr, FALSE);
                 }
-            } else if (a->preview && HIWORD(wp)==BN_CLICKED && LOWORD(wp)>=firstSample && LOWORD(wp)<=lastSample) {
+            } else if (HIWORD(wp)==BN_CLICKED && LOWORD(wp)>=firstSample && LOWORD(wp)<=lastSample) {
                 a->command(LOWORD(wp));
             } else if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= chinese && LOWORD(wp) <= settings) {
                 if (LOWORD(wp)==settings) a->action(qing::CandidateWindow::settingsCommand);
@@ -759,7 +759,7 @@ struct App {
             }
             return 0;
         case WM_SETCURSOR:
-            if (a->preview && IsWindowEnabled(reinterpret_cast<HWND>(wp)) &&
+            if (IsWindowEnabled(reinterpret_cast<HWND>(wp)) &&
                 std::find(a->sampleButtons.begin(),a->sampleButtons.end(),reinterpret_cast<HWND>(wp))!=a->sampleButtons.end()) {
                 SetCursor(LoadCursorW(nullptr,IDC_HAND));
                 return TRUE;
@@ -808,7 +808,7 @@ struct App {
         RECT work{};
         SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
         int w = std::min<int>(px(752), work.right - work.left);
-        int h = std::min<int>(px(preview ? 563 : 485), work.bottom - work.top);
+        int h = std::min<int>(px(563), work.bottom - work.top);
         return CreateWindowExW(0, wc.lpszClassName, preview ? previewTitle : title, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                                (work.left + work.right - w) / 2, (work.top + work.bottom - h) / 2,
                                w, h, nullptr, nullptr, instance, this) != nullptr;
@@ -818,7 +818,7 @@ struct App {
     // raw input can still be edited and no demonstration commits by itself.
     int previewSmoke() {
         wchar_t name[64]{};
-        if (!preview || !GetWindowTextW(window,name,64) || std::wstring_view(name)!=previewTitle) return 85;
+        if (!GetWindowTextW(window,name,64) || std::wstring_view(name)!=(preview ? previewTitle : title)) return 85;
         for (size_t i=0;i<sampleButtons.size();++i) {
             HWND b=sampleButtons[i];
             if (!b || !IsWindowEnabled(b)) return 86;
@@ -851,6 +851,7 @@ struct App {
     int smoke() {
         wchar_t name[32]{};
         if (!GetWindowTextW(window,name,32) || std::wstring_view(name)!=L"白纸输入法") return 63;
+        if (int error=previewSmoke()) return error;
         if (auto context = ImmGetContext(edit)) {
             ImmReleaseContext(edit, context);
             return 10;

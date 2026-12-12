@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.0/BaiZhi-IMC-0.7.0-Setup.exe">安装正式版 · 0.7.0</a></strong>
-  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-preview.1">免安装试打 · 0.7.1 预览版</a>
+  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe">下载正式版 · 0.7.1</a></strong>
+  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1">更新说明</a>
   　·　<a href="docs/guide.md">使用指南</a>
   　·　<a href="docs/verification.md">性能实测</a>
   　·　<a href="LICENSE">MIT 许可</a>
@@ -20,15 +20,24 @@
 
 ## 同样是 `kh`，去银行「开会」？
 
-在 **0.7.1 预览版**里，先敲 `yinhang`，按空格选「银行」。等你接着敲 `kh`，排第一的是「开户」。换成「线上」再敲 `kh`，这回才是「开会」。
+先敲 `yinhang`，按空格选「银行」。等你接着敲 `kh`，排第一的是「开户」。换成「线上」再敲 `kh`，这回才是「开会」。
 
 也可以一口气打完。比如约朋友吃饭，`jtwswmyqqcfb` 就能打出「今天晚上我们一起去吃饭吧」。遇到更长的句子，可以前面打全拼，最后几个字只敲首字母。
 
 ![试打窗口里混用全拼和简拼，首选为「如果明天下雨我们就改成线上开会」](docs/preview-071-sentence.png)
 
-再试试 `xyb`。第一次打，「下一步」排在「显眼包」前面。选一次「显眼包」，再敲同样的三个字母，看看谁跑到了前面。随包带了 [265 条网络用语和口语短句](data/trends.md)，断网也能用。长句联想和热梗词库都能在「候选与学习」里单独关闭。
+## `hbl` 是「回报率」，还是「夯爆了」？
 
-**[下载试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-preview.1/BaiZhi-IMC-0.7.1-preview.1-windows-x64.zip)**，完整解压后打开 `QingTry.exe`。上面的新功能只在试打窗口的中文全拼方案下生效，选词记录单独保存。系统键盘和已安装的白纸都保持原样。[更多试打例子和使用说明](docs/preview-071.md)
+第一次打，白纸先给「回报率」，「夯爆了」紧跟在后面。如果你更常用第二个，选它就好。白纸会记住你的选择。打全拼 `hangbaole`，第一次就能直接按空格。
+
+| 想说的话 | 试试这样敲 |
+| --- | --- |
+| 爱你老己 | `ainilaoji` 或 `anlj` |
+| 吃瓜吃懵了 | `chiguachimengle` 或 `cgcml` |
+| 中式DNA觉醒 | `zhongshidnajuexing` 或 `zsdnajx`，不用切英文 |
+| 穿了和穿搭是两回事 | `clhcdslhs` |
+
+**0.7.1 正式版**把词表更新到了 2026 年 12 月 13 日，收录 [346 条网络用语和聊天短句](data/trends.md)。以后跟着版本更新，打字时不用联网。长句联想和热梗词库都在全拼方案下生效，可以在[候选与学习](docs/learning.png)里分别关掉。
 
 ## 打「哆啦A梦」，中间那个 A 怎么办？
 
@@ -116,48 +125,41 @@
 
 <img align="right" src="docs/installer.png" width="44%" alt="白纸输入法安装器，立即安装和先试打两个入口">
 
-**[下载白纸输入法 0.7.0](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.0/BaiZhi-IMC-0.7.0-Setup.exe)** · Windows 10 / 11 x64
+**[下载白纸输入法 0.7.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe)** · Windows 10 / 11 x64
 
-1. 打开 EXE，点「先试打」。可以把上面的例子敲一遍，不需要管理员权限。
+1. 打开 EXE，点「先试打」。点窗口上方的「热梗 · 夯爆了」或「长句 · 线上开会」就能看到候选，无需管理员权限。
 2. 点「立即安装」或「立即升级」，确认 Windows 管理员授权。原来的默认输入法会保留。
 3. 按 <kbd>Win</kbd> + <kbd>空格</kbd>，选择「白纸输入法」。
 
-从清简拼音升级会保留个人词库。已经打开的程序可能需要完全退出再重开。卸载入口在 Windows「已安装的应用」里。
+从 0.7.0 升级会保留个人词库、设置和选词习惯。之前下载过免安装预览版的朋友，请单独安装正式版，试打记录不会自动导入。已打开的程序可能需要完全退出再重开。卸载入口在 Windows「已安装的应用」里。
 
 <br clear="all">
 
-> 当前安装包尚未进行代码签名。请从[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.0)下载，页面附有 SHA-256 校验值。
+> 当前安装包尚未进行代码签名。请从[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)下载，页面附有 SHA-256 校验值。
 
 ## 速度和内存怎么样？
 
 拼音词库有 58 万多条读音记录，按需映射到内存。五笔词库在第一次输入五笔时加载，切换回拼音就释放。输入服务随应用加载，不用一直开着试打窗口，也没有单独常驻的后台进程。
 
-| 0.7.0 本机实测 | 每键耗时中位数 | 每键耗时 P95 |
+| 0.7.1 本机实测 | 每键耗时中位数 | 每键耗时 P95 |
 | --- | ---: | ---: |
-| 64 位引擎，预热后每轮 18,900 次按键 | 9.4 微秒 | 23.4 微秒 |
-| 64 位 Windows 输入服务，含候选窗调用，每轮 120 次按键 | 0.34 毫秒 | 0.76 毫秒 |
+| 64 位引擎，预热后每轮 18,900 次按键 | 9.4 微秒 | 22.3 微秒 |
+| 64 位 Windows 输入服务，含候选窗调用，每轮 120 次按键 | 0.306 毫秒 | 0.761 毫秒 |
 
-结果取五轮测试的中位数。第二项测试进程的私有提交量比加载前多约 2.1 MiB，包含测试文档和窗口的开销。具体数字会随机器和应用变化。[查看首键耗时、工作集和测试方法](docs/verification.md)
+结果取五轮测试的中位数。第二项在隔离测试文档中直接加载正式版 DLL，测试进程的私有提交量比加载前多约 1.1 MiB，包含测试文档和窗口的开销。具体数字会随机器和应用变化。[查看首键耗时、工作集和测试方法](docs/verification.md)
 
 <details>
 <summary>自己编译一份</summary>
 
-在 Windows PowerShell 中运行以下命令，构建 0.7.1 离线预览版。脚本会下载并校验指定版本的 LLVM-MinGW，构建和测试不会自动安装输入法。
+在 Windows PowerShell 中运行以下命令，构建 0.7.1 正式版。脚本会下载并校验指定版本的 LLVM-MinGW，构建和测试不会自动安装输入法。
 
 ```powershell
-git clone https://github.com/ZhaoZan010903/BaiZhi-IMC.git
+git clone --branch v0.7.1 --depth 1 https://github.com/ZhaoZan010903/BaiZhi-IMC.git
 cd BaiZhi-IMC
-.\Build.ps1 -FetchCompiler -Preview -Test
-.\build\BaiZhi-0.7.1\QingTry.exe
-```
-
-如果要编译 **0.7.0 正式版安装包**，请在另一个目录检出对应版本。安装包会生成在 `release` 目录。
-
-```powershell
-git clone --branch v0.7.0 --depth 1 https://github.com/ZhaoZan010903/BaiZhi-IMC.git BaiZhi-0.7.0
-cd BaiZhi-0.7.0
 .\Build.ps1 -FetchCompiler -Test -Installer
 ```
+
+安装包位于 `release\BaiZhi-IMC-0.7.1-Setup.exe`。只想在独立档案中试打，可改用 `.\Build.ps1 -FetchCompiler -Test -Preview`。[本地试打说明](docs/preview-071.md)
 
 [拼音解码](engine/decode.cpp) · [组字与纠错](engine/session.cpp) · [本机学习](engine/habits.hpp) · [Windows TSF](win/tsf/) · [安装器](packaging/gui/)
 

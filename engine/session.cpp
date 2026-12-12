@@ -130,6 +130,7 @@ struct Session::State {
     unsigned group{};
     std::string beforeEmoji;
     uint32_t readingRecord{};
+    uint16_t readingTrend=UINT16_MAX;
     bool latinReading{};
     bool initialized{}, startEnglish{};
     unsigned options{};
@@ -176,13 +177,16 @@ struct Session::State {
         const bool latin=choice && !choice->transient && !record && choice->used==raw.size() &&
             !choice->text.empty() && choice->text.front()<128 &&
             std::all_of(choice->text.begin(),choice->text.end(),[](wchar_t ch){return ch<128;});
-        if (latin!=latinReading || record!=readingRecord) {
-            if (latin) v.reading=v.preedit;
+        const auto trend=choice ? choice->trendOffset : UINT16_MAX;
+        if (latin!=latinReading || record!=readingRecord || trend!=readingTrend) {
+            if (trend!=UINT16_MAX) v.reading=trend_data::reading(trend,raw);
+            else if (latin) v.reading=v.preedit;
             else {
                 auto exact=record ? candidateReading(lex,*choice,raw) : std::wstring{};
                 v.reading=exact.empty() ? spaced(lex,raw) : std::move(exact);
             }
             readingRecord=record;
+            readingTrend=trend;
             latinReading=latin;
         }
         if (record && choice->corrected) markEdit(v);
@@ -238,6 +242,7 @@ struct Session::State {
         const auto& memory=options&Modes::NoLearning ? empty : habits;
         const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous);
         readingRecord=0;
+        readingTrend=UINT16_MAX;
         if (view.scheme==3) {
             choices=wubi.decode(raw);
             view.reading=wubi.loaded() ? view.preedit : L"五笔词库不可用";
@@ -257,7 +262,8 @@ struct Session::State {
             // words reorder the list. A new first choice needs its own split.
             readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
             supplement(raw,choices);
-            if (!(options&Modes::NoTrends)) addTrends(raw,choices,ranking,memory,prior);
+            if (!(options&Modes::NoTrends))
+                addTrends(raw,choices,ranking,memory,prior,!(options&Modes::NoEmoji));
         }
         latinReading=false;
         if(auto icon=emoji_data::direct(raw); !(options&Modes::NoEmoji) && !icon.empty()) {

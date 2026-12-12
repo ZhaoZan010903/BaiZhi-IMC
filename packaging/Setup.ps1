@@ -14,7 +14,7 @@ $target = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'QingIME'
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
 $product = '白纸输入法'
-$version = '0.7.0'
+$version = '0.7.1'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\QingIME'
 $hostExe = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
 $clsid = '{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}'
@@ -42,6 +42,13 @@ $patch060 = @('8A976537AB934CACAE70D00B5B7FA57B7657012F7C47093DC8F8BE1DD2138626'
               'D37B95B3268BA6E757A6D67590A347942B548ACD08DB329C089682486547A801')
 $editor060 = '059980E57E55A44F857406561286E073CA18BACFC299728C3213C06DD8582A7B'
 $profile060 = 'E2C746A118A322A604269C1D8501DD907C43DA659D712C87576ED4DC2680BC4A'
+# SHA-256 of the official 0.7.0 ownership record (CLSID + 16 file hashes).
+# Old executables can remain mapped, so pin their hashes for later cleanup.
+$stamp070 = '8EB8B283B49CEB52D73DAB008C683C3AECAD2E3DBD760C60CF15E282FB2EE387'
+$patch070 = @('E98CA662D7412E8F34A47552EE19434545A8340F2FA0E4B4D90E2E16448A992F',
+              '0F9A2685427D778183E6A6F752F154782A18965EF091CAE0CEC3A1BE7C819E06')
+$editor070 = 'D3AFAF16D3232A08DC46942306F8D099CE6744B540469797CB912793D7C7588E'
+$settings070 = '78C70C7E1507930E1FDAACD4915F1CB790F8BFB385513AD8A9B8FBAC66A5DEA7'
 $priorEditor = '6DCE2BE42D02C1BB46D54CA74DA3FDA47258C946DCBD592C32199531A534CDC5'
 $codes = @{
     15 = '未能清理旧键盘条目。请在 Windows 语言设置中检查已安装的键盘。'
@@ -190,7 +197,7 @@ function Register-Uninstaller {
             $key.SetValue($field,$values[$field])
         }
     } catch {
-        # Preserve an existing 0.6 entry if updating any one of its values fails.
+        # Preserve an existing entry if updating any one of its values fails.
         try {
             if ($state -eq 'Absent') { $base.DeleteSubKey($uninstallKey,$false) }
             else {
@@ -324,13 +331,14 @@ function Invoke-Legacy([string] $Operation) {
 function Remove-OldImages {
     foreach ($i in 0,1) {
         # A process can still map 0.3.0's .prev when 0.3.1 is upgraded.
-        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev') {
+        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev') {
             $previous = Join-Path $target ($payload[$i] + $suffix)
             $known = if ($suffix -eq '.prev') { $initial03[$i] }
                      elseif ($suffix -eq '.031.prev') { $patch031[$i] }
                      elseif ($suffix -eq '.040.prev') { $patch040[$i] }
                      elseif ($suffix -eq '.050.prev') { $patch050[$i] }
-                     else { $patch060[$i] }
+                     elseif ($suffix -eq '.060.prev') { $patch060[$i] }
+                     else { $patch070[$i] }
             try {
                 if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
                     (Get-FileDigest $previous) -eq $known) { [IO.File]::Delete($previous) }
@@ -345,7 +353,12 @@ function Remove-OldImages {
             }
         }
     }
-    $tools = @{ 'QingDict.exe.prev'=$priorEditor; 'QingDict.exe.060.prev'=$editor060; 'QingProfile.exe.060.prev'=$profile060 }
+    $tools = @{
+        'QingDict.exe.prev'=$priorEditor
+        'QingDict.exe.060.prev'=$editor060; 'QingProfile.exe.060.prev'=$profile060
+        'QingDict.exe.070.prev'=$editor070; 'QingProfile.exe.070.prev'=$profile060
+        'BaiZhiSettings.exe.070.prev'=$settings070
+    }
     foreach ($file in $tools.Keys) {
         $previous = Join-Path $target $file
         if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
@@ -375,20 +388,40 @@ function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict, [switch] 
     return ($old[3] -eq (Get-FileDigest (Join-Path $PSScriptRoot 'qing.lex'))) -and ($old[3] -eq $old[4])
 }
 
+function Test-Release070 {
+    if ((Get-FileDigest $stamp) -ne $stamp070 -or !(Test-Installation -Complete)) { return $false }
+    foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Owned') { return $false } }
+    # Both dictionaries are unchanged in 0.7.1. Keep their live mappings and
+    # x86 hard links in place. The refreshed phrase table lives in the DLLs.
+    $record = [IO.File]::ReadAllLines($stamp)
+    foreach ($lex in 'qing.lex','wubi.lex') {
+        $source = Get-FileDigest (Join-Path $PSScriptRoot $lex)
+        $index = [array]::IndexOf($files,$lex)
+        if ($index -lt 0 -or $source -ne $record[$index+1] -or $source -ne $record[$index+2]) { return $false }
+    }
+    return $true
+}
+
 function Update-QingIME {
     if (!(Test-Package)) { return 3 }
     if (!(Test-PlainPath $target $true) -or !(Test-Path -LiteralPath $stamp -PathType Leaf) -or
         !(Test-PlainPath $stamp $false)) { return 6 }
-    $from060 = Test-ExistingService $patch060 $true -WithProfile
-    if (!$from060 -and (Get-UninstallerState) -ne 'Absent') { return 6 }
-    $from050 = !$from060 -and (Test-ExistingService $patch050 $true)
-    $from040 = !$from060 -and !$from050 -and (Test-ExistingService $patch040 $true)
-    $hasTray = $from040 -or $from050 -or $from060
+    $from070 = Test-Release070
+    $from060 = !$from070 -and (Test-ExistingService $patch060 $true -WithProfile)
+    $withProfile = $from060 -or $from070
+    if (!$withProfile -and (Get-UninstallerState) -ne 'Absent') { return 6 }
+    $from050 = !$withProfile -and (Test-ExistingService $patch050 $true)
+    $from040 = !$withProfile -and !$from050 -and (Test-ExistingService $patch040 $true)
+    $hasTray = $from040 -or $from050 -or $withProfile
     $from031 = !$hasTray -and (Test-ExistingService $patch031 $true)
     $patch = $hasTray -or $from031 -or (Test-ExistingService $initial03 $false)
     $add = $added070
     $replace = $scripts + @('.qingime-files')
-    if ($from060) { $replace = $extras + $replace }
+    if ($from070) {
+        $add = @()
+        $replace = @($added070 | Where-Object { $_ -notlike '*.lex' }) + $replace
+    }
+    if ($withProfile) { $replace = $extras + $replace }
     else { $add = $extras + $add }
     if ($from031 -or $hasTray) { $replace = @('QingDict.exe') + $replace }
     else { $add += 'QingDict.exe' }
@@ -422,7 +455,8 @@ function Update-QingIME {
             $dest = Join-Path $target $file
             if ($file -ne '.qingime-files' -and
                 (Get-FileDigest $dest) -eq (Get-FileDigest (Join-Path $PSScriptRoot $file))) { continue }
-            $backup = if ($from060) { "$dest.060.prev" }
+            $backup = if ($from070) { "$dest.070.prev" }
+                      elseif ($from060) { "$dest.060.prev" }
                       elseif ($from050 -and $file -like '*.dll') { "$dest.050.prev" }
                       elseif ($from040 -and $file -like '*.dll') { "$dest.040.prev" }
                       elseif ($from031 -and $file -like '*.dll') { "$dest.031.prev" }

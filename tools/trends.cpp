@@ -1,6 +1,6 @@
 // Compile a small local phrase list without changing any qing.lex offsets.
 // The output contains integer offsets only, no pointers or static constructors.
-#include "lexicon.hpp"
+#include "emoji.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -12,6 +12,8 @@ using namespace qing;
 struct Row {
     std::string code;
     unsigned word, prefix;
+    bool hasEmoji;
+    std::vector<unsigned> starts;
 };
 struct Table {
     std::wstring words;
@@ -29,26 +31,46 @@ struct Table {
         word.resize(n);
         for (auto ch:word) if (ch<0x20 || (ch>=0x7f && ch<=0x9f)) throw std::runtime_error("control character");
         std::string code, initials;
-        unsigned prefix=0;
+        std::vector<unsigned> fullStarts, shortStarts;
+        unsigned prefix=0, parts=0;
+        bool hasPinyin=false;
         for (;;) {
             auto space=spelling.find(' ');
             auto part=spelling.substr(0,space);
-            unsigned valid=0;
-            if (part.empty() || part.size()>7 || lex.prefixes(part,valid)!=int(part.size()) ||
-                !(valid & (1u<<part.size()))) throw std::runtime_error("bad syllable: "+std::string(part));
-            code+=part;
-            initials+=part.front();
-            if (initials.size()==2) prefix=std::max(6u, unsigned(code.size()));
+            if (part.empty() || part.size()>7) throw std::runtime_error("bad token: "+std::string(part));
+            fullStarts.push_back(unsigned(code.size()));
+            shortStarts.push_back(unsigned(initials.size()));
+            // Uppercase ASCII marks a literal block. Both full spelling and
+            // initials retain every letter, e.g. shou cuo PPT -> scppt.
+            if (std::all_of(part.begin(),part.end(),[](char ch){return ch>='A' && ch<='Z';})) {
+                for (char ch:part) {
+                    code+=char(ch-'A'+'a');
+                    initials+=code.back();
+                }
+            } else {
+                unsigned valid=0;
+                if (lex.prefixes(part,valid)!=int(part.size()) || !(valid & (1u<<part.size())))
+                    throw std::runtime_error("bad syllable: "+std::string(part));
+                hasPinyin=true;
+                code+=part;
+                initials+=part.front();
+            }
+            if (++parts==2) prefix=std::max(6u, unsigned(code.size()));
             if (space==spelling.npos) break;
             spelling.remove_prefix(space+1);
         }
-        if (code.size()>format::maxInput || initials.size()<2 || initials.size()>format::maxWord)
+        if (!hasPinyin || parts<2 || parts>format::maxWord || code.size()>format::maxInput)
             throw std::runtime_error("bad spelling length");
         auto [it,added]=offsets.emplace(word,unsigned(words.size()));
         if (added) { words+=word; words+=L'\0'; }
         if (words.size()>65535) throw std::runtime_error("phrase pool too large");
-        rows.push_back({code,it->second,prefix});
-        if (initials.size()>=3 && initials!=code) rows.push_back({initials,it->second,0});
+        // Match the bundled glyphs once at build time. A surrogate pair could
+        // also be an ordinary CJK character, and some emoji fit in one unit.
+        const bool hasEmoji=std::any_of(std::begin(emoji_data::icons),std::end(emoji_data::icons),
+            [&](const auto& icon){return word.find(icon.glyph)!=word.npos;});
+        rows.push_back({code,it->second,prefix,hasEmoji,std::move(fullStarts)});
+        if (initials.size()>=3 && initials!=code)
+            rows.push_back({initials,it->second,0,hasEmoji,std::move(shortStarts)});
     }
     void write(const char* dest) {
         std::stable_sort(rows.begin(),rows.end(),[](const Row& a,const Row& b) {
@@ -63,12 +85,20 @@ struct Table {
             return true;
         }),rows.end());
         std::string codes,entries;
+        std::vector<uint8_t> starts;
         for (size_t i=0, begin=0;i<rows.size();++i) {
             auto& r=rows[i];
             if (r.code!=rows[begin].code) begin=i;
-            if (i-begin>=8) throw std::runtime_error("too many phrases for "+r.code);
+            if (i-begin>=2) throw std::runtime_error("more than two offline phrases for "+r.code);
+            // One bit per key keeps exact syllable and acronym boundaries.
+            starts.resize((codes.size()+r.code.size()+7)/8);
+            for (auto start:r.starts) {
+                auto bit=codes.size()+start;
+                starts[bit/8]|=uint8_t(1u<<(bit%8));
+            }
             entries+="    {"+std::to_string(codes.size())+","+std::to_string(r.word)+","+
-                std::to_string(r.code.size())+","+std::to_string(r.prefix)+"},\n";
+                std::to_string(r.code.size())+","+std::to_string(r.prefix)+","+
+                std::to_string(r.hasEmoji)+"},\n";
             codes+=r.code;
         }
         if (codes.size()>65535) throw std::runtime_error("code pool too large");
@@ -76,7 +106,10 @@ struct Table {
         out<<"// Generated by tools/trends.cpp from data/trends.tsv.\n"
            <<"inline constexpr char codes[] =\n";
         for (size_t i=0;i<codes.size();i+=96) out<<"    \""<<codes.substr(i,96)<<"\"\n";
-        out<<";\ninline constexpr wchar_t words[] = {\n";
+        out<<";\ninline constexpr uint8_t starts[] = {\n";
+        for (size_t i=0;i<starts.size();++i)
+            out<<unsigned(starts[i])<<","<<((i+1)%16 ? "" : "\n");
+        out<<"\n};\ninline constexpr wchar_t words[] = {\n";
         // Numeric UTF-16 units keep punctuation and supplementary characters
         // independent of C++ string literal escaping and source encodings.
         for(size_t i=0;i<words.size();++i)
