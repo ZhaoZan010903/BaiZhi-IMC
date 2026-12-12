@@ -3,12 +3,12 @@
 #include "modes.hpp"
 #include "dictionary_launcher.hpp"
 #include "paper.hpp"
+#include "preview_profile.hpp"
 
 namespace {
 using namespace paper;
 using qing::Modes;
 constexpr int width=818,height=556;
-constexpr wchar_t className[]=L"BaiZhi.Input.Settings.07";
 constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键"};
 constexpr const wchar_t* notes[]{
     L"选择熟悉的打字方式。切换方案会保留各自的选词习惯。",
@@ -24,7 +24,7 @@ struct Panel {
     int page=0,hot=-1,pressed=-1,focus=-1;
     std::vector<Control> controls;
     float scale=1;
-    bool testing=false;
+    bool testing=false,preview=false;
 
     void render(Graphics& g) {
         g.Clear(Color::White);
@@ -76,13 +76,13 @@ struct Panel {
         int clear=add({18,height-94,159,38},reset);
         cue(clear);
         text(g,L"恢复默认设置",31,height-76,14,gray);
-        text(g,L"白纸   /   0.7.0",31,height-34,13,muted);
+        text(g,preview?L"离线试打   /   0.7.1":L"白纸   /   0.7.1",31,height-34,13,muted);
         text(g,titles[page],230,43,24,ink,true);
         text(g,notes[page],231,79,13,muted);
         auto row=[&](float y,const wchar_t* name,const wchar_t* desc) {
-            fill({229,y,557,66},12,bg);
-            text(g,name,248,y+21,15,ink,true);
-            text(g,desc,248,y+45,13,muted);
+            fill({229,y,557,page==1 ? 51.f : 66.f},12,bg);
+            text(g,name,248,y+(page==1 ? 14 : 21),15,ink,true);
+            text(g,desc,248,y+(page==1 ? 35 : 45),13,muted);
         };
         auto options=[&](float y,unsigned mask,const wchar_t* a,const wchar_t* b) {
             fill({585,y+13,184,40},10,Color(231,237,247));
@@ -97,8 +97,9 @@ struct Panel {
         };
         auto toggle=[&](float y,const wchar_t* name,const wchar_t* desc,unsigned inverted) {
             row(y,name,desc);
-            int id=add({229,y,557,66},flip,inverted);
+            int id=add({229,y,557,page==1 ? 51.f : 66.f},flip,inverted);
             cue(id);
+            if(page==1) y-=8;
             bool on=!(flags&inverted);
             fill({710,y+21,46,25},12.5f,on?blue:Color(180,193,214));
             SolidBrush white(Color::White);
@@ -132,15 +133,17 @@ struct Panel {
             break;
         }
         case 1: {
-            toggle(107,L"全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
-            toggle(182,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
-            toggle(257,L"记住选词习惯",L"常选的词往前排。关闭后暂停学习，保留原有记录。",Modes::NoLearning);
-            toggle(332,L"根据上文联想",L"选完「生日」，再敲 k 提示「快乐」。",Modes::NoContext);
-            row(407,L"个人词库",L"编辑全拼短语、缩写，或导入常用词。");
-            int id=add({640,421,124,38},editor);
+            toggle(101,L"长句联想",L"全拼和简拼混着打，结合句子里的词推测后半句。",Modes::NoLongSentences);
+            toggle(157,L"本地热梗词库",L"试试 xianyanbao 或 xyb。离线匹配，不发送输入内容。",Modes::NoTrends);
+            toggle(213,L"全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
+            toggle(269,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
+            toggle(325,L"记住选词习惯",L"常选的词往前排。关闭后暂停学习，保留原有记录。",Modes::NoLearning);
+            toggle(381,L"根据上文联想",L"选完「生日」，再敲 k 提示「快乐」。",Modes::NoContext);
+            row(437,L"个人词库",L"编辑全拼短语、缩写，或导入常用词。");
+            int id=add({640,444,124,38},editor);
             fill(controls[id].area,9,light);
             cue(id);
-            text(g,L"管理词库  ›",702,439,14,blue,true,true);
+            text(g,L"管理词库  ›",702,462,14,blue,true,true);
             break;
         }
         case 2:
@@ -150,7 +153,8 @@ struct Panel {
             options(182,Modes::ChineseMarks,L"英文",L"中文");
             row(257,L"拼音位置",L"只显示在一个地方，避免重复。");
             options(257,Modes::Inline,L"候选栏",L"编辑框");
-            toggle(332,L"悬浮工具栏",L"显示中英文、标点、全半角和表情入口。",Modes::HideBar);
+            if (preview) row(332,L"悬浮工具栏",L"离线试打使用窗口下方的工具栏，不影响系统版悬浮栏。");
+            else toggle(332,L"悬浮工具栏",L"显示中英文、标点、全半角和表情入口。",Modes::HideBar);
             toggle(407,L"候选中的 Emoji",L"输入 dianzan 时显示点赞表情。表情面板仍可单独打开。",Modes::NoEmoji);
             break;
         default: {
@@ -169,7 +173,8 @@ struct Panel {
         g.DrawLine(&line,230,500,785,500);
         SolidBrush dot(Color(16,157,116));
         g.FillEllipse(&dot,233,524,7,7);
-        text(g,L"自动保存到本机，下次开始输入时生效。",250,527,13,muted);
+        text(g,preview ? L"仅用于本机试打，设置和学习记录与系统版分开保存。" :
+                         L"自动保存到本机，下次开始输入时生效。",250,527,13,muted);
     }
 
     void changed() { InvalidateRect(window,nullptr,FALSE); }
@@ -287,8 +292,11 @@ struct Panel {
 
 int run(HINSTANCE app,int show,std::wstring_view arg) {
     Panel panel;
+    panel.preview=qing::previewFlag();
+    const auto className=panel.preview ? L"BaiZhi.Input.Preview.071" : L"BaiZhi.Input.Settings.07";
     panel.testing=arg==L"--smoke" || arg==L"--preview";
     if (!panel.testing) {
+        if (panel.preview && !qing::preparePreview()) return 1;
         if (HWND other=FindWindowW(className,nullptr)) {
             ShowWindow(other,SW_RESTORE); SetForegroundWindow(other); return 0;
         }
@@ -311,7 +319,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
     RECT r{0,0,LONG(width*scale),LONG(height*scale)};
     AdjustWindowRectExForDpi(&r,style,FALSE,0,dpi);
     int cx=r.right-r.left,cy=r.bottom-r.top;
-    auto win=CreateWindowExW(0,className,L"白纸输入法 · 设置",style,
+    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.7.1 · 试打设置" : L"白纸输入法 · 设置",style,
         (work.left+work.right-cx)/2,(work.top+work.bottom-cy)/2,cx,cy,nullptr,nullptr,app,&panel);
     if (!win) return 3;
     if (panel.testing) {

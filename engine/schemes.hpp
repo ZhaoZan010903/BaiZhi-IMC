@@ -130,7 +130,7 @@ inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences&
     // Do not inherit full Pinyin corrections or frequency overrides. Learning
     // is keyed by the original keystrokes and the selected double layout.
     auto out=decode(lex,Preferences{},Habits{},std::string_view(spelling.expanded).substr(0,spelling.limit),
-                    previous,nullptr,false,false);
+                    previous,nullptr,false,false,false);
     std::erase_if(out,[&](const Candidate& c) {
         return c.used>spelling.limit || !spelling.consumed[c.used] ||
                characters(c.text)!=spelling.sounds[c.used];

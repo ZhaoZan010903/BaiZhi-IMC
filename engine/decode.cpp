@@ -1,5 +1,6 @@
 #include "lexicon.hpp"
 #include "context.hpp"
+#include "sentence.hpp"
 #include <bit>
 
 namespace qing {
@@ -46,7 +47,7 @@ float context_bonus(const std::vector<Candidate>& prev, std::wstring_view word) 
 // One token per syllable, with an optional incomplete spelling. Keep the
 // search small on ambiguous streams like "xian" and long runs of initials.
 struct Parse {
-    uint8_t ends[12]{};
+    uint8_t ends[sentence::limit]{};
     uint8_t count{};
     float cost{};
 };
@@ -102,14 +103,90 @@ void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* k
         out.push_back({suffix[0].text,c.raw[c.n],std::max(8.1f,suffix[0].score+23.f)});
 }
 
-void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out) {
-    if (c.n > 48) return;
-    Beam states[49]{};
+// Search a limited number of alternative words at each syllable boundary.
+// The key spans always refer to the actual input, including mixed initials.
+void join_sentence(const Lexicon& lex,const Code& c,const Parse& p,const char* initials,
+                   const Preferences& prefs,const Habits& habits,std::wstring_view previous,
+                   std::vector<Candidate>& out) {
+    sentence::Endings ends[sentence::limit+1]{};
+    ends[0].offer({nullptr,previous,0});
+    const std::string_view letters=c.key;
+    for (int i=0;i<p.count;++i) {
+        if (!ends[i].count) continue;
+        unsigned start=i ? p.ends[i-1] : 0;
+        bool allFull=true;
+        for (int j=i;j<p.count && j<i+7;++j) {
+            unsigned token=j ? p.ends[j-1] : 0;
+            allFull &= bool(c.exact[token] & (1u << (p.ends[j]-token)));
+            if (i==0 && j+1==p.count) continue;
+            auto typed=letters.substr(start,p.ends[j]-start);
+            auto code=allFull ? typed : std::string_view(initials+i,j-i+1);
+            unsigned hits=0,visits=0;
+            lex.visit(allFull ? Full : Short,code,[&](Hit h){
+                if (++visits>128) return false;
+                if (h.count!=j-i+1) return true;
+                unsigned a=start;
+                for (int k=i;k<=j;++k) {
+                    const auto part=lex.syllable(h.ids[k-i]);
+                    const auto size=p.ends[k]-a;
+                    if (std::strncmp(part,c.key.data()+a,size)) return true;
+                    if ((c.exact[a]&(1u<<size)) && std::strlen(part)!=size) return true;
+                    a=p.ends[k];
+                }
+                float value=h.weight-(h.count==1 ? 31.f : 26.3f);
+                if (h.text==L"吧" && j+1==p.count && typed=="ba") value+=3.f;
+                // Avoid amplifying ordinary single-key frequency in a sentence.
+                if (h.count>1) value+=prefs.bonus(typed,h.text)*0.65f;
+                for (unsigned k=0;k<ends[i].count;++k) {
+                    auto& base=ends[i].path[k];
+                    auto score=base.score+value+sentence::relation(base.word,h.text);
+                    if (!allFull && h.count>1)
+                        score+=std::min(6.f,habits.boost(typed,h.text,base.word)*0.55f);
+                    ends[j+1].offer({&base,h.text,score});
+                }
+                return ++hits < (allFull ? 2u : 10u);
+            });
+        }
+    }
+    const auto& last=ends[p.count];
+    if (last.count) {
+        const auto& best=last.path[0];
+        const bool manual=c.raw[c.n]!=c.n;
+        auto score=manual ? 8.1f : std::clamp(best.score+23.f,10.5f,16.f);
+        out.push_back({sentence::materialize(best),c.raw[c.n],score});
+        if (!manual && p.count>=7 && last.count>1 && last.path[1].score>=best.score-1.25f &&
+            last.path[1].prev==best.prev && last.path[1].word.size()>1)
+            out.push_back({sentence::materialize(last.path[1]),c.raw[c.n],score-1.6f});
+    }
+    if (c.raw[c.n]!=c.n || p.count<5) return;
+    // Allow "线上k..." to offer "线上开会" as soon as the final word starts.
+    // The caller de-duplicates this with any exact conversion. A short
+    // completion stays below a fully spelt result.
+    for (int i=p.count-1;i>=std::max(2,int(p.count)-3);--i) {
+        if (!ends[i].count) continue;
+        auto key=letters.substr(p.ends[i-1]);
+        auto& base=ends[i].path[0];
+        auto tail=sentence::complete(base.word,key);
+        if (tail.empty()) continue;
+        auto text=sentence::materialize(base);
+        text+=tail;
+        out.push_back({std::move(text),c.raw[c.n],10.7f});
+        break;
+    }
+}
+
+void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
+           const Preferences& prefs,const Habits& habits,std::wstring_view previous,bool longSentences) {
+    if (!longSentences && c.n>48) return;
+    // No syllable in the dictionary exceeds seven letters. Recycle older
+    // rows so the larger limit uses less stack than the 0.7.0 lattice.
+    Beam states[8]{};
     states[0].offer({});
     for (unsigned i = 0; i < c.n; ++i) {
-        for (unsigned k=0; k<states[i].n; ++k) {
-            auto path = states[i].paths[k];
-            if (path.count == 12) continue;
+        auto& row=states[i%8];
+        for (unsigned k=0; k<row.n; ++k) {
+            auto path = row.paths[k];
+            if (path.count == (longSentences ? sentence::limit : 12)) continue;
             for (int len = c.prefix[i]; len > 0; --len) {
                 bool exact = c.exact[i] & (1u << len);
                 if (!exact && len > 1 && i+len != c.n &&
@@ -117,14 +194,15 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out) {
                 auto b = path;
                 b.ends[b.count++] = static_cast<uint8_t>(i+len);
                 b.cost += exact ? 0.3f : (len == 1 ? 1.2f : 0.75f);
-                states[i+len].offer(b);
+                states[(i+len)%8].offer(b);
             }
         }
+        row.n=0;
     }
-    auto& final = states[c.n];
+    auto& final = states[c.n%8];
     for (unsigned i=0; i<final.n; ++i) {
         auto& p = final.paths[i];
-        char key[12]{};
+        char key[sentence::limit]{};
         unsigned start=0;
         bool partial=false;
         for (unsigned k=0; k<p.count; ++k) {
@@ -134,7 +212,7 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out) {
         }
         if (!partial) continue;
         unsigned taken = 0;
-        lex.visit(Short, {key, p.count}, [&](Hit h) {
+        if (p.count<=12) lex.visit(Short, {key, p.count}, [&](Hit h) {
             if (h.count != p.count) return true;
             unsigned a = 0;
             for (int j=0; j<h.count; ++j) {
@@ -145,7 +223,10 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out) {
             out.push_back({std::wstring(h.text), c.raw[c.n], score,h.record});
             return ++taken < (i ? 8u : 45u);
         });
-        if (!taken && !i && p.count>=3) join_mixed(lex,c,p,key,out);
+        if (!taken && !i && p.count>=3) {
+            if (longSentences && p.count>=4) join_sentence(lex,c,p,key,prefs,habits,previous,out);
+            else join_mixed(lex,c,p,key,out);
+        }
     }
 }
 
@@ -346,7 +427,7 @@ std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, st
 
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
                               std::string_view input, std::wstring_view previous, std::wstring* reading,
-                              bool typoCorrections, bool fuzzy) {
+                              bool typoCorrections, bool fuzzy, bool longSentences) {
     if (!lex || input.empty() || input.size() > maxInput) {
         if (reading) reading->clear();
         return {};
@@ -391,6 +472,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
                 ++seen;
                 const bool single = h.count == 1;
                 float value = h.weight - (single ? 4.6f : 0.f);
+                if (longSentences && c.n>=10 && i>0 && j==c.n && h.text==L"吧") value+=3.f;
                 // Prefer a single reading for ambiguous "xian", while an
                 // explicit apostrophe above forces "xi'an".
                 if (h.count > 1 && j-i <= 7 && (c.exact[i] & (1u << (j-i)))) value -= 4.2f;
@@ -402,6 +484,8 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
                     float tail = value - 26.3f + best[j].score;
                     if (i || !whole) tail += prefs.bonus(key.substr(i, j-i), h.text);
                     if (!i) tail += context_bonus(prior,h.text);
+                    if (longSentences && j<c.n && c.n>=10)
+                        tail+=sentence::relation(h.text,best[j].text);
                     if (tail > best[i].score) best[i]={h.text,j,tail};
                 }
                 return seen < (whole ? maxChoices : (i ? 3u : 9u));
@@ -414,7 +498,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         pool.push_back({std::move(sentence), c.raw[c.n], std::max(11.f, best[0].score + 26.4f)});
     }
     if (!strong) {
-        mixed(lex, c, pool);
+        mixed(lex,c,pool,prefs,habits,previous,longSentences);
         if (typoCorrections || fuzzy) {
             // Try at most one edit search per keystroke. For longer sequences
             // with a reliable prefix, search the tail instead of probing the
@@ -475,6 +559,10 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         }
     }
     continuations(lex,habits,previous,input,pool);
+    if (longSentences && !previous.empty() && !explicitBreaks && !strong && input.size()>=2) {
+        auto next=sentence::complete(previous,input);
+        if (!next.empty()) pool.push_back({std::wstring(next),c.n,19.5f});
+    }
     unsigned learnedTail=0;
     uint32_t lastRecord=0;
     if (auto word=habits.recall(input,lex,&learnedTail,&lastRecord);

@@ -10,16 +10,30 @@
 #include <array>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <qing/session.hpp>
+#include "../preview_profile.hpp"
 #include "candidate_window.hpp"
 #include "dictionary_launcher.hpp"
 #include "status_bar.hpp"
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.7.1 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
+constexpr int firstSample = 40;
+struct Sample { const wchar_t *name, *keys, *caption; };
+// Examples supply keystrokes only. The visible suggestions must come from
+// the same dictionary, user profile and session as ordinary typed letters.
+constexpr Sample samples[]{
+    {L"热梗 · 显眼包", L"xianyanbao", L"xianyanbao"},
+    {L"简拼 · 约饭", L"jtwswmyqqcfb", L"jtwswmyqqcfb"},
+    {L"混拼 · 问天气", L"woxiangzhidaomingtianbeijingdetqzmy", L"woxiang…tqzmy"},
+    {L"长句 · 线上开会", L"ruguomingtianxiayuwomenjiugaichengxianshangkh", L"ruguo…kh"}
+};
+constexpr int lastSample=firstSample+int(std::size(samples))-1;
 
 std::wstring lexPath() {
     std::wstring path(32768, L'\0');
@@ -64,6 +78,9 @@ struct App {
     HWND window{}, edit{};
     HWND tips{};
     std::array<HWND, 9> buttons{};
+    std::array<HWND, std::size(samples)> sampleButtons{};
+    bool preview{};
+    int previewSample=-1;
     int dpi = 96;
     HFONT heading{}, body{}, small{}, keycap{};
     HBRUSH paper{};
@@ -124,7 +141,7 @@ struct App {
         RECT client{};
         GetClientRect(window, &client);
         int right = client.right - px(26), bottom = client.bottom - px(64);
-        card = {px(26), px(78), right, bottom};
+        card = {px(26), px(preview ? 156 : 78), right, bottom};
         segment = {right - px(132), px(22), right, px(60)};
         footer = {card.left + px(20), bottom - px(59), right - px(16), bottom - px(1)};
         const int x = card.left + px(22), y = card.top + px(20);
@@ -140,6 +157,15 @@ struct App {
         MoveWindow(buttons[6], left + px(160), bottom - px(47), px(56), px(34), TRUE);
         MoveWindow(buttons[7], left + px(220), bottom - px(47), px(56), px(34), TRUE);
         MoveWindow(buttons[8], segment.left - px(108), segment.top + px(2), px(96), px(34), TRUE);
+        if (preview) {
+            const int cellWidth=right-card.left+px(8);
+            const int count=int(sampleButtons.size());
+            for (int i=0;i<count;++i) {
+                const int x0=MulDiv(cellWidth,i,count);
+                const int x1=MulDiv(cellWidth,i+1,count);
+                MoveWindow(sampleButtons[i],card.left+x0,px(78),x1-x0-px(8),px(62),TRUE);
+            }
+        }
         InvalidateRect(window, nullptr, FALSE);
         present();
     }
@@ -149,8 +175,9 @@ struct App {
         rect(dc, client, pal.background);
         label(dc, {card.left, segment.top, segment.left, segment.bottom},
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
-        label(dc, {card.left + px(112), segment.top + px(5), segment.left, segment.bottom},
-              L"仅在此窗口生效", small, pal.muted, DT_LEFT);
+        label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
+              !preview ? L"仅在此窗口生效" : (scheme || !session.chinese()) ?
+                  L"试填需要中文全拼" : L"0.7.1 · 离线预览", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -177,7 +204,18 @@ struct App {
     void drawButton(HDC dc, RECT r, int id, UINT state) {
         const bool pressed = state & ODS_SELECTED;
         const bool disabled = state & ODS_DISABLED;
-        if (id == chinese || id == english) {
+        if (preview && id>=firstSample && id<=lastSample) {
+            auto& sample=samples[id-firstSample];
+            const bool highlighted=pressed || previewSample==id-firstSample;
+            rect(dc,r,pal.background);
+            rect(dc,r,highlighted ? pal.blue : pal.line,px(12));
+            RECT inside=r;
+            InflateRect(&inside,-1,-1);
+            rect(dc,inside,pressed || (disabled && !highlighted) ? pal.rail : pal.card,px(11));
+            label(dc,{r.left,r.top+px(5),r.right,r.top+px(33)},sample.name,small,
+                  disabled && !highlighted ? pal.muted : pal.blue);
+            label(dc,{r.left,r.top+px(30),r.right,r.bottom-px(5)},sample.caption,keycap,pal.muted);
+        } else if (id == chinese || id == english) {
             const bool active = (id == chinese) == session.chinese();
             rect(dc, r, pal.rail);
             if (active || pressed) rect(dc, r, pal.tab, px(9));
@@ -228,6 +266,21 @@ struct App {
     }
     void reflectModes() {
         if (!window) return;
+        if (preview && sampleButtons[0]) {
+            if (previewSample>=0 && (session.emoji() || session.view().preedit!=samples[previewSample].keys)) {
+                InvalidateRect(sampleButtons[previewSample],nullptr,FALSE);
+                previewSample=-1;
+            }
+            // Never let a demonstration replace a user's unfinished input.
+            const bool enabled=session.chinese() && !session.view().scheme &&
+                               !session.composing() && !session.emoji();
+            if (enabled!=bool(IsWindowEnabled(sampleButtons[0]))) {
+                for (HWND button:sampleButtons) {
+                    EnableWindow(button,enabled);
+                    InvalidateRect(button,nullptr,FALSE);
+                }
+            }
+        }
         const int modes = session.chinese() | (session.chinesePunctuation()<<1) |
                           (session.fullWidth()<<2) | (session.shiftEnabled()<<3);
         if (modes!=shownModes || scheme!=session.view().scheme) {
@@ -251,6 +304,10 @@ struct App {
             if (((delta&1) || scheme!=session.view().scheme) && !GetWindowTextLengthW(edit))
                 InvalidateRect(edit,nullptr,FALSE);
             if ((delta&8) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
+            else if (preview && (delta&1)) {
+                RECT hint{card.left+px(112),segment.top,segment.left-px(108),segment.bottom};
+                InvalidateRect(window,&hint,FALSE);
+            }
             shownModes=modes;
             scheme=session.view().scheme;
         }
@@ -264,7 +321,9 @@ struct App {
                 if (icon) SendMessageW(window,WM_SETICON,which,reinterpret_cast<LPARAM>(icon));
             }
         }
-        if (!active || !session.statusBarVisible() || !IsWindowVisible(window) || IsIconic(window))
+        // Preview controls live entirely in this window. In particular, don't
+        // read or move the installed service's registry-backed floating bar.
+        if (preview || !active || !session.statusBarVisible() || !IsWindowVisible(window) || IsIconic(window))
             return status.hide();
         status.show(session.chinese(),session.chinesePunctuation(),session.fullWidth(),session.emoji(),
             [](void* p,int index) { static_cast<App*>(p)->action(index); },this,session.shiftEnabled());
@@ -345,6 +404,11 @@ struct App {
         if (index == qing::CandidateWindow::dictionaryCommand) return command(dictionary);
         if (index == qing::CandidateWindow::settingsCommand) return command(settings);
         if (index == qing::CandidateWindow::statusCommand) {
+            if (preview) {
+                const auto r=anchor();
+                if (!IsRectEmpty(&r)) popup.notify(r,L"离线预览使用窗口内工具栏");
+                return;
+            }
             session.toggleStatusBar();
             return present();
         }
@@ -435,6 +499,25 @@ struct App {
     }
     void command(int id) {
         if (active && GetFocus()!=edit) SetFocus(edit);
+        if (preview && id>=firstSample && id<=lastSample) {
+            session.refreshModes();
+            if (!session.chinese() || session.view().scheme || session.composing() || session.emoji())
+                return reflectModes();
+            DWORD begin{},end{};
+            SendMessageW(edit,EM_GETSEL,reinterpret_cast<WPARAM>(&begin),reinterpret_cast<LPARAM>(&end));
+            if (begin!=end) {
+                const auto r=anchor();
+                if (!IsRectEmpty(&r)) popup.notify(r,L"请先将光标放到要插入的位置");
+                return;
+            }
+            shiftTime=0;
+            previewSample=id-firstSample;
+            for (wchar_t ch:std::wstring_view(samples[previewSample].keys))
+                session.key(ch-L'a'+L'A',false);
+            // Present only the finished draft to avoid intermediate flashes.
+            apply({});
+            return;
+        }
         if (id == chinese || id == english) {
             if ((id == chinese) != session.chinese()) action(-3);
             else present();
@@ -463,8 +546,8 @@ struct App {
         HMENU menu=CreatePopupMenu();
         if (!menu) return nullptr;
         AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::dictionaryCommand,L"个人词库…");
-        AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::statusCommand,
-                    session.statusBarVisible() ? L"隐藏悬浮栏" : L"显示悬浮栏");
+        if (!preview) AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::statusCommand,
+                                  session.statusBarVisible() ? L"隐藏悬浮栏" : L"显示悬浮栏");
         AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::settingsCommand,L"输入设置…");
         return menu;
     }
@@ -530,7 +613,8 @@ struct App {
             const auto hint=!a.session.chinese() ? L"在这里输入英文" :
                 a.scheme==1 ? L"小鹤双拼 · 试试输入 nihc，再按空格" :
                 a.scheme==2 ? L"自然码双拼 · 试试输入 nihk，再按空格" :
-                a.scheme==3 ? L"五笔 86 · 试试输入 wqvb，再按空格" : L"试试输入 nihao，再按空格";
+                a.scheme==3 ? L"五笔 86 · 试试输入 wqvb，再按空格" :
+                a.preview ? L"直接打字，或点击上方示例试填拼音" : L"试试输入 nihao，再按空格";
             label(dc,r,hint,a.body,a.pal.hint,DT_LEFT);
             if (msg != WM_PRINTCLIENT) ReleaseDC(hwnd, dc);
         }
@@ -555,6 +639,13 @@ struct App {
                 return false;
             if (i == 2 || i == 3) EnableWindow(buttons[i], FALSE);
         }
+        if (preview) for (size_t i=0;i<sampleButtons.size();++i) {
+            auto& button=sampleButtons[i];
+            button=CreateWindowExW(0,L"BUTTON",samples[i].name,WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,
+                0,0,0,0,window,reinterpret_cast<HMENU>(INT_PTR(firstSample+i)),instance,nullptr);
+            if (!button || !SetWindowSubclass(button,buttonProc,1,reinterpret_cast<DWORD_PTR>(this)))
+                return false;
+        }
         tips = CreateWindowExW(WS_EX_TOPMOST | WS_EX_NOACTIVATE, TOOLTIPS_CLASSW, nullptr,
                                     WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
                                     0, 0, 0, 0, window, nullptr, instance, nullptr);
@@ -563,15 +654,17 @@ struct App {
                 L"打开或关闭表情  Ctrl+Shift+E", L"切换中英文标点  Ctrl+.", L"切换全角与半角  Shift+Space",
                 L"管理本地自定义词库",L"输入设置…"};
             static_assert(std::size(hints)==std::size(labels));
-            for (size_t i = 0; i < buttons.size(); ++i) {
+            auto addTip=[&](HWND button,const wchar_t* text) {
                 TOOLINFOW tip{};
                 tip.cbSize = sizeof tip;
                 tip.hwnd = window;
                 tip.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
-                tip.uId = reinterpret_cast<UINT_PTR>(buttons[i]);
-                tip.lpszText = const_cast<wchar_t*>(hints[i]);
+                tip.uId = reinterpret_cast<UINT_PTR>(button);
+                tip.lpszText = const_cast<wchar_t*>(text);
                 SendMessageW(tips, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tip));
-            }
+            };
+            for (size_t i=0;i<buttons.size();++i) addTip(buttons[i],hints[i]);
+            if(preview) for (size_t i=0;i<sampleButtons.size();++i) addTip(sampleButtons[i],samples[i].keys);
         }
         dpi = static_cast<int>(GetDpiForWindow(window));
         fonts();
@@ -592,7 +685,7 @@ struct App {
             return a->controls(reinterpret_cast<CREATESTRUCTW*>(lp)->hInstance) ? 0 : -1;
         case WM_GETMINMAXINFO: {
             auto& track = reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize;
-            track = {a->px(570), a->px(370)};
+            track = {a->px(570), a->px(a->preview ? 448 : 370)};
             return 0;
         }
         case WM_SIZE:
@@ -651,6 +744,8 @@ struct App {
                     a->copied = false;
                     InvalidateRect(a->buttons[3], nullptr, FALSE);
                 }
+            } else if (a->preview && HIWORD(wp)==BN_CLICKED && LOWORD(wp)>=firstSample && LOWORD(wp)<=lastSample) {
+                a->command(LOWORD(wp));
             } else if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= chinese && LOWORD(wp) <= settings) {
                 if (LOWORD(wp)==settings) a->action(qing::CandidateWindow::settingsCommand);
                 else a->command(LOWORD(wp));
@@ -664,6 +759,11 @@ struct App {
             }
             return 0;
         case WM_SETCURSOR:
+            if (a->preview && IsWindowEnabled(reinterpret_cast<HWND>(wp)) &&
+                std::find(a->sampleButtons.begin(),a->sampleButtons.end(),reinterpret_cast<HWND>(wp))!=a->sampleButtons.end()) {
+                SetCursor(LoadCursorW(nullptr,IDC_HAND));
+                return TRUE;
+            }
             for (auto button : a->buttons) if (reinterpret_cast<HWND>(wp) == button && IsWindowEnabled(button)) {
                 SetCursor(LoadCursorW(nullptr, IDC_HAND));
                 return TRUE;
@@ -702,16 +802,49 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = L"QingIME.Try";
+        wc.lpszClassName = preview ? L"QingIME.Try.Preview071" : L"QingIME.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};
         SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
         int w = std::min<int>(px(752), work.right - work.left);
-        int h = std::min<int>(px(485), work.bottom - work.top);
-        return CreateWindowExW(0, wc.lpszClassName, title, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
+        int h = std::min<int>(px(preview ? 563 : 485), work.bottom - work.top);
+        return CreateWindowExW(0, wc.lpszClassName, preview ? previewTitle : title, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                                (work.left + work.right - w) / 2, (work.top + work.bottom - h) / 2,
                                w, h, nullptr, nullptr, instance, this) != nullptr;
+    }
+
+    // Drive actual preview buttons with an isolated session. Assert that the
+    // raw input can still be edited and no demonstration commits by itself.
+    int previewSmoke() {
+        wchar_t name[64]{};
+        if (!preview || !GetWindowTextW(window,name,64) || std::wstring_view(name)!=previewTitle) return 85;
+        for (size_t i=0;i<sampleButtons.size();++i) {
+            HWND b=sampleButtons[i];
+            if (!b || !IsWindowEnabled(b)) return 86;
+            SendMessageW(b,BM_CLICK,0,0);
+            if (!text().empty() || session.view().preedit!=samples[i].keys ||
+                previewSample!=int(i) || session.view().items.empty() || IsWindowEnabled(b)) return 87;
+            auto original=session.view().preedit;
+            command(firstSample+int((i+1)%sampleButtons.size()));
+            if (session.view().preedit!=original || !key(VK_BACK,false,false,false,false,false) ||
+                previewSample>=0 || session.view().preedit!=original.substr(0,original.size()-1)) return 88;
+            if (!key(VK_ESCAPE,false,false,false,false,false) || session.composing() || !IsWindowEnabled(b))
+                return 89;
+        }
+        command(english);
+        if (IsWindowEnabled(sampleButtons[0])) return 90;
+        command(chinese);
+        command(faces);
+        if (IsWindowEnabled(sampleButtons[0])) return 91;
+        command(faces);
+        if (!IsWindowEnabled(sampleButtons[0])) return 92;
+        replace(L"保留",false);
+        SendMessageW(edit,EM_SETSEL,0,2);
+        command(firstSample);
+        if (text()!=L"保留" || session.composing()) return 93;
+        command(clear);
+        return 0;
     }
 
     // Hidden-window integration check. No clipboard access or personal ranking updates.
@@ -837,14 +970,21 @@ struct App {
 } // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
-    const bool test = std::wstring_view(args) == L"--smoke";
+    const std::wstring_view mode(args);
+    const bool previewTest=mode==L"--smoke-071";
+    const bool test=mode==L"--smoke" || previewTest;
     App app;
+    app.preview=previewTest || (!test && (mode==L"--preview-071" || qing::previewFlag()));
+    if (app.preview && !test && !qing::preparePreview()) {
+        MessageBoxW(nullptr,L"无法创建独立的试打目录，请将预览版放在可写入的文件夹中。",previewTitle,MB_ICONERROR);
+        return 4;
+    }
     if (!app.session.open(lexPath(), test ? L":disabled:" : L"")) {
         if (!test) MessageBoxW(nullptr, L"无法读取词库。请将 qing.lex 放在试打程序旁边。", title, MB_ICONERROR);
         return 2;
     }
     if (!app.create(instance)) return 3;
-    if (test) return app.smoke();
+    if (test) return previewTest ? app.previewSmoke() : app.smoke();
     ShowWindow(app.window, show);
     SetFocus(app.edit);
     app.reflectModes();

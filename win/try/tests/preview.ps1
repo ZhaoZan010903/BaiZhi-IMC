@@ -1,4 +1,4 @@
-# Run from QingIME with .\win\try\tests\preview.ps1 after building release\qing.lex.
+# Run after building build\qing.lex and build\trends.inc with Build.ps1.
 param([string]$Compiler)
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "../../..")).Path

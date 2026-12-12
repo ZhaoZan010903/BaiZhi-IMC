@@ -6,6 +6,7 @@
 #include "terms.hpp"
 #include "quick.hpp"
 #include "schemes.hpp"
+#include "trends.hpp"
 #include <utility>
 
 namespace qing {
@@ -236,6 +237,7 @@ struct Session::State {
         const auto& ranking=options&Modes::NoLearning ? neutral : prefs;
         const auto& memory=options&Modes::NoLearning ? empty : habits;
         const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous);
+        readingRecord=0;
         if (view.scheme==3) {
             choices=wubi.decode(raw);
             view.reading=wubi.loaded() ? view.preedit : L"五笔词库不可用";
@@ -249,11 +251,15 @@ struct Session::State {
             choices=decodeDouble(lex,ranking,memory,raw,prior,view.scheme==1,&view.reading);
         } else {
             choices=decode(lex,ranking,memory,raw,prior,&view.reading,
-                           !(options&Modes::NoCorrection),!(options&Modes::NoFuzzy));
+                           !(options&Modes::NoCorrection),!(options&Modes::NoFuzzy),
+                           !(options&Modes::NoLongSentences));
+            // Track the owner of the current reading before supplementary
+            // words reorder the list. A new first choice needs its own split.
+            readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
             supplement(raw,choices);
+            if (!(options&Modes::NoTrends)) addTrends(raw,choices,ranking,memory,prior);
         }
         latinReading=false;
-        readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
         if(auto icon=emoji_data::direct(raw); !(options&Modes::NoEmoji) && !icon.empty()) {
             auto where=std::min<size_t>(choices.size(),2);
             choices.insert(choices.begin()+where,{std::wstring(icon),unsigned(raw.size()),0});

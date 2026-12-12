@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([switch]$FetchCompiler, [switch]$Test, [switch]$Installer, [string]$ToolBin)
+param([switch]$FetchCompiler, [switch]$Test, [switch]$Installer, [switch]$Preview, [string]$ToolBin)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 function Invoke-Tool([string]$Program, [string[]]$Arguments) {
@@ -10,6 +10,17 @@ function Invoke-Tool([string]$Program, [string[]]$Arguments) {
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
+    if ($Preview -and $Installer) { throw 'A local trial cannot be packaged as an installer.' }
+    if ($Installer) {
+        # A preview may advance ahead of the stable installer. Never overwrite
+        # an existing setup executable with a payload for another version.
+        $appVersion = (Select-String -LiteralPath 'win/resources.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
+        $setupVersion = (Select-String -LiteralPath 'packaging/gui/setup.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
+        if ($appVersion -ne $setupVersion) {
+            throw 'Application and installer versions differ. Use -Preview for the trial or build the installer from the stable release tag.'
+        }
+    }
+    $dest = if ($Preview) { 'build/BaiZhi-0.7.1' } else { 'release' }
     $name = 'llvm-mingw-20261202-ucrt-x86_64'
     if (!$ToolBin) { $ToolBin = Join-Path $PSScriptRoot ".tools\$name\bin" }
     $cc = Join-Path $ToolBin 'clang++.exe'
@@ -32,13 +43,22 @@ try {
     $link = @('-static','-s','-Wl,--gc-sections','-Wl,--no-insert-timestamp')
     $win = @('-luser32','-lgdi32','-ladvapi32')
     $tsf = $win + @('-lole32','-loleaut32','-luuid','-lcomctl32','-lshcore')
-    New-Item -ItemType Directory -Force -Path 'build','release','release\x86' | Out-Null
+    New-Item -ItemType Directory -Force -Path 'build',$dest | Out-Null
+    if ($Preview) {
+        $common += '-DLOCAL_PREVIEW=1'
+        'Isolated offline trial' | Set-Content -LiteralPath "$dest/preview-071.flag" -Encoding ascii
+        Copy-Item -LiteralPath 'docs/preview-071.md' -Destination "$dest/preview-071.md" -Force
+    } else {
+        New-Item -ItemType Directory -Force -Path "$dest/x86" | Out-Null
+    }
     Invoke-Tool $cc ($common + $link + @('tools/compile.cpp','-o','build/compile.exe'))
     Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/qing.lex')
-    Copy-Item -LiteralPath 'build/qing.lex' -Destination 'release/qing.lex' -Force
+    Copy-Item -LiteralPath 'build/qing.lex' -Destination "$dest/qing.lex" -Force
+    Invoke-Tool $cc ($common + $link + @('tools/trends.cpp','-o','build/trends.exe'))
+    Invoke-Tool '.\build\trends.exe' @('data/trends.tsv','build/qing.lex','build/trends.inc')
     Invoke-Tool $cc ($common + $link + @('tools/wubi.cpp','-o','build/wubi.exe'))
     Invoke-Tool '.\build\wubi.exe' @('data/wubi/wubi86.txt','build/wubi.lex')
-    Copy-Item -LiteralPath 'build/wubi.lex' -Destination 'release/wubi.lex' -Force
+    Copy-Item -LiteralPath 'build/wubi.lex' -Destination "$dest/wubi.lex" -Force
     Invoke-Tool $cc ($common + $link + @('tools/icon.cpp','-o','build/icon.exe'))
     Invoke-Tool '.\build\icon.exe' @()
     Invoke-Tool $windres @('--codepage=65001','-I.','win/resources.rc','-o','build/tip.res','-O','res')
@@ -46,14 +66,14 @@ try {
     Invoke-Tool $windres @('--codepage=65001','-I.','win/dictionary.rc','-o','build/dict.res','-O','res')
     Invoke-Tool $windres @('--codepage=65001','-DSETTINGS=1','-I.','win/resources.rc','-o','build/settings.res','-O','res')
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/settings.cpp','build/settings.res',
-            '-o','release/BaiZhiSettings.exe','-lgdiplus','-lole32','-luuid') + $win)
+            '-o',"$dest/BaiZhiSettings.exe",'-lgdiplus','-lole32','-luuid') + $win)
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/dictionary.cpp','build/dict.res',
-            '-o','release/QingDict.exe','-lcomdlg32') + $win)
+            '-o',"$dest/QingDict.exe",'-lcomdlg32') + $win)
     if ($Test) {
-        $editor = Start-Process -FilePath '.\release\QingDict.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+        $editor = Start-Process -FilePath ".\$dest/QingDict.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
         if ($editor.ExitCode -ne 0) { throw 'Dictionary window smoke test failed' }
         foreach ($mode in '--smoke','--preview') {
-            $settings = Start-Process -FilePath '.\release\BaiZhiSettings.exe' -ArgumentList $mode -WorkingDirectory (Resolve-Path 'build').Path -WindowStyle Hidden -PassThru -Wait
+            $settings = Start-Process -FilePath ".\$dest/BaiZhiSettings.exe" -ArgumentList $mode -WorkingDirectory (Resolve-Path 'build').Path -WindowStyle Hidden -PassThru -Wait
             if ($settings.ExitCode -ne 0) { throw "Settings $mode failed" }
             Write-Output "PASS settings $mode"
         }
@@ -67,21 +87,30 @@ try {
             Invoke-Tool $compiler ($common + @('-c',"$unit.cpp",'-o',$obj))
             $objects += $obj
         }
-        $dll = if ($arch -eq 'x86_64') { 'release/QingIME03.dll' } else { 'release/x86/QingIME03.dll' }
+        $dll = if ($Preview) { "build/$arch-preview.dll" } elseif ($arch -eq 'x86_64') { 'release/QingIME03.dll' } else { 'release/x86/QingIME03.dll' }
         Invoke-Tool $compiler ($link + $objects + @('-shared','win/tsf/QingIME.def','build/tip.res','-o',$dll) + $tsf)
         if ($arch -eq 'x86_64') {
             Invoke-Tool $cc ($common + $link + $objects[0..3] + @('-mwindows','-municode','win/try/main.cpp','build/try.res',
-                '-o','release/QingTry.exe','-limm32','-lcomctl32','-lshcore','-ldwmapi') + $win)
+                '-o',"$dest/QingTry.exe",'-limm32','-lcomctl32','-lshcore','-ldwmapi') + $win)
             if ($Test) {
                 Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode','tests/engine.cpp','-lpsapi','-o','build/engine.exe'))
-                Invoke-Tool '.\build\engine.exe' @('release/qing.lex')
-                Invoke-Tool '.\build\engine.exe' @('release/qing.lex','--bench')
+                Invoke-Tool '.\build\engine.exe' @("$dest/qing.lex")
+                Invoke-Tool '.\build\engine.exe' @("$dest/qing.lex",'--bench')
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/corrections.cpp','-lpsapi','-o','build/corrections.exe'))
-                Invoke-Tool '.\build\corrections.exe' @('release/qing.lex')
+                Invoke-Tool '.\build\corrections.exe' @("$dest/qing.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
-                Invoke-Tool '.\build\schemes.exe' @('release/qing.lex')
-                $app = Start-Process -FilePath '.\release\QingTry.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+                Invoke-Tool '.\build\schemes.exe' @("$dest/qing.lex")
+                foreach ($suite in 'sentences','trends') {
+                    Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
+                    Invoke-Tool ".\build\test-$suite.exe" @("$dest/qing.lex")
+                }
+                $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
+                if ($Preview) {
+                    $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke-071' -WindowStyle Hidden -PassThru -Wait
+                    if ($app.ExitCode -ne 0) { throw "Offline preview test failed with exit code $($app.ExitCode)" }
+                    Write-Output 'PASS offline example buttons and isolated trial input'
+                }
                 Write-Output 'PASS trial'
                 & .\win\ui\tests\preview.ps1 -Compiler $cc
                 & .\win\ui\tests\status_preview.ps1 -Compiler $cc
@@ -102,23 +131,25 @@ try {
                 '-o',"build/isolated-com-$arch.exe") + $tsf)
         }
     }
-    Invoke-Tool $cc ($common + $link + @('-municode','tools/profile.cpp','-lole32','-loleaut32','-luuid','-o','release/QingProfile.exe'))
-    $license = Join-Path (Split-Path -Parent $ToolBin) 'LICENSE.TXT'
-    if (Test-Path -LiteralPath $license) { Copy-Item -LiteralPath $license -Destination 'release/LICENSE.llvm.txt' -Force }
-    foreach ($file in 'Setup.ps1','Install.cmd','Uninstall.cmd') {
-        Copy-Item -LiteralPath "packaging/$file" -Destination 'release' -Force
+    if (!$Preview) {
+        Invoke-Tool $cc ($common + $link + @('-municode','tools/profile.cpp','-lole32','-loleaut32','-luuid','-o','release/QingProfile.exe'))
+        foreach ($file in 'Setup.ps1','Install.cmd','Uninstall.cmd') {
+            Copy-Item -LiteralPath "packaging/$file" -Destination 'release' -Force
+        }
+        Copy-Item -LiteralPath 'packaging/README.md' -Destination 'release' -Force
     }
-    Copy-Item -LiteralPath 'data/LICENSE.rime-ice.txt' -Destination 'release' -Force
-    Copy-Item -LiteralPath 'LICENSE' -Destination 'release/LICENSE.txt' -Force
+    $license = Join-Path (Split-Path -Parent $ToolBin) 'LICENSE.TXT'
+    if (Test-Path -LiteralPath $license) { Copy-Item -LiteralPath $license -Destination "$dest/LICENSE.llvm.txt" -Force }
+    Copy-Item -LiteralPath 'data/LICENSE.rime-ice.txt' -Destination $dest -Force
+    Copy-Item -LiteralPath 'LICENSE' -Destination "$dest/LICENSE.txt" -Force
     $notice = (Get-Content -LiteralPath 'data/wubi/AUTHORS' -Raw -Encoding UTF8) + "`n" +
               (Get-Content -LiteralPath 'data/wubi/LICENSE.txt' -Raw -Encoding UTF8)
-    [IO.File]::WriteAllText((Join-Path $PWD 'release/LICENSE.wubi.txt'),$notice,[Text.UTF8Encoding]::new($false))
-    Copy-Item -LiteralPath 'data/emoji/LICENSE.txt' -Destination 'release/LICENSE.unicode.txt' -Force
-    Copy-Item -LiteralPath 'packaging/README.md' -Destination 'release' -Force
+    [IO.File]::WriteAllText((Join-Path $PWD "$dest/LICENSE.wubi.txt"),$notice,[Text.UTF8Encoding]::new($false))
+    Copy-Item -LiteralPath 'data/emoji/LICENSE.txt' -Destination "$dest/LICENSE.unicode.txt" -Force
     if ($Installer) {
         & .\packaging\Build-Installer.ps1 -ToolBin $ToolBin -Test:$Test
     }
-    Write-Output 'Build finished. Try release\QingTry.exe without registration.'
+    Write-Output "Build finished. Try $dest/QingTry.exe without registration."
 } finally {
     Pop-Location
 }

@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.0/BaiZhi-IMC-0.7.0-Setup.exe">下载 Windows 版 · 0.7.0</a></strong>
+  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.0/BaiZhi-IMC-0.7.0-Setup.exe">安装正式版 · 0.7.0</a></strong>
+  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-preview.1">免安装试打 · 0.7.1 预览版</a>
   　·　<a href="docs/guide.md">使用指南</a>
   　·　<a href="docs/verification.md">性能实测</a>
   　·　<a href="LICENSE">MIT 许可</a>
@@ -16,6 +17,18 @@
 我打了两个字「收到」，按下空格，底下又冒出一排词，问我要不要按 Tab 继续写。可我这句话一共就两个字啊。
 
 所以在白纸里，**选完词，候选栏就收起来**。Tab 留给你切输入框、缩进代码。广告、皮肤商店、AI 助手和语音输入也都省了。
+
+## 同样是 `kh`，去银行「开会」？
+
+在 **0.7.1 预览版**里，先敲 `yinhang`，按空格选「银行」。等你接着敲 `kh`，排第一的是「开户」。换成「线上」再敲 `kh`，这回才是「开会」。
+
+也可以一口气打完。比如约朋友吃饭，`jtwswmyqqcfb` 就能打出「今天晚上我们一起去吃饭吧」。遇到更长的句子，可以前面打全拼，最后几个字只敲首字母。
+
+![试打窗口里混用全拼和简拼，首选为「如果明天下雨我们就改成线上开会」](docs/preview-071-sentence.png)
+
+再试试 `xyb`。第一次打，「下一步」排在「显眼包」前面。选一次「显眼包」，再敲同样的三个字母，看看谁跑到了前面。随包带了 [265 条网络用语和口语短句](data/trends.md)，断网也能用。长句联想和热梗词库都能在「候选与学习」里单独关闭。
+
+**[下载试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-preview.1/BaiZhi-IMC-0.7.1-preview.1-windows-x64.zip)**，完整解压后打开 `QingTry.exe`。上面的新功能只在试打窗口的中文全拼方案下生效，选词记录单独保存。系统键盘和已安装的白纸都保持原样。[更多试打例子和使用说明](docs/preview-071.md)
 
 ## 打「哆啦A梦」，中间那个 A 怎么办？
 
@@ -129,11 +142,20 @@
 <details>
 <summary>自己编译一份</summary>
 
-在 Windows PowerShell 中运行以下命令。构建脚本会下载并校验指定版本的 LLVM-MinGW，输出在 `release` 目录。构建和测试不会自动安装输入法。
+在 Windows PowerShell 中运行以下命令，构建 0.7.1 离线预览版。脚本会下载并校验指定版本的 LLVM-MinGW，构建和测试不会自动安装输入法。
 
 ```powershell
 git clone https://github.com/ZhaoZan010903/BaiZhi-IMC.git
 cd BaiZhi-IMC
+.\Build.ps1 -FetchCompiler -Preview -Test
+.\build\BaiZhi-0.7.1\QingTry.exe
+```
+
+如果要编译 **0.7.0 正式版安装包**，请在另一个目录检出对应版本。安装包会生成在 `release` 目录。
+
+```powershell
+git clone --branch v0.7.0 --depth 1 https://github.com/ZhaoZan010903/BaiZhi-IMC.git BaiZhi-0.7.0
+cd BaiZhi-0.7.0
 .\Build.ps1 -FetchCompiler -Test -Installer
 ```
 

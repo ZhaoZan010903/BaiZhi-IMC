@@ -15,10 +15,14 @@
 
 ## 对应源码
 
-[下载 0.7.0 对应源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.0.zip) 或查看[该版本的目录树](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.0)。同一发布页提供安装包及对应源码。下载和编译源码无需付费。
+每个发布页均提供对应的源码和词库，下载与编译无需付费。
+
+- 0.7.1 离线预览版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1-preview.1.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.1-preview.1)
+- 0.7.0 正式版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.0.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.0)
 
 - [原始词库快照](data/source/cn_dicts/) · [可编辑拼音与词频](data/lexicon.tsv) · [修改记录、来源及生成方式](data/README.md)
 - [词库生成脚本](data/rebuild.py) · [上下文搭配](engine/predictions.tsv) · [编译器](tools/compile.cpp) · [构建脚本](Build.ps1)
+- [白纸自编的离线网络用语与短句](data/trends.tsv) · [词表维护说明](data/trends.md) · [索引生成器](tools/trends.cpp)
 - [五笔原始数据及修改说明](data/wubi/) · [五笔编译器](tools/wubi.cpp) · [双拼和五笔查询](engine/schemes.hpp)
 - [表情原始数据和生成器](data/emoji/) · [输入引擎](engine/) · [TSF 服务](win/tsf/) · [安装器](packaging/)
 

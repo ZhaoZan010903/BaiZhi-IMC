@@ -1,4 +1,5 @@
 #include "custom.hpp"
+#include "preview_profile.hpp"
 #include <commdlg.h>
 #include <filesystem>
 #include <vector>
@@ -68,13 +69,14 @@ bool transfer(HWND dlg,bool save) {
 struct Editor {
     UserLexicon lex;
     HFONT heading{};
-    bool test{};
+    bool test{},preview{};
     ~Editor(){if(heading) DeleteObject(heading);}
     static INT_PTR CALLBACK dialog(HWND dlg,UINT msg,WPARAM w,LPARAM l) {
         auto self=reinterpret_cast<Editor*>(GetWindowLongPtrW(dlg,DWLP_USER));
         if(msg==WM_INITDIALOG) {
             self=reinterpret_cast<Editor*>(l);
             SetWindowLongPtrW(dlg,DWLP_USER,l);
+            if (self->preview) SetWindowTextW(dlg,L"白纸 0.7.1 · 试打专用词库");
             SendMessageW(dlg,WM_SETICON,ICON_SMALL,reinterpret_cast<LPARAM>(LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCE(101))));
             self->heading=CreateFontW(-MulDiv(21,int(GetDpiForWindow(dlg)),96),0,0,0,FW_SEMIBOLD,0,0,0,DEFAULT_CHARSET,
                 OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Microsoft YaHei UI");
@@ -136,5 +138,7 @@ struct Editor {
 int WINAPI wWinMain(HINSTANCE h,HINSTANCE,PWSTR args,int) {
     Editor app;
     app.test=std::wstring_view(args)==L"--smoke";
+    app.preview=!app.test && qing::previewFlag();
+    if (app.preview && !qing::preparePreview()) return 2;
     return int(DialogBoxParamW(h,MAKEINTRESOURCEW(200),nullptr,Editor::dialog,reinterpret_cast<LPARAM>(&app)));
 }

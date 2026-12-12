@@ -14,7 +14,8 @@ struct Modes {
         Scheme=3u<<5, NoCorrection=1u<<7, NoFuzzy=1u<<8, NoLearning=1u<<9,
         NoContext=1u<<10, NoQuick=1u<<11, NoEmoji=1u<<12,
         StartEnglish=1u<<13, Traditional=1u<<14, NoShift=1u<<15,
-        Known=0xffff
+        NoLongSentences=1u<<16, NoTrends=1u<<17,
+        Known=0x3ffff
     };
     struct Storage { LONG flags; LONG recent[15]; } local{};
     Storage* data=&local;
