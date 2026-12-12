@@ -1,0 +1,45 @@
+#pragma code_page(65001)
+#include <windows.h>
+101 ICON "build/baizhi.ico"
+#ifndef DICTIONARY
+102 ICON "build/qing.ico"
+103 ICON "build/english.ico"
+#endif
+#if defined(TRIAL) || defined(DICTIONARY)
+1 RT_MANIFEST "win/try.manifest"
+#endif
+
+1 VERSIONINFO
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEOS VOS_NT_WINDOWS32
+#if defined(TRIAL) || defined(DICTIONARY)
+ FILETYPE VFT_APP
+#else
+ FILETYPE VFT_DLL
+#endif
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+#ifdef TRIAL
+            VALUE "FileDescription", "白纸输入法 · 本地试打\0"
+            VALUE "OriginalFilename", "QingTry.exe\0"
+#elif defined(DICTIONARY)
+            VALUE "FileDescription", "白纸输入法 · 个人词库\0"
+            VALUE "OriginalFilename", "QingDict.exe\0"
+#else
+            VALUE "FileDescription", "白纸输入法 · Windows 输入服务\0"
+            VALUE "OriginalFilename", "QingIME03.dll\0"
+#endif
+            VALUE "ProductName", "白纸输入法\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "FileVersion", "0.6.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

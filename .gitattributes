@@ -1,0 +1,15 @@
+# The installer verifies exact hashes of bundled scripts and license files.
+*.cmd -text
+*.ps1 -text
+*.manifest -text
+*.txt -text
+*.png binary
+*.md text eol=lf
+*.svg text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.inc text eol=lf
+*.tsv text eol=lf
+*.rc text eol=lf
+*.def text eol=lf
+.gitignore text eol=lf

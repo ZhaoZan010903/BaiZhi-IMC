@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# 手工补充的日常用语和候选排序权重。已有条目取两者较高值。
+ni hao	你好	985000
+nin hao	您好	684000
+ni hao ma	你好吗	85000
+ni hai hao ma	你还好吗	26500
+ni hao shi jie	你好世界	42000
+da jia hao	大家好	160000
+da jia wan shang hao	大家晚上好	8200
+zhong guo	中国	965000
+zhong guo ren	中国人	510000
+wo men	我们	948000
+ni men	你们	710000
+ta men	他们	698000
+wo men de	我们的	210000
+ni men de	你们的	130000
+zi ji	自己	830000
+zai jian	再见	746000
+shi jian	时间	835000
+shou ji	手机	751000
+shi jie	世界	690000
+xie xie	谢谢	950000
+xie xie ni	谢谢你	245000
+xie xie da jia	谢谢大家	58000
+duo xie le	多谢了	27000
+bu ke qi	不客气	140000
+bu yong xie	不用谢	81000
+bu hao yi si	不好意思	164000
+dui bu qi	对不起	249000
+mei guan xi	没关系	132000
+mei wen ti	没问题	197000
+mei shi	没事	562000
+xin ku le	辛苦了	150000
+xin ku ni le	辛苦你了	62000
+ma fan ni le	麻烦你了	38000
+ma fan le	麻烦了	28000
+qing wen	请问	616000
+hao de	好的	890000
+hao ba	好吧	687000
+hao ya	好呀	210000
+hao a	好啊	320000
+hao da	好哒	61000
+hao lei	好嘞	66000
+hao hao de	好好的	67000
+shou dao	收到	714000
+shou dao le	收到了	91000
+zhi dao	知道	860000
+zhi dao le	知道了	280000
+wo zhi dao le	我知道了	118000
+bu zhi dao	不知道	590000
+wo bu zhi dao	我不知道	122000
+wo ye bu zhi dao	我也不知道	41000
+wo ye shi	我也是	101000
+wo jue de	我觉得	358000
+ni jue de ne	你觉得呢	52000
+zai ma	在吗	221000
+ni zai ma	你在吗	66000
+ni zai na	你在哪	75000
+ni zai na li	你在哪里	57000
+ni zai gan ma	你在干嘛	108000
+ni zai gan shen me	你在干什么	68000
+gan ma	干嘛	529000
+zai gan ma	在干嘛	114000
+ni jiao shen me ming zi	你叫什么名字	19000
+wo de ming zi	我的名字	34000
+shen me	什么	860000
+wei shen me	为什么	590000
+shen me yi si	什么意思	224000
+zen me ban	怎么办	265000
+zen me yang	怎么样	280000
+ke yi	可以	821000
+ke yi ma	可以吗	235000
+ke yi de	可以的	121000
+ke yi a	可以啊	72000
+ni neng bu neng	你能不能	54000
+you kong ma	有空吗	53000
+you shi jian ma	有时间吗	51000
+ni you kong ma	你有空吗	23000
+wo xiang	我想	737000
+wo xiang yao	我想要	152000
+wo xiang qu	我想去	95000
+wo xiang chi	我想吃	81000
+wo yao	我要	723000
+wo yao qu	我要去	122000
+wo yao chi	我要吃	69000
+wo xi huan	我喜欢	183000
+wo xi huan ni	我喜欢你	73000
+wo ai ni	我爱你	242000
+wo ai zhong guo	我爱中国	7600
+wo ai bei jing tian an men	我爱北京天安门	3400
+zao an	早安	242000
+wan an	晚安	340000
+zao shang hao	早上好	159000
+zhong wu hao	中午好	46000
+xia wu hao	下午好	39000
+wan shang hao	晚上好	81000
+zao dian xiu xi	早点休息	52000
+zao dian shui	早点睡	36000
+zao dian shui ba	早点睡吧	13000
+ming tian jian	明天见	81000
+xia wu jian	下午见	28000
+wan shang jian	晚上见	21000
+hui tou jian	回头见	27000
+yi hui er jian	一会儿见	17000
+zhou mo yu kuai	周末愉快	21000
+jie ri kuai le	节日快乐	58000
+sheng ri kuai le	生日快乐	243000
+zhu ni sheng ri kuai le	祝你生日快乐	23000
+xin nian kuai le	新年快乐	154000
+chun jie kuai le	春节快乐	58000
+zhong qiu jie kuai le	中秋节快乐	21000
+gong xi fa cai	恭喜发财	42000
+jin tian	今天	795000
+ming tian	明天	780000
+zuo tian	昨天	692000
+jin tian wan shang	今天晚上	111000
+jin tian xia wu	今天下午	123000
+ming tian shang wu	明天上午	67000
+ming tian zao shang	明天早上	47000
+xian zai ji dian	现在几点	22000
+xian zai ji dian le	现在几点了	16000
+ji dian le	几点了	41000
+tian qi	天气	633000
+tian qi yu bao	天气预报	76000
+jin tian tian qi	今天天气	81000
+jin tian tian qi zen me yang	今天天气怎么样	19000
+ming tian tian qi zen me yang	明天天气怎么样	12500
+jin tian tian qi hen hao	今天天气很好	24000
+jin tian tian qi bu cuo	今天天气不错	27000
+tian qi hen hao	天气很好	32000
+chi fan	吃饭	617000
+chi le ma	吃了吗	71000
+chi fan le ma	吃饭了吗	81000
+ni chi fan le ma	你吃饭了吗	34000
+yi qi chi fan	一起吃饭	62000
+wan shang chi shen me	晚上吃什么	33000
+jin wan chi shen me	今晚吃什么	16000
+zhong wu chi shen me	中午吃什么	27000
+wo dao le	我到了	88000
+dao le ma	到了吗	62000
+dao jia le	到家了	85000
+wo dao jia le	我到家了	39000
+ma shang dao	马上到	81000
+wo ma shang dao	我马上到	41000
+wo zai lu shang	我在路上	52000
+wo xian zou le	我先走了	19000
+wo hui lai le	我回来了	31000
+deng yi xia	等一下	160000
+qing shao deng	请稍等	75000
+shao deng yi xia	稍等一下	51000
+deng wo yi xia	等我一下	51000
+deng hui er	等会儿	84000
+deng hui jian	等会见	21000
+dao shi hou jian	到时候见	18000
+xian zhe yang	先这样	24000
+lu shang xiao xin	路上小心	23000
+fa gei wo	发给我	96000
+fa gei ni	发给你	94000
+wo fa gei ni	我发给你	66000
+fa gei wo ba	发给我吧	13000
+wo kan yi xia	我看一下	71000
+kan dao le	看到了	82000
+wan dian liao	晚点聊	15000
+wan dian shuo	晚点说	19000
+kai hui zhong	开会中	15200
+zheng zai kai hui	正在开会	22000
+xia ban le	下班了	81000
+jia you	加油	694000
+hen hao	很好	692000
+ha ha	哈哈	850000
+ha ha ha	哈哈哈	592000
+peng you	朋友	690000
+wei xin	微信	1030000
+peng you quan	朋友圈	198000
+shou ji hao	手机号	152000
+di zhi	地址	604000
+dian nao	电脑	615000
+zhong wen	中文	750000
+jian ti zhong wen	简体中文	51000
+pin yin	拼音	245000
+shu ru	输入	583000
+shu ru fa	输入法	290000
+zhong wen shu ru fa	中文输入法	44000
+pin yin shu ru fa	拼音输入法	41000
+quan pin	全拼	31000
+jian pin	简拼	28000
+hou xuan ci	候选词	24000
+ti shi ci	提示词	42000
+ci ku	词库	68000
+ci pin	词频	37000
+zheng ju	整句	18000
+lian xiang ci	联想词	21000
+chong qing	重庆	692000
+shang hai	上海	745000
+guang zhou	广州	631000
+shen zhen	深圳	658000
+xi an	西安	601000
+hang zhou	杭州	636000
+wu han	武汉	612000
+yin hang	银行	641000
+yin yue	音乐	701000
+qing jian pin yin	清简拼音	65200
+qing jian shu ru fa	清简输入法	52000
+zhi neng shu ru fa	智能输入法	35000
+quan pin shu ru	全拼输入	31000
+jian pin shu ru	简拼输入	29000
+hun pin	混拼	17000
+zheng ju shu ru	整句输入	18000
+zhong ying wen qie huan	中英文切换	16200
+pin yin jiu cuo	拼音纠错	12500
+zi dong jiu cuo	自动纠错	17500
+hou xuan lan	候选栏	19000
+hou xuan ci pai xu	候选词排序	12000
+ge ren ci ku	个人词库	17000
+lian xiang shu ru	联想输入	12000
+ci pin tiao zheng	词频调整	9800
+nei cun zhan yong	内存占用	21500
+xiang ying su du	响应速度	37500
+da zi su du	打字速度	17800
+da zi lian xi	打字练习	24000
+ruan jian gong cheng shi	软件工程师	33500
+kai yuan ruan jian	开源软件	28600
+ri chang jiao liu	日常交流	22500

@@ -1,0 +1,119 @@
+// Standalone render test. GDI+ and AlphaBlend are not part of the shipped app.
+#include "../main.cpp"
+#include "../../ui/candidate_window.cpp"
+#include <gdiplus.h>
+#include <cstdio>
+
+namespace qing {
+struct CandidateWindowTest {
+    static bool saveCandidates(App& app, std::wstring_view raw) {
+        CandidateWindow::Popup popup;
+        if (!popup.create() || !app.session.composing()) return false;
+        popup.view = app.session.view();
+        popup.forceReading = app.forceReading();
+        popup.pal = palette(false);
+        if (popup.view.preedit != raw || popup.view.items.empty() || popup.compact() ||
+            !popup.layout({100, 100, 101, 124}, 144) || !popup.paint() || popup.clipReading)
+            return false;
+        Gdiplus::Bitmap image(popup.size.cx, popup.size.cy, popup.canvas.stride * 4,
+                              PixelFormat32bppPARGB, reinterpret_cast<BYTE*>(popup.canvas.pixels));
+        const CLSID png{0x557cf406, 0x1a04, 0x11d3, {0x9a, 0x73, 0, 0, 0xf8, 0x1e, 0xf3, 0x2e}};
+        const auto name = L"candidate-" + std::wstring(raw) + L".png";
+        return image.Save(name.c_str(), &png, nullptr) == Gdiplus::Ok;
+    }
+
+    static bool save(App& app, const wchar_t* filename) {
+        RECT bounds{};
+        GetClientRect(app.window, &bounds);
+        Surface image;
+        if (!image.fit(bounds.right, bounds.bottom)) return false;
+        HDC dc = image.dc;
+        app.paint(dc);
+        auto position = [&](HWND hwnd) {
+            RECT r{};
+            GetWindowRect(hwnd, &r);
+            MapWindowPoints(nullptr, app.window, reinterpret_cast<POINT*>(&r), 2);
+            return r;
+        };
+        for (auto button : app.buttons) {
+            app.drawButton(dc, position(button), GetDlgCtrlID(button),
+                           IsWindowEnabled(button) ? 0 : ODS_DISABLED);
+        }
+        auto editor = position(app.edit);
+        const int saved = SaveDC(dc);
+        IntersectClipRect(dc, editor.left, editor.top, editor.right, editor.bottom);
+        SetViewportOrgEx(dc, editor.left, editor.top, nullptr);
+        SendMessageW(app.edit, WM_PRINTCLIENT, reinterpret_cast<WPARAM>(dc), PRF_CLIENT);
+        RestoreDC(dc, saved);
+
+        if (app.session.composing() || app.session.emoji()) {
+            CandidateWindow::Popup p;
+            if (!p.create()) return false;
+            p.view = app.session.view();
+            p.forceReading = app.forceReading();
+            const int left = editor.left + image.width(app.text(), app.body);
+            const int bottom = editor.top + app.px(27);
+            rect(dc, {left, editor.top, left + app.px(1), bottom}, app.pal.blue);
+            if (!p.layout({left, editor.top, left + 1, bottom}, app.dpi) || !p.paint()) return false;
+            BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+            if (!AlphaBlend(dc, p.origin.x, p.origin.y, p.size.cx, p.size.cy, p.canvas.dc,
+                            0, 0, p.size.cx, p.size.cy, blend)) return false;
+        }
+        GdiFlush();
+        Gdiplus::Bitmap png(bounds.right, bounds.bottom, image.stride * 4, PixelFormat32bppRGB,
+                            reinterpret_cast<BYTE*>(image.pixels));
+        const CLSID encoder{0x557cf406, 0x1a04, 0x11d3, {0x9a, 0x73, 0, 0, 0xf8, 0x1e, 0xf3, 0x2e}};
+        return png.Save(filename, &encoder, nullptr) == Gdiplus::Ok;
+    }
+    static int run() {
+        App app;
+        if (!app.session.open(L"..\\..\\release\\qing.lex", L":disabled:") ||
+            !app.create(GetModuleHandleW(nullptr))) return 1;
+        if (int result = app.smoke()) return result;
+        if (!save(app, L"empty.png")) return 2;
+        auto press = [&](UINT key) {
+            MSG m{};
+            m.hwnd = app.edit;
+            m.message = WM_KEYDOWN;
+            m.wParam = key;
+            return app.route(m);
+        };
+        for (char c : std::string("NIHAO")) if (!press(c)) return 3;
+        if (!app.text().empty() || !save(app, L"typing.png")) return 4;
+        if (!press(VK_SPACE) || !app.session.view().items.empty() || press(VK_TAB) ||
+            !press(VK_OEM_PERIOD) || app.text() != L"你好。")
+            return 5;
+        if (!save(app, L"committed.png")) return 6;
+        app.command(faces);
+        if (!app.session.emoji() || !save(app, L"emoji.png")) return 7;
+        app.command(clear);
+        for (char c : std::string("SHOUDUAO")) if (!press(c)) return 52;
+        if (!app.text().empty() || app.session.view().reading!=L"shou'dao" ||
+            !save(app,L"shouduao-candidate.png")) return 53;
+        app.action(CandidateWindow::preeditCommand);
+        if (app.text()!=L"shoudao" || !save(app,L"shouduao-inline.png")) return 54;
+        app.action(CandidateWindow::preeditCommand);
+        if (!press(VK_ESCAPE)) return 55;
+        for (char c : std::string("SJ")) if (!press(c)) return 56;
+        if (!save(app,L"sj.png") || !press(VK_ESCAPE)) return 57;
+        for (char c : std::string("LEISIZHEY")) if (!press(c)) return 58;
+        if (!save(app,L"leisizhey.png")) return 59;
+        for (std::wstring_view raw : {L"shouduao", L"leisizhey", L"nihap", L"beijng", L"nihoa"}) {
+            if (!press(VK_ESCAPE)) return 60;
+            for (wchar_t c : raw) if (!press('A' + c - 'a')) return 61;
+            if (!saveCandidates(app,raw)) return 62;
+        }
+        return 0;
+    }
+};
+} // namespace qing
+
+int main() {
+    Gdiplus::GdiplusStartupInput input;
+    ULONG_PTR token{};
+    if (Gdiplus::GdiplusStartup(&token, &input, nullptr) != Gdiplus::Ok) return 8;
+    const int result = qing::CandidateWindowTest::run();
+    Gdiplus::GdiplusShutdown(token);
+    std::printf("Trial preview result: %d\n", result);
+    return result;
+}

@@ -1,0 +1,107 @@
+#requires -Version 5.1
+[CmdletBinding()]
+param([switch]$FetchCompiler, [switch]$Test, [switch]$Installer, [string]$ToolBin)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+function Invoke-Tool([string]$Program, [string[]]$Arguments) {
+    & $Program @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "$Program exited with $LASTEXITCODE" }
+}
+
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    $name = 'llvm-mingw-20261202-ucrt-x86_64'
+    if (!$ToolBin) { $ToolBin = Join-Path $PSScriptRoot ".tools\$name\bin" }
+    $cc = Join-Path $ToolBin 'clang++.exe'
+    if (!(Test-Path -LiteralPath $cc) -and $FetchCompiler) {
+        New-Item -ItemType Directory -Force -Path .tools | Out-Null
+        $zip = Join-Path $PSScriptRoot '.tools\llvm.zip'
+        $expected = '89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158'
+        $url = "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/$name.zip"
+        if (!(Test-Path -LiteralPath $zip) -or (Get-FileHash -LiteralPath $zip).Hash -ne $expected) {
+            Invoke-Tool 'curl.exe' @('-fLsS','--retry','2','--max-time','600',$url,'-o',$zip)
+        }
+        if ((Get-FileHash -LiteralPath $zip).Hash -ne $expected) { throw 'LLVM archive checksum mismatch' }
+        Invoke-Tool 'tar.exe' @('-xf',$zip,'-C','.tools')
+    }
+    if (!(Test-Path -LiteralPath $cc)) { throw 'Use .\Build.ps1 -FetchCompiler or supply -ToolBin with llvm-mingw/bin.' }
+    $windres = Join-Path $ToolBin 'windres.exe'
+    $common = @('-std=c++20','-O2','-ffunction-sections','-fdata-sections',
+        '-DNOMINMAX','-DUNICODE','-D_UNICODE','-D_WIN32_WINNT=0x0A00','-DWINVER=0x0A00',
+        '-Wall','-Wextra','-Iengine','-Iinclude','-Iwin/ui')
+    $link = @('-static','-s','-Wl,--gc-sections','-Wl,--no-insert-timestamp')
+    $win = @('-luser32','-lgdi32','-ladvapi32')
+    $tsf = $win + @('-lole32','-loleaut32','-luuid','-lcomctl32','-lshcore')
+    New-Item -ItemType Directory -Force -Path 'build','release','release\x86' | Out-Null
+    Invoke-Tool $cc ($common + $link + @('tools/compile.cpp','-o','build/compile.exe'))
+    Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/qing.lex')
+    Copy-Item -LiteralPath 'build/qing.lex' -Destination 'release/qing.lex' -Force
+    Invoke-Tool $cc ($common + $link + @('tools/icon.cpp','-o','build/icon.exe'))
+    Invoke-Tool '.\build\icon.exe' @()
+    Invoke-Tool $windres @('--codepage=65001','-I.','win/resources.rc','-o','build/tip.res','-O','res')
+    Invoke-Tool $windres @('--codepage=65001','-DTRIAL=1','-I.','win/resources.rc','-o','build/try.res','-O','res')
+    Invoke-Tool $windres @('--codepage=65001','-I.','win/dictionary.rc','-o','build/dict.res','-O','res')
+    Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/dictionary.cpp','build/dict.res',
+            '-o','release/QingDict.exe','-lcomdlg32') + $win)
+    if ($Test) {
+        $editor = Start-Process -FilePath '.\release\QingDict.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+        if ($editor.ExitCode -ne 0) { throw 'Dictionary window smoke test failed' }
+    }
+    foreach ($arch in 'x86_64','i686') {
+        $compiler = Join-Path $ToolBin "$arch-w64-mingw32-clang++.exe"
+        $objects = @()
+        foreach ($unit in 'engine/decode','engine/session','win/ui/candidate_window','win/ui/status_bar',
+                            'win/tsf/module','win/tsf/service','win/tsf/language_bar') {
+            $obj = "build/$arch-" + (Split-Path -Leaf $unit) + '.o'
+            Invoke-Tool $compiler ($common + @('-c',"$unit.cpp",'-o',$obj))
+            $objects += $obj
+        }
+        $dll = if ($arch -eq 'x86_64') { 'release/QingIME03.dll' } else { 'release/x86/QingIME03.dll' }
+        Invoke-Tool $compiler ($link + $objects + @('-shared','win/tsf/QingIME.def','build/tip.res','-o',$dll) + $tsf)
+        if ($arch -eq 'x86_64') {
+            Invoke-Tool $cc ($common + $link + $objects[0..3] + @('-mwindows','-municode','win/try/main.cpp','build/try.res',
+                '-o','release/QingTry.exe','-limm32','-lcomctl32','-lshcore','-ldwmapi') + $win)
+            if ($Test) {
+                Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode','tests/engine.cpp','-lpsapi','-o','build/engine.exe'))
+                Invoke-Tool '.\build\engine.exe' @('release/qing.lex')
+                Invoke-Tool '.\build\engine.exe' @('release/qing.lex','--bench')
+                Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/corrections.cpp','-lpsapi','-o','build/corrections.exe'))
+                Invoke-Tool '.\build\corrections.exe' @('release/qing.lex')
+                $app = Start-Process -FilePath '.\release\QingTry.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+                if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
+                Write-Output 'PASS trial'
+                & .\win\ui\tests\preview.ps1 -Compiler $cc
+                & .\win\ui\tests\status_preview.ps1 -Compiler $cc
+            }
+        }
+        if ($Test) {
+            Invoke-Tool $compiler ($common + $link + @('win/tsf/tests/language_bar.cpp',
+                "build/$arch-language_bar.o",'build/tip.res','-o',"build/language-bar-$arch.exe") + $tsf)
+            Invoke-Tool ".\build\language-bar-$arch.exe" @()
+            Invoke-Tool $compiler ($common + $link + @('-municode','win/tsf/tests/smoke.cpp','-o',"build/smoke-$arch.exe") + $tsf)
+            Copy-Item -LiteralPath $dll -Destination "build/$arch.dll" -Force
+            Invoke-Tool ".\build\smoke-$arch.exe" @("build/$arch.dll")
+            # Create the optional installed-service check. Do not activate a
+            # registered profile as part of a normal build or offline test.
+            Invoke-Tool $compiler ($common + $link + @('tests/installed.cpp','-Wl,--Xlink=/manifest:embed',
+                '-o',"build/installed-$arch.exe") + $tsf)
+            Invoke-Tool $compiler ($common + $link + @('tests/isolated-com.cpp','-Wl,--Xlink=/manifest:embed',
+                '-o',"build/isolated-com-$arch.exe") + $tsf)
+        }
+    }
+    Invoke-Tool $cc ($common + $link + @('-municode','tools/profile.cpp','-lole32','-loleaut32','-luuid','-o','release/QingProfile.exe'))
+    $license = Join-Path (Split-Path -Parent $ToolBin) 'LICENSE.TXT'
+    if (Test-Path -LiteralPath $license) { Copy-Item -LiteralPath $license -Destination 'release/LICENSE.llvm.txt' -Force }
+    foreach ($file in 'Setup.ps1','Install.cmd','Uninstall.cmd') {
+        Copy-Item -LiteralPath "packaging/$file" -Destination 'release' -Force
+    }
+    Copy-Item -LiteralPath 'data/LICENSE.rime-ice.txt' -Destination 'release' -Force
+    Copy-Item -LiteralPath 'data/emoji/LICENSE.txt' -Destination 'release/LICENSE.unicode.txt' -Force
+    Copy-Item -LiteralPath 'packaging/README.md' -Destination 'release' -Force
+    if ($Installer) {
+        & .\packaging\Build-Installer.ps1 -ToolBin $ToolBin -Test:$Test
+    }
+    Write-Output 'Build finished. Try release\QingTry.exe without registration.'
+} finally {
+    Pop-Location
+}

@@ -1,0 +1,783 @@
+#ifndef WINVER
+#define WINVER 0x0A00
+#endif
+#include "candidate_window.hpp"
+#include "emoji_painter.hpp"
+
+#include <qing/session.hpp>
+#include <windowsx.h>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cwchar>
+#include <string_view>
+#include <vector>
+
+namespace qing {
+namespace {
+constexpr int prev = -1, next = -2, category = -7, closeEmoji = -8, more = -9, none = -10;
+constexpr UINT_PTR noticeTimer = 1, colorTimer = 2, releaseTimer = 3;
+constexpr UINT inCandidates = 13, inEditor = 14;
+using Color = std::uint32_t; // 0xRRGGBB
+
+bool emojiGlyph(std::wstring_view s) {
+    if (s.empty()) return false;
+    const auto first = s.front();
+    return (first >= 0xd83c && first <= 0xd83e) || (first >= 0x2600 && first <= 0x27bf) ||
+           (s.size() >= 2 && s[1] == 0xfe0f);
+}
+
+struct Colors {
+    Color card, edge, ink, hint, accent, selected, hover, disabled;
+    bool dark;
+};
+
+Color fromSystem(int index) {
+    const auto c = GetSysColor(index);
+    return RGB(GetBValue(c), GetGValue(c), GetRValue(c));
+}
+
+Colors palette(bool dark) {
+    if (dark) {
+        return {0x252528, 0x49494D, 0xF4F4F7, 0xB2B3BC, 0x93C8FF,
+                0x1D416B, 0x36363B, 0x5D5D64, true};
+    }
+    return {0xFCFCFE, 0xDDDDE3, 0x18191E, 0x626570, 0x005DC8,
+            0xE2EFFF, 0xEFF0F4, 0xC1C3CB, false};
+}
+
+Colors colors() {
+    HIGHCONTRASTW hc{};
+    hc.cbSize = sizeof hc;
+    if (SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof hc, &hc, 0) &&
+        (hc.dwFlags & HCF_HIGHCONTRASTON)) {
+        return {fromSystem(COLOR_WINDOW), fromSystem(COLOR_WINDOWTEXT),
+                fromSystem(COLOR_WINDOWTEXT), fromSystem(COLOR_WINDOWTEXT),
+                fromSystem(COLOR_HIGHLIGHTTEXT), fromSystem(COLOR_HIGHLIGHT),
+                fromSystem(COLOR_WINDOW), fromSystem(COLOR_GRAYTEXT), false};
+    }
+    DWORD light = 1, size = sizeof light;
+    RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                 L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &size);
+    return palette(!light);
+}
+
+Color blend(Color a, Color b, float t) {
+    const auto k = static_cast<unsigned>(std::clamp(t, 0.f, 1.f) * 256.f);
+    const auto mix = [&](Color mask) {
+        return ((((a & mask) * (256 - k)) + ((b & mask) * k)) >> 8) & mask;
+    };
+    return mix(0xff00ff) | mix(0x00ff00);
+}
+
+// Keep one top-down DIB. Only the rounded ends of each scanline need per-pixel work.
+struct Surface {
+    HDC dc = CreateCompatibleDC(nullptr);
+    HBITMAP bitmap{};
+    HGDIOBJ original{};
+    Color* pixels{};
+    int stride{}, rows{};
+    std::vector<Color> corner;
+    int extent{};
+    Color cachedCard{}, cachedEdge{};
+    bool cachedDark{};
+
+    ~Surface() {
+        if (original) SelectObject(dc, original);
+        if (bitmap) DeleteObject(bitmap);
+        if (dc) DeleteDC(dc);
+    }
+
+    bool fit(int width, int height) {
+        if (!dc) return false;
+        if (width <= stride && height <= rows) return true;
+        BITMAPINFO info{};
+        auto& h = info.bmiHeader;
+        h.biSize = sizeof h;
+        h.biWidth = (width + 63) & ~63;
+        h.biHeight = -height;
+        h.biPlanes = 1;
+        h.biBitCount = 32;
+        h.biCompression = BI_RGB;
+        void* data{};
+        auto replacement = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &data, nullptr, 0);
+        if (!replacement) return false;
+        auto old = SelectObject(dc, replacement);
+        if (!old) {
+            DeleteObject(replacement);
+            return false;
+        }
+        if (bitmap) DeleteObject(bitmap);
+        else original = old;
+        bitmap = replacement;
+        pixels = static_cast<Color*>(data);
+        stride = h.biWidth;
+        rows = height;
+        return true;
+    }
+
+    template<class Paint>
+    void rounded(RECT r, int radius, int spread, Paint paint) {
+        radius = std::min<int>({radius, int(r.right - r.left) / 2, int(r.bottom - r.top) / 2});
+        const int left = r.left + radius, right = r.right - radius;
+        for (int y = r.top - spread; y < r.bottom + spread; ++y) {
+            const float dy = std::max({0.f, r.top + radius - y - .5f,
+                                       y + .5f - (r.bottom - radius)});
+            Color* line = pixels + y * stride;
+            std::fill(line + left, line + right, paint(dy - radius));
+            for (int i = 0; i < radius + spread; ++i) {
+                const float dx = i + .5f;
+                line[left - i - 1] = line[right + i] = paint(std::sqrt(dx * dx + dy * dy) - radius);
+            }
+        }
+    }
+
+    void card(RECT r, int radius, int spread, float scale, const Colors& pal) {
+        auto shade = [&](float d) {
+            if (d <= -.5f) return 0xff000000u | blend(pal.card, pal.edge, d + scale + .5f);
+            const float a = 1.f - std::max(0.f, d) / spread;
+            const float shadow = a > 0 ? a * a * (pal.dark ? .42f : .125f) : 0.f;
+            const float coverage = std::max(0.f, .5f - d);
+            const auto alpha = static_cast<Color>(255 * (coverage + (1.f - coverage) * shadow));
+            return (alpha << 24) | blend(0, pal.edge, coverage);
+        };
+        // All card sizes share one corner and straight edges. Reuse the small
+        // corner tile when only the contents and the popup width change.
+        if (extent != radius + spread || cachedCard != pal.card ||
+            cachedEdge != pal.edge || cachedDark != pal.dark) {
+            extent = radius + spread;
+            cachedCard = pal.card;
+            cachedEdge = pal.edge;
+            cachedDark = pal.dark;
+            corner.resize((extent+1)*(extent+1));
+            for (int y=0; y<=extent; ++y) {
+                const float dy = std::max(0.f, extent-y-.5f);
+                for (int x=0; x<=extent; ++x) {
+                    const float dx = std::max(0.f, extent-x-.5f);
+                    corner[y*(extent+1)+x] = shade(std::sqrt(dx*dx+dy*dy)-radius);
+                }
+            }
+        }
+        const int w = r.right+spread, h = r.bottom+spread;
+        for (int y=0; y<h; ++y) {
+            auto* line = pixels + y*stride;
+            auto* ends = corner.data() + std::min({y,h-1-y,extent})*(extent+1);
+            std::copy_n(ends,extent,line);
+            std::fill(line+extent,line+w-extent,ends[extent]);
+            std::reverse_copy(ends,ends+extent,line+w-extent);
+        }
+    }
+
+    void pill(RECT r, int radius, Color fill, Color background) {
+        rounded(r, radius, 0, [&](float d) {
+            return 0xff000000u | blend(background, fill, .5f - d);
+        });
+    }
+
+    void label(std::wstring_view s, RECT r, HFONT font, Color color, UINT format = DT_CENTER) {
+        if (s.empty() || IsRectEmpty(&r)) return;
+        SelectObject(dc, font);
+        SetTextColor(dc, RGB((color >> 16) & 255, (color >> 8) & 255, color & 255));
+        DrawTextW(dc, s.data(), static_cast<int>(s.size()), &r,
+                  DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | format);
+    }
+
+    int width(std::wstring_view s, HFONT font) {
+        if (s.empty()) return 0;
+        const auto previous = SelectObject(dc, font);
+        SIZE size{};
+        GetTextExtentPoint32W(dc, s.data(), static_cast<int>(s.size()), &size);
+        SelectObject(dc, previous);
+        return size.cx;
+    }
+
+    void text(std::wstring_view s, RECT r, int height, Color color, int x) {
+        if (s.empty() || IsRectEmpty(&r)) return;
+        SetTextColor(dc,RGB((color>>16)&255,(color>>8)&255,color&255));
+        ExtTextOutW(dc,x,(r.top+r.bottom-height)/2,ETO_CLIPPED,&r,
+                    s.data(),static_cast<UINT>(s.size()),nullptr);
+    }
+
+    void finishText(RECT r, int inset) {
+        // GDI zeroes alpha in text runs. Restore just the fully opaque interior.
+        GdiFlush();
+        InflateRect(&r, -inset, -inset);
+        for (int y = r.top; y < r.bottom; ++y) {
+            Color* line = pixels + y * stride;
+            for (int x = r.left; x < r.right; ++x) line[x] |= 0xff000000u;
+        }
+    }
+};
+
+struct Fonts {
+    HFONT word{}, code{}, number{}, arrow{}, emoji{};
+    int dpi{}, wordHeight{}, numberHeight{}, digitWidth{}, hanWidth{};
+    int px(int n) const { return MulDiv(n, dpi, 96); }
+    void clear() {
+        for (auto f : {word, code, number, arrow, emoji}) if (f) DeleteObject(f);
+        emoji = nullptr;
+    }
+    ~Fonts() { clear(); }
+    void update(int resolution, HDC dc) {
+        if (dpi == resolution) return;
+        clear();
+        dpi = resolution;
+        auto make = [&](int size, int weight, const wchar_t* face) {
+            return CreateFontW(-px(size), 0, 0, 0, weight, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                               OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+                               DEFAULT_PITCH | FF_DONTCARE, face);
+        };
+        word = make(18, FW_NORMAL, L"Microsoft YaHei UI");
+        code = make(16, FW_MEDIUM, L"Segoe UI");
+        number = make(12, FW_MEDIUM, L"Segoe UI");
+        arrow = make(24, FW_NORMAL, L"Segoe UI");
+        auto measure = [&](HFONT f, wchar_t c, int& w, int& h) {
+            auto old = SelectObject(dc, f);
+            SIZE size{};
+            GetTextExtentPoint32W(dc,&c,1,&size);
+            SelectObject(dc,old);
+            w = size.cx;
+            h = size.cy;
+        };
+        measure(word,L'中',hanWidth,wordHeight);
+        measure(number,L'1',digitWidth,numberHeight);
+    }
+    HFONT emojiFont() {
+        if (!emoji) emoji = CreateFontW(-px(22), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+            DEFAULT_PITCH, L"Segoe UI Emoji");
+        return emoji;
+    }
+};
+} // namespace
+
+struct CandidateWindow::Popup {
+    HWND window{};
+    HINSTANCE module{};
+    ATOM atom{};
+    Fonts fonts;
+    Surface canvas;
+    std::unique_ptr<EmojiPainter> emojiPainter;
+    Colors pal = colors();
+    RECT panel{}, header{}, back{}, forward{}, menu{}, close{}, group{};
+    std::array<RECT, 5> choices{};
+    std::array<int, 5> wordWidths{};
+    std::array<bool, 5> glyph{};
+    POINT origin{};
+    SIZE size{};
+    View view;
+    int count{}, hover = none, pressed = none;
+    bool clipReading{}, notice{}, deferEmoji{}, forceReading{};
+    int hintWidth{};
+    unsigned hideCount{};
+    void (*callback)(void*, int){};
+    void* context{};
+
+    ~Popup() {
+        if (window) DestroyWindow(window);
+        if (atom) UnregisterClassW(MAKEINTATOM(atom), module);
+    }
+
+    bool create() {
+        if (window) return true;
+        if (!atom) {
+            const wchar_t* prefix = notice ? L"QingIME.Notice." : L"QingIME.Candidate.";
+            if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                        GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                    prefix, &module)) return false;
+            // Each instance owns its class so a DLL unload never leaves a stale wndproc.
+            wchar_t name[64];
+            std::swprintf(name, std::size(name), L"%ls%p", prefix, static_cast<void*>(this));
+            WNDCLASSW wc{};
+            wc.lpfnWndProc = proc;
+            wc.hInstance = module;
+            wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+            wc.lpszClassName = name;
+            atom = RegisterClassW(&wc);
+            if (!atom) return false;
+        }
+        window = CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TOPMOST |
+                                 (notice ? WS_EX_TRANSPARENT : 0),
+                                 MAKEINTATOM(atom), L"", WS_POPUP, 0, 0, 0, 0, nullptr,
+                                 nullptr, module, this);
+        return window != nullptr;
+    }
+
+    int px(int n) const { return fonts.px(n); }
+
+    bool compact() const { return !notice && !forceReading && !view.emoji && view.inlineMode; }
+    std::wstring_view reading() const {
+        if (compact()) return {};
+        if (!view.emoji && !view.markedReading.empty()) return view.markedReading;
+        return view.reading.empty() ? view.preedit : view.reading;
+    }
+    enum Ink { normal, removed, added };
+    struct Run { std::wstring_view text; Ink ink; int width; };
+    std::array<Run, 6> runs{};
+    int runCount{}, runWidth{};
+
+    void layoutReading() {
+        runCount = runWidth = 0;
+        auto append = [&](std::wstring_view s, Ink ink) {
+            if (s.empty() || runCount >= int(runs.size())) return;
+            const int width = canvas.width(s, fonts.code) + (ink==removed ? 2*px(1) : 0);
+            runs[runCount++] = {s,ink,width};
+            runWidth += width;
+        };
+        if (view.emoji || view.markedReading.empty()) {
+            append(reading(),normal);
+        } else {
+            const std::wstring_view marked = view.markedReading;
+            auto span = [&](int start, int length) -> std::wstring_view {
+                return start >= 0 && length > 0 && size_t(start) < marked.size()
+                    ? marked.substr(start,length) : std::wstring_view{};
+            };
+            auto old = span(view.strikeStart,view.strikeLength);
+            auto replacement = span(view.insertStart,view.insertLength);
+            if (compact()) {
+                // The editor already shows the corrected spelling, so show only the edit.
+                append(old,removed);
+                if (replacement.empty() && !old.empty()) append(L" 多按",normal);
+                else {
+                    append(old.empty() ? L"补入 " : L" → ",normal);
+                    append(replacement,added);
+                }
+            } else {
+                size_t i = 0;
+                while (i < marked.size()) {
+                    auto ink = [&](size_t j) {
+                        if (!old.empty() && j-size_t(view.strikeStart) < old.size()) return removed;
+                        if (!replacement.empty() && j-size_t(view.insertStart) < replacement.size()) return added;
+                        return normal;
+                    };
+                    const auto kind = ink(i);
+                    size_t first = i++;
+                    while (i < marked.size() && ink(i)==kind) ++i;
+                    append(marked.substr(first,i-first),kind);
+                }
+            }
+        }
+        if (compact() && !count && !runCount) append(L"暂无候选",normal);
+    }
+
+    void drawReading() {
+        if (!runCount) return;
+        if (notice) return canvas.label(reading(),header,fonts.code,pal.accent);
+        int left = clipReading ? header.right-runWidth : header.left;
+        const int saved = clipReading ? SaveDC(canvas.dc) : 0;
+        if (saved) IntersectClipRect(canvas.dc,header.left,header.top,header.right,header.bottom);
+        for (int i=0; i<runCount; ++i) {
+            const auto& part = runs[i];
+            const int inset = part.ink==removed ? px(1) : 0;
+            RECT r{left+inset,header.top,left+part.width-inset+px(1),header.bottom};
+            const Color color = part.ink == removed ? (pal.dark ? 0xFFA098 : 0xD5645D) :
+                                part.ink == added ? pal.accent : pal.hint;
+            canvas.label(part.text,r,fonts.code,color,DT_LEFT);
+            if (part.ink == removed) {
+                const int y = (r.top+r.bottom)/2 + px(1);
+                RECT line{left+inset,y,left+part.width-inset,y+std::max(1,px(1))};
+                SetBkColor(canvas.dc,pal.dark ? RGB(255,144,136) : RGB(193,52,48));
+                ExtTextOutW(canvas.dc,0,0,ETO_OPAQUE,&line,nullptr,0,nullptr);
+            }
+            left += part.width;
+        }
+        if (saved) RestoreDC(canvas.dc,saved);
+    }
+
+    bool layout(RECT caret, UINT dpi) {
+        const auto monitor = MonitorFromRect(&caret, MONITOR_DEFAULTTONEAREST);
+        MONITORINFO info{};
+        info.cbSize = sizeof info;
+        if (!GetMonitorInfoW(monitor, &info)) return false;
+        const auto& work = info.rcWork;
+        if (int(dpi) != fonts.dpi) emojiPainter.reset();
+        if (!canvas.dc) return false;
+        fonts.update(dpi ? static_cast<int>(dpi) : 96, canvas.dc);
+
+        count = std::min(5, int(view.items.size()));
+        const bool pages = view.page > 0 || view.hasNext;
+        const int margin = px(12), pad = px(6), gap = px(2);
+        const int maxWidth = std::min<int>(work.right - work.left - 2 * margin, px(730));
+        layoutReading();
+        const int head = compact() ? 0 : px(notice ? 24 : 32);
+        const int actions = notice ? 0 : px(28)*(1 + (pages ? 2 : 0) + (view.emoji ? 1 : 0));
+        const int reserved = compact() ? actions + px(8) : 0;
+        hintWidth = compact() && runWidth ? std::min({px(136), runWidth+px(20), maxWidth/4}) : 0;
+        const int spacing = pad * 2 + gap * std::max(0, count - 1) + reserved + hintWidth;
+        if (maxWidth < px(112) || maxWidth < spacing+count*px(18)) return false;
+        int rowWidth = spacing;
+        std::array<int, 5> widths{};
+        glyph.fill(false);
+        for (int i = 0; i < count; ++i) {
+            glyph[i] = view.emoji || emojiGlyph(view.items[i]);
+            const auto& item = view.items[i];
+            const bool han = !glyph[i] && std::all_of(item.begin(),item.end(),
+                [](wchar_t c) { return c >= 0x4e00 && c <= 0x9fff; });
+            wordWidths[i] = glyph[i] ? 0 : han && fonts.hanWidth ? fonts.hanWidth*int(item.size())
+                                                                 : canvas.width(item,fonts.word);
+            widths[i] = glyph[i] ? px(62) : wordWidths[i] + px(33);
+            rowWidth += widths[i];
+        }
+        // Trim only long phrases, preserving short candidates and the number keys.
+        if (rowWidth > maxWidth) {
+            int left = maxWidth - spacing;
+            auto ordered = widths;
+            std::sort(ordered.begin(), ordered.begin() + count);
+            for (int i = 0; i < count; ++i) {
+                const int limit = left / (count - i);
+                if (ordered[i] <= limit) {
+                    left -= ordered[i];
+                    continue;
+                }
+                for (auto& w : widths) w = std::min(w, limit);
+                break;
+            }
+            rowWidth = maxWidth;
+        }
+        const int text = compact() ? spacing : runWidth + px(view.emoji ? 52 : 30) + actions;
+        const int w = std::min(maxWidth, std::max({px(notice ? 64 : 112), text, rowWidth}));
+        const int h = pad * 2 + head + (count || compact() ? px(view.emoji ? 42 : 36) : 0);
+        size = {w + 2 * margin, h + 2 * margin};
+        panel = {margin, margin, margin + w, margin + h};
+        header = {panel.left + px(15), panel.top + px(3),
+                  panel.right - actions - px(10), panel.top + head + px(4)};
+        forward = back = close = group = menu = {};
+        if (notice) {
+            header = panel;
+        } else {
+            if (compact()) {
+                header = {panel.left+pad+px(6),panel.top+pad,panel.left+pad+hintWidth-px(5),panel.bottom-pad};
+            }
+            int right = panel.right - pad;
+            auto button = [&] {
+                const int y = panel.top + px(compact() ? 10 : 5);
+                RECT r{right - px(28), y, right, y + px(28)};
+                right = r.left;
+                return r;
+            };
+            if (view.emoji) close = button();
+            menu = button();
+            if (pages) {
+                forward = button();
+                back = button();
+            }
+            if (view.emoji) {
+                group = {panel.left + pad, menu.top, std::min<LONG>(right, panel.left + text - actions),
+                         menu.bottom};
+                header.right = group.right - px(22);
+            }
+        }
+        clipReading = runWidth > std::max(0L,header.right-header.left);
+        int x = panel.left + pad + hintWidth;
+        for (int i = 0; i < count; ++i) {
+            const int extra = (w - rowWidth) / (count - i);
+            rowWidth += extra;
+            choices[i] = {x, panel.top + head + pad, x + widths[i] + extra, panel.bottom - pad};
+            x = choices[i].right + gap;
+        }
+        // Keep the card inside the work area and flip it above the caret near the taskbar.
+        origin.x = std::clamp<LONG>(caret.left - margin - px(15), work.left, work.right - size.cx);
+        const LONG below = caret.bottom + px(6) - margin;
+        const LONG above = caret.top - px(6) - size.cy + margin;
+        const bool preferAbove = notice ? above >= work.top : below + size.cy > work.bottom;
+        origin.y = std::clamp(preferAbove ? above : below, work.top,
+                              std::max(work.top, work.bottom - size.cy));
+        return canvas.fit(size.cx, size.cy);
+    }
+
+    // Never put the first load of DirectWrite on a keystroke's critical path.
+    // A rapidly changing page gets an immediate Segoe UI Emoji fallback.
+    void scheduleColor(bool visible) {
+        if (deferEmoji) KillTimer(window, colorTimer);
+        deferEmoji = false;
+        if (visible && std::any_of(glyph.begin(), glyph.end(), [](bool on) { return on; })) {
+            if (emojiPainter) KillTimer(window, releaseTimer);
+            deferEmoji = true;
+            SetTimer(window, colorTimer, emojiPainter ? 16 : view.emoji ? 32 : 220, nullptr);
+        } else if (emojiPainter && !SetTimer(window, releaseTimer, 2500, nullptr)) {
+            emojiPainter.reset();
+        }
+    }
+
+    bool paint() {
+        canvas.card(panel, px(14), panel.left, fonts.dpi / 96.f, pal);
+        for (int i = 0; i < count; ++i) {
+            if (i == view.selected || i == hover)
+                canvas.pill(choices[i], px(9), i == view.selected ? pal.selected : pal.hover, pal.card);
+        }
+        if (hover == prev || hover == next)
+            canvas.pill(hover == prev ? back : forward, px(8), pal.hover, pal.card);
+        if (hover == more || hover == closeEmoji || hover == category)
+            canvas.pill(hover == more ? menu : hover == category ? group : close, px(8), pal.hover, pal.card);
+        if (!notice) {
+            const int cx = (menu.left + menu.right) / 2, cy = (menu.top + menu.bottom) / 2;
+            const int d = px(3);
+            for (int i = -1; i <= 1; ++i) {
+                const int x = cx + i * px(5) - d / 2, y = cy - d / 2;
+                canvas.pill({x, y, x + d, y + d}, d / 2, pal.hint, hover == more ? pal.hover : pal.card);
+            }
+        }
+        if (compact()) {
+            auto divider = [&](int x) {
+                canvas.pill({x,panel.top+px(14),x+px(1),panel.bottom-px(14)},0,pal.edge,pal.card);
+            };
+            if (count) divider((IsRectEmpty(&back) ? menu.left : back.left) - px(4));
+            if (count && hintWidth) divider(choices[0].left - px(2));
+        }
+
+        SetBkMode(canvas.dc, TRANSPARENT);
+        drawReading();
+        if (view.emoji) {
+            canvas.label(L"×", close, fonts.word, pal.hint);
+            canvas.label(L"▾", {header.right, group.top, group.right, group.bottom}, fonts.code, pal.hint);
+        }
+        if (!IsRectEmpty(&back)) {
+            auto drawArrow = [&](RECT box, const wchar_t* s, bool enabled) {
+                OffsetRect(&box, 0, -px(2));
+                canvas.label(s, box, fonts.arrow, enabled ? pal.hint : pal.disabled);
+            };
+            drawArrow(back, L"‹", view.page > 0);
+            drawArrow(forward, L"›", view.hasNext);
+        }
+        // Paint each font in one batch. Text that fits needs no second layout pass.
+        SelectObject(canvas.dc,fonts.number);
+        for (int i = 0; i < count; ++i) {
+            RECT number = choices[i];
+            number.left += px(6);
+            number.right = std::min<LONG>(number.right, number.left + px(12));
+            canvas.text(std::wstring_view(&L"12345"[i], 1),number,fonts.numberHeight,
+                        i==view.selected ? pal.accent : pal.hint,
+                        (number.left+number.right-fonts.digitWidth)/2);
+        }
+        SelectObject(canvas.dc,fonts.word);
+        for (int i = 0; i < count; ++i) {
+            const bool selected = i == view.selected;
+            RECT word = choices[i];
+            word.left += px(23);
+            word.right -= px(7);
+            if (glyph[i]) {
+                if (!deferEmoji && !emojiPainter) emojiPainter = std::make_unique<EmojiPainter>(px(22));
+                InflateRect(&word, 0, -px(view.emoji ? 4 : 2));
+                const auto fill = selected ? pal.selected : i == hover ? pal.hover : pal.card;
+                if (deferEmoji || !emojiPainter->draw(canvas.dc, word, view.items[i], fill, pal.ink))
+                    canvas.label(view.items[i], word, fonts.emojiFont(), pal.ink);
+                SelectObject(canvas.dc,fonts.word);
+            } else if (wordWidths[i] <= word.right-word.left) {
+                canvas.text(view.items[i],word,fonts.wordHeight,selected ? pal.accent : pal.ink,word.left);
+            } else {
+                canvas.label(view.items[i], word, fonts.word, selected ? pal.accent : pal.ink,
+                             DT_LEFT | DT_END_ELLIPSIS);
+            }
+        }
+        SelectObject(canvas.dc, GetStockObject(DEFAULT_GUI_FONT));
+        canvas.finishText(panel, px(5));
+        POINT zero{};
+        BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+        return UpdateLayeredWindow(window, nullptr, &origin, &size, canvas.dc,
+                                   &zero, 0, &blend, ULW_ALPHA) != 0;
+    }
+
+    int hit(POINT p) const {
+        for (int i = 0; i < count; ++i) if (PtInRect(&choices[i], p)) return i;
+        if (view.page > 0 && PtInRect(&back, p)) return prev;
+        if (view.hasNext && PtInRect(&forward, p)) return next;
+        if (PtInRect(&menu, p)) return more;
+        if (PtInRect(&group, p)) return category;
+        if (PtInRect(&close, p)) return closeEmoji;
+        return none;
+    }
+
+    HMENU makeMenu() const {
+        HMENU list = CreatePopupMenu();
+        if (!list) return nullptr;
+        AppendMenuW(list, MF_STRING, 3, view.chinese ? L"切换到英文\tShift" : L"切换到中文\tShift");
+        AppendMenuW(list, MF_STRING, 4, view.chinesePunctuation ?
+                    L"使用英文标点\tCtrl+." : L"使用中文标点\tCtrl+.");
+        AppendMenuW(list, MF_STRING, 5, view.fullWidth ?
+                    L"切换到半角\tShift+Space" : L"切换到全角\tShift+Space");
+        AppendMenuW(list, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(list, MF_STRING, 6, view.emoji ?
+                    L"退出表情\tCtrl+Shift+E" : L"打开表情\tCtrl+Shift+E");
+        AppendMenuW(list, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(list, MF_STRING, -CandidateWindow::dictionaryCommand, L"个人词库…");
+        AppendMenuW(list, MF_STRING, -CandidateWindow::statusCommand,
+                    view.statusBarVisible ? L"隐藏悬浮栏" : L"显示悬浮栏");
+        if (HMENU position = CreatePopupMenu()) {
+            AppendMenuW(position, MF_STRING, inCandidates, L"仅在候选栏显示");
+            AppendMenuW(position, MF_STRING, inEditor, L"仅在编辑框显示");
+            CheckMenuRadioItem(position,inCandidates,inEditor,view.inlineMode ? inEditor : inCandidates,
+                               MF_BYCOMMAND);
+            if (!AppendMenuW(list, MF_POPUP, reinterpret_cast<UINT_PTR>(position),
+                             view.inlineMode ? L"拼音显示位置（编辑框）" : L"拼音显示位置（候选栏）"))
+                DestroyMenu(position);
+        }
+        return list;
+    }
+    int commandFor(UINT result) const {
+        if (result == inCandidates || result == inEditor)
+            return (result == inEditor) == view.inlineMode ? 0 : CandidateWindow::preeditCommand;
+        return -static_cast<int>(result);
+    }
+    void contextMenu(POINT screen) {
+        if (notice || !callback) return;
+        const HWND owner = window;
+        const auto generation = hideCount;
+        const auto receiver = callback;
+        const auto target = context;
+        HMENU list = makeMenu();
+        if (!list) return;
+        const int result = TrackPopupMenu(list, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
+                                          screen.x, screen.y, 0, owner, nullptr);
+        DestroyMenu(list);
+        // TrackPopupMenu runs a nested message loop. The host may have released its text service.
+        if (result && reinterpret_cast<Popup*>(GetWindowLongPtrW(owner, GWLP_USERDATA)) == this &&
+            generation == hideCount && receiver == callback && target == context &&
+            IsWindowVisible(owner)) {
+            if (const int code = commandFor(result)) receiver(target,code);
+        }
+    }
+
+    void hide() {
+        ++hideCount;
+        if (notice && window) KillTimer(window, noticeTimer);
+        callback = nullptr;
+        context = nullptr;
+        hover = pressed = none;
+        if (window && IsWindowVisible(window)) {
+            scheduleColor(false);
+            ShowWindow(window, SW_HIDE);
+        }
+    }
+
+    static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+        if (msg == WM_NCCREATE) {
+            auto* cs = reinterpret_cast<CREATESTRUCTW*>(lp);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
+        }
+        auto* self = reinterpret_cast<Popup*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (!self) return DefWindowProcW(hwnd, msg, wp, lp);
+        switch (msg) {
+        case WM_MOUSEACTIVATE:
+            return MA_NOACTIVATE;
+        case WM_TIMER:
+            if (self->notice && wp == noticeTimer) self->hide();
+            if (wp == colorTimer && self->deferEmoji && IsWindowVisible(hwnd)) {
+                KillTimer(hwnd, colorTimer);
+                self->deferEmoji = false;
+                self->paint();
+            }
+            if (wp == releaseTimer) {
+                KillTimer(hwnd, releaseTimer);
+                self->emojiPainter.reset();
+            }
+            return 0;
+        case WM_NCHITTEST: {
+            if (self->notice) return HTTRANSPARENT;
+            POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+            ScreenToClient(hwnd, &p);
+            return PtInRect(&self->panel, p) ? HTCLIENT : HTTRANSPARENT;
+        }
+        case WM_MOUSEMOVE:
+        case WM_MOUSELEAVE: {
+            const bool leave = msg == WM_MOUSELEAVE;
+            const int item = leave ? none : self->hit({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+            if (leave) self->pressed = none;
+            if (self->hover != item) {
+                if (!leave) {
+                    TRACKMOUSEEVENT event{sizeof event, TME_LEAVE, hwnd, 0};
+                    TrackMouseEvent(&event);
+                }
+                self->hover = item;
+                self->paint();
+            }
+            if (item != none) SetCursor(LoadCursorW(nullptr, IDC_HAND));
+            return 0;
+        }
+        case WM_LBUTTONDOWN:
+            self->pressed = self->hit({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+            return 0;
+        case WM_LBUTTONUP: {
+            const int item = self->hit({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+            const int pressed = self->pressed;
+            self->pressed = none;
+            if (item == more && item == pressed) {
+                POINT pt{self->menu.left, self->menu.bottom};
+                ClientToScreen(hwnd, &pt);
+                self->contextMenu(pt);
+            } else if (item != none && item == pressed && self->callback)
+                self->callback(self->context, item);
+            return 0;
+        }
+        case WM_CONTEXTMENU:
+            self->contextMenu({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+            return 0;
+        case WM_THEMECHANGED:
+        case WM_SETTINGCHANGE:
+        case WM_SYSCOLORCHANGE:
+            self->pal = colors();
+            if (IsWindowVisible(hwnd)) self->paint();
+            break;
+        case WM_CLOSE:
+            self->hide();
+            return 0;
+        case WM_NCDESTROY:
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+            self->window = nullptr;
+            break;
+        }
+        return DefWindowProcW(hwnd, msg, wp, lp);
+    }
+};
+
+CandidateWindow::CandidateWindow() = default;
+CandidateWindow::~CandidateWindow() = default;
+
+void CandidateWindow::show(RECT caret, const View& view, void (*callback)(void*, int), void* context,
+                           bool forceReading) {
+    if (!view.emoji && view.preedit.empty() && view.reading.empty() && view.items.empty()) return hide();
+    if (notice_) notice_->hide();
+    if (!popup_) popup_ = std::make_unique<Popup>();
+    auto& p = *popup_;
+    if (!p.create()) return hide();
+    p.view = view;
+    p.forceReading = forceReading;
+    p.hover = p.pressed = none;
+    p.callback = callback;
+    p.context = context;
+    if (!p.layout(caret, GetDpiForWindow(GetForegroundWindow()))) return hide();
+    p.scheduleColor(true);
+    if (!p.paint()) return hide();
+    if (!IsWindowVisible(p.window))
+        SetWindowPos(p.window, HWND_TOPMOST, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+void CandidateWindow::notify(RECT caret, std::wstring_view text) {
+    if (text.empty()) return;
+    if (!notice_) notice_ = std::make_unique<Popup>();
+    auto& p = *notice_;
+    p.notice = true;
+    if (!p.create()) return;
+    p.view.preedit = text;
+    if (!p.layout(caret, GetDpiForWindow(GetForegroundWindow()))) return p.hide();
+    if (popup_ && IsWindowVisible(popup_->window)) {
+        // Put the notice on the other side of the caret, including near screen edges.
+        RECT overlap{};
+        RECT area{p.origin.x, p.origin.y, p.origin.x + p.size.cx, p.origin.y + p.size.cy};
+        RECT suggestions{};
+        GetWindowRect(popup_->window, &suggestions);
+        if (IntersectRect(&overlap, &area, &suggestions)) {
+            p.origin.y = suggestions.top >= caret.top ? suggestions.bottom : suggestions.top - p.size.cy;
+        }
+    }
+    if (!p.paint() || !SetTimer(p.window, noticeTimer, 850, nullptr)) return p.hide();
+    SetWindowPos(p.window, HWND_TOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+void CandidateWindow::hide() {
+    if (popup_) popup_->hide();
+    if (notice_) notice_->hide();
+}
+} // namespace qing

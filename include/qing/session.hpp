@@ -1,0 +1,57 @@
+#pragma once
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace qing {
+struct View {
+    std::wstring preedit;
+    std::vector<std::wstring> items;
+    int selected = 0;
+    int page = 0;
+    bool hasNext = false;
+    std::wstring reading;
+    // The raw editing buffer is always preedit. Display-only annotations never
+    // become part of a host composition, personal word or literal commit.
+    std::wstring inlinePreedit, markedReading;
+    int strikeStart = -1, strikeLength = 0, insertStart = -1, insertLength = 0;
+    bool inlineMode = false;
+    bool chinese = true;
+    bool chinesePunctuation = true;
+    bool fullWidth = false;
+    bool emoji = false;
+    bool statusBarVisible = true;
+};
+
+class Session {
+public:
+    Session();
+    ~Session();
+    Session(const Session&) = delete;
+    Session& operator=(const Session&) = delete;
+
+    // Optional override for tests. An empty path uses the per-user LocalAppData directory.
+    bool open(const std::wstring& lexPath, const std::wstring& profilePath = {});
+    // Read only the 64-byte preferences block on focus. Defer the dictionary
+    // and personal ranking until a key needs them.
+    void prepareModes();
+    bool statusBarVisible() const;
+    bool inlineMode() const;
+    void toggleStatusBar();
+    bool wants(unsigned vk, bool shift) const;
+    void passed(unsigned vk);
+    std::wstring key(unsigned vk, bool shift);
+    std::wstring click(int index);
+    const View& view() const;
+    bool composing() const;
+    bool chinese() const;
+    bool chinesePunctuation() const;
+    bool fullWidth() const;
+    bool emoji() const;
+    void toggle();
+    void reset();
+private:
+    struct State;
+    std::unique_ptr<State> p;
+};
+}

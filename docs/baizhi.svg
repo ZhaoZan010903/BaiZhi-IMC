@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="428" viewBox="0 0 1200 428" role="img" aria-labelledby="title desc">
+  <title id="title">白纸输入法 · 让输入，轻一点。</title>
+  <desc id="desc">纸飞机沿着蓝色虚线起飞。输入 shouduao，多按的 u 被划掉，按下空格便得到“收到”。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".3"><stop stop-color="#fcfcfa"/><stop offset="1" stop-color="#e4efff"/></linearGradient>
+    <linearGradient id="wing" x2="1" y2=".5"><stop stop-color="#7cbeff"/><stop offset="1" stop-color="#185aff"/></linearGradient>
+    <linearGradient id="flap" x2="1" y2=".6"><stop stop-color="#388dff"/><stop offset="1" stop-color="#183fdb"/></linearGradient>
+    <linearGradient id="fold" x1=".1" y1=".3" x2=".4" y2=".7"><stop stop-color="#4a8cfe"/><stop offset=".66" stop-color="#e1f4ff"/><stop offset="1" stop-color="#94c4ff"/></linearGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#8fb2ee" opacity=".55"/></pattern>
+    <clipPath id="page"><rect width="1200" height="428" rx="26"/></clipPath>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#162747}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .blue{fill:#1556ed}
+      .wrong{fill:#e4514e}
+      .letter{letter-spacing:3px;font-size:15px;font-weight:600}
+      @media(prefers-reduced-motion:no-preference){
+        #plane{animation:fly 6s ease-in-out infinite}
+        #line{animation:run 12s linear infinite}
+        #cross{animation:strike 6s ease-in-out infinite}
+        #spell{animation:spell 6s ease-in-out infinite}
+        #commit{animation:commit 6s ease-in-out infinite}
+      }
+      @keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+      @keyframes run{to{stroke-dashoffset:-160}}
+      @keyframes strike{0%,13%,100%{stroke-dashoffset:23}24%,90%{stroke-dashoffset:0}}
+      @keyframes spell{0%,52%,99%,100%{opacity:1}58%,93%{opacity:0}}
+      @keyframes commit{0%,53%,99%,100%{opacity:0}61%,91%{opacity:1}}
+    </style>
+  </defs>
+  <g clip-path="url(#page)">
+    <rect width="1200" height="428" fill="url(#paper)"/>
+    <path d="M655 0H1200V428H655Z" fill="url(#dots)"/>
+    <g fill="none" stroke="#b2cffb" opacity=".65"><circle cx="934" cy="214" r="187"/><circle cx="934" cy="214" r="242" stroke-dasharray="171 235 53 292"/></g>
+    <circle cx="773" cy="119" r="5" fill="#6ca6ff"/><circle cx="1077" cy="334" r="4" fill="#6ca6ff"/>
+    <path id="line" d="M538 346 C650 392 798 395 785 312 C769 221 664 323 753 354 Q822 373 872 307" fill="none" stroke="#70a4ff" stroke-width="3" stroke-dasharray="5 11" stroke-linecap="round"/>
+    <g id="plane">
+      <path d="M735 183 1118 58 852 235Z" fill="url(#wing)"/>
+      <path d="M852 235 1118 58 895 260 874 347Z" fill="url(#fold)"/>
+      <path d="M852 235 1118 58 843 231Z" fill="#edf7ff"/>
+      <path d="M874 347 895 260 949 295Z" fill="#183aa8"/>
+      <path d="M894 259 1118 58 1029 327Z" fill="url(#flap)"/>
+      <path d="M894 259 1118 58" stroke="#c4e7ff" stroke-width="2"/>
+    </g>
+    <text x="68" y="66" class="mono blue letter">BAIZHI  /  PINYIN FOR WINDOWS</text>
+    <text x="62" y="171" font-size="78" font-weight="800" letter-spacing="2">白纸输入法</text>
+    <text x="67" y="233" font-size="31" font-weight="500">让输入，轻一点。</text>
+    <rect x="66" y="287" width="415" height="80" rx="18" fill="#fff" stroke="#d1e0fa" stroke-width="2"/>
+    <g id="spell">
+      <g font-size="27" class="mono">
+        <text x="94" y="337" class="mono">shou'd</text>
+        <text x="194" y="337" class="mono wrong">u</text>
+        <text x="212" y="337" class="mono">ao</text>
+        <path id="cross" stroke="#e4514e" d="M192 329h22" stroke-linecap="round" stroke-dasharray="23" stroke-width="2.6"/>
+      </g>
+      <path d="M268 307v40" stroke="#d9e3f2"/>
+      <rect x="287" y="301" width="109" height="52" rx="12" fill="#e4f0ff"/>
+      <text x="300" y="335" class="mono blue" font-size="21">1</text>
+      <text x="323" y="336" class="blue" font-size="26" font-weight="600">收到</text>
+      <path d="M420 325v8h35v-8" stroke="#7897bc" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <g id="commit" opacity="0">
+      <text x="93" y="337" font-size="30" font-weight="600">收到</text>
+      <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
+      <text x="348" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE ↵</text>
+    </g>
+    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">01 / 轻</text>
+  </g>
+</svg>
