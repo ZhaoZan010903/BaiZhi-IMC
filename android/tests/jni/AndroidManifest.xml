@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="im.baizhi.jnitest" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+    <!-- This APK only instruments itself. It has no IME service or permissions. -->
+    <application android:allowBackup="false" android:testOnly="true"
+        android:label="BaiZhi JNI Test" android:extractNativeLibs="true"/>
+    <instrumentation android:name="im.baizhi.BridgeTest"
+        android:targetPackage="im.baizhi.jnitest"/>
+</manifest>

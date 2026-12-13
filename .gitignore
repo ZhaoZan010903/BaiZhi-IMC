@@ -13,6 +13,10 @@ __pycache__/
 *.pfx
 *.pem
 *.key
+*.apk
+*.jks
+*.p12
+*.keystore
 .env*
 Thumbs.db
 desktop.ini

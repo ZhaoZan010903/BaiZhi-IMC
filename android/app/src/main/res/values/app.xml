@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">白纸输入法</string>
+    <string name="code_service">白纸 · 短信验证码</string>
+    <string name="subtype">中文 · 白纸</string>
+    <style name="App" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#245BFF</item>
+        <item name="android:windowBackground">#F3F5FA</item>
+        <item name="android:statusBarColor">#F3F5FA</item>
+        <item name="android:navigationBarColor">#F3F5FA</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

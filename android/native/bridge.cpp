@@ -1,0 +1,195 @@
+#include <jni.h>
+#include <qing/session.hpp>
+#include <t9.hpp>
+#include <custom.hpp>
+#include <modes.hpp>
+#include "hant.hpp"
+
+namespace {
+using namespace qing;
+using Text = std::u16string;
+Text read(JNIEnv* env,jstring str) {
+    if (!str) return {};
+    Text s(env->GetStringLength(str),0);
+    env->GetStringRegion(str,0,s.size(),reinterpret_cast<jchar*>(s.data()));
+    return s;
+}
+jstring java(JNIEnv* env,std::u16string_view s) {
+    return env->NewString(reinterpret_cast<const jchar*>(s.empty() ? u"" : s.data()),s.size());
+}
+
+struct Engine {
+    Text dir;
+    Session session;
+    Modes modes;
+    T9 t9;
+    bool opened{};
+    // One key per raw character, including explicit apostrophes. This keeps
+    // partial candidate consumption and the 96-character bound in sync.
+    std::string digits;
+    std::vector<std::string> alternatives;
+
+    void clearDigits() {
+        digits.clear();
+        alternatives.clear();
+    }
+
+    void resolve(bool replace=true) {
+        // Only decode the open segment. The preceding letters may have been
+        // chosen manually, so rebuilding them from their digits would be lossy.
+        const auto split=digits.rfind('\'');
+        const size_t start=split==digits.npos ? 0 : split+1;
+        const auto& raw=session.view().preedit;
+        if (start>raw.size()) {clearDigits(); return;}
+        std::string prefix(raw.begin(),raw.begin()+start);
+        const auto tail=std::string_view(digits).substr(start);
+        unsigned flags=modes.flags();
+        alternatives=t9.spellings(tail,!(flags&Modes::NoLearning),!(flags&Modes::NoTrends));
+        if (start) for (auto& code:alternatives) code.insert(0,prefix);
+        if (!replace) return;
+        if (!alternatives.empty()) session.replaceSpelling(alternatives.front());
+        else {
+            // A trailing separator keeps the prefix until the next key.
+            // A run without a dictionary hit still has an editable spelling.
+            for (char c:tail) prefix+=t9_data::bases[c-'2'];
+            session.replaceSpelling(prefix);
+        }
+    }
+
+    void learnSegments(std::string_view spelling) {
+        // The digit index only accepts 2–9. Learn the committed pieces, never
+        // the apostrophes, the pending suffix or a selection abandoned by Back.
+        const std::string_view keys(digits);
+        size_t from=0;
+        for (size_t i=0;i<=spelling.size();++i) {
+            if (i<spelling.size() && spelling[i]!='\'') continue;
+            if (i>from) t9.learn(keys.substr(from,i-from),spelling.substr(from,i-from));
+            from=i+1;
+        }
+    }
+
+    Text tick(int action,int value,bool shift) {
+        if (action==2 || action==5) {
+            session.reset();
+            clearDigits();
+            if (action==5) modes.set(Modes::Known,value);
+            session.refreshModes();
+            return {};
+        }
+        if (action==3 || action==4) {
+            if (session.emoji() || !session.chinese() || session.view().scheme) return {};
+            if (action==4) {
+                if (size_t(value)<alternatives.size()) session.replaceSpelling(alternatives[value]);
+            } else if (value>=2 && value<=9 && digits.size()<t9_data::limit) {
+                if (!opened) opened=t9.open(dir+u"/t9.lex",dir+u"/user.t9");
+                digits+=char('0'+value);
+                resolve();
+            }
+            return {};
+        }
+        if (action!=0 && action!=1) return {};
+        const bool wasEmoji=session.emoji();
+        if (action==0 && value==VK_OEM_7 && !shift && !digits.empty() && !wasEmoji) {
+            if (digits.back()!='\'' && digits.size()<t9_data::limit) {
+                session.key(VK_OEM_7,false);
+                digits+='\'';
+                alternatives.clear();
+            }
+            return {};
+        }
+        if (action==0 && value==VK_BACK && !digits.empty() && !wasEmoji) {
+            const bool unlock=digits.back()=='\'';
+            digits.pop_back();
+            if (unlock) session.key(VK_BACK,false);
+            resolve(!unlock); // Keep the earlier choice when unlocking it.
+            return {};
+        }
+        const bool choose=!wasEmoji && !digits.empty() && !session.view().items.empty() &&
+            ((action==1 && value>=0) || (action==0 && value==VK_SPACE));
+        std::string spelling;
+        if (choose) {
+            const auto& raw=session.view().preedit;
+            spelling.assign(raw.begin(),raw.end());
+        }
+        Text commit;
+        if (action==1) commit=session.click(value);
+        else if (session.wants(value,shift)) commit=session.key(value,shift);
+        else if (char16_t c=printable(value,shift)) {
+            commit+=c;
+            session.passed(value);
+        }
+        if (!digits.empty() && !session.emoji()) {
+            const size_t remain=session.view().preedit.size();
+            if (remain<digits.size()) {
+                const size_t used=digits.size()-remain;
+                if (choose && !commit.empty() && !(modes.flags()&Modes::NoLearning))
+                    learnSegments(std::string_view(spelling).substr(0,used));
+                if (!remain) clearDigits();
+                else {
+                    digits.erase(0,used);
+                    resolve(false); // Keep the precise uncommitted suffix selected by Session.
+                }
+            } else if (remain!=digits.size()) clearDigits();
+        }
+        return commit;
+    }
+};
+}
+
+extern "C" JNIEXPORT jlong JNICALL Java_im_baizhi_Bridge_create(JNIEnv* env,jclass,jstring dir,jint flags) {
+    auto e=std::make_unique<Engine>();
+    e->dir=read(env,dir);
+    auto user=e->dir+u"/user";
+    e->modes.open(user);
+    e->modes.set(Modes::Known,flags);
+    if (!e->session.open(e->dir+u"/qing.lex",user)) return 0;
+    return reinterpret_cast<jlong>(e.release());
+}
+
+extern "C" JNIEXPORT void JNICALL Java_im_baizhi_Bridge_destroy(JNIEnv*,jclass,jlong pointer) {
+    delete reinterpret_cast<Engine*>(pointer);
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_tick(
+        JNIEnv* env,jclass,jlong pointer,jint action,jint value,jboolean shift,jintArray meta) {
+    auto& e=*reinterpret_cast<Engine*>(pointer);
+    auto commit=e.tick(action,value,shift);
+    const auto& v=e.session.view();
+    const int flags=v.chinese | (v.chinesePunctuation<<1) | (v.fullWidth<<2) | (v.emoji<<3) |
+                    (v.inlineMode<<4) | ((v.page>0)<<5) | (v.hasNext<<6);
+    const jint info[]={flags,v.strikeStart,v.strikeLength,v.insertStart,v.insertLength,jint(v.items.size())};
+    env->SetIntArrayRegion(meta,0,6,info);
+    auto array=env->NewObjectArray(5+v.items.size()+(v.emoji?0:e.alternatives.size()),
+                                   env->FindClass("java/lang/String"),nullptr);
+    if (!array) return nullptr;
+    int pos=0;
+    auto put=[&](std::u16string_view str) {
+        jstring item=java(env,str);
+        env->SetObjectArrayElement(array,pos++,item);
+        env->DeleteLocalRef(item);
+    };
+    put(commit);
+    put(v.preedit);
+    put(v.markedReading.empty()?v.reading:v.markedReading);
+    put(v.inlinePreedit);
+    put(v.emoji?Text{}:Text(e.digits.begin(),e.digits.end()));
+    for (auto& word:v.items) put(word);
+    if (!v.emoji) for (auto& code:e.alternatives) put(Text(code.begin(),code.end()));
+    return array;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_dictionary(JNIEnv* env,jclass,jstring dir,jstring content) {
+    auto user=read(env,dir)+u"/user";
+    if (content) {
+        Text error;
+        qing::UserLexicon::save(user,read(env,content),error);
+        return java(env,error);
+    }
+    qing::UserLexicon words;
+    words.open(user);
+    return java(env,words.source());
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_traditional(JNIEnv* env,jclass,jstring text) {
+    return java(env,qing::hant::convert(read(env,text)));
+}

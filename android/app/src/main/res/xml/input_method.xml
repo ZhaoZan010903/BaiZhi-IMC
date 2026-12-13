@@ -1,0 +1,6 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="im.baizhi.Home"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:label="@string/subtype" android:imeSubtypeLocale="zh_CN" android:languageTag="zh-Hans-CN"
+        android:imeSubtypeMode="keyboard" android:isAsciiCapable="true" android:subtypeId="701"/>
+</input-method>

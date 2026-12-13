@@ -3,14 +3,21 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe">下载正式版 · 0.7.1</a></strong>
-  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1">更新说明</a>
-  　·　<a href="docs/guide.md">使用指南</a>
-  　·　<a href="docs/verification.md">性能实测</a>
+  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe">Windows 正式版 · 0.7.1</a></strong>
+  　·　<strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk">Android 首测版 · 下载 APK</a></strong>
+</p>
+
+<p align="center">
+  <a href="docs/guide.md">Windows 指南</a>
+  　·　<a href="android/README.md">Android 指南</a>
+  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases">更新说明</a>
+  　·　<a href="docs/verification.md">Windows 性能实测</a>
   　·　<a href="LICENSE">MIT 许可</a>
 </p>
 
-**白纸是一款给 Windows 10 / 11 x64 用的离线中文输入法。** 用全拼、简拼、小鹤双拼、自然码双拼或五笔 86 都能打字。敲错了有纠错，常选的词会慢慢往前排。用 C++ 写的，装好就能用，不用注册账号。
+**白纸是一款离线中文输入法。** Windows 10 / 11 x64 和 Android 共用一套 C++ 选词引擎。用全拼、简拼、小鹤双拼、自然码双拼或五笔 86 都能打字。敲错了有纠错，常选的词会慢慢往前排。装好就能用，不用注册账号。
+
+手机上打「你好」，26 键敲 `nihao`，九键按 `64426`，也可以用手写。点纸飞机就能换布局。[Android 首测版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1)支持 Android 8.0 及以上。[看三种键盘的截图和安装步骤](android/README.md)。
 
 做白纸，最开始是因为我想关掉一个提示。
 
@@ -121,7 +128,7 @@
 
 轻按 <kbd>Shift</kbd> 切换中英文，任务栏图标也跟着在「中」和「A」之间切换。<kbd>Ctrl</kbd> + <kbd>.</kbd> 切换中英文标点，<kbd>Shift</kbd> + <kbd>空格</kbd> 切换全角和半角。拖着纸飞机可以移动悬浮栏，嫌挡地方就右键隐藏。
 
-## 先试打，再决定装不装
+## Windows 上可以先试打，再决定装不装
 
 <img align="right" src="docs/installer.png" width="44%" alt="白纸输入法安装器，立即安装和先试打两个入口">
 
@@ -135,9 +142,9 @@
 
 <br clear="all">
 
-> 当前安装包尚未进行代码签名。请从[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)下载，页面附有 SHA-256 校验值。
+> Windows 安装包尚未进行代码签名。请从[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)下载，页面附有 SHA-256 校验值。
 
-## 速度和内存怎么样？
+## Windows 上的速度和内存怎么样？
 
 拼音词库有 58 万多条读音记录，按需映射到内存。五笔词库在第一次输入五笔时加载，切换回拼音就释放。输入服务随应用加载，不用一直开着试打窗口，也没有单独常驻的后台进程。
 
@@ -167,7 +174,7 @@ cd BaiZhi-IMC
 
 ## 开源许可
 
-白纸输入法的原创代码和文档采用 [MIT 许可证](LICENSE)。拼音词库及其派生数据沿用 GPL-3.0-only，[五笔 86 码表](data/wubi/)沿用 LGPL 第 3 版。表情数据与 LLVM 运行库各有相应许可。详见[词库来源](data/README.md)和[第三方许可说明](NOTICE.md)。
+白纸输入法的原创代码和文档采用 [MIT 许可证](LICENSE)。拼音词库及其派生数据沿用 GPL-3.0-only，[五笔 86 码表](data/wubi/)沿用 LGPL 第 3 版。手写笔画、表情数据与运行库各有相应许可。详见[词库来源](data/README.md)、[第三方许可说明](NOTICE.md)和 [Android 数据与许可](android/NOTICE.md)。
 
 ---
 
