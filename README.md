@@ -3,8 +3,9 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe">Windows 正式版 · 0.7.1</a></strong>
-  　·　<strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk">Android 首测版 · 0.7.1</a></strong>
+  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Setup.exe">Windows 安装包 · 0.8.1 预览版</a></strong>
+  　·　<strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Preview.zip">免安装试打 ZIP</a></strong>
+  　·　<strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-Android-0.8.1-Preview.apk">Android 并行试用 · 0.8.1</a></strong>
 </p>
 
 <p align="center">
@@ -23,7 +24,9 @@
 
 所以在白纸里，**选完词，候选栏就收起来。** Tab 留给你切输入框、缩进代码。等你真的打算再说点什么，敲下一个字母，白纸再来帮忙。
 
-> 这份 README 写的是 **0.8.1 源码版**。页首下载的是已经发布的 0.7.1。想试下面的新功能，可以[在 Windows 上单独试打](docs/preview.md)，也可以[构建能和旧版共存的 Android 试用包](android/README.md)。
+> [0.8.1 预览版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1) 可以先试打。电脑上解压 ZIP，打开 `QingTry.exe` 就行。手机上装过白纸，也可以保留旧版，两个版本的词库各自保存。
+>
+> 之前的版本　[Windows 0.7.1 正式版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1) · [Android 0.7.1 首测版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1)
 
 ## 更小，更轻便，更安全，更懂你
 
@@ -208,17 +211,17 @@ Windows 上右键悬浮栏或候选栏就能换方案。想盯着光标打字，
 
 <img align="right" src="docs/installer.png" width="42%" alt="Windows 安装器里的立即安装和先试打">
 
-**Windows 10 / 11 x64**　[下载安装包 0.7.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe)
+**Windows 10 / 11 x64**　[下载安装包 0.8.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Setup.exe) · [免安装试打](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Preview.zip) · [试打指南](docs/preview.md)
 
 打开 EXE，点「先试打」，无需管理员权限。决定安装时点「立即安装」或「立即升级」，授权后用 <kbd>Win</kbd> + <kbd>空格</kbd> 选「白纸输入法」。原来的默认输入法会保留。
 
-**Android 8.0 及以上**　[下载首测包 0.7.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk)
+**Android 8.0 及以上**　[下载并行试用包 0.8.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-Android-0.8.1-Preview.apk)
 
-打开白纸，点「启用」，在系统输入法列表里打开白纸，返回后点「选择」。[手机安装、权限与三种布局](android/README.md)
+打开「白纸输入法 · 试用」，点「启用」，在系统输入法列表里打开试用版，返回后点「选择」。[手机安装、权限与三种布局](android/README.md)
 
 <br clear="all">
 
-Windows 安装包尚未进行代码签名。请从[项目发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)下载并核对对应版本的 SHA-256。
+Windows 安装包尚未进行代码签名。请从 [0.8.1 预览版发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1)下载，并核对 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/SHA256SUMS.txt)。Android 0.8.1 尚未在手机或模拟器上实测。
 
 ## 自己编译 0.8.1
 

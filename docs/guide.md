@@ -2,18 +2,18 @@
 
 白纸适用于 **Windows 10 / 11 x64**，支持全拼、简拼、双拼和五笔 86。输入和学习都在本机完成，无需联网、登录或启动独立后台程序。
 
-本页介绍 0.8.1 的符号、算式、颜文字以及 0.8.0 加入的本机学习和跨句推荐。体验这些功能请用当前源码[构建独立试打版](preview.md)，或运行本地生成的 `BaiZhi-IMC-0.8.1-Setup.exe`。下面的公开下载是 0.7.1 正式版。
+想试试 0.8.1 的选词、符号和算式？可以直接[下载免安装试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Preview.zip)，解压后运行 `QingTry.exe`，跟着[试打指南](preview.md)敲几句。日常使用也可以继续下载 [0.7.1 正式版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)。
 
 ## 下载与安装
 
-1. [下载 0.7.1 单文件安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe)，也可前往 [0.7.1 发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)核对版本与 SHA-256。
-2. 打开 `BaiZhi-IMC-0.7.1-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
+1. [下载 0.8.1 预览版单文件安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Setup.exe)。安装包尚未进行代码签名，请先核对[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1)中的 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/SHA256SUMS.txt)。
+2. 打开 `BaiZhi-IMC-0.8.1-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
 3. 安装后在记事本等应用中按 **Win + 空格** 选择 **白纸输入法**。默认使用全拼。输入 `nihao` 再按空格即可得到“你好”。安装会保留原来的默认键盘。
 
 要校验下载文件，在安装包所在文件夹打开 PowerShell，运行下列命令并与同一版本发布页的校验值比对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.7.1-Setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.1-Setup.exe
 ```
 
 ## 设置与输入方案
@@ -202,7 +202,7 @@ long cheng	龙城
 
 ## 升级、修复与卸载
 
-用过 0.7.1 免安装预览版的用户请下载正式版安装包。预览版的 `PreviewData` 与正式版分开保存，试打时的学习记录不会自动转入日常输入。需要转移手工短语时，在预览版个人词库里导出，再到正式版导入。
+免安装试打版的 `PreviewData` 与系统输入法分开保存，试打时的学习记录不会自动转入日常输入。需要转移手工短语时，在试打版个人词库里导出，再到安装版导入。
 
 - **升级**　0.8.1 安装器可识别本地原始构建的 0.8.0、0.7.2 和已发布的 0.7.1、0.7.0 及更早的受支持版本。直接运行新安装包并选择“立即升级”，个人设置与词库会保留。已打开的应用可能仍在使用旧版，保存工作后完全退出并重新打开。安装器遇到无法识别的已有目录时会停止，避免覆盖文件。
 - **键盘未显示**　若 Win + 空格没有列出白纸输入法，可重新运行同版安装包。校验通过后可修复当前用户的键盘列表。也可按 Win + R，运行 `"%ProgramFiles%\QingIME\QingProfile.exe" --enable`，再重新打开应用。

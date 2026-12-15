@@ -1,6 +1,6 @@
 # 白纸输入法 · Android
 
-**[下载首测版 APK · 20.8 MiB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk)**　·　[发布说明、完整源码与 SHA-256](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1)
+**[下载 0.8.1 并行试用 APK · 22.9 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-Android-0.8.1-Preview.apk)**　·　[发布说明与源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1)　·　[SHA-256](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/SHA256SUMS.txt)
 
 在手机上，最常用的键应该就在拇指下。用 26 键打拼音，习惯九键就按数字，碰到忘了读音的字，直接把它写出来。
 
@@ -10,7 +10,7 @@
   <img width="31%" src="screens/ink.png" alt="手写木字，有撤笔和清空按钮">
 </p>
 
-以上为 Android 15 模拟器上的实际输入画面。首个安卓构建版本为 `0.7.1-android.1`，支持 Android 8.0 及以上，包名 `im.baizhi`。
+以上画面来自 [0.7.1 首测版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1) 在 Android 15 模拟器上的实际输入。0.8.1 支持 Android 8.0 及以上，已完成主机端测试，尚未在手机或模拟器上实测。
 
 ## 0.8.1 源码与试用版
 
@@ -20,14 +20,16 @@
 
 中文 26 键全拼下，试试 `yi` 选 ①、`jiahao` 选 +、`deerta` 选 Δ。输 `vxheart` 能选 ❤️，`vyxiao` 能选 `(^_^)`。输入 `v` 再点 **123** 可以直接打开算式键盘。[查看与 Windows 共用的符号表和例子](../docs/symbols.md)
 
-页首仍为已经发布的 0.7.1 首测版。0.8.1 源码可以构建两个包。原包名版 `im.baizhi` 必须用原发布证书才能覆盖相同包名的旧版。使用本机新签名时，建议在普通构建后执行 `pwsh -File android/Build.ps1 -Preview`，得到 `release/BaiZhi-IMC-Android-0.8.1-Preview.apk`。试用版的包名是 `im.baizhi.preview`，应用名称为“白纸输入法 · 试用”，可以与旧版分别保留词库和学习数据。
+**装过 0.7.1 的朋友，请保留原版。** 本次预览版与首测版签名不同。页首的「白纸输入法 · 试用」使用独立包名 `im.baizhi.preview`，和旧版各自保存词库与学习记录。
+
+自己编译时，在普通构建后执行 `pwsh -File android/Build.ps1 -Preview` 即可生成并行试用包。原包名版 `im.baizhi` 必须用原发布证书签名才能覆盖旧版。
 
 [0.8.1 的验证范围和安装包大小](../docs/verification-081.md)包括本机 JNI 测试与仍需在设备上检查的项目。
 
 ## 第一次用
 
-1. 在手机上下载并安装 `BaiZhi-IMC-Android-0.7.1.apk`，打开「白纸输入法」。
-2. 点「启用」，在系统输入法列表里打开白纸。返回白纸，点「选择」。Android 要求用户本人确认启用键盘。
+1. 在手机上下载并安装 `BaiZhi-IMC-Android-0.8.1-Preview.apk`，打开「白纸输入法 · 试用」。
+2. 点「启用」，在系统输入法列表里打开「白纸输入法 · 试用」。返回试用版，点「选择」。Android 要求用户本人确认启用键盘。
 3. 在上方选布局，点下面的试打框。以后点键盘上的纸飞机回到设置，点地球可以换系统输入法。
 4. 如果你经常切换，打开「键盘与快捷输入」里的「键盘上显示布局切换」。默认隐藏，输入时这块位置留给拼音和候选。
 
