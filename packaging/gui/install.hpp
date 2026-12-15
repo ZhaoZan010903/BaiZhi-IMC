@@ -81,6 +81,13 @@ inline bool currentCopy(const fs::path& dir) try {
         HKEY key{};
         if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,category,0,KEY_READ|view,&key)!=ERROR_SUCCESS) return false;
         RegCloseKey(key);
+        constexpr auto server=L"Software\\Classes\\CLSID\\{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}\\InprocServer32";
+        wchar_t path[32768]{};
+        DWORD bytes=sizeof(path);
+        auto flag=view==KEY_WOW64_32KEY ? RRF_SUBKEY_WOW6432KEY:RRF_SUBKEY_WOW6464KEY;
+        const auto expected=(view==KEY_WOW64_32KEY ? dir/L"x86":dir)/L"BaiZhi-IMC.dll";
+        if(RegGetValueW(HKEY_LOCAL_MACHINE,server,nullptr,RRF_RT_REG_SZ|flag,nullptr,path,&bytes)!=ERROR_SUCCESS ||
+           _wcsicmp(path,expected.c_str())) return false;
     }
     auto plain=[](const fs::path& path,bool folder=false) {
         const DWORD a=GetFileAttributesW(path.c_str());

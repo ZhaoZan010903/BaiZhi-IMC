@@ -150,10 +150,18 @@ try {
     Assert-Upgrade (!(Test-Path -LiteralPath $oldStamp)) 'old files retained after unlocking'
     $mock.Migrating=$false
     Assert-Upgrade ((Uninstall-BaiZhi) -eq 0 -and !(Test-Path -LiteralPath $target)) 'uninstall'
+    # Simulate the final locked file surviving an uninstall as well as
+    # the original migration. No registered owner remains in either view.
+    [IO.File]::WriteAllLines($oldStamp,$original)
+    [IO.File]::WriteAllText($editor,'unexpected')
+    Assert-Upgrade ((Install-BaiZhi) -eq 6 -and !(Test-Path -LiteralPath $target)) 'tampered residue'
+    [IO.File]::WriteAllBytes($editor,$saved)
     $mock.BlockUI=64
     Assert-Upgrade ((Install-BaiZhi) -eq 7 -and !(Test-Path -LiteralPath $target)) 'rollback fresh install'
     $mock.BlockUI=0
     Assert-Upgrade ((Install-BaiZhi) -eq 0 -and (Test-CurrentPayload)) 'fresh install'
+    Assert-Upgrade (!(Test-Path -LiteralPath $oldStamp) -and !(Test-Path -LiteralPath $editor)) 'verified residue cleanup'
+    Assert-Upgrade ([IO.File]::ReadAllText($marker) -eq 'preserve') 'unrelated residue deleted'
     Assert-Upgrade ((Uninstall-BaiZhi) -eq 0 -and !(Test-Path -LiteralPath $target)) 'repeat uninstall'
     Write-Output "PASS isolated $prior migration, ownership, rollback, locking, repair, uninstall and fresh install"
 } finally {

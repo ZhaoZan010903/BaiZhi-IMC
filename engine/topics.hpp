@@ -140,6 +140,9 @@ inline Hit augment(Code raw,const Trace* trace,unsigned flags,std::vector<Candid
     auto learned=[&](Text text){return prefs.bonus(raw,text)+habits.boost(raw,text,previous);};
     const bool found=same!=pool.end();
     const bool exists=found && same->used==size && !same->corrected;
+    // A spelling already offered by the regular or supplemental dictionary
+    // keeps its position unless actual context supports moving it.
+    if(!full && exists && !hit.affinity) return {};
     bool first=pool.empty() || (found && same==pool.begin());
     if(!first) {
         const auto& old=pool.front();

@@ -262,7 +262,8 @@ function Test-UICategory([int] $Bits) {
     } finally { $base.Dispose() }
 }
 
-function Invoke-Registration([int] $Bits, [bool] $Remove, [switch] $TrayOnly, [switch] $UIOnly) {
+function Invoke-Registration([int] $Bits, [bool] $Remove, [switch] $TrayOnly, [switch] $UIOnly,
+                             [switch] $FirstGeneration) {
     $exe = if ($Bits -eq 32) {
         Join-Path ([IO.Path]::GetDirectoryName($system)) 'SysWOW64\regsvr32.exe'
     } else { Join-Path $system 'regsvr32.exe' }
@@ -278,7 +279,7 @@ function Invoke-Registration([int] $Bits, [bool] $Remove, [switch] $TrayOnly, [s
     if ($process.ExitCode -ne 0) { throw "regsvr32 ($Bits) exit $($process.ExitCode)" }
     $state = Get-ComState $Bits
     $expected = if ($Remove -and !$TrayOnly -and !$UIOnly) { 'Absent' } else { 'Owned' }
-    if ($state -ne $expected -or (!$Remove -and !(Test-UICategory $Bits))) {
+    if ($state -ne $expected -or (!$Remove -and !$FirstGeneration -and !(Test-UICategory $Bits))) {
         throw "Unexpected COM state ($Bits)"
     }
 }
@@ -355,8 +356,8 @@ function Invoke-FirstGeneration([bool] $Restore) {
     $tipProfileId = '{AF69CA18-9991-4B62-B511-72AA0EC88E2E}'
     $serverName = 'QingIME.dll'
     if ($Restore) {
-        Invoke-Registration 32 $false
-        Invoke-Registration 64 $false
+        Invoke-Registration 32 $false -FirstGeneration
+        Invoke-Registration 64 $false -FirstGeneration
     } elseif (!(Remove-Registration)) { throw 'Prior profile still registered' }
 }
 
@@ -449,11 +450,18 @@ function Install-BaiZhi {
     }
     if ((Test-Path -LiteralPath $target) -or $state -ne 'Absent') { return 6 }
     try {
-        $prior = Get-PriorImage
+        $previousState = Get-UninstallerState -Legacy
+        # A locked old library may outlive both a successful migration and a
+        # later uninstall. Only a pinned manifest with no registered owners
+        # can be treated as residue. Validate every remaining file as usual.
+        $residue = $null
+        if ($previousState -eq 'Absent' -and (Get-ComState 32) -eq 'Absent' -and (Get-ComState 64) -eq 'Absent') {
+            $residue = Get-PriorImage -Cleanup
+        }
+        $prior = if (!$residue) { Get-PriorImage }
         $first = $prior -and $prior.Id -in '010','020'
         $migrate = $prior -and !$first
         $needTray = $migrate -and $prior.Id -in '030','031'
-        $previousState = Get-UninstallerState -Legacy
         if ($previousState -eq 'Conflict' -or (!$prior -and $previousState -ne 'Absent')) { return 6 }
         $expected = if ($migrate) { 'Prior' } else { 'Absent' }
         foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne $expected) { return 6 } }
@@ -507,7 +515,7 @@ function Install-BaiZhi {
         if ($prior) { return 11 }
         return 7
     }
-    try { Remove-PriorFiles $prior } catch {}
+    try { Remove-PriorFiles $prior; Remove-PriorFiles $residue } catch {}
     return 0
 }
 
