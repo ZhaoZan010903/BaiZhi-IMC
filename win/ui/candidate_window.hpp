@@ -21,9 +21,11 @@ public:
     static constexpr int preeditCommand = -13;
     static constexpr int settingsCommand = -14;
     // Screen coordinates. All other choices are commands for Session::click.
+    enum class Spelling { preference, popup, inlineDraft };
     void show(RECT caret, const View& view, void (*callback)(void*, int), void* context,
-              bool forceReading = false);
+              Spelling spelling = Spelling::preference);
     void notify(RECT caret, std::wstring_view text);
+    bool visible() const;
     void hide();
 
 private:

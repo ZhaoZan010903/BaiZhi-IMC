@@ -1,6 +1,6 @@
 #requires -Version 5.1
 # Default: simulate an older image beside a real new release. To check the
-# official 0.7.0 or 0.7.1 hashes as well, pass -PreviousInstall <copy of installed tree>.
+# recorded release hashes as well, pass -PreviousInstall <copy of installed tree>.
 # Only the private fixture is updated. No application or system tool runs.
 param([string]$PreviousInstall, [string]$PackageRoot)
 Set-StrictMode -Version Latest
@@ -30,6 +30,12 @@ foreach ($statement in $setup.EndBlock.Statements) {
     . ([scriptblock]::Create($statement.Extent.Text.Replace('$PSScriptRoot','$PackageRoot')))
 }
 function Get-ComState([int]$Bits) { if ($Bits -eq $blocked) { return 'Conflict' }; return 'Owned' }
+function Test-UICategory([int]$Bits) { return [bool]$mock.UI[$Bits] }
+function Invoke-Registration([int]$Bits,[bool]$Remove,[switch]$TrayOnly,[switch]$UIOnly) {
+    if (!$UIOnly -or $TrayOnly) { throw 'A profile would be recreated' }
+    $mock.UI[$Bits] = !$Remove
+    if (!$Remove -and $mock.BlockUI -eq $Bits) { throw 'Simulated partial category registration' }
+}
 function Get-UninstallerState { return 'Owned' }
 function Get-ServiceLabels { return @{ Text=$product } }
 function Set-ServiceLabels([object[]]$Labels,[switch]$Restore) { $mock.Restored = [bool]$Restore }
@@ -46,7 +52,7 @@ $root = (Resolve-Path -LiteralPath (Join-Path $repo 'build')).Path
 $target = Join-Path $root ('test-upgrade-' + [guid]::NewGuid().ToString('N'))
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
-$mock = @{ Fail=$false; Restored=$false; Version='0.7.0' }
+$mock = @{ Fail=$false; Restored=$false; Version='0.7.0'; UI=@{}; BlockUI=0 }
 $blocked = 0
 New-Item -ItemType Directory -Path $target,$x86 | Out-Null
 try {
@@ -73,7 +79,7 @@ try {
         $settings070 = $hashes[14]
     }
     $prior = Get-KnownRelease
-    Assert-Upgrade ($prior -in '070','071','072','080','081') 'prior release and lexicons'
+    Assert-Upgrade ($prior -in '070','071','072','080','081','082') 'prior release and lexicons'
     $editor = Join-Path $target 'QingDict.exe'
     $saved = [IO.File]::ReadAllBytes($editor)
     [IO.File]::WriteAllText($editor,'changed')
@@ -93,18 +99,27 @@ try {
     Assert-Upgrade ((Install-QingIME) -eq 11 -and (Get-KnownRelease)) 'partial file rollback'
     Assert-Upgrade ([IO.File]::ReadAllText($marker) -eq 'unrelated') 'backup conflict'
     [IO.File]::Delete($marker)
+    $mock.BlockUI = 64
+    Assert-Upgrade ((Install-QingIME) -eq 11 -and (Get-KnownRelease)) 'partial UI registration'
+    Assert-Upgrade ($mock.UI.Count -eq 2 -and !$mock.UI[32] -and !$mock.UI[64]) 'partial UI rollback'
+    $mock.BlockUI = 0
+    $mock.UI[32] = $true
     $mock.Fail = $true
     Assert-Upgrade ((Install-QingIME) -eq 11 -and $mock.Restored -and (Get-KnownRelease)) 'full rollback'
+    Assert-Upgrade ($mock.UI[32] -and !$mock.UI[64]) 'pre-existing UI registration changed on rollback'
+    $mock.UI[32] = $false
     $mock.Fail = $false
     $lock = [IO.File]::OpenRead((Join-Path $target 'qing.lex'))
     try { Assert-Upgrade ((Install-QingIME) -eq 0) 'upgrade while dictionary is mapped' }
     finally { $lock.Dispose() }
-    Assert-Upgrade ($mock.Version -eq '0.8.2' -and (Test-CurrentPayload)) 'all installed hashes'
-    Assert-Upgrade ((Install-QingIME) -eq 0 -and (Test-CurrentPayload)) 'same-version repair'
+    Assert-Upgrade ($mock.Version -eq '0.8.3' -and (Test-CurrentPayload)) 'all installed hashes'
+    Assert-Upgrade ($mock.UI[32] -and $mock.UI[64]) 'missing UI registration'
+    $mock.UI[64] = $false
+    Assert-Upgrade ((Install-QingIME) -eq 0 -and (Test-CurrentPayload) -and $mock.UI[64]) 'same-version repair'
     $debris = @(Get-ChildItem -LiteralPath $target -File -Force -Recurse |
         Where-Object { $_.Name -match '\.(prev|next)$' })
     Assert-Upgrade (!$debris.Count) 'leftover staging or backup files'
-    Write-Output "PASS isolated $prior upgrade, ownership checks, rollback, cleanup and repair"
+    Write-Output "PASS isolated $prior upgrade, ownership checks, UI categories, rollback, cleanup and repair"
 } finally {
     $resolved = (Resolve-Path -LiteralPath $target).Path
     if ((Split-Path -Parent $resolved) -ne $root -or (Split-Path -Leaf $resolved) -notmatch '^test-upgrade-[0-9a-f]{32}$') {

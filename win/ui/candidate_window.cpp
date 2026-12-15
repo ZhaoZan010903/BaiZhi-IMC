@@ -214,7 +214,8 @@ struct Surface {
 
 struct Fonts {
     HFONT word{}, code{}, number{}, arrow{}, emoji{}, tab{};
-    int dpi{}, wordHeight{}, numberHeight{}, digitWidth{}, hanWidth{};
+    int dpi{}, wordHeight{}, numberHeight{}, digitWidth{}, hanWidth{}, codeHeight{}, arrowHeight{};
+    int leftArrow{},rightArrow{};
     int px(int n) const { return MulDiv(n, dpi, 96); }
     void clear() {
         for (auto f : {word, code, number, arrow, emoji, tab}) if (f) DeleteObject(f);
@@ -244,6 +245,10 @@ struct Fonts {
         };
         measure(word,L'中',hanWidth,wordHeight);
         measure(number,L'1',digitWidth,numberHeight);
+        int unused{};
+        measure(code,L'a',unused,codeHeight);
+        measure(arrow,L'‹',leftArrow,arrowHeight);
+        measure(arrow,L'›',rightArrow,arrowHeight);
     }
     HFONT emojiFont() {
         if (!emoji) emoji = CreateFontW(-px(22), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
@@ -279,7 +284,8 @@ struct CandidateWindow::Popup {
     SIZE size{};
     View view;
     int count{}, hover = none, pressed = none;
-    bool clipReading{}, notice{}, deferEmoji{}, forceReading{}, releasePending{};
+    bool clipReading{}, notice{}, deferEmoji{}, releasePending{};
+    Spelling spelling{};
     int hintWidth{};
     unsigned hideCount{};
     void (*callback)(void*, int){};
@@ -317,14 +323,17 @@ struct CandidateWindow::Popup {
 
     int px(int n) const { return fonts.px(n); }
 
-    bool compact() const { return !notice && !forceReading && !view.emoji && view.inlineMode; }
+    bool compact() const {
+        return !notice && !view.emoji && (spelling==Spelling::inlineDraft ||
+               (spelling==Spelling::preference && view.inlineMode));
+    }
     std::wstring_view reading() const {
         if (compact()) return {};
         if (!view.emoji && !view.markedReading.empty()) return view.markedReading;
         return view.reading.empty() ? view.preedit : view.reading;
     }
-    bool samePage(const View& next, bool force) const {
-        return forceReading == force && view.emoji == next.emoji && view.inlineMode == next.inlineMode &&
+    bool samePage(const View& next, Spelling location) const {
+        return spelling == location && view.emoji == next.emoji && view.inlineMode == next.inlineMode &&
             view.scheme == next.scheme && view.page == next.page && view.hasNext == next.hasNext &&
             view.pageCount==next.pageCount && view.emojiGroup==next.emojiGroup &&
             view.emojiCommand==next.emojiCommand &&
@@ -397,6 +406,13 @@ struct CandidateWindow::Popup {
     void drawReading() {
         if (!runCount) return;
         if (notice) return canvas.label(reading(),header,fonts.code,pal.accent);
+        // Ordinary pinyin already has a measured width and no formatting.
+        // Avoid a second DrawText layout on every keystroke.
+        if (runCount==1 && !clipReading && runs[0].ink==normal && fonts.codeHeight &&
+            std::all_of(runs[0].text.begin(),runs[0].text.end(),[](wchar_t c){return c<128;})) {
+            SelectObject(canvas.dc,fonts.code);
+            return canvas.text(runs[0].text,header,fonts.codeHeight,pal.hint,header.left);
+        }
         int left = clipReading ? header.right-runWidth : header.left;
         const int saved = clipReading ? SaveDC(canvas.dc) : 0;
         if (saved) IntersectClipRect(canvas.dc,header.left,header.top,header.right,header.bottom);
@@ -666,12 +682,14 @@ struct CandidateWindow::Popup {
             canvas.label(L"暂无候选",{header.left,header.bottom,panel.right-px(6),panel.bottom-px(6)},
                          fonts.number,pal.hint,DT_LEFT);
         if (!IsRectEmpty(&back)) {
-            auto drawArrow = [&](RECT box, const wchar_t* s, bool enabled) {
+            SelectObject(canvas.dc,fonts.arrow);
+            auto drawArrow = [&](RECT box, const wchar_t* s, int width, bool enabled) {
                 OffsetRect(&box, 0, -px(2));
-                canvas.label(s, box, fonts.arrow, enabled ? pal.hint : pal.disabled);
+                canvas.text(s,box,fonts.arrowHeight,enabled ? pal.hint : pal.disabled,
+                            (box.left+box.right-width)/2);
             };
-            drawArrow(back, L"‹", view.page > 0);
-            drawArrow(forward, L"›", view.hasNext);
+            drawArrow(back, L"‹", fonts.leftArrow, view.page > 0);
+            drawArrow(forward, L"›", fonts.rightArrow, view.hasNext);
         }
         // Paint each font in one batch. Text that fits needs no second layout pass.
         SelectObject(canvas.dc,fonts.number);
@@ -903,7 +921,7 @@ CandidateWindow::CandidateWindow() = default;
 CandidateWindow::~CandidateWindow() = default;
 
 void CandidateWindow::show(RECT caret, const View& view, void (*callback)(void*, int), void* context,
-                           bool forceReading) {
+                           Spelling spelling) {
     if (!view.emoji && view.preedit.empty() && view.reading.empty() && view.items.empty()) {
         if (popup_) popup_->hide();
         return;
@@ -916,7 +934,7 @@ void CandidateWindow::show(RECT caret, const View& view, void (*callback)(void*,
     auto dpi = GetDpiForWindow(GetForegroundWindow());
     if (!dpi) dpi = p.fonts.dpi ? p.fonts.dpi : 96;
     const bool consistent = visible && int(dpi)==p.fonts.dpi && p.callback==callback && p.context==context;
-    if (consistent && p.samePage(view,forceReading)) {
+    if (consistent && p.samePage(view,spelling)) {
         // Menu state can change without changing the painted page. In particular
         // do not cancel an in-flight candidate click on a TSF layout callback.
         p.view.chinese = view.chinese;
@@ -941,9 +959,9 @@ void CandidateWindow::show(RECT caret, const View& view, void (*callback)(void*,
     }
     if (notice_) notice_->hide();
     const int priorWidth = consistent && p.view.emoji==view.emoji && p.view.inlineMode==view.inlineMode &&
-        p.forceReading==forceReading ? p.panel.right-p.panel.left : 0;
+        p.spelling==spelling ? p.panel.right-p.panel.left : 0;
     p.view = view;
-    p.forceReading = forceReading;
+    p.spelling = spelling;
     p.hover = p.pressed = none;
     p.callback = callback;
     p.context = context;
@@ -977,6 +995,10 @@ void CandidateWindow::notify(RECT caret, std::wstring_view text) {
     if (!IsWindowVisible(p.window))
         SetWindowPos(p.window, HWND_TOPMOST, 0, 0, 0, 0,
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+bool CandidateWindow::visible() const {
+    return popup_ && popup_->window && IsWindowVisible(popup_->window);
 }
 
 void CandidateWindow::hide() {

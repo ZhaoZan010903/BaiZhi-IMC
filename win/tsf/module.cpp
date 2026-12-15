@@ -1,4 +1,4 @@
-#include "module.hpp"
+#include "ui_api.hpp"
 
 namespace qing::tsf {
 HINSTANCE module = nullptr;
@@ -95,7 +95,8 @@ struct Apartment {
     ~Apartment() { if (SUCCEEDED(hr)) CoUninitialize(); }
 };
 
-HRESULT registration(bool install, bool trayOnly = false) noexcept try {
+enum class Scope { all, addedSince03, uiOnly };
+HRESULT registration(bool install, Scope scope=Scope::all) noexcept try {
     Apartment apartment;
     if (FAILED(apartment.hr) && apartment.hr != RPC_E_CHANGED_MODE) return apartment.hr;
 
@@ -109,15 +110,21 @@ HRESULT registration(bool install, bool trayOnly = false) noexcept try {
         IID_PPV_ARGS(categories.GetAddressOf()));
     if (FAILED(hr)) return hr;
 
+    // Updating an existing service must not recreate the user's keyboard profile.
+    if (install && scope==Scope::uiOnly)
+        return categories->RegisterCategory(service_id, ui_category, service_id);
     if (!install) {
         // Unregistration can be retried after an interrupted installation. Some
         // versions of TSF return E_FAIL for previously removed registrations.
         const auto tip = L"Software\\Microsoft\\CTF\\TIP\\" + guid_text(service_id);
         const auto profile = tip + L"\\LanguageProfile\\0x00000804\\" + guid_text(profile_id);
         const auto category_key = tip + L"\\Category\\Item\\" + guid_text(service_id) + L"\\";
+        const auto ui = categories->UnregisterCategory(service_id, ui_category, service_id);
+        if (FAILED(ui) && !absent(category_key + guid_text(ui_category))) return ui;
+        if (scope==Scope::uiOnly) return S_OK;
         const auto status = categories->UnregisterCategory(service_id, tray, service_id);
         if (FAILED(status) && !absent(category_key + guid_text(tray))) return status;
-        if (trayOnly) return S_OK;
+        if (scope==Scope::addedSince03) return S_OK;
         hr = profiles->UnregisterProfile(service_id, language, profile_id, 0);
         const auto modern = categories->UnregisterCategory(service_id, immersive, service_id);
         const auto category = categories->UnregisterCategory(service_id, GUID_TFCAT_TIP_KEYBOARD, service_id);
@@ -135,12 +142,14 @@ HRESULT registration(bool install, bool trayOnly = false) noexcept try {
         hr = categories->RegisterCategory(service_id, GUID_TFCAT_TIP_KEYBOARD, service_id);
         if (SUCCEEDED(hr)) hr = categories->RegisterCategory(service_id, immersive, service_id);
         if (SUCCEEDED(hr)) hr = categories->RegisterCategory(service_id, tray, service_id);
+        if (SUCCEEDED(hr)) hr = categories->RegisterCategory(service_id, ui_category, service_id);
         if (SUCCEEDED(hr)) {
             hr = profiles->RegisterProfile(service_id, language, profile_id,
                 display_name, ARRAYSIZE(display_name) - 1, path.c_str(), static_cast<ULONG>(path.size()),
                 0, nullptr, 0, TRUE, 0);
         }
         if (FAILED(hr) && created) {
+            categories->UnregisterCategory(service_id, ui_category, service_id);
             categories->UnregisterCategory(service_id, tray, service_id);
             categories->UnregisterCategory(service_id, immersive, service_id);
             categories->UnregisterCategory(service_id, GUID_TFCAT_TIP_KEYBOARD, service_id);
@@ -174,8 +183,11 @@ STDAPI DllCanUnloadNow() { return qing::tsf::locks.load() == 0 ? S_OK : S_FALSE;
 STDAPI DllRegisterServer() { return qing::tsf::registration(true); }
 STDAPI DllUnregisterServer() { return qing::tsf::registration(false); }
 
-// Failed 0.3.x upgrades must keep the original keyboard registration intact.
+// /n /i:ui changes only UIElement support. A rollback from 0.3.x also
+// removes the new tray capability, preserving the old keyboard registration.
 extern "C" HRESULT WINAPI DllInstall(BOOL install, LPCWSTR command) {
-    if (install || !command || _wcsicmp(command, L"tray")) return E_INVALIDARG;
-    return qing::tsf::registration(false, true);
+    using namespace qing::tsf;
+    if (command && !_wcsicmp(command, L"ui")) return registration(!!install, Scope::uiOnly);
+    if (!install && command && !_wcsicmp(command, L"tray")) return registration(false, Scope::addedSince03);
+    return E_INVALIDARG;
 }

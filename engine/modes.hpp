@@ -19,7 +19,7 @@ struct Modes {
         NoDialogue=1u<<21, NoNames=1u<<22, NoEnglish=1u<<23,
         Cautious=1u<<24, Eager=1u<<25, Placement=Cautious|Eager,
         Continuous=1u<<26, AutoSpace=1u<<27, NoTypos=1u<<28,
-        Known=(1u<<29)-1
+        NoGameChat=1u<<29, Known=(1u<<30)-1
     };
     struct Storage { LONG flags; LONG recent[15]; } local{};
     Storage* data=&local;

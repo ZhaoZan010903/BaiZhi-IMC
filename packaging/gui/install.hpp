@@ -71,7 +71,16 @@ inline bool currentCopy(const fs::path& dir) try {
     DWORD n=sizeof(version);
     if(RegGetValueW(HKEY_LOCAL_MACHINE,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QingIME",
         L"DisplayVersion",RRF_RT_REG_SZ,nullptr,version,&n)!=ERROR_SUCCESS ||
-        std::wstring_view(version)!=L"0.8.2") return false;
+        std::wstring_view(version)!=L"0.8.3") return false;
+    // A missing capability needs the elevated repair path even when all
+    // installed file hashes match (e.g. an interrupted category registration).
+    constexpr auto category=L"Software\\Microsoft\\CTF\\TIP\\{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}"
+        L"\\Category\\Item\\{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}\\{49D2F9CF-1F5E-11D7-A6D3-00065B84435C}";
+    for (auto view:{KEY_WOW64_32KEY,KEY_WOW64_64KEY}) {
+        HKEY key{};
+        if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,category,0,KEY_READ|view,&key)!=ERROR_SUCCESS) return false;
+        RegCloseKey(key);
+    }
     auto plain=[](const fs::path& path,bool folder=false) {
         const DWORD a=GetFileAttributesW(path.c_str());
         return a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_REPARSE_POINT)

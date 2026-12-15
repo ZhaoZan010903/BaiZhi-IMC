@@ -10,7 +10,7 @@ struct CandidateWindowTest {
         CandidateWindow::Popup popup;
         if (!popup.create() || !app.session.composing()) return false;
         popup.view = app.session.view();
-        popup.forceReading = app.forceReading();
+        popup.spelling = app.spelling();
         popup.pal = palette(false);
         if (popup.view.preedit != raw || popup.view.items.empty() || popup.compact() ||
             !popup.layout({100, 100, 101, 124}, 144) || !popup.paint() || popup.clipReading)
@@ -52,7 +52,7 @@ struct CandidateWindowTest {
             CandidateWindow::Popup p;
             if (!p.create()) return false;
             p.view = app.session.view();
-            p.forceReading = app.forceReading();
+            p.spelling = app.spelling();
             const int left = editor.left + image.width(app.text(), app.body);
             const int bottom = editor.top + app.px(27);
             rect(dc, {left, editor.top, left + app.px(1), bottom}, app.pal.blue);
@@ -108,25 +108,26 @@ struct CandidateWindowTest {
         app.command(clear);
         if (app.session.inlineMode()) app.action(CandidateWindow::preeditCommand);
         if (int result=app.previewSmoke()) return result;
-        if (!save(app,L"preview-082.png")) return 95;
+        if (!save(app,L"preview-083.png")) return 95;
         ShowWindow(app.window,SW_SHOW);
         SetActiveWindow(app.window);
         SetFocus(app.edit);
         if (!app.active || GetFocus()!=app.edit) return 96;
-        const wchar_t* expected[]{L"好滴",L"😂",L"开会",L"张薇"};
-        constexpr unsigned selected[]{0,0,0,3};
+        const wchar_t* expected[]{L"好滴",L"😂",L"开会",L"张薇",L"你好"};
+        constexpr unsigned selected[]{0,0,0,3,0};
         static_assert(std::size(expected)==std::size(samples));
         for (size_t i=0;i<std::size(samples);++i) {
             auto button=app.sampleButtons[i];
             SendMessageW(button,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(8,8));
             SendMessageW(button,WM_LBUTTONUP,0,MAKELPARAM(8,8));
             if (GetFocus()!=app.edit || !app.popup.popup_ || !IsWindowVisible(app.popup.popup_->window) ||
-                !app.text().empty() || app.session.view().preedit!=samples[i].keys ||
+                app.text()!=(samples[i].kind==Example::chat?samples[i].keys:L"") || app.session.view().preedit!=samples[i].keys ||
                 app.session.view().items.size()<=selected[i] ||
                 app.session.view().items[selected[i]]!=expected[i]) return int(97+i);
-            if (i==0 && !save(app,L"haodi-082.png")) return 101;
-            if (i==1 && (!app.session.emoji() || !save(app,L"ve-082.png"))) return 102;
-            if (!app.key('1'+selected[i],false,false,false,false,false) || app.session.composing() ||
+            if (i==0 && !save(app,L"haodi-083.png")) return 101;
+            if (i==1 && (!app.session.emoji() || !save(app,L"ve-083.png"))) return 102;
+            if (app.chatDraft && !save(app,L"game-083.png")) return 117;
+            if (!app.key(app.chatDraft ? VK_RETURN : '1'+selected[i],false,false,false,false,false) || app.session.composing() ||
                 app.text()!=expected[i] || IsWindowVisible(app.popup.popup_->window)) return 103;
             app.command(clear);
         }

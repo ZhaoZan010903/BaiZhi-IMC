@@ -20,19 +20,21 @@
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
-constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.2 离线预览";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.3 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
 constexpr int firstSample = 40;
-struct Sample { const wchar_t *name, *keys, *caption; };
+enum class Example { normal, name, chat };
+struct Sample { const wchar_t *name, *keys, *caption; Example kind=Example::normal; };
 // Examples supply keystrokes only. The visible suggestions must come from
 // the same dictionary, user profile and session as ordinary typed letters.
 constexpr Sample samples[]{
     {L"全拼 · 好滴", L"haodi", L"haodi"},
     {L"表情 · 点选", L"ve", L"ve → 鼠标选择"},
     {L"跨句 · 开会", L"kaihui", L"空格 → 句号 → jd"},
-    {L"人名 · 张薇", L"zhangwei", L"zhangwei"}
+    {L"人名 · 张薇", L"zhangwei", L"zhangwei", Example::name},
+    {L"游戏 · 聊天", L"nihao", L"回车选词", Example::chat}
 };
 constexpr int lastSample=firstSample+int(std::size(samples))-1;
 
@@ -82,6 +84,7 @@ struct App {
     std::array<HWND, std::size(samples)> sampleButtons{};
     bool preview{};
     int previewSample=-1;
+    bool chatDraft{},chatEnterHeld{};
     int dpi = 96;
     HFONT heading{}, body{}, small{}, keycap{};
     HBRUSH paper{};
@@ -177,8 +180,8 @@ struct App {
         label(dc, {card.left, segment.top, segment.left, segment.bottom},
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
-              (scheme || !session.chinese()) ? L"试填需要中文全拼" :
-                  preview ? L"0.8.2 · 离线预览" : L"0.8.2 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
+              chatDraft ? L"游戏试打 · 回车选词" : (scheme || !session.chinese()) ? L"试填需要中文全拼" :
+                  preview ? L"0.8.3 · 离线预览" : L"0.8.3 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -188,7 +191,7 @@ struct App {
 
         struct Hint { const wchar_t* key; const wchar_t* name; int width; };
         const bool math=session.view().arithmetic;
-        const Hint hints[]{{L"Space", L"确认", 52}, {math?L"← →":L"1–5", L"选词", 39},
+        const Hint hints[]{{chatDraft?L"Enter":L"Space", L"确认", 52}, {math?L"← →":L"1–5", L"选词", 39},
                            {math?L"=":L"− / =", math?L"上屏":L"翻页", 43},
                            {L"Esc", L"取消", 38}, {L"Shift", L"切换中英文", 44}};
         const int gap = std::clamp<int>((card.right - card.left - px(441)) / 4, px(8), px(30));
@@ -209,7 +212,7 @@ struct App {
         const bool disabled = state & ODS_DISABLED;
         if (id>=firstSample && id<=lastSample) {
             auto& sample=samples[id-firstSample];
-            const bool highlighted=pressed || previewSample==id-firstSample;
+            const bool highlighted=pressed || previewSample==id-firstSample || (chatDraft && sample.kind==Example::chat);
             rect(dc,r,pal.background);
             rect(dc,r,highlighted ? pal.blue : pal.line,px(12));
             RECT inside=r;
@@ -217,7 +220,9 @@ struct App {
             rect(dc,inside,pressed || (disabled && !highlighted) ? pal.rail : pal.card,px(11));
             label(dc,{r.left,r.top+px(5),r.right,r.top+px(33)},sample.name,small,
                   disabled && !highlighted ? pal.muted : pal.blue);
-            label(dc,{r.left,r.top+px(30),r.right,r.bottom-px(5)},sample.caption,keycap,pal.muted);
+            const auto* caption=sample.kind==Example::chat && !session.gameChatEnabled() ? L"模式已关闭" :
+                id==firstSample+2 && r.right-r.left<px(122) ? L"空格 → 。→ jd" : sample.caption;
+            label(dc,{r.left,r.top+px(30),r.right,r.bottom-px(5)},caption,keycap,pal.muted);
         } else if (id == chinese || id == english) {
             const bool active = (id == chinese) == session.chinese();
             rect(dc, r, pal.rail);
@@ -261,6 +266,14 @@ struct App {
     void finish(bool deleting=false) {
         shiftTime = 0;
         haveCaret = false;
+        if (chatDraft && !draft.empty()) {
+            const auto current=text();
+            if (start<=current.size() && current.compare(start,draft.size(),draft)==0) {
+                SendMessageW(edit,EM_SETSEL,start,start+draft.size());
+                replace({},false);
+            }
+        }
+        chatEnterHeld=false;
         draft.clear();
         if(!deleting) session.reset();
         popup.hide();
@@ -270,6 +283,7 @@ struct App {
     void reflectModes() {
         if (!window) return;
         if (sampleButtons[0]) {
+            if (!session.composing() && !session.emoji()) chatDraft=false;
             if (previewSample>=0 && session.view().preedit!=samples[previewSample].keys) {
                 InvalidateRect(sampleButtons[previewSample],nullptr,FALSE);
                 previewSample=-1;
@@ -277,15 +291,18 @@ struct App {
             // Never let a demonstration replace a user's unfinished input.
             const bool enabled=session.chinese() && !session.view().scheme &&
                                !session.composing() && !session.emoji();
-            if (enabled!=bool(IsWindowEnabled(sampleButtons[0]))) {
-                for (HWND button:sampleButtons) {
-                    EnableWindow(button,enabled);
+            for (size_t i=0;i<sampleButtons.size();++i) {
+                const bool allow=enabled && (samples[i].kind!=Example::chat || session.gameChatEnabled());
+                const auto button=sampleButtons[i];
+                if (allow!=bool(IsWindowEnabled(button))) {
+                    EnableWindow(button,allow);
                     InvalidateRect(button,nullptr,FALSE);
                 }
             }
         }
         const int modes = session.chinese() | (session.chinesePunctuation()<<1) |
-                          (session.fullWidth()<<2) | (session.shiftEnabled()<<3) | (session.view().arithmetic<<4);
+                          (session.fullWidth()<<2) | (session.shiftEnabled()<<3) |
+                          (session.view().arithmetic<<4) | (chatDraft<<5);
         if (modes!=shownModes || scheme!=session.view().scheme) {
             const int delta=modes^shownModes;
             if (delta&1) for (int i:{0,1}) InvalidateRect(buttons[i],nullptr,FALSE);
@@ -306,7 +323,7 @@ struct App {
             }
             if (((delta&1) || scheme!=session.view().scheme) && !GetWindowTextLengthW(edit))
                 InvalidateRect(edit,nullptr,FALSE);
-            if ((delta&24) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
+            if ((delta&56) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
             else if (delta&1) {
                 RECT hint{card.left+px(112),segment.top,segment.left-px(108),segment.bottom};
                 InvalidateRect(window,&hint,FALSE);
@@ -326,7 +343,7 @@ struct App {
         }
         // Preview controls live entirely in this window. In particular, don't
         // read or move the installed service's registry-backed floating bar.
-        if (preview || !active || !session.statusBarVisible() || !IsWindowVisible(window) || IsIconic(window))
+        if (preview || chatDraft || !active || !session.statusBarVisible() || !IsWindowVisible(window) || IsIconic(window))
             return status.hide();
         status.show(session.chinese(),session.chinesePunctuation(),session.fullWidth(),session.emoji(),
             [](void* p,int index) { static_cast<App*>(p)->action(index); },this,session.shiftEnabled(),session.inlineMode(),
@@ -357,8 +374,10 @@ struct App {
         if (!ClientToScreen(edit, &p)) return {};
         return {p.x, p.y, p.x + 1, p.y + px(27)};
     }
-    bool forceReading() const {
-        return draft.empty() && !session.view().inlinePreedit.empty();
+    qing::CandidateWindow::Spelling spelling() const {
+        using Spelling=qing::CandidateWindow::Spelling;
+        if (chatDraft && !draft.empty() && !session.view().items.empty()) return Spelling::inlineDraft;
+        return draft.empty() && !session.view().inlinePreedit.empty() ? Spelling::popup : Spelling::preference;
     }
     void present() {
         refreshEmoji();
@@ -370,10 +389,10 @@ struct App {
         }
         popup.show(r, session.view(), [](void* ctx, int index) {
             static_cast<App*>(ctx)->action(index);
-        }, this, forceReading());
+        }, this, spelling());
     }
     void apply(const std::wstring& commit) {
-        const auto& target = session.view().inlinePreedit;
+        const auto& target = chatDraft && !session.emoji() ? session.view().preedit : session.view().inlinePreedit;
         if (commit.empty() && draft == target) return present();
         if (!draft.empty() && commit.empty() && !target.empty()) {
             // A normal letter appends to the draft. Do not select and repaint
@@ -437,6 +456,15 @@ struct App {
         }
     }
     bool key(UINT vk, bool up, bool shift, bool shortcut, bool caps, bool repeated, bool ctrlOnly = false) {
+        if (vk==VK_RETURN) {
+            if (up || !repeated) chatEnterHeld=false;
+            if (chatEnterHeld) return true;
+            if (!up && chatDraft && !shift && !shortcut) {
+                chatEnterHeld=true;
+                apply(session.key(session.candidateCount()?VK_SPACE:VK_RETURN,false));
+                return true;
+            }
+        }
         if (!up && !repeated && !session.composing() && !session.emoji()) {
             session.refreshModes();
             reflectModes();
@@ -513,6 +541,7 @@ struct App {
         if (active && GetFocus()!=edit) SetFocus(edit);
         if (id>=firstSample && id<=lastSample) {
             session.refreshModes();
+            if (samples[id-firstSample].kind==Example::chat && !session.gameChatEnabled()) return reflectModes();
             if (!session.chinese() || session.view().scheme || session.composing() || session.emoji())
                 return reflectModes();
             DWORD begin{},end{};
@@ -524,9 +553,11 @@ struct App {
             }
             shiftTime=0;
             previewSample=id-firstSample;
-            for (wchar_t ch:std::wstring_view(samples[previewSample].keys))
+            const auto& sample=samples[previewSample];
+            chatDraft=sample.kind==Example::chat && session.gameChatEnabled();
+            for (wchar_t ch:std::wstring_view(sample.keys))
                 session.key(ch-L'a'+L'A',false);
-            if(previewSample==3 && !session.view().names) session.click(qing::Session::nameCommand);
+            if(sample.kind==Example::name && !session.view().names) session.click(qing::Session::nameCommand);
             // Present only the finished draft to avoid intermediate flashes.
             apply({});
             return;
@@ -820,7 +851,7 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = preview ? L"QingIME.Try.Preview082" : L"QingIME.Try";
+        wc.lpszClassName = preview ? L"QingIME.Try.Preview083" : L"QingIME.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};
@@ -841,7 +872,7 @@ struct App {
             HWND b=sampleButtons[i];
             if (!b || !IsWindowEnabled(b)) return 86;
             SendMessageW(b,BM_CLICK,0,0);
-            if (!text().empty() || session.view().preedit!=samples[i].keys ||
+            if (text()!=(samples[i].kind==Example::chat ? samples[i].keys : L"") || session.view().preedit!=samples[i].keys ||
                 previewSample!=int(i) || session.view().items.empty() || IsWindowEnabled(b)) return 87;
             auto original=session.view().preedit;
             command(firstSample+int((i+1)%sampleButtons.size()));
@@ -850,6 +881,11 @@ struct App {
             if ((session.composing() && !key(VK_ESCAPE,false,false,false,false,false)) || session.composing() || !IsWindowEnabled(b))
                 return 89;
         }
+        command(lastSample);
+        if (!chatDraft || text()!=L"nihao" || !key(VK_RETURN,false,false,false,false,false) || text()!=L"你好" ||
+            !key(VK_RETURN,false,false,false,false,true) || text()!=L"你好" || chatDraft ||
+            key(VK_RETURN,false,false,false,false,false)) return 94;
+        command(clear);
         command(english);
         if (IsWindowEnabled(sampleButtons[0])) return 90;
         command(chinese);
@@ -886,7 +922,7 @@ struct App {
         if (!press(VK_OEM_PERIOD) || text() != L"你好。") return 14;
         SendMessageW(edit, EM_SETSEL, 0, 2);
         press('W');
-        if (!positionKey() || !forceReading() || text()!=L"你好。") return 39;
+        if (!positionKey() || spelling()!=qing::CandidateWindow::Spelling::popup || text()!=L"你好。") return 39;
         if (!press(VK_ESCAPE) || text() != L"你好。") return 15;
         DWORD begin{},end{};
         SendMessageW(edit,EM_GETSEL,reinterpret_cast<WPARAM>(&begin),reinterpret_cast<LPARAM>(&end));

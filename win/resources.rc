@@ -10,8 +10,8 @@
 #endif
 
 1 VERSIONINFO
- FILEVERSION 0,8,2,0
- PRODUCTVERSION 0,8,2,0
+ FILEVERSION 0,8,3,0
+ PRODUCTVERSION 0,8,3,0
  FILEOS VOS_NT_WINDOWS32
 #if defined(TRIAL) || defined(DICTIONARY) || defined(SETTINGS)
  FILETYPE VFT_APP
@@ -37,8 +37,8 @@ BEGIN
             VALUE "OriginalFilename", "QingIME03.dll\0"
 #endif
             VALUE "ProductName", "白纸输入法\0"
-            VALUE "ProductVersion", "0.8.2\0"
-            VALUE "FileVersion", "0.8.2\0"
+            VALUE "ProductVersion", "0.8.3\0"
+            VALUE "FileVersion", "0.8.3\0"
         END
     END
     BLOCK "VarFileInfo"

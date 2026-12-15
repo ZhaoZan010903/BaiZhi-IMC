@@ -1,6 +1,7 @@
 #pragma once
 
 #include "module.hpp"
+#include "../game_chat.hpp"
 
 #include <inputscope.h>
 #include <utility>
@@ -108,13 +109,14 @@ inline bool sensitive(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel) {
     return blocked;
 }
 
-inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, const RECT* last=nullptr) {
+inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, const RECT* last=nullptr,
+                       bool game=false) {
     RECT bounds{};
     BOOL clipped{};
     ComPtr<ITfContextView> view;
     if (sel && SUCCEEDED(ctx->GetActiveView(view.GetAddressOf())) && view &&
         SUCCEEDED(view->GetTextExt(cookie, sel, &bounds, &clipped)) &&
-        bounds.bottom > bounds.top) return bounds;
+        bounds.bottom > bounds.top && (!game || !clipped)) return bounds;
 
     // Some hosts report TF_E_NOLAYOUT until after the write lock is released.
     GUITHREADINFO info{};
@@ -126,6 +128,20 @@ inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, cons
     }
     // A pending layout must not make the candidate strip jump to the mouse.
     if (last) return *last;
+    // A locked game cursor often sits over the crosshair. Prefer the
+    // focused chat client's own coordinates even on a secondary monitor.
+    if (game) {
+        HWND window{};
+        if (view) view->GetWnd(&window);
+        if (!window) window=GetFocus();
+        if (window && GetWindowThreadProcessId(window,nullptr)==GetCurrentThreadId() &&
+            GetClientRect(window,&bounds) && !IsRectEmpty(&bounds)) {
+            MapWindowPoints(window,nullptr,reinterpret_cast<POINT*>(&bounds),2);
+            return game_chat::chatAnchor(bounds);
+        }
+        if (view && SUCCEEDED(view->GetScreenExt(&bounds)) && !IsRectEmpty(&bounds))
+            return game_chat::chatAnchor(bounds);
+    }
     POINT cursor{};
     GetCursorPos(&cursor);
     return {cursor.x, cursor.y, cursor.x + 1, cursor.y + 1};

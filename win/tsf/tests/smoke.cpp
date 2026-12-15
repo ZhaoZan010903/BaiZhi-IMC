@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <cstdlib>
 #include <filesystem>
+#include <thread>
 
 using namespace qing::tsf;
 namespace fs = std::filesystem;
@@ -704,14 +705,13 @@ static void exercise(IClassFactory* factory, bool bench) {
     HR(manager->Deactivate());
 }
 
+#include "games.hpp"
 #ifndef QING_TSF_EMBEDDED
-int wmain(int argc, wchar_t** argv) {
+static void run_smoke(int argc, wchar_t** argv) {
     const bool bench = argc == 3 && std::wstring_view(argv[2]) == L"--bench";
-    CHECK(argc == 2 || bench);
-    const auto profile = fs::temp_directory_path() /
-        (L"QingIME-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()));
-    CHECK(fs::create_directory(profile));
-    CHECK(SetEnvironmentVariableW(L"LOCALAPPDATA", profile.c_str()));
+    const bool gameBench = argc == 3 && std::wstring_view(argv[2]) == L"--game-bench";
+    const bool games = gameBench || (argc == 3 && std::wstring_view(argv[2]) == L"--games");
+    CHECK(argc == 2 || bench || games);
     HR(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
     if (bench) memory("Before loading DLL");
     HMODULE dll = LoadLibraryW(fs::absolute(argv[1]).c_str());
@@ -722,21 +722,45 @@ int wmain(int argc, wchar_t** argv) {
     ComPtr<IClassFactory> factory;
     HR(load(service_id, IID_PPV_ARGS(factory.GetAddressOf())));
     CHECK(unload() == S_FALSE);
-    exercise(factory.Get(), bench);
+    if (!games) exercise(factory.Get(), bench);
+    if (!bench) {
+        game_chat_test(factory.Get(),Client::uiOnly,gameBench);
+        game_chat_test(factory.Get(),Client::added);
+        game_chat_test(factory.Get(),Client::ordinary);
+    }
     factory.Reset();
     CoUninitialize();
     CHECK(unload() == S_OK);
     FreeLibrary(dll);
+    std::printf("TSF (%zu-bit): private document, key routing, composition and unload passed.\n",sizeof(void*)*8);
+}
+
+int wmain(int argc, wchar_t** argv) {
+    const auto name=L"QingIME-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
+    const auto profile=fs::temp_directory_path()/name;
+    CHECK(fs::create_directory(profile));
+    CHECK(SetEnvironmentVariableW(L"LOCALAPPDATA", profile.c_str()));
+    // A real UIElement manager can change thread focus during a run on the
+    // input desktop. Keep every popup and keyboard state on a private worker.
+    constexpr DWORD rights=DESKTOP_READOBJECTS|DESKTOP_CREATEWINDOW|DESKTOP_WRITEOBJECTS;
+    HDESK desktop{};
+    std::thread worker([&] {
+        desktop=CreateDesktopW(name.c_str(),nullptr,nullptr,0,rights,nullptr);
+        CHECK(desktop && SetThreadDesktop(desktop));
+        run_smoke(argc,argv);
+    });
+    worker.join();
+    // TSF can retain a desktop handle until the process exits.
+    CloseDesktop(desktop);
     fs::remove(profile / "QingIME" / "ranking-v1.bin");
     fs::remove(profile / "QingIME" / "habits-v1.bin");
     fs::remove(profile / "QingIME" / "links-v1.bin");
     fs::remove(profile / "QingIME" / "adaptive-v1.bin");
     fs::remove(profile / "QingIME" / "intelligence-v1.bin");
     fs::remove(profile / "QingIME" / "modes-v1.bin");
+    fs::remove(profile / "QingIME" / "game-chat-v1.txt");
     fs::remove(profile / "QingIME");
     fs::remove(profile);
-    std::printf("TSF (%zu-bit): composition, commit, Tab passthrough, punctuation, selection, cancel, language, width, emoji, disabled context and unload passed.\n",
-        sizeof(void*) * 8);
     return 0;
 }
 #endif

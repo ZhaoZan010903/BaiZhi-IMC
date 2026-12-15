@@ -79,7 +79,7 @@ try {
     Invoke-Tool $windres @('--codepage=65001','-I.','win/dictionary.rc','-o','build/dict.res','-O','res')
     Invoke-Tool $windres @('--codepage=65001','-DSETTINGS=1','-I.','win/resources.rc','-o','build/settings.res','-O','res')
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/settings.cpp','build/settings.res',
-            '-o',"$dest/BaiZhiSettings.exe",'-lgdiplus','-lole32','-luuid') + $win)
+            '-o',"$dest/BaiZhiSettings.exe",'-lgdiplus','-lcomdlg32','-lole32','-luuid') + $win)
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/dictionary.cpp','build/dict.res',
             '-o',"$dest/QingDict.exe",'-lcomdlg32') + $win)
     if ($Test) {

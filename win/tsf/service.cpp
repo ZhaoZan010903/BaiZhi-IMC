@@ -1,4 +1,5 @@
 #include "edit.hpp"
+#include "candidate_element.hpp"
 #include "candidate_window.hpp"
 #include "dictionary_launcher.hpp"
 #include "format.hpp"
@@ -9,13 +10,7 @@
 #include <array>
 #include <string_view>
 
-// MinGW's msctf.h omits two interfaces present in the Windows SDK. Use the
-// published COM signatures so the very same source compiles with either SDK.
-#ifndef __ITfTextInputProcessorEx_INTERFACE_DEFINED__
-struct ITfTextInputProcessorEx : ITfTextInputProcessor {
-    virtual HRESULT STDMETHODCALLTYPE ActivateEx(ITfThreadMgr*, TfClientId, DWORD) = 0;
-};
-#endif
+// MinGW's msctf.h omits the layout sink on some releases.
 #ifndef __ITfTextLayoutSink_INTERFACE_DEFINED__
 enum TfLayoutCode { TF_LC_CREATE, TF_LC_CHANGE, TF_LC_DESTROY };
 struct ITfTextLayoutSink : IUnknown {
@@ -25,7 +20,6 @@ struct ITfTextLayoutSink : IUnknown {
 
 namespace qing::tsf {
 namespace {
-constexpr IID processor_ex{0x6e4e2102, 0xf9cd, 0x433d, {0xb4, 0x96, 0x30, 0x3c, 0xe0, 0x3a, 0x65, 0x07}};
 constexpr IID layout_sink{0x2af2d06a, 0xdd5b, 0x4927, {0xa0, 0xb4, 0x54, 0xf1, 0x9c, 0x91, 0xfa, 0xde}};
 
 bool shift_key(WPARAM vk) { return vk == VK_SHIFT || vk == VK_LSHIFT || vk == VK_RSHIFT; }
@@ -50,7 +44,7 @@ void unadvise(ITfSource* source, DWORD& cookie) {
 }
 
 struct Action {
-    enum Kind { key, click, repeat } kind = key;
+    enum Kind { key, click, repeat, highlight, accept, cancel, confirm } kind = key;
     int code = 0;
     bool shift = false;
 };
@@ -61,6 +55,11 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     ComPtr<ITfThreadMgr> manager_;
     ComPtr<ITfKeystrokeMgr> keys_;
     ComPtr<ITfSource> events_;
+    ComPtr<ITfUIElementMgr> ui_;
+    ComPtr<CandidateElement> candidates_;
+    static constexpr DWORD noElement=DWORD(-1);
+    DWORD elementId_=noElement;
+    bool uiOnly_{},gameClient_{},checkedClient_{},suspended_{},notifying_{};
     TfClientId client_{};
     DWORD documents_ = TF_INVALID_COOKIE, focus_ = TF_INVALID_COOKIE;
     bool keys_advised_ = false;
@@ -85,6 +84,25 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     bool anchorValid_ = false;
     std::wstring displayed_;
 
+    void check_client() {
+        if (!checkedClient_) {
+            gameClient_=game_chat::currentClient();
+            checkedClient_=true;
+        }
+    }
+    bool host_draws() const {return candidates_ && !candidates_->showPopup();}
+    bool chat() const {
+        return session_.gameChatEnabled() && (uiOnly_ || gameClient_ || host_draws());
+    }
+    bool quiet() const {return uiOnly_ || host_draws() || chat();}
+    const std::wstring& preedit() const {
+        const auto& view=session_.view();
+        // Games can consume the composition through their text store even
+        // when an external popup cannot be composited over the viewport.
+        if ((chat() || host_draws()) && !view.emoji && !view.continuation) return view.preedit;
+        return view.inlinePreedit;
+    }
+
     ComPtr<ITfContext> focused_context() const {
         ComPtr<ITfDocumentMgr> doc;
         ComPtr<ITfContext> top;
@@ -99,7 +117,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
     void sync_modes() {
         languageBar_.update(session_.chinese());
-        if (!canShowStatus_ || !threadFocus_ || !keyFocus_ || !session_.statusBarVisible())
+        if (quiet() || !canShowStatus_ || !threadFocus_ || !keyFocus_ || !session_.statusBarVisible())
             return hide_status();
         const int state = int(session_.chinese()) | (int(session_.chinesePunctuation()) << 1) |
                           (int(session_.fullWidth()) << 2) | (int(session_.emoji()) << 3) |
@@ -126,6 +144,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
                 if (!sel || sensitive(ctx.Get(), cookie, sel.Get())) return S_FALSE;
                 if (!modesReady_) { session_.prepareModes(); modesReady_ = true; }
                 else session_.refreshModes();
+                check_client();
                 return S_OK;
             });
         editing_ = false;
@@ -141,6 +160,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             path.replace(end + 1, std::wstring::npos, L"qing.lex");
             opened_ = session_.open(path);
             modesReady_ = opened_;
+            if (opened_) check_client();
         }
         return opened_;
     }
@@ -171,6 +191,10 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
     void detach() {
+        auto element=std::move(candidates_);
+        const auto id=std::exchange(elementId_,noElement);
+        if (element) element->disconnect();
+        auto ui=ui_;
         anchorValid_ = false;
         popup_.hide();
         expected_.Reset();
@@ -178,6 +202,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         unadvise(changes_.Get(), edits_);
         unadvise(changes_.Get(), layout_);
         changes_.Reset();
+        if (ui && id!=noElement) ui->EndUIElement(id);
     }
 
     // Focus or selection may change under a read lock. A delayed cancellation
@@ -258,21 +283,104 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             const bool launched = module && (settings ? launchSettings(module) : launchDictionary(module));
             if (focused_context().Get() != ctx) return;
             if (launched) lose_focus();
-            else popup_.notify(anchor_, settings ? L"无法打开输入设置" : L"无法打开个人词库");
+            else if (!quiet()) popup_.notify(anchor_, settings ? L"无法打开输入设置" : L"无法打开个人词库");
             return;
         }
         dispatch(ctx, {Action::click, index});
     }
 
+    // TSF can call Show, read the page map or even move focus inside a
+    // notification. Hold local COM references and recheck ownership after it.
+    static HRESULT element_request(void* owner,CandidateElement::Request request,UINT index) try {
+        auto* self=static_cast<Service*>(owner);
+        ComPtr<ITfTextInputProcessor> keep(self);
+        auto ctx=self->context_;
+        if (!ctx || !self->manager_) return TF_E_DISCONNECTED;
+        if (!self->editing_ && !self->notifying_ && (self->suspended_ || !self->keyFocus_ ||
+            self->focused_context().Get()!=ctx.Get() || !self->available(ctx.Get()))) {
+            self->lose_focus();
+            return TF_E_DISCONNECTED;
+        }
+        if (request==CandidateElement::visibility) {
+            if (!self->editing_ && !self->notifying_) {
+                if (!self->host_draws()) {
+                    // The app may have moved its chat box while painting the list itself.
+                    auto hr=qing::tsf::request(ctx.Get(),self->client_,TF_ES_SYNC|TF_ES_READ,
+                        [=](TfEditCookie cookie)->HRESULT {
+                            auto sel=selection(ctx.Get(),cookie);
+                            if (ctx.Get()!=self->context_.Get() || !sel || sensitive(ctx.Get(),cookie,sel.Get()) ||
+                                !same_selection(cookie,sel.Get(),self->expected_.Get())) return S_FALSE;
+                            self->present(ctx.Get(),cookie,sel.Get(),true);
+                            return S_OK;
+                        });
+                    if (hr!=S_OK) {self->abandon();return TF_E_DISCONNECTED;}
+                } else self->show_candidates();
+                self->sync_modes();
+                if (self->host_draws()) self->notify_host(true);
+            }
+            return S_OK;
+        }
+        if (self->editing_ || self->notifying_) return TF_E_LOCKED;
+        auto kind=request==CandidateElement::select ? Action::highlight :
+                  request==CandidateElement::finalize ? Action::accept : Action::cancel;
+        return self->dispatch(ctx.Get(),{kind,int(index)}) ? S_OK : E_FAIL;
+    } catch (...) {return E_FAIL;}
+
+    bool begin_element(ITfContext* ctx) {
+        if (candidates_ || !ui_) return true;
+        ComPtr<CandidateElement> element;
+        element.Attach(new (std::nothrow) CandidateElement(session_,ctx,this,element_request));
+        if (!element) return !uiOnly_;
+        auto ui=ui_;
+        candidates_=element;
+        BOOL show=TRUE;
+        DWORD id=noElement;
+        const auto hr=ui->BeginUIElement(element.Get(),&show,&id);
+        if (context_.Get()!=ctx || candidates_.Get()!=element.Get()) {
+            if (SUCCEEDED(hr) && id!=noElement) ui->EndUIElement(id);
+            return false;
+        }
+        if (FAILED(hr) || id==noElement) {
+            element->disconnect();
+            candidates_.Reset();
+            return !uiOnly_;
+        }
+        elementId_=id;
+        element->allowPopup(show);
+        return true;
+    }
+
+    void notify_host(bool first) {
+        auto element=candidates_;
+        if (!element || notifying_ || !element->changed(first) || element->showPopup()) return;
+        auto ui=ui_;
+        notifying_=true;
+        ui->UpdateUIElement(elementId_);
+        notifying_=false;
+        if (element.Get()==candidates_.Get() && element->showPopup()) show_candidates();
+    }
+
     void show_candidates() {
+        if (host_draws() || (uiOnly_ && !candidates_)) {
+            popup_.hide();
+            if (candidates_) candidates_->displayed(false);
+            return;
+        }
         const auto& view = session_.view();
         // Selections and hosts that reject inline composition still need a
         // visible spelling. Keep all display annotations in the candidate UI.
-        popup_.show(anchor_, view, candidate_click, this, !composition_ && !view.inlinePreedit.empty());
+        using Spelling=CandidateWindow::Spelling;
+        const auto location=composition_ && chat() && !view.items.empty() ? Spelling::inlineDraft :
+            !composition_ && !view.inlinePreedit.empty() ? Spelling::popup : Spelling::preference;
+        popup_.show(anchor_,view,candidate_click,this,location);
+        if (candidates_) candidates_->displayed(popup_.visible());
     }
 
     void present(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, bool refresh) {
-        const RECT caret = caret_rect(ctx, cookie, sel, anchorValid_ ? &anchor_ : nullptr);
+        // Only a popup needs a fresh screen position. Keep the first anchor
+        // for the case where Show(TRUE) arrives inside an update callback.
+        if (host_draws() && anchorValid_) return;
+        const RECT caret = caret_rect(ctx,cookie,sel,anchorValid_ ? &anchor_ : nullptr,chat());
         if (refresh || !EqualRect(&anchor_, &caret)) {
             anchor_ = caret;
             anchorValid_ = true;
@@ -290,7 +398,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     // Update the same TSF composition throughout spelling. Candidate paging
     // changes no text. A committed prefix can be followed by a new composition.
     HRESULT write(ITfContext* ctx, TfEditCookie cookie, ITfRange* selection, const std::wstring& commit) {
-        const auto& preedit = session_.view().inlinePreedit;
+        const auto& preedit = this->preedit();
         if (!commit.empty() || (composition_ && preedit.empty())) {
             ComPtr<ITfRange> range;
             if (composition_) {
@@ -354,7 +462,13 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     // Editing the candidate buffer requires no host writes. At the input limit
     // the decoder commits the previous buffer before accepting another letter.
     bool read_only(Action action) const {
-        if (composition_ || session_.inlineMode()) return false;
+        if (composition_ || session_.inlineMode() || chat() || host_draws()) return false;
+        // An ordinary application can opt into UI-less presentation on the
+        // first letter, before we know whether it needs inline composition.
+        if (ui_ && !candidates_ && action.kind==Action::key && action.code>='A' && action.code<='Z')
+            return false;
+        if (action.kind==Action::highlight || action.kind==Action::cancel) return true;
+        if (action.kind==Action::accept || action.kind==Action::confirm) return false;
         if (action.kind == Action::click)
             return action.code < 0 && action.code != spelling_mode && action.code != language_mode;
         if (action.code >= 'A' && action.code <= 'Z')
@@ -378,12 +492,26 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         if (lastCommit_ && !same_selection(cookie,sel.Get(),lastCommit_.Get())) session_.reset();
         lastCommit_.Reset();
 
-        const auto commit = action.kind == Action::key
-            ? session_.key(action.code, action.shift) : session_.click(action.code);
+        std::wstring commit;
+        switch (action.kind) {
+        case Action::key: commit=session_.key(action.code,action.shift); break;
+        case Action::click: commit=session_.click(action.code); break;
+        case Action::highlight: case Action::accept:
+            if (!session_.highlight(unsigned(action.code))) return E_INVALIDARG;
+            if (action.kind==Action::accept) commit=session_.click(session_.view().selected);
+            break;
+        case Action::cancel: session_.reset();break;
+        case Action::confirm: commit=session_.key(session_.candidateCount()?VK_SPACE:VK_RETURN,false);break;
+        default: return E_UNEXPECTED;
+        }
         const auto& view = session_.view();
         const bool active = view.emoji || !view.preedit.empty() || !view.items.empty();
-        if (active) observe(ctx);
-        const bool changed = !commit.empty() || (writable && view.inlinePreedit != displayed_);
+        const bool first=!candidates_;
+        if (active) {
+            observe(ctx);
+            if (context_.Get()!=ctx || !begin_element(ctx)) return S_FALSE;
+        }
+        const bool changed = !commit.empty() || (writable && preedit() != displayed_);
         if (changed) {
             if (!writable) return TF_E_NOLOCK;
             const HRESULT hr = write(ctx, cookie, sel.Get(), commit);
@@ -403,6 +531,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
                 return S_OK;
             }
             present(ctx, cookie, expected_.Get(), true);
+            notify_host(first);
         }
 
         if (action.kind == Action::click) {
@@ -426,7 +555,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
                 if (!session_.emoji()) message = L"已关闭表情";
                 break;
             }
-            if (!message.empty()) {
+            if (!message.empty() && !quiet()) {
                 const auto cursor = expected_ ? expected_ : selection(ctx, cookie);
                 popup_.notify(caret_rect(ctx, cookie, cursor.Get()), message);
             }
@@ -459,8 +588,13 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
     bool route(ITfContext* ctx, WPARAM key, LPARAM flags, Action& action) {
-        if (!manager_ || !ctx || editing_ || key >= swallowed_.size()) return false;
+        if (!manager_ || !ctx || editing_ || notifying_ || !keyFocus_ || suspended_ ||
+            key>=swallowed_.size()) return false;
         if (context_ && context_.Get() != ctx) lose_focus();
+        if ((uiOnly_ || gameClient_ || host_draws()) && focused_context().Get()!=ctx) {
+            if (context_) lose_focus();
+            return false;
+        }
         const bool repeated = (flags & (1L << 30)) != 0;
         if (shift_key(key)) {
             if (!repeated) shift_pressed_ = shortcut() ? 0 : GetTickCount64();
@@ -475,7 +609,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         int command = 0;
         if (!system) {
             if (ctrl && !shift && key == VK_OEM_PERIOD) command = punctuation_mode;
-            if (!ctrl && shift && key == VK_SPACE) command = width_mode;
+            if (!ctrl && shift && key == VK_SPACE && !chat()) command = width_mode;
             if (ctrl && shift && key == 'E') command = emoji_mode;
             if (ctrl && shift && key=='N' && session_.composing() && !session_.view().scheme && !session_.emoji())
                 command=Session::nameCommand;
@@ -492,12 +626,26 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             action = {Action::click, command};
             return true;
         }
-        const bool ordinary = !system && !ctrl && key != VK_TAB;
+        const bool ordinary = !system && !ctrl && key != VK_TAB && !(shift && key==VK_SPACE && chat());
         const bool first = ordinary && !opened_;
         if (first && !prepare(ctx)) return false;
         if (ordinary && opened_ && !session_.composing() && !session_.emoji()) {
             session_.refreshModes();
             sync_modes();
+        }
+        if (ordinary && !shift && (session_.composing() || session_.emoji())) {
+            if (chat() && key==VK_RETURN) {
+                // Confirm exactly once. A subsequent physical Enter belongs
+                // to the chat box, but an auto-repeat must not send the line.
+                action={Action::confirm};
+                return true;
+            }
+            UINT index{};
+            bool confirm{};
+            if (candidates_ && candidates_->mapKey(UINT(key),index,confirm)) {
+                action={confirm ? Action::accept : Action::highlight,int(index)};
+                return true;
+            }
         }
         if (ordinary &&
             (session_.emoji() || !(GetKeyState(VK_CAPITAL) & 1)) &&
@@ -530,6 +678,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
 public:
+    ~Service() {if (candidates_) candidates_->disconnect();}
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** out) override {
         if (!out) return E_POINTER;
         *out = nullptr;
@@ -558,7 +707,11 @@ public:
     HRESULT STDMETHODCALLTYPE ActivateEx(ITfThreadMgr* manager, TfClientId client, DWORD flags) override {
         if (!manager) return E_INVALIDARG;
         if (manager_) return E_UNEXPECTED;
-        if (flags & (TF_TMF_SECUREMODE | TF_TMF_UIELEMENTENABLEDONLY)) return E_ACCESSDENIED;
+        if (flags & TF_TMF_SECUREMODE) return E_ACCESSDENIED;
+        uiOnly_=(flags&TF_TMF_UIELEMENTENABLEDONLY)!=0;
+        ui_=query<ITfUIElementMgr>(manager);
+        if (uiOnly_ && !ui_) return E_NOINTERFACE;
+        suspended_=gameClient_=checkedClient_=false;
         manager_ = manager;
         client_ = client;
         events_ = query<ITfSource>(manager);
@@ -579,7 +732,7 @@ public:
             BOOL focus{};
             threadFocus_ = SUCCEEDED(manager_->IsThreadFocus(&focus)) && focus;
             languageBar_.update(session_.chinese());
-            languageBar_.attach(manager, status_click, this);
+            if (!uiOnly_) languageBar_.attach(manager, status_click, this);
             refresh_focus();
         }
         return hr;
@@ -595,6 +748,7 @@ public:
         unadvise(events_.Get(), documents_);
         keys_.Reset();
         events_.Reset();
+        ui_.Reset();
         manager_.Reset();
         client_ = 0;
         return S_OK;
@@ -615,9 +769,11 @@ public:
     HRESULT STDMETHODCALLTYPE OnKeyDown(ITfContext* ctx, WPARAM key, LPARAM flags, BOOL* eat) override {
         if (!eat) return E_POINTER;
         Action action;
-        *eat = route(ctx, key, flags, action) &&
+        const bool handled=route(ctx, key, flags, action);
+        const bool oneShot=action.kind!=Action::key || (key==VK_ESCAPE && chat());
+        *eat = handled &&
                (action.kind == Action::repeat ? available(ctx) : dispatch(ctx, action));
-        if (*eat) swallowed_[key] = action.kind == Action::key ? Held::ordinary : Held::command;
+        if (*eat) swallowed_[key] = oneShot ? Held::command : Held::ordinary;
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnTestKeyUp(ITfContext* ctx, WPARAM key, LPARAM, BOOL* eat) override {
@@ -646,11 +802,13 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnSetThreadFocus() override {
+        suspended_=false;
         threadFocus_ = true;
         refresh_focus();
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnKillThreadFocus() override {
+        suspended_=true;
         threadFocus_ = false;
         lose_focus();
         return S_OK;
@@ -685,7 +843,7 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnLayoutChange(ITfContext* ctx, TfLayoutCode code, ITfContextView*) override {
-        if (editing_ || !ctx || ctx != context_.Get()) return S_OK;
+        if (editing_ || host_draws() || !ctx || ctx != context_.Get()) return S_OK;
         // Hosts can replace a layout midway through a composition. The TSF
         // context and its selection still own the popup until detach().
         if (code == TF_LC_DESTROY) return S_OK;

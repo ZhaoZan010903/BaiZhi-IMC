@@ -49,6 +49,7 @@ public:
     void refreshModes();
     bool shiftEnabled() const;
     bool statusBarVisible() const;
+    bool gameChatEnabled() const;
     bool inlineMode() const;
     void toggleStatusBar();
     bool wants(unsigned vk, bool shift) const;
@@ -65,6 +66,13 @@ public:
     void clearLearning(bool rules=false);
     std::wstring click(int index);
     const View& view() const;
+    // TSF clients can draw a different number of rows. Use absolute indices
+    // and the same display conversion as the local popup for every page.
+    unsigned candidateCount() const;
+    unsigned candidateIndex() const;
+    unsigned candidateRevision() const;
+    std::wstring candidateText(unsigned index) const;
+    bool highlight(unsigned index);
     bool composing() const;
     bool chinese() const;
     bool chinesePunctuation() const;

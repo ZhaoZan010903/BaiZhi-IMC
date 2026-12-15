@@ -36,7 +36,8 @@ struct Scratch {
     }
     ~Scratch() {
         std::error_code ec;
-        for (auto leaf : {L"ranking-v1.bin", L"habits-v1.bin", L"modes-v1.bin", L"links-v1.bin", L"adaptive-v1.bin", L"intelligence-v1.bin"})
+        for (auto leaf : {L"ranking-v1.bin", L"habits-v1.bin", L"modes-v1.bin", L"links-v1.bin",
+                          L"adaptive-v1.bin", L"intelligence-v1.bin", L"game-chat-v1.txt"})
             fs::remove(path / L"QingIME" / leaf, ec);
         fs::remove(path / L"QingIME", ec);
         fs::remove(path, ec);
@@ -84,9 +85,18 @@ void verify(const std::wstring& name, const fs::path& scratch, bool bench) {
     check_label(std::wstring(L"SOFTWARE\\Classes\\CLSID\\") + service, nullptr);
     check_label(std::wstring(L"SOFTWARE\\Microsoft\\CTF\\TIP\\") + service +
         L"\\LanguageProfile\\0x00000804\\" + profile, L"Description");
+    wchar_t ui[40]{};
+    CHECK(StringFromGUID2(ui_category,ui,ARRAYSIZE(ui)));
+    auto key=std::wstring(L"SOFTWARE\\Microsoft\\CTF\\TIP\\")+service+L"\\Category\\Item\\"+service+L"\\"+ui;
+    HKEY registered{};
+    CHECK(RegOpenKeyExW(HKEY_LOCAL_MACHINE,key.c_str(),0,KEY_READ,&registered)==ERROR_SUCCESS);
+    RegCloseKey(registered);
     std::printf("PASS %zu-bit COM activation by CLSID and installed QingIME03.dll path\n", sizeof(void*)*8);
     check_isolation(name);
     exercise(factory.Get(), bench);
+    game_chat_test(factory.Get(),Client::uiOnly,bench);
+    game_chat_test(factory.Get(),Client::added);
+    game_chat_test(factory.Get(),Client::ordinary);
     check_isolation(name);
     CHECK(fs::is_regular_file(scratch / L"QingIME" / L"ranking-v1.bin"));
     CHECK(fs::is_regular_file(scratch / L"QingIME" / L"modes-v1.bin"));

@@ -14,7 +14,7 @@ $target = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'QingIME'
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
 $product = '白纸输入法'
-$version = '0.8.2'
+$version = '0.8.3'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\QingIME'
 $hostExe = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
 $clsid = '{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}'
@@ -49,6 +49,11 @@ $patch070 = @('E98CA662D7412E8F34A47552EE19434545A8340F2FA0E4B4D90E2E16448A992F'
               '0F9A2685427D778183E6A6F752F154782A18965EF091CAE0CEC3A1BE7C819E06')
 $editor070 = 'D3AFAF16D3232A08DC46942306F8D099CE6744B540469797CB912793D7C7588E'
 $settings070 = '78C70C7E1507930E1FDAACD4915F1CB790F8BFB385513AD8A9B8FBAC66A5DEA7'
+$stamp082 = '260681B74AD06F85879D590D4364DAC33BEAEEABA78B05F38A79D29E559EED44'
+$patch082 = @('E43CF1CF859127A130A791D89F93C341C4D856AF401C759FF92245AD5795F6A2',
+              '808978F48DC35EE5C60F1DCE9A6F757029D770A7AC7F93177C762A1F22F3AB9F')
+$editor082 = '5685AECFE0B8CC41EEB643CA488CBA657119F0E3BE9F099D51F0216D9E342F51'
+$settings082 = 'DBC2FCF63E4878C41F464B9CFA7357CE520E9ECC229AAC8BE8E49B8A4E113471'
 $stamp081 = 'C265B7CA98AD0071E9D1CD54165AADCB2CBC931E7D142EB633E5B1E15EFF096A'
 $patch081 = @('ECDB59B6B9D65C4F4653C05F9D295D226F48ADDBCFFEFA32CE4CEFAC558D8D72',
               '391290D91A1E1F0360746BA4660F232B00ED4C8B0FFFAB28D4DA3BFD06BF84A2')
@@ -244,18 +249,33 @@ function Remove-Uninstaller {
     }
 }
 
-function Invoke-Registration([int] $Bits, [bool] $Remove, [switch] $TrayOnly) {
+function Test-UICategory([int] $Bits) {
+    $view = if ($Bits -eq 32) { 'Registry32' } else { 'Registry64' }
+    $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', $view)
+    try {
+        $key = $base.OpenSubKey("Software\Microsoft\CTF\TIP\$clsid\Category\Item\$clsid\{49D2F9CF-1F5E-11D7-A6D3-00065B84435C}")
+        if (!$key) { return $false }
+        $key.Dispose()
+        return $true
+    } finally { $base.Dispose() }
+}
+
+function Invoke-Registration([int] $Bits, [bool] $Remove, [switch] $TrayOnly, [switch] $UIOnly) {
     $exe = if ($Bits -eq 32) {
         Join-Path ([IO.Path]::GetDirectoryName($system)) 'SysWOW64\regsvr32.exe'
     } else { Join-Path $system 'regsvr32.exe' }
     $dll = Get-DllPath $Bits
-    # /n calls DllInstall(FALSE, L"tray") alone, preserving the existing TIP and profile.
-    $options = if ($TrayOnly) { '/u /n /i:tray /s ' } elseif ($Remove) { '/u /s ' } else { '/s ' }
+    # /n runs only DllInstall, preserving the user's existing keyboard profile.
+    $options = if ($UIOnly -and $Remove) { '/u /n /i:ui /s ' }
+               elseif ($UIOnly) { '/n /i:ui /s ' }
+               elseif ($TrayOnly) { '/u /n /i:tray /s ' }
+               elseif ($Remove) { '/u /s ' }
+               else { '/s ' }
     $process = Start-Process -FilePath $exe -ArgumentList ($options + '"' + $dll + '"') -WorkingDirectory $system -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) { throw "regsvr32 ($Bits) exit $($process.ExitCode)" }
     $state = Get-ComState $Bits
-    $expected = if ($Remove -and !$TrayOnly) { 'Absent' } else { 'Owned' }
-    if ($state -ne $expected) {
+    $expected = if ($Remove -and !$TrayOnly -and !$UIOnly) { 'Absent' } else { 'Owned' }
+    if ($state -ne $expected -or (!$Remove -and !(Test-UICategory $Bits))) {
         throw "Unexpected COM state ($Bits)"
     }
 }
@@ -352,7 +372,7 @@ function Invoke-Legacy([string] $Operation) {
 function Remove-OldImages {
     foreach ($i in 0,1) {
         # A process can still map 0.3.0's .prev when 0.3.1 is upgraded.
-        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev','.072.prev','.080.prev','.081.prev') {
+        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev','.072.prev','.080.prev','.081.prev','.082.prev') {
             $previous = Join-Path $target ($payload[$i] + $suffix)
             $known = if ($suffix -eq '.prev') { $initial03[$i] }
                      elseif ($suffix -eq '.031.prev') { $patch031[$i] }
@@ -363,7 +383,8 @@ function Remove-OldImages {
                      elseif ($suffix -eq '.071.prev') { $patch071[$i] }
                      elseif ($suffix -eq '.072.prev') { $patch072[$i] }
                      elseif ($suffix -eq '.080.prev') { $patch080[$i] }
-                     else { $patch081[$i] }
+                     elseif ($suffix -eq '.081.prev') { $patch081[$i] }
+                     else { $patch082[$i] }
             try {
                 if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
                     (Get-FileDigest $previous) -eq $known) { [IO.File]::Delete($previous) }
@@ -391,6 +412,8 @@ function Remove-OldImages {
         'BaiZhiSettings.exe.080.prev'=$settings080
         'QingDict.exe.081.prev'=$editor081; 'QingProfile.exe.081.prev'=$profile060
         'BaiZhiSettings.exe.081.prev'=$settings081
+        'QingDict.exe.082.prev'=$editor082; 'QingProfile.exe.082.prev'=$profile060
+        'BaiZhiSettings.exe.082.prev'=$settings082
     }
     foreach ($file in $tools.Keys) {
         $previous = Join-Path $target $file
@@ -423,9 +446,9 @@ function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict, [switch] 
 
 function Get-KnownRelease {
     $digest = Get-FileDigest $stamp
-    if ($digest -notin $stamp070,$stamp071,$stamp072,$stamp080,$stamp081 -or !(Test-Installation -Complete)) { return $false }
+    if ($digest -notin $stamp070,$stamp071,$stamp072,$stamp080,$stamp081,$stamp082 -or !(Test-Installation -Complete)) { return $false }
     foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Owned') { return $false } }
-    # Both dictionaries are unchanged in 0.8.2. Keep their live mappings and
+    # Both dictionaries are unchanged in 0.8.3. Keep their live mappings and
     # x86 hard links in place. The refreshed phrase table lives in the DLLs.
     $record = [IO.File]::ReadAllLines($stamp)
     foreach ($lex in 'qing.lex','wubi.lex') {
@@ -433,6 +456,7 @@ function Get-KnownRelease {
         $index = [array]::IndexOf($files,$lex)
         if ($index -lt 0 -or $source -ne $record[$index+1] -or $source -ne $record[$index+2]) { return $false }
     }
+    if ($digest -eq $stamp082) { return '082' }
     if ($digest -eq $stamp081) { return '081' }
     if ($digest -eq $stamp080) { return '080' }
     if ($digest -eq $stamp072) { return '072' }
@@ -509,11 +533,11 @@ function Update-QingIME {
         if (!(Test-Installation -Complete)) { throw 'Package verification failed' }
         # 0.4 and later already have the same DLL paths, classes and tray category.
         $renaming = $patch
-        if (!$hasTray) {
-            foreach ($bits in 32,64) {
-                $attempted = @($bits) + $attempted
-                Invoke-Registration $bits $false
-            }
+        foreach ($bits in 32,64) {
+            # Skip pre-existing capabilities so rollback can never remove them.
+            if ($hasTray -and (Test-UICategory $bits)) { continue }
+            $attempted = @($bits) + $attempted
+            Invoke-Registration $bits $false -UIOnly:$hasTray
         }
         if ($patch) { Set-ServiceLabels $labels }
         else {
@@ -526,7 +550,7 @@ function Update-QingIME {
         if ($patch) {
             # Undo even a partial registration before replacing the new DLLs.
             foreach ($bits in $attempted) {
-                try { Invoke-Registration $bits $true -TrayOnly } catch { $restored = $false }
+                try { Invoke-Registration $bits $true -TrayOnly:(!$hasTray) -UIOnly:$hasTray } catch { $restored = $false }
             }
             if ($renaming) {
                 try { Set-ServiceLabels $labels -Restore } catch { $restored = $false }
@@ -563,6 +587,9 @@ function Install-QingIME {
     $state = Get-UninstallerState
     if ($state -eq 'Conflict') { return 6 }
     if (Test-CurrentPayload) {
+        foreach ($bits in 32,64) {
+            if (!(Test-UICategory $bits)) { Invoke-Registration $bits $false -UIOnly }
+        }
         Register-Uninstaller
         return 0
     }
@@ -715,7 +742,7 @@ if ($Worker) {
 $repair = $false
 if ($Action -eq 'Install') {
     if (!(Test-Package)) { Write-Host $codes[3]; exit 3 }
-    try { $repair = (Test-CurrentPayload) -and (Get-UninstallerState) -eq 'Owned' } catch { $repair = $false }
+    try { $repair = (Test-CurrentPayload) -and (Test-UICategory 32) -and (Test-UICategory 64) -and (Get-UninstallerState) -eq 'Owned' } catch { $repair = $false }
     if ($repair) {
         Write-Host '白纸输入法已安装。将修复当前用户的键盘列表并移除旧版条目。'
     } else {

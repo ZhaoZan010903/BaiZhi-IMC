@@ -141,6 +141,7 @@ struct Session::State {
         }
     } correction;
     std::vector<Candidate> choices;
+    unsigned revision{};
     View view;
     bool singleQuote{}, doubleQuote{}, lastDigit{}, picking{};
     unsigned group{};
@@ -216,6 +217,10 @@ struct Session::State {
         if (record && choice->corrected) markEdit(v);
         else if (v.inlineMode) v.inlinePreedit=v.preedit;
     }
+    std::wstring display(const Candidate& choice) const {
+        return (options&Modes::Traditional) && !picking && !choice.transient
+            ? traditional(choice.text) : choice.text;
+    }
     void render() {
         reflect();
         auto& v = view;
@@ -229,8 +234,7 @@ struct Session::State {
             auto& choice=choices[start+i];
             if(choice.transient) v.temporary|=1u<<i;
             if(choice.suggested && v.suggestion<0) v.suggestion=int(i);
-            v.items[i]=(options&Modes::Traditional) && !picking && !choice.transient
-                ? traditional(choice.text) : choice.text;
+            v.items[i]=display(choice);
         }
         v.selected = std::clamp(v.selected, 0, std::max(0, int(v.items.size())-1));
         v.hasNext = start + perPage < choices.size();
@@ -244,6 +248,7 @@ struct Session::State {
         }
     }
     void clear() {
+        ++revision;
         raw.clear();
         pieces.clear();
         joinedCode.clear();
@@ -267,6 +272,7 @@ struct Session::State {
         displayReading();
     }
     void update() {
+        ++revision;
         view.continuation=false;
         view.tools=view.arithmetic=false;
         view.page = view.selected = 0;
@@ -477,6 +483,21 @@ void Session::clearLearning(bool rules) {
     reset();
 }
 const View& Session::view() const { return p->view; }
+bool Session::gameChatEnabled() const {return !(p->modes.flags()&Modes::NoGameChat);}
+unsigned Session::candidateCount() const {return unsigned(p->choices.size());}
+unsigned Session::candidateRevision() const {return p->revision;}
+unsigned Session::candidateIndex() const {return p->view.page*p->pageSize()+p->view.selected;}
+std::wstring Session::candidateText(unsigned index) const {
+    if (index>=candidateCount()) return {};
+    const unsigned start=p->view.page*p->pageSize();
+    if (index>=start && index-start<p->view.items.size()) return p->view.items[index-start];
+    return p->display(p->choices[index]);
+}
+bool Session::highlight(unsigned index) {
+    if (index>=candidateCount()) return false;
+    if (index!=candidateIndex()) p->step(int(index)-int(candidateIndex()));
+    return true;
+}
 bool Session::composing() const { return !p->raw.empty(); }
 bool Session::chinese() const { return p->modes.chinese; }
 bool Session::chinesePunctuation() const {return p->modes.cnPunct();}

@@ -1,6 +1,8 @@
 #include <windows.h>
 #include <windowsx.h>
+#include <commdlg.h>
 #include "modes.hpp"
+#include "game_chat.hpp"
 #include "adaptive.hpp"
 #include "personal.hpp"
 #include "dictionary_launcher.hpp"
@@ -12,7 +14,7 @@ namespace {
 using namespace paper;
 using qing::Modes;
 constexpr int width=818,height=556;
-constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键",L"智能输入",L"我的习惯"};
+constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键",L"智能输入",L"我的习惯",L"游戏聊天"};
 constexpr int pages=int(std::size(titles));
 constexpr const wchar_t* notes[]{
     L"选择熟悉的打字方式。切换方案会保留各自的选词习惯。",
@@ -20,13 +22,16 @@ constexpr const wchar_t* notes[]{
     L"中英文可以各用一套标点。输入数字时，保留小数点和时间分隔符。",
     L"切换中英文时，白纸仍然是当前输入法。",
     L"默认保留首选。右键候选词可以固定、降权或隐藏，组词时按 Ctrl + Shift + N 选人名。",
-    L"只列出短码、英文和手动规则。词语关联和神经网络权重不保存为逐句记录。"
+    L"只列出短码、英文和手动规则。词语关联和神经网络权重不保存为逐句记录。",
+    L"在游戏聊天框中使用中文。游戏接管候选时，由游戏显示选词列表。"
 };
-enum Action { nav, choose, flip, editor, reset, clearWeights, moveList, removeRule, clearLearning, clearRules };
+enum Action { nav, choose, flip, editor, reset, clearWeights, moveList, removeRule, clearLearning, clearRules,
+              addGame, removeGame };
 struct Control { RectF area; Action action; unsigned mask,value; };
 struct Panel {
     HWND window{};
     Modes modes;
+    qing::game_chat::Programs games;
     qing::Personal memory;
     std::vector<qing::Personal::Rule> records;
     unsigned offset{};
@@ -80,9 +85,9 @@ struct Panel {
         plane(g);
         g.Restore(transform);
         text(g,L"白纸输入法",73,40,18,ink,true);
-        const wchar_t* glyphs[]{L"拼",L"词",L"显",L"键",L"智",L"习"};
+        const wchar_t* glyphs[]{L"拼",L"词",L"显",L"键",L"智",L"习",L"游"};
         for (int i=0;i<pages;++i) {
-            float y=92+54.f*i;
+            float y=86+51.f*i;
             RectF rect{15,y,168,44};
             int id=add(rect,nav,0,i);
             bool current=i==page;
@@ -96,7 +101,7 @@ struct Panel {
         int clear=add({18,height-94,159,38},reset);
         cue(clear);
         text(g,L"恢复默认设置",31,height-76,14,gray);
-        text(g,preview?L"离线试打   /   0.8.2":L"白纸   /   0.8.2",31,height-34,13,muted);
+        text(g,preview?L"离线试打   /   0.8.3":L"白纸   /   0.8.3",31,height-34,13,muted);
         text(g,titles[page],230,43,24,ink,true);
         text(g,notes[page],231,79,13,muted);
         auto row=[&](float y,const wchar_t* name,const wchar_t* desc) {
@@ -259,6 +264,43 @@ struct Panel {
             text(g,L"保留个人词库和输入设置",567,465,13,muted);
             break;
         }
+        case 6: {
+            toggle(104,L"游戏聊天模式",L"组词时按回车选词，再按回车交给游戏。游戏内隐藏悬浮栏。",Modes::NoGameChat);
+            fill({229,180,557,65},11,light);
+            text(g,L"自动识别",248,200,14,blue,true);
+            text(g,L"三角洲行动、魔兽世界、英雄联盟对局客户端，以及接管候选的程序。",248,224,13,ink);
+            const auto count=games.names.size();
+            const auto title=L"其他游戏   "+std::to_wstring(count)+L" / "+std::to_wstring(games.limit);
+            text(g,title,231,274,15,ink,true);
+            if(!preview && count<games.limit) {
+                RectF rect{660,257,126,36};
+                fill(rect,9,light);
+                cue(add(rect,addGame));
+                text(g,L"＋ 添加游戏",723,274,14,blue,true,true);
+            }
+            if(!count) {
+                fill({229,304,557,134},11,bg);
+                text(g,preview?L"试打版仅在预览窗口内生效":L"选择游戏主程序（.exe）",507,349,16,ink,true,true);
+                text(g,preview?L"安装后，在系统版设置中添加其他游戏。":L"选游戏实际运行的程序。添加后，请重新打开游戏。",
+                     507,383,14,muted,false,true);
+            }
+            for(unsigned i=0;i<count;++i) {
+                float y=301+40.f*i;
+                fill({229,y,557,37},8,bg);
+                const auto& name=games.names[i];
+                Font font(L"Microsoft YaHei UI",14,FontStyleRegular,UnitPixel);
+                SolidBrush pen(ink);
+                StringFormat style(StringFormat::GenericTypographic());
+                style.SetLineAlignment(StringAlignmentCenter);
+                style.SetFormatFlags(StringFormatFlagsNoWrap);
+                style.SetTrimming(StringTrimmingEllipsisPath);
+                g.DrawString(name.data(),INT(name.size()),&font,RectF(246,y,445,36),&style,&pen);
+                cue(add({707,y+3,68,31},removeGame,0,i));
+                text(g,L"移除",741,y+18,13,blue,true,true);
+            }
+            text(g,L"只在本机保存程序文件名。能否输入中文取决于游戏对 Windows 文本服务的支持。",231,478,12,muted);
+            break;
+        }
         default: {
             toggle(107,L"轻按 Shift 切换中英文",L"关闭后仍可点击悬浮栏的「中 / A」。",Modes::NoShift);
             toggle(182,L"时间和日期快捷输入",L"sj 时间、rq 日期、xq 星期、dt 日期时间、ts 时间戳。",Modes::NoQuick);
@@ -276,15 +318,50 @@ struct Panel {
         SolidBrush dot(Color(16,157,116));
         g.FillEllipse(&dot,233,524,7,7);
         text(g,preview ? L"仅用于本机试打，设置和学习记录与系统版分开保存。" :
+                         page==6 ? L"保存到本机，重新打开游戏后应用程序列表生效。" :
                          L"自动保存到本机，下次开始输入时生效。",250,527,13,muted);
     }
 
     void changed() { InvalidateRect(window,nullptr,FALSE); }
+    void editGames(Action action,unsigned index) {
+        if(preview) return;
+        auto updated=games;
+        if(action==addGame) {
+            if(testing) updated.append(L"TestClient.exe");
+            else {
+                std::vector<wchar_t> path(32768);
+                OPENFILENAMEW file{};
+                file.lStructSize=sizeof(file);
+                file.hwndOwner=window;
+                file.lpstrTitle=L"选择实际运行的游戏主程序";
+                file.lpstrFilter=L"游戏程序 (*.exe)\0*.exe\0\0";
+                file.lpstrFile=path.data();
+                file.nMaxFile=DWORD(path.size());
+                file.Flags=OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_DONTADDTORECENT|OFN_HIDEREADONLY;
+                if(!GetOpenFileNameW(&file)) return;
+                auto name=qing::game_chat::basename(path.data());
+                if(!updated.append(name)) {
+                    const auto message=qing::game_chat::builtIn(name) || games.contains(name)
+                        ? L"此程序已在游戏列表中，无需再次添加。" : L"无法添加，请选择有效的 .exe 文件。";
+                    MessageBoxW(window,message,L"白纸输入法",MB_ICONINFORMATION);
+                    return;
+                }
+            }
+        } else if(index<updated.names.size()) updated.names.erase(updated.names.begin()+index);
+        else return;
+        if(!testing && !updated.save()) {
+            MessageBoxW(window,L"游戏列表保存失败，已保留原来的列表。",L"白纸输入法",MB_ICONERROR);
+            return;
+        }
+        games=std::move(updated);
+        hot=focus=-1;
+    }
     void activate(int id) {
         if (id<0 || size_t(id)>=controls.size()) return;
         auto item=controls[id];
         switch (item.action) {
             case nav: page=item.value; hot=-1; if(page==5) refreshRecords();break;
+            case addGame: case removeGame: editGames(item.action,item.value);break;
             case moveList: offset=item.value;refreshRecords();break;
             case removeRule:
                 if(!testing && item.value<records.size()) {
@@ -399,6 +476,12 @@ struct Panel {
     int smoke(bool preview) {
         const CLSID png{0x557cf406,0x1a04,0x11d3,{0x9a,0x73,0,0,0xf8,0x1e,0xf3,0x2e}};
         for (page=0;page<pages;++page) {
+            if(page==6 && !this->preview) {
+                editGames(addGame,0);
+                if(!games.contains(L"testclient.exe")) return 9;
+                editGames(removeGame,0);
+                if(!games.names.empty()) return 10;
+            }
             for (int dpi:{96,120,144,192}) {
                 Bitmap image(width*dpi/96,height*dpi/96,PixelFormat32bppRGB);
                 {Graphics g(&image);g.ScaleTransform(dpi/96.f,dpi/96.f);render(g);}
@@ -410,7 +493,7 @@ struct Panel {
             if (controls.size()<7) return 6;
             for (int j=pages+1;j<int(controls.size());++j) {
                 auto c=controls[j];
-                if(c.action==nav) continue;
+                if(c.action==nav || c.action==addGame || c.action==removeGame) continue;
                 auto flags=modes.flags();
                 activate(j);
                 const auto expected=c.action==flip ? flags^c.mask : (flags&~c.mask)|c.value;
@@ -426,7 +509,7 @@ struct Panel {
 int run(HINSTANCE app,int show,std::wstring_view arg) {
     Panel panel;
     panel.preview=qing::previewFlag();
-    const auto className=panel.preview ? L"BaiZhi.Input.Preview.082" : L"BaiZhi.Input.Settings.07";
+    const auto className=panel.preview ? L"BaiZhi.Input.Preview.083" : L"BaiZhi.Input.Settings.07";
     panel.testing=arg==L"--smoke" || arg==L"--preview";
     if (!panel.testing) {
         if (panel.preview && !qing::preparePreview()) return 1;
@@ -434,6 +517,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
             ShowWindow(other,SW_RESTORE); SetForegroundWindow(other); return 0;
         }
         panel.modes.open({});
+        if(!panel.preview) panel.games.load();
         if (panel.modes.data==&panel.modes.local) {
             MessageBoxW(nullptr,L"无法保存设置，请检查本机的用户目录权限。",L"白纸输入法",MB_ICONERROR);
             return 1;
@@ -452,7 +536,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
     RECT r{0,0,LONG(width*scale),LONG(height*scale)};
     AdjustWindowRectExForDpi(&r,style,FALSE,0,dpi);
     int cx=r.right-r.left,cy=r.bottom-r.top;
-    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.8.2 · 试打设置" : L"白纸输入法 · 设置",style,
+    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.8.3 · 试打设置" : L"白纸输入法 · 设置",style,
         (work.left+work.right-cx)/2,(work.top+work.bottom-cy)/2,cx,cy,nullptr,nullptr,app,&panel);
     if (!win) return 3;
     if (panel.testing) {

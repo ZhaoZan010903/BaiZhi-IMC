@@ -139,7 +139,7 @@ inline void render(Graphics& g,const State& s) {
     fold(g,{{422,1050},{470,746},{546,802}},{423,912},{495,798},Color(107,164,255),Color(79,137,246));
     g.Restore(old);
     text(g,L"白纸输入法",94,48,19,ink,true);
-    text(g,L"v0.8.2",205,49,14,gray,false,false,L"Segoe UI");
+    text(g,L"v0.8.3",205,49,14,gray,false,false,L"Segoe UI");
     const wchar_t *first=L"让输入，", *second=L"轻一点。", *sub=L"离线拼音与五笔   ·   本机学习   ·   无广告";
     if(s.page==Page::busy) {
         first=s.upgrade ? L"正在升级" : L"正在安装"; second=L"白纸输入法";

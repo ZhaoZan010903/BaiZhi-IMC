@@ -99,11 +99,13 @@ struct CandidateWindowTest {
         CHECK(p.layout(caret,144) && p.compact() && p.reading().empty());
         CHECK(p.choices[4].right<p.back.left && p.choices[0].top<=p.menu.top);
         save(p,L"inline.png");
-        p.forceReading = true;
+        p.spelling = CandidateWindow::Spelling::popup;
         CHECK(p.layout(caret,144) && !p.compact() && p.reading()==L"ni'hao'shi'jie");
-        p.forceReading = false;
         p.view.inlineMode = false;
-        CHECK(p.layout(caret,144));
+        p.spelling = CandidateWindow::Spelling::inlineDraft;
+        CHECK(p.layout(caret,144) && p.compact() && p.reading().empty());
+        p.spelling = CandidateWindow::Spelling::preference;
+        CHECK(p.layout(caret,144) && !p.compact());
 
         int action = none;
         p.callback = [](void* arg, int i) { *static_cast<int*>(arg) = i; };
