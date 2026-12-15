@@ -111,6 +111,15 @@
 
 白纸用一套自己写的 [C 语言小型神经网络](engine/neural.h)配合词库和本机记录，给能接上的候选排序。能接多长，取决于词库里有什么、你常用哪些说法。[看看白纸是怎么学的](docs/intelligence.md)
 
+<details>
+<summary>想看看「记得准时参加」是怎么算出来的？</summary>
+
+![白纸把已上屏的开会和句号交给 GRU，把 jd 交给词表检索，再给匹配的回复打分](docs/neural-overview.svg)
+
+[四张图读懂白纸的神经网络](docs/neural-network.md)　跟着一次真实计算，看 32 个数怎样随输入变化，再看手动改选一个字会更新哪些权重。
+
+</details>
+
 ## 打「张薇」和 GitHub，都不用切走
 
 中文全拼下输入 `zhangwei`，按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>，手机上点「人名」。选过「张薇」，下次可以试试只打 `zw`。
@@ -155,6 +164,8 @@
 | ![shouduao 纠正为收到](docs/candidate-shouduao.png) | ![beijng 补上 i 得到北京](docs/candidate-beijng.png) | ![nihoa 调换字母得到你好](docs/candidate-nihoa.png) |
 
 红线划掉多余或按错的字母，蓝色标出补回来的部分。猜对了按空格，猜错了换个候选。退格仍按你实际敲过的顺序删。
+
+有时白纸也会改过头。比如 0.8.1 里打 `haodi` 想选「好滴」，首选却可能是「奥迪」。可以先用 `hao'di` 分开两个音节。[问题记录和复现方法](问题记录.md)
 
 ## 我打的是「松竹里」，怎么成了「送助理」？
 

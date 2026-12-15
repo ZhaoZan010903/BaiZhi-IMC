@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="550" viewBox="0 0 1040 550" role="img" aria-labelledby="t d" lang="zh-CN">
+  <title id="t">主动选一次「项」，权重怎样变化？</title>
+  <desc id="d">一次手动改选后，想的相关分从 1.280 降至负 6，项从 0.182 升至 6，像仍为 0.344。均衡档保留想为第一候选，项排到第二。</desc>
+  <defs>
+    <linearGradient id="paper" x2=".95" y2=".7"><stop stop-color="#f3f8ff"/><stop offset="1" stop-color="#e5efff"/></linearGradient>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#637fa7"/></marker>
+    <style>
+      text{font:21px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#172e51}
+      .b{font-weight:700}.big{font-size:31px}.lg{font-size:25px}.sm{font-size:19px}.mid{text-anchor:middle}.end{text-anchor:end}
+      .mono{font-family:Consolas,"Liberation Mono",monospace}.blue{fill:#1654d8}.muted{fill:#486184}.green{fill:#007364}.orange{fill:#a04b0d}.white{fill:#fff}
+      .flow{display:none}
+      @media (prefers-reduced-motion:no-preference){
+        .flow{display:inline;stroke-dasharray:7 40;animation:flow 2.4s linear infinite}
+        @keyframes flow{to{stroke-dashoffset:-94}}
+        .focus{animation:glow 5.4s ease-in-out infinite}
+        @keyframes glow{0%,85%,100%{opacity:.2}42%,58%{opacity:1}}
+        .bar{animation:bar 6s ease-in-out infinite}
+        @keyframes bar{0%,85%,100%{opacity:.7}40%,60%{opacity:1}}
+      }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1040" height="550" rx="24" fill="url(#paper)"/>
+  <path d="M34 27H72L88 43V81H34Z" fill="#1c5edd"/><path d="M72 27V43H88" fill="#9fc4ff"/>
+  <text x="60" y="66" class="white b mono mid lg">04</text>
+  <text x="108" y="49" class="big b">主动选一次「项」，权重怎样变化？</text>
+  <text x="109" y="82" class="muted">在相同上文「设计方案。」下，固定三个候选，只计算神经网络的相关分。</text>
+  <rect x="30" y="109" width="980" height="301" rx="16" fill="#fff"/>
+  <text x="77" y="151" class="mid muted">候选</text>
+  <text x="367" y="149" class="b mid">改选前</text>
+  <text x="770" y="149" class="b mid">改选一次后</text>
+  <text x="232" y="181" class="mono mid muted sm">−6</text>
+  <text x="370" y="181" class="mono mid muted sm">0</text>
+  <text x="508" y="181" class="mono mid muted sm">+6</text>
+  <text x="631" y="181" class="mono mid muted sm">−6</text>
+  <text x="769" y="181" class="mono mid muted sm">0</text>
+  <text x="907" y="181" class="mono mid muted sm">+6</text>
+  <text x="79" y="231" class="mid lg b">想</text>
+  <text x="161" y="229" class="mid sm muted">原首选</text>
+  <rect x="232" y="210" width="276" height="26" rx="4" fill="#eef3fc"/>
+  <rect x="370.00" y="210" width="29.43" height="26" rx="3" fill="#2866df"/>
+  <path d="M370 204V242" fill="none" stroke="#90a5c6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.5"/>
+  <text x="589" y="229" class="mono end b blue">1.280</text>
+  <rect x="631" y="210" width="276" height="26" rx="4" fill="#eef3fc"/>
+  <rect x="631.00" y="210" width="138.00" height="26" rx="3" fill="#2866df" class="bar" style="transform-origin:769px 223px"/>
+  <path d="M769 204V242" fill="none" stroke="#90a5c6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.5"/>
+  <text x="988" y="229" class="mono end b blue">−6.000</text>
+  <text x="79" y="301" class="mid lg b">像</text>
+  <text x="161" y="299" class="mid sm muted">未参与</text>
+  <rect x="232" y="280" width="276" height="26" rx="4" fill="#eef3fc"/>
+  <rect x="370.00" y="280" width="7.91" height="26" rx="3" fill="#7186a8"/>
+  <path d="M370 274V312" fill="none" stroke="#90a5c6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.5"/>
+  <text x="589" y="299" class="mono end b muted">0.344</text>
+  <rect x="631" y="280" width="276" height="26" rx="4" fill="#eef3fc"/>
+  <rect x="769.00" y="280" width="7.91" height="26" rx="3" fill="#7186a8" class="bar" style="transform-origin:769px 293px"/>
+  <path d="M769 274V312" fill="none" stroke="#90a5c6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.5"/>
+  <text x="988" y="299" class="mono end b muted">0.344</text>
+  <text x="79" y="371" class="mid lg b">项</text>
+  <text x="161" y="369" class="mid sm muted">主动选</text>
+  <rect x="232" y="350" width="276" height="26" rx="4" fill="#eef3fc"/>
+  <rect x="370.00" y="350" width="4.19" height="26" rx="3" fill="#117769"/>
+  <path d="M370 344V382" fill="none" stroke="#90a5c6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.5"/>
+  <text x="589" y="369" class="mono end b green">0.182</text>
+  <rect x="631" y="350" width="276" height="26" rx="4" fill="#eef3fc"/>
+  <rect x="769.00" y="350" width="138.00" height="26" rx="3" fill="#117769" class="bar" style="transform-origin:769px 363px"/>
+  <path d="M769 344V382" fill="none" stroke="#90a5c6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke-width:1.5"/>
+  <text x="988" y="369" class="mono end b green">6.000</text>
+  <rect x="30" y="431" width="980" height="91" rx="15" fill="#183960"/>
+  <text x="56" y="487" class="white b lg">均衡档</text>
+  <text x="217" y="487" class="white lg">1  想</text>
+  <rect x="321" y="450" width="114" height="54" rx="9" fill="#dcf9f2"/>
+  <text x="377" y="486" class="green b lg mid">2  项</text>
+  <text x="483" y="487" class="white lg">3  像</text>
+  <text x="971" y="486" class="white end">「项」升到第二位，保留原首选。</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="494" viewBox="0 0 1040 494" role="img" aria-labelledby="t d" lang="zh-CN">
+  <title id="t">「记得准时参加」是怎样出现的？</title>
+  <desc id="d">先确认“开会。”，GRU 依次处理三个单元。再打 jd，匹配到跨句词表中的回复。引擎把回复的基础分和网络分合在一起，均衡档将它放在原首选“监督”之后。</desc>
+  <defs>
+    <linearGradient id="paper" x2=".95" y2=".7"><stop stop-color="#f3f8ff"/><stop offset="1" stop-color="#e5efff"/></linearGradient>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#637fa7"/></marker>
+    <style>
+      text{font:21px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#172e51}
+      .b{font-weight:700}.big{font-size:31px}.lg{font-size:25px}.sm{font-size:19px}.mid{text-anchor:middle}.end{text-anchor:end}
+      .mono{font-family:Consolas,"Liberation Mono",monospace}.blue{fill:#1654d8}.muted{fill:#486184}.green{fill:#007364}.orange{fill:#a04b0d}.white{fill:#fff}
+      .flow{display:none}
+      @media (prefers-reduced-motion:no-preference){
+        .flow{display:inline;stroke-dasharray:7 40;animation:flow 2.4s linear infinite}
+        @keyframes flow{to{stroke-dashoffset:-94}}
+        .focus{animation:glow 5.4s ease-in-out infinite}
+        @keyframes glow{0%,85%,100%{opacity:.2}42%,58%{opacity:1}}
+      }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1040" height="494" rx="24" fill="url(#paper)"/>
+  <path d="M34 27H72L88 43V81H34Z" fill="#1c5edd"/><path d="M72 27V43H88" fill="#9fc4ff"/>
+  <text x="60" y="66" class="white b mono mid lg">01</text>
+  <text x="108" y="49" class="big b">「记得准时参加」是怎样出现的？</text>
+  <text x="109" y="82" class="muted">上屏的文字提供语境，正在敲的拼音限定候选范围。</text>
+  <rect x="32" y="111" width="242" height="91" rx="14" fill="#fff"/>
+  <rect x="32" y="228" width="242" height="91" rx="14" fill="#fff"/>
+  <text x="52" y="143" class="sm muted">已经确认</text>
+  <text x="52" y="181" class="big b blue">开会。</text>
+  <text x="246" y="178" class="end muted sm">3 步</text>
+  <text x="52" y="260" class="sm muted">正在输入</text>
+  <text x="52" y="298" class="big b mono blue">jd</text>
+  <text x="246" y="295" class="end muted sm">不更新状态</text>
+  <path d="M274 156H317" fill="none" stroke="#637fa7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/><path d="M274 156H317" fill="none" stroke="#175fe2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="flow"/>
+  <path d="M274 274H317" fill="none" stroke="#637fa7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/><path d="M274 274H317" fill="none" stroke="#175fe2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="flow"/>
+  <rect x="322" y="111" width="330" height="91" rx="14" fill="#fff"/>
+  <text x="344" y="144" class="b">GRU 更新上下文</text>
+  <text x="344" y="181" class="blue">初始值 0 → 开 → 会 → 。</text>
+  <rect x="322" y="228" width="330" height="91" rx="14" fill="#fff"/>
+  <text x="344" y="261" class="b">查找「开会」的接句</text>
+  <text x="344" y="296" class="b mono blue lg">jd</text>
+  <text x="372" y="296" class="mono muted lg">zscj</text>
+  <text x="630" y="296" class="end muted sm">简拼前缀命中</text>
+  <path d="M652 156H680Q691 156 691 167V196H722" fill="none" stroke="#637fa7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/><path d="M652 156H680Q691 156 691 167V196H722" fill="none" stroke="#175fe2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="flow"/>
+  <path d="M652 274H680Q691 274 691 264V237H722" fill="none" stroke="#637fa7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/><path d="M652 274H680Q691 274 691 264V237H722" fill="none" stroke="#175fe2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="flow"/>
+  <rect x="728" y="111" width="280" height="208" rx="16" fill="#163764"/>
+  <text x="750" y="148" class="white b lg">给这条回复打分</text>
+  <text x="750" y="184" class="white">词表匹配</text>
+  <text x="984" y="184" class="mono white end">12.60</text>
+  <text x="750" y="219" class="white">网络加分</text>
+  <text x="984" y="219" class="mono white end">+0.98</text>
+  <path d="M750 239H984" fill="none" stroke="#53729c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="750" y="280" class="white b">合计</text>
+  <text x="984" y="282" class="white end mono big b">13.58</text>
+  <path d="M868 319V349" fill="none" stroke="#637fa7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/><path d="M868 319V349" fill="none" stroke="#175fe2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="flow"/>
+  <rect x="32" y="354" width="976" height="108" rx="17" fill="#fff"/>
+  <text x="59" y="391" class="muted b">均衡档</text>
+  <text x="59" y="429" class="muted">候选栏</text>
+  <path d="M167 377V439" fill="none" stroke="#dee7f6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="204" y="417" class="mono muted">1</text>
+  <text x="234" y="417" class="lg b">监督</text>
+  <rect x="336" y="376" width="307" height="65" rx="12" fill="#e1edff"/>
+  <rect x="336" y="376" width="307" height="65" rx="12" fill="none" stroke="#2a70ec" stroke-width="2.5" class="focus"/>
+  <text x="362" y="417" class="blue mono">2</text>
+  <text x="393" y="417" class="blue b lg">记得准时参加</text>
+  <text x="592" y="416" class="blue b">荐</text>
+  <text x="690" y="404" class="b">先保留原首选</text>
+  <text x="690" y="435" class="muted">再把推荐放到第 2 位</text>
+</svg>
