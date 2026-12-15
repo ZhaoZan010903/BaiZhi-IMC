@@ -158,15 +158,24 @@ struct Session::State {
     bool latinReading{};
     bool initialized{}, startEnglish{};
     unsigned options{};
-    void refresh() {
-        const unsigned next=modes.flags();
-        const bool english=(next&Modes::StartEnglish)!=0;
-        if (brain.expire() || ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive|
-                                      Modes::NoNeural|Modes::NoTopics|Modes::NoDialogue|Modes::NoNames|Modes::NoShortcuts))) {
+    void refresh(bool active=false) {
+        constexpr unsigned protection=Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive|Modes::NoNeural|
+            Modes::NoTopics|Modes::NoDialogue|Modes::NoNames|Modes::NoShortcuts;
+        // Keep a live composition bound to its original layout. Privacy and
+        // disabled prediction settings take effect immediately and remain in
+        // force through the final partial commit, even if toggled back on.
+        const auto requested=modes.flags();
+        const unsigned next=active ? (options|(requested&protection)):requested;
+        const bool expired=brain.expire();
+        if(expired || ((options^next)&(Modes::Scheme|protection))) {
             previous.clear();
-            brain.reset();
+            if(!expired) brain.reset();
             correction={};
+            pieces.clear();joinedCode.clear();joinedText.clear();
+            if(view.continuation) clear();
         }
+        if(active) {options=next;return;}
+        const bool english=(next&Modes::StartEnglish)!=0;
         adaptive.typos=!(next&Modes::NoTypos);
         options=next;
         if (!initialized || english!=startEnglish) modes.chinese=!english;
@@ -318,6 +327,14 @@ struct Session::State {
         const auto& memory=options&Modes::NoLearning ? empty : habits;
         const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous.text);
         const auto* model=adaptive && !(options&(Modes::NoLearning|Modes::NoAdaptive)) ? &adaptive : nullptr;
+        const DecodeOptions decoding{
+            .typoCorrections=!(options&Modes::NoCorrection),
+            .fuzzy=!(options&Modes::NoFuzzy),
+            .longSentences=!(options&Modes::NoLongSentences),
+            .contextModel=!(options&(Modes::NoContext|Modes::NoNeural|Modes::NoAdaptive|Modes::Cautious)),
+            .priorReading=previous.reading,
+            .model=model
+        };
         readingRecord=0;
         readingTrend=readingTopic=UINT16_MAX;
         if (view.scheme==3) {
@@ -332,11 +349,9 @@ struct Session::State {
             if (choices.size()>1) std::stable_sort(choices.begin(),choices.end(),
                 [](const Candidate& a,const Candidate& b){return a.score>b.score;});
         } else if (view.scheme) {
-            choices=decodeDouble(lex,ranking,memory,raw,prior,view.scheme==1,&view.reading,previous.reading,model);
+            choices=decodeDouble(lex,ranking,memory,raw,prior,view.scheme==1,&view.reading,decoding);
         } else {
-            choices=decode(lex,ranking,memory,raw,prior,&view.reading,
-                           !(options&Modes::NoCorrection),!(options&Modes::NoFuzzy),
-                           !(options&Modes::NoLongSentences),previous.reading,model,std::move(choices));
+            choices=decode(lex,ranking,memory,raw,prior,&view.reading,decoding,std::move(choices));
             // Track the owner of the current reading before supplementary
             // words reorder the list. A new first choice needs its own split.
             readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
@@ -450,7 +465,7 @@ struct Session::State {
 Session::Session() : p(std::make_unique<State>()) {}
 Session::~Session() = default;
 void Session::prepareModes() { p->modes.open({}); p->refresh(); }
-void Session::refreshModes() { if (!composing() && !emoji()) p->refresh(); }
+void Session::refreshModes() { p->refresh(composing() || emoji()); }
 bool Session::shiftEnabled() const { return !(p->modes.flags()&Modes::NoShift); }
 bool Session::statusBarVisible() const { return p->modes.statusBarVisible(); }
 bool Session::inlineMode() const { return p->modes.inlineMode(); }
@@ -490,6 +505,7 @@ void Session::reset() {
     p->singleQuote = p->doubleQuote = p->lastDigit = false;
 }
 void Session::boundary() {
+    refreshModes();
     p->correction={};
     p->brain.names=false;
     p->clear();
@@ -578,7 +594,7 @@ std::wstring Session::click(int index) {
         return {};
     }
     if(index<=pinCommand && index>=demoteCommand-4 && !emoji() && composing() &&
-       !(p->modes.flags()&Modes::NoLearning)) {
+       !((p->options|p->modes.flags())&Modes::NoLearning)) {
         int slot=(-index)%10, action=index+slot;
         unsigned n=p->view.page*View::columns+slot;
         if(slot>=View::columns || n>=p->choices.size()) return {};

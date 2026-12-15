@@ -1,7 +1,7 @@
 // Audit evaluation data without using model scores. Run from the repository root.
 // No generated file, training log or user input is read here.
 'use strict';
-const {readFileSync}=require('node:fs');
+const {readFileSync,writeFileSync,mkdirSync}=require('node:fs');
 const assert=require('node:assert/strict');
 function rows(name) {
     return readFileSync(name,'utf8').split(/\r?\n/).filter(s=>s && !s.startsWith('#'));
@@ -29,8 +29,23 @@ function matches(target,code,mixed) {
     return positions.has(code.length);
 }
 
+function splitKeys(target,code) {
+    // Preserve the actual recorded pronunciation, including polyphonic
+    // characters. Split at every character to avoid selecting easier cases.
+    function match(i,offset) {
+        if(i===target.length) return offset===code.length ? []:null;
+        for(const reading of sounds.get(target[i])) {
+            if(!code.startsWith(reading,offset)) continue;
+            const rest=match(i+1,offset+reading.length);
+            if(rest) return [reading,...rest];
+        }
+        return null;
+    }
+    return match(0,0);
+}
 const sentences=new Set(),seen=new Set();
-for(const file of ['tests/quality.tsv','tests/validation.tsv']) {
+for(const file of ['tests/quality.tsv','tests/validation.tsv','tests/segments.tsv']) {
+    const parts=new Set();
     for(const row of rows(file)) {
         const fields=row.split('\t');
         assert.equal(fields.length,4,row);
@@ -42,7 +57,16 @@ for(const file of ['tests/quality.tsv','tests/validation.tsv']) {
         if(group==='sentence') {
             assert(!prompt && !sentences.has(target),'invalid sentence '+row);
             sentences.add(target);
+            const keys=splitKeys(target,code);
+            assert(keys,row);
+            for(let i=1;i<target.length;++i) parts.add(['char',target.slice(0,i),keys[i],target[i]].join('\t'));
         }
+    }
+    if(parts.size && process.argv.includes('--split')) {
+        mkdirSync('build',{recursive:true});
+        const path=file.replace('tests/','build/segment-');
+        writeFileSync(path,Array.from(parts).join('\n')+'\n');
+        console.log(path+'  '+parts.size+' unique next-character tasks');
     }
 }
 

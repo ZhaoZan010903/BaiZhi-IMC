@@ -104,6 +104,43 @@ void context(const wchar_t* lex) {
     check(s.candidateText(0)==L"邮箱","manual pin is stronger than context");
     s.clearLearning(true);
 }
+void midComposition(const wchar_t* path) {
+    fixture::Profile dir;
+    Session user,other;
+    Modes switches;
+    switches.open(dir.stem);
+    check(user.open(path,dir.stem) && other.open(path,dir.stem),"shared options");
+    switches.set(Modes::Known,Modes::NoLearning);
+    auto test=[&](auto change) {
+        user.reset();
+        pick(user,"qiche",L"汽车");
+        user.boundary();
+        type(user,"you");
+        change();
+        type(user,"xiang");
+        check(user.view().preedit==L"youxiang" && user.candidateText(0)==L"邮箱","mid-composition context reset");
+    };
+    test([&] {other.clearLearning(true);});
+    test([&] {switches.set(Modes::NoContext,Modes::NoContext);});
+    switches.set(Modes::Known,Modes::Continuous);
+    user.reset();pick(user,"kaihui",L"开会");user.boundary();
+    check(user.view().continuation,"live continuation");
+    other.clearLearning(true);
+    user.refreshModes();
+    check(!user.view().continuation && !user.candidateCount(),"erased context popup dismissed");
+    switches.set(Modes::Known,0);
+    user.reset();type(user,"you");
+    switches.set(Modes::NoLearning,Modes::NoLearning);
+    type(user,"xia");
+    switches.set(Modes::NoLearning,0);
+    type(user,"ng");
+    auto pos=position(user,L"油箱");
+    check(pos>=0 && user.highlight(unsigned(pos)) && user.click(pos%5)==L"油箱","private selection");
+    Preferences prefs;prefs.open(dir.stem);
+    check(prefs.bonus("youxiang",L"油箱")==0,"privacy sticks for the composition");
+    user.reset();pick(user,"youxiang",L"油箱");
+    check(prefs.bonus("youxiang",L"油箱")>0,"next composition obeys new settings");
+}
 void transfer(const wchar_t* lex) {
     fixture::Profile t;
     Session s;
@@ -158,6 +195,7 @@ int wmain(int argc,wchar_t** argv) try {
     spellings();
     trace();
     context(argv[1]);
+    midComposition(argv[1]);
     transfer(argv[1]);
     std::cout<<"PASS topic and reply expiry, protected spellings, manual rules, transfer, privacy and reset\n";
     return 0;

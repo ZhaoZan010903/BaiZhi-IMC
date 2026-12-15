@@ -77,15 +77,19 @@ void index(const wchar_t* path,const Lexicon& indexed) {
 void scores(const Lexicon& lex) {
     auto model=lex.model();
     check(model!=nullptr,"missing sentence model");
-    unsigned active=0;
-    for(unsigned i=0;i<sequence::slots;++i) {
-        auto cell=model->cells[i];
-        if(!cell) continue;
-        auto id=(cell&~255u)|(i&255u);
-        check(int8_t(cell)!=0 && model->lookup(id)==int8_t(cell),"bounded weight lookup");
-        ++active;
-    }
-    check(active>40000,"missing learned features");
+    auto verify=[](const auto& bank) {
+        unsigned n=0;
+        for(unsigned i=0;i<std::size(bank.cells);++i) {
+            auto cell=bank.cells[i];
+            if(!cell) continue;
+            auto id=(cell&~255u)|(i&255u);
+            check(int8_t(cell)!=0 && bank.lookup(id)==int8_t(cell),"bounded weight lookup");
+            ++n;
+        }
+        return n;
+    };
+    auto active=verify(model->phrasing),lexical=verify(model->lexical);
+    check(active>40000 && lexical>300000,"missing learned features");
     int covered=0;
     for(std::wstring_view text:{L"我们一起去吃饭",L"大家明天早上好",L"你什么时候有空",L"妈妈刚回家",L"出门记得关灯"}) {
         auto total=model->inside(text);
@@ -100,7 +104,7 @@ void scores(const Lexicon& lex) {
     Preferences prefs;
     Habits habits;
     auto paths=[&](std::string_view keys,bool on) {
-        auto pool=decode(lex,prefs,habits,keys,{},nullptr,false,false,on);
+        auto pool=decode(lex,prefs,habits,keys,{},nullptr,{.typoCorrections=false,.fuzzy=false,.longSentences=on,.priorReading={}});
         std::set<std::wstring> seen;
         for(auto& row:pool) {
             check(row.used<=keys.size() && !row.corrected,"literal spelling only");
@@ -114,9 +118,18 @@ void scores(const Lexicon& lex) {
         return std::count_if(rows.begin(),rows.end(),[&](const auto& c){return c.used==key.size() && c.text.size()==9;});
     };
     check(count(ranked)>=2 && count(single)==1,"alternative sentence paths and switch");
+    auto complete=[&](std::wstring_view previous,bool enabled) {
+        DecodeOptions options;
+        options.contextModel=enabled;
+        auto choices=decode(lex,prefs,habits,"gui",previous,nullptr,options);
+        check(!choices.empty() && choices.front().exact && !choices.front().corrected,"unexpected repair");
+        return choices.front().text;
+    };
+    check(complete(L"价格比较",true)==L"贵" && complete(L"价格比较",false)!=L"贵","cross-commit homophone model");
+    check(complete({},true)==complete({},false),"no evidence at start");
     auto literal=paths("haodi",true);
     check(!literal.empty() && literal.front().text==L"好滴" && literal.front().exact,"exact word protection");
-    std::cout<<"PASS "<<active<<" signed weights, word boundaries, alternatives, switches and corruption checks\n";
+    std::cout<<"PASS "<<active<<" phrasing + "<<lexical<<" context weights, word boundaries, alternatives, switches and corruption checks\n";
 }
 }
 int wmain(int argc,wchar_t** argv) try {

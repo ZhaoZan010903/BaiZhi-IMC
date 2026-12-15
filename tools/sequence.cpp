@@ -27,18 +27,41 @@ struct Letter {
     float prior{};
 };
 struct Phonetics {
+    // Accumulate in quarter-counts so a long compound does not dominate
+    // the evidence for each of its individual two-character fragments.
+    std::map<Key,uint64_t> counts;
+    void accumulate(Code word,unsigned frequency) {
+        if(frequency<500 || word.size()<6 || word.size()>24) return;
+        wchar_t text[8];
+        int size=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,word.data(),int(word.size()),text,8);
+        if(size<2 || std::any_of(text,text+size,[](auto c){return c<0x3400 || c>0x9fff;})) return;
+        for(int i=1;i<size;++i) {
+            counts[pair(text[i-1],text[i])]+=uint64_t(frequency)*(size==2?4:1);
+            if(i>=2) counts[triple(text[i-2],text[i-1],text[i])]+=4ull*frequency;
+        }
+    }
+    void exportContext(Weights& model) const {
+        unsigned active=0;
+        for(auto [key,count]:counts) {
+            if(count<=4096) continue;
+            auto q=std::min(127,int(std::lround((std::log2(double(count))-12.)*lexicalScale)));
+            if(q) ++active;
+            require(model.lexical.insert(key,q) && model.lexical.lookup(key)==q,"lexical feature collision");
+        }
+        std::cout<<active<<" lexical coefficients, ";
+    }
     std::map<std::string,Sound> sounds;
     std::array<Letter,65536> letters{};
     void load(const char* path) {
         lines(path,[&](Code line) {
             auto py=take(line,'\t');
-            if(py.find(' ')!=py.npos) return;
             auto word=take(line,'\t');
+            unsigned frequency{};
+            require(std::from_chars(line.data(),line.data()+line.size(),frequency).ec==std::errc{},"invalid count");
+            if(py.find(' ')!=py.npos) {accumulate(word,frequency);return;}
             if(word.size()!=3) return;
             wchar_t c{};
             if(MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,word.data(),3,&c,1)!=1) return;
-            unsigned frequency{};
-            require(std::from_chars(line.data(),line.data()+line.size(),frequency).ec==std::errc{},"invalid count");
             auto& choices=sounds[std::string(py)];
             choices.chars.push_back({c,frequency});
             auto& a=letters[c];
@@ -146,7 +169,7 @@ struct Trainer {
     std::minstd_rand rng{0x900};
     unsigned known=0;
     Cell* find(Key key,bool create=false) {
-        auto pos=initial(key);
+        auto pos=Phrasing::initial(key);
         for(unsigned step=0;step<maxSteps;++step) {
             auto& cell=table[pos];
             if(!cell.used) {
@@ -156,7 +179,7 @@ struct Trainer {
                 ++known;
             }
             if(cell.key==key) return &cell;
-            pos=next(pos);
+            pos=Phrasing::next(pos,step+1);
         }
         require(!create,"feature collision chain too long");
         return nullptr;
@@ -198,24 +221,19 @@ struct Trainer {
             }
         }
     }
-    void save(const char* path) {
+    void save(const char* path,const Phonetics& lex) {
         auto model=std::make_unique<Weights>();
         unsigned active=0;
         // Reinsert non-zero weights to avoid holes in probe chains.
         for(auto& cell:table) if(cell.used) {
             auto q=int(std::lround(cell.value*quant));
             if(!q) continue;
-            auto slot=initial(cell.key);
-            unsigned step=0;
-            while(model->cells[slot]) {
-                require(++step<maxSteps,"packed chain too long");
-                slot=next(slot);
-            }
-            model->cells[slot]=(cell.key&~255u)|uint8_t(q);
+            require(model->phrasing.insert(cell.key,q),"packed chain too long");
             ++active;
         }
         for(auto& cell:table) if(cell.used)
-            require(model->lookup(cell.key)==int(std::lround(cell.value*quant)),"quantized weight mismatch");
+            require(model->phrasing.lookup(cell.key)==int(std::lround(cell.value*quant)),"quantized weight mismatch");
+        lex.exportContext(*model);
         std::ofstream out(path,std::ios::binary);
         out.write(reinterpret_cast<const char*>(model.get()),sizeof *model);
         out.close();
@@ -233,7 +251,7 @@ int main(int argc,char** argv) try {
     std::cout<<"Phrase ranking: "<<examples.data.size()<<" distinct training sequences, ";
     Trainer t;
     t.fit(examples,*phonetics);
-    t.save(argv[7]);
+    t.save(argv[7],*phonetics);
     return 0;
 } catch(const std::exception& e) {
     std::cerr<<"Sequence training: "<<e.what()<<'\n';

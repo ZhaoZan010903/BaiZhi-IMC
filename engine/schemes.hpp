@@ -121,8 +121,8 @@ inline void initials(const Lexicon& lex,std::string_view raw,std::vector<Candida
 inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences& prefs,
                                           const Habits& habits,std::string_view raw,
                                           std::wstring_view previous,bool fly,
-                                          std::wstring* reading=nullptr,std::string_view priorReading={},
-                                          const AdaptiveRanker* model=nullptr) {
+                                          std::wstring* reading=nullptr,const DecodeOptions& options={}) {
+    const auto* model=options.model;
     using namespace double_pinyin;
     if (reading) reading->clear();
     if (!lex || raw.empty() || raw.size()>format::maxInput || raw.front()=='\'' ||
@@ -132,7 +132,7 @@ inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences&
     // Do not inherit full Pinyin corrections or frequency overrides. Learning
     // is keyed by the original keystrokes and the selected double layout.
     auto out=decode(lex,Preferences{},Habits{},std::string_view(spelling.expanded).substr(0,spelling.limit),
-                    previous,nullptr,false,false,false,priorReading);
+                    previous,nullptr,{false,false,false,options.contextModel,options.priorReading});
     std::erase_if(out,[&](const Candidate& c) {
         return c.used>spelling.limit || !spelling.consumed[c.used] ||
                characters(c.text)!=spelling.sounds[c.used];

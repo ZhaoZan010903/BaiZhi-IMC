@@ -615,8 +615,8 @@ std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, st
 
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
                               std::string_view input, std::wstring_view previous, std::wstring* reading,
-                              bool typoCorrections, bool fuzzy, bool longSentences,
-                              std::string_view priorReading,const AdaptiveRanker* model,std::vector<Candidate> pool) {
+                              const DecodeOptions& options,std::vector<Candidate> pool) {
+    const auto& [typoCorrections,fuzzy,longSentences,contextModel,priorReading,model]=options;
     if (!lex || input.empty() || input.size() > maxInput) {
         if (reading) reading->clear();
         return {};
@@ -668,6 +668,17 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         static_assert(maxInput<=255);
         pool.push_back({std::move(word),unsigned(input.size()),18.5f,
                         learnedTail ? lastRecord : 0,learnedTail!=0,false,static_cast<uint8_t>(learnedTail)});
+    }
+    // Only compare ordinary homophones with the same number of characters.
+    // Keep corrections, partial matches and deliberate primary preferences
+    // out of this decision. Up to 32 records use the shared read-only model.
+    if(contextModel && whole>1 && !previous.empty() && lex.model() &&
+       prefs.bonus(input,pool.front().text)<3.f) {
+        auto units=pool.front().text.size();
+        for(size_t i=0;i<std::min<size_t>(whole,32);++i) {
+            auto& c=pool[i];
+            if(c.text.size()==units) c.score+=lex.model()->continuation(previous,c.text);
+        }
     }
     unsigned day=model ? Habits::today() : 0;
     for (auto& choice : pool) {

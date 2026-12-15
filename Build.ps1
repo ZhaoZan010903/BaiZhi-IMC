@@ -113,7 +113,7 @@ try {
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/baizhi.lex")
                 }
                 Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode','tests/quality.cpp','-o','build/test-quality.exe'))
-                foreach ($rows in 'quality','validation') {
+                foreach ($rows in 'quality','validation','segments') {
                     Invoke-Tool '.\build\test-quality.exe' @("$dest/baizhi.lex","tests/$rows.tsv",'--verify')
                 }
                 $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
