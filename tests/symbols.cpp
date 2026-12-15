@@ -1,4 +1,4 @@
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "arithmetic.hpp"
 #include <cstdio>
 #include <filesystem>
@@ -7,7 +7,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 void require(bool ok,const char* what) { if(!ok) throw std::runtime_error(what); }
 void type(Session& s,std::string_view code) {
     for(char c:code) {

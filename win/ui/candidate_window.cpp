@@ -5,7 +5,7 @@
 #include "popup_menu.hpp"
 #include "emoji_painter.hpp"
 
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include <windowsx.h>
 #include <algorithm>
 #include <array>
@@ -15,7 +15,7 @@
 #include <string_view>
 #include <vector>
 
-namespace qing {
+namespace baizhi {
 namespace {
 constexpr int prev = -1, next = -2, category = -7, closeEmoji = -8, more = -9, none = -10;
 constexpr UINT_PTR noticeTimer = 1, colorTimer = 2, releaseTimer = 3;
@@ -299,7 +299,7 @@ struct CandidateWindow::Popup {
     bool create() {
         if (window) return true;
         if (!atom) {
-            const wchar_t* prefix = notice ? L"QingIME.Notice." : L"QingIME.Candidate.";
+            const wchar_t* prefix = notice ? L"BaiZhi-IMC.Notice." : L"BaiZhi-IMC.Candidate.";
             if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
                                         GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                                     prefix, &module)) return false;
@@ -1005,4 +1005,4 @@ void CandidateWindow::hide() {
     if (popup_) popup_->hide();
     if (notice_) notice_->hide();
 }
-} // namespace qing
+} // namespace baizhi

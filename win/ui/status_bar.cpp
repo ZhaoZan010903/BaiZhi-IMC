@@ -18,9 +18,9 @@
 #include <cstdint>
 #include <cwchar>
 
-namespace qing {
+namespace baizhi {
 namespace {
-constexpr wchar_t profileKey[] = L"Software\\QingIME";
+constexpr wchar_t profileKey[] = L"Software\\BaiZhi-IMC";
 constexpr wchar_t positionValue[] = L"StatusPosition";
 constexpr int wide = 221, high = 50, centerY = 23;
 constexpr int handle = 0, language = 1, marks = 2, width = 3, faces = 4, book = 5;
@@ -29,13 +29,19 @@ constexpr int commands[]{0, -3, -4, -5, -6, CandidateWindow::dictionaryCommand};
 
 bool readPosition(POINT& point) {
     DWORD bytes = sizeof point;
-    return RegGetValueW(HKEY_CURRENT_USER, profileKey, positionValue, RRF_RT_REG_BINARY,
-                        nullptr, &point, &bytes) == ERROR_SUCCESS && bytes == sizeof point;
+    auto result=RegGetValueW(HKEY_CURRENT_USER,profileKey,positionValue,RRF_RT_REG_BINARY,nullptr,&point,&bytes);
+    if (result!=ERROR_FILE_NOT_FOUND) return result==ERROR_SUCCESS && bytes==sizeof point;
+    bytes=sizeof point;
+    if (RegGetValueW(HKEY_CURRENT_USER,L"Software\\QingIME",positionValue,RRF_RT_REG_BINARY,
+                     nullptr,&point,&bytes)!=ERROR_SUCCESS || bytes!=sizeof point) return false;
+    RegSetKeyValueW(HKEY_CURRENT_USER,profileKey,positionValue,REG_BINARY,&point,sizeof point);
+    return true;
 }
 void writePosition(const POINT* point) {
     if (point) RegSetKeyValueW(HKEY_CURRENT_USER, profileKey, positionValue, REG_BINARY,
                                point, sizeof *point);
-    else RegDeleteKeyValueW(HKEY_CURRENT_USER, profileKey, positionValue);
+    // A zero-length value marks an intentional reset. Never re-import an old position.
+    else RegSetKeyValueW(HKEY_CURRENT_USER,profileKey,positionValue,REG_BINARY,nullptr,0);
 }
 
 // Always store physical coordinates, including in a DPI-unaware host.
@@ -309,7 +315,7 @@ struct StatusBar::Bar {
     bool create() {
         if (window) return true;
         if (!atom) {
-            static constexpr wchar_t prefix[] = L"QingIME.Status.";
+            static constexpr wchar_t prefix[] = L"BaiZhi-IMC.Status.";
             if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
                     GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, prefix, &module)) return false;
             wchar_t name[64];
@@ -553,4 +559,4 @@ void StatusBar::resetPosition() {
     if (bar_) bar_->reset();
     else writePosition(nullptr);
 }
-} // namespace qing
+} // namespace baizhi

@@ -262,10 +262,11 @@ struct Window {
     }
     int show(HINSTANCE instance,bool smoke) {
         WNDCLASSW c{};
-        c.lpfnWndProc=proc; c.hInstance=instance; c.lpszClassName=L"BaiZhiIME.Install";
+        c.lpfnWndProc=proc; c.hInstance=instance; c.lpszClassName=L"BaiZhi-IMC.Install";
         c.hCursor=LoadCursorW(nullptr,IDC_ARROW); c.hIcon=LoadIconW(instance,MAKEINTRESOURCEW(101));
         if(!RegisterClassW(&c)) return 2;
-        state.upgrade=fs::is_regular_file(programs()/L"QingIME"/L".qingime-files");
+        state.upgrade=fs::is_regular_file(programs()/L"BaiZhi-IMC"/L".baizhi-imc-files") ||
+                      fs::is_regular_file(programs()/L"QingIME"/L".qingime-files");
         if(!CreateWindowExW(WS_EX_APPWINDOW,c.lpszClassName,L"白纸输入法 · 安装",
             WS_POPUP|WS_MINIMIZEBOX|WS_SYSMENU,0,0,width,height,
             nullptr,nullptr,instance,this)) return 3;

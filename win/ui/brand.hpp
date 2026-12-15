@@ -4,7 +4,7 @@
 #include <cstdint>
 
 // Same artwork at every DPI, from the floating handle to the installer icon.
-namespace qing::brand {
+namespace baizhi::brand {
 using Color = std::uint32_t;
 struct Point { float x, y; };
 
@@ -54,4 +54,4 @@ inline Color pixel(float x, float y, float width, unsigned samples) {
     const auto count = samples*samples;
     return ((n*255+count/2)/count << 24) | ((r/n)<<16) | ((g/n)<<8) | (b/n);
 }
-} // namespace qing::brand
+} // namespace baizhi::brand

@@ -3,7 +3,7 @@
 #include "lookup.hpp"
 #include <iterator>
 #include <string_view>
-namespace qing::emoji_data {
+namespace baizhi::emoji_data {
 struct Icon { const wchar_t* glyph; unsigned group; const char* keywords; };
 inline constexpr Icon icons[]{
 #include "emoji.inc"
@@ -67,7 +67,7 @@ inline std::vector<Candidate> choose(std::string_view raw,unsigned category,cons
     if (raw.empty()) {
         if (!category) {
             if(recent) for(int i=0;i<15;++i) {
-                auto number=static_cast<unsigned>(static_cast<const volatile LONG*>(recent)[i]);
+                auto number=sharedRead(recent[i]);
                 if(number && number<=std::size(icons)) unique(icons[number-1].glyph);
             }
             for(auto& a:aliases) unique(a.glyph);

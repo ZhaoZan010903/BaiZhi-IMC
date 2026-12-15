@@ -1,9 +1,10 @@
 #pragma once
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
-namespace qing {
+namespace baizhi {
 struct View {
     static constexpr int columns=5, emojiRows=5, emojiSlots=columns*emojiRows, emojiGroups=10;
     std::wstring preedit;
@@ -79,6 +80,8 @@ public:
     bool fullWidth() const;
     bool emoji() const;
     void toggle();
+    // Replace an in-progress phonetic reading in one pass (e.g. a T9 choice).
+    bool replaceSpelling(std::string_view keys);
     void reset();
 private:
     struct State;

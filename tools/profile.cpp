@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cwchar>
 
-using namespace qing::tsf;
+using namespace baizhi::tsf;
 int run(bool add) {
     ComPtr<ITfTextInputProcessor> tip;
     HRESULT hr = CoCreateInstance(service_id, nullptr, CLSCTX_INPROC_SERVER,

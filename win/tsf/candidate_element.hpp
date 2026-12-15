@@ -1,10 +1,10 @@
 #pragma once
 #include "ui_api.hpp"
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include <algorithm>
 #include <utility>
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 
 // A TSF host owns the presentation, never the edit buffer. Read candidates
 // lazily on the composing apartment, including pages not painted by our popup.
@@ -206,4 +206,4 @@ public:
     }
     HRESULT STDMETHODCALLTYPE Abort() override {return invoke(abort);}
 };
-} // namespace qing::tsf
+} // namespace baizhi::tsf

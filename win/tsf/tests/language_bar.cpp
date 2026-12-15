@@ -7,13 +7,13 @@
 #include <cstdlib>
 #include <vector>
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 HINSTANCE module = GetModuleHandleW(nullptr);
 std::atomic<long> locks{};
-} // namespace qing::tsf
+} // namespace baizhi::tsf
 
 namespace {
-using namespace qing::tsf;
+using namespace baizhi::tsf;
 constexpr GUID mode{0x2c77a81e, 0x41cc, 0x4178, {0xa3, 0xa7, 0x5f, 0x8a, 0x98, 0x75, 0x68, 0xe6}};
 #define CHECK(test) do { if (!(test)) { \
     std::fprintf(stderr, "FAIL language bar line %d: %s\n", __LINE__, #test); std::exit(1); \

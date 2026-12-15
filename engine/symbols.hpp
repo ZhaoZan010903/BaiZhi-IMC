@@ -1,7 +1,7 @@
 #pragma once
 #include "emoji.hpp"
 
-namespace qing::symbols {
+namespace baizhi::symbols {
 enum Group : unsigned { Numbers, Math, Sets, Greek, Physics, Powers, Arrows, Shapes,
                         Marks, Money, Roman, Sound, Faces, Count };
 struct Section { const wchar_t* title; const char* codes; };
@@ -164,4 +164,4 @@ inline bool command(std::string_view raw,const LONG* recent,std::vector<Candidat
     candidates(list,unsigned(raw.size()),out);
     return true;
 }
-} // namespace qing::symbols
+} // namespace baizhi::symbols

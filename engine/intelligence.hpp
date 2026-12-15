@@ -2,7 +2,7 @@
 #include "personal.hpp"
 #include "vocabulary.hpp"
 
-namespace qing {
+namespace baizhi {
 namespace language {
 struct Dialogue {std::wstring_view cue,reply;std::string_view full,abbr;};
 #include "../build/language.inc"

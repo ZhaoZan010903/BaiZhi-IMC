@@ -28,7 +28,7 @@ __CRT_UUID_DECL(ITfLangBarItemButton, 0x28c7f1d0, 0xde25, 0x11d2,
 #define TF_LBI_STATUS_DISABLED    0x00000002
 #endif
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 class LanguageBar {
     class Button;
     ComPtr<ITfLangBarItemMgr> manager_;
@@ -45,4 +45,4 @@ public:
     void update(bool chinese) noexcept;
     void detach() noexcept;
 };
-} // namespace qing::tsf
+} // namespace baizhi::tsf

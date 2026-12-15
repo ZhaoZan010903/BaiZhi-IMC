@@ -3,12 +3,12 @@
 #include "trends.hpp"
 #include "modes.hpp"
 #include "custom.hpp"
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include <filesystem>
 #include <iostream>
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 namespace fs=std::filesystem;
 int failures=0;
 void check(bool ok,std::string_view label) {
@@ -154,7 +154,7 @@ int wmain(int argc,wchar_t** argv) {
     if(!s.open(argv[1],L":disabled:"))return 3;
     test(s);
     persistence(argv[1]);
-    std::cout<<(failures?"FAIL":"PASS")<<" offline phrases, "<<std::size(qing::trend_data::index)
+    std::cout<<(failures?"FAIL":"PASS")<<" offline phrases, "<<std::size(baizhi::trend_data::index)
              <<" indexed forms, full/short/prefix, habits, manual priority and controls\n";
     return failures?1:0;
 }

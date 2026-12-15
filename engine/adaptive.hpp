@@ -2,7 +2,7 @@
 #include "lexicon.hpp"
 #include <cstdlib>
 
-namespace qing {
+namespace baizhi {
 // A sparse online ranker. Each weight, fingerprint and clock fit in one
 // aligned word, shared by the 32- and 64-bit services. Never store examples.
 class AdaptiveRanker {
@@ -17,7 +17,7 @@ class AdaptiveRanker {
         return h^(h>>15);
     }
     static unsigned load(const LONG* p) {
-        return static_cast<unsigned>(*static_cast<const volatile LONG*>(p));
+        return sharedRead(*p);
     }
     // 16 bits of fingerprint, 10 bits of four-day ticks and a signed weight
     // biased by 32. Decay on access avoids a timer or a background scan.
@@ -102,11 +102,7 @@ public:
         });
     }
     bool open(const std::wstring& profile) {
-        table_=nullptr;
-        if (profile==L":disabled:") return false;
-        auto path=profile.empty()?userFile(L"adaptive-v1.bin"):profile+L".adaptive";
-        uint32_t unused{};
-        if (!path.empty()) table_=static_cast<Table*>(file_.map(path,sizeof(Table),unused));
+        table_=profileMap<Table>(file_,profile,L"adaptive-v1.bin",L".adaptive");
         return table_!=nullptr;
     }
     explicit operator bool() const {return table_!=nullptr;}

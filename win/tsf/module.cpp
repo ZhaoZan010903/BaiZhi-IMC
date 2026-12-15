@@ -1,6 +1,6 @@
 #include "ui_api.hpp"
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 HINSTANCE module = nullptr;
 std::atomic<long> locks{};
 
@@ -111,8 +111,13 @@ HRESULT registration(bool install, Scope scope=Scope::all) noexcept try {
     if (FAILED(hr)) return hr;
 
     // Updating an existing service must not recreate the user's keyboard profile.
-    if (install && scope==Scope::uiOnly)
+    if (install && scope!=Scope::all) {
+        if (scope==Scope::addedSince03) {
+            hr = categories->RegisterCategory(service_id, tray, service_id);
+            if (FAILED(hr)) return hr;
+        }
         return categories->RegisterCategory(service_id, ui_category, service_id);
+    }
     if (!install) {
         // Unregistration can be retried after an interrupted installation. Some
         // versions of TSF return E_FAIL for previously removed registrations.
@@ -161,33 +166,33 @@ HRESULT registration(bool install, Scope scope=Scope::all) noexcept try {
     return E_OUTOFMEMORY;
 }
 } // namespace
-} // namespace qing::tsf
+} // namespace baizhi::tsf
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
-    if (reason == DLL_PROCESS_ATTACH) qing::tsf::module = instance;
+    if (reason == DLL_PROCESS_ATTACH) baizhi::tsf::module = instance;
     return TRUE;
 }
 
 STDAPI DllGetClassObject(REFCLSID clsid, REFIID iid, void** out) {
     if (!out) return E_POINTER;
     *out = nullptr;
-    if (clsid != qing::tsf::service_id) return CLASS_E_CLASSNOTAVAILABLE;
-    auto* factory = new (std::nothrow) qing::tsf::Factory;
+    if (clsid != baizhi::tsf::service_id) return CLASS_E_CLASSNOTAVAILABLE;
+    auto* factory = new (std::nothrow) baizhi::tsf::Factory;
     if (!factory) return E_OUTOFMEMORY;
     const HRESULT hr = factory->QueryInterface(iid, out);
     factory->Release();
     return hr;
 }
 
-STDAPI DllCanUnloadNow() { return qing::tsf::locks.load() == 0 ? S_OK : S_FALSE; }
-STDAPI DllRegisterServer() { return qing::tsf::registration(true); }
-STDAPI DllUnregisterServer() { return qing::tsf::registration(false); }
+STDAPI DllCanUnloadNow() { return baizhi::tsf::locks.load() == 0 ? S_OK : S_FALSE; }
+STDAPI DllRegisterServer() { return baizhi::tsf::registration(true); }
+STDAPI DllUnregisterServer() { return baizhi::tsf::registration(false); }
 
 // /n /i:ui changes only UIElement support. A rollback from 0.3.x also
 // removes the new tray capability, preserving the old keyboard registration.
 extern "C" HRESULT WINAPI DllInstall(BOOL install, LPCWSTR command) {
-    using namespace qing::tsf;
+    using namespace baizhi::tsf;
     if (command && !_wcsicmp(command, L"ui")) return registration(!!install, Scope::uiOnly);
-    if (!install && command && !_wcsicmp(command, L"tray")) return registration(false, Scope::addedSince03);
+    if (command && !_wcsicmp(command, L"tray")) return registration(!!install, Scope::addedSince03);
     return E_INVALIDARG;
 }

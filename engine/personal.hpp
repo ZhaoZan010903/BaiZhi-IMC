@@ -8,15 +8,11 @@
 #include <cmath>
 #include <iterator>
 
-namespace qing {
+namespace baizhi {
 inline unsigned fingerprint(std::wstring_view word, unsigned seed=2166136261u) {
     for (auto c:word) seed=(seed^unsigned(c))*16777619u;
     seed=(seed^(seed>>16))*0x7feb352du;
     return (seed^(seed>>15))|0x80000000u;
-}
-inline unsigned brainDay() {
-    using namespace std::chrono;
-    return unsigned(duration_cast<hours>(system_clock::now().time_since_epoch()).count()/24);
 }
 // Bounded shared storage with the same layout in all 32/64-bit processes.
 // Use 32-bit atomic accesses, plus a checksum published last. A concurrent,
@@ -69,7 +65,7 @@ private:
             for(auto& i:payload) std::atomic_ref<LONG>(i).store(0,std::memory_order_relaxed);
         }
     };
-    static unsigned load(LONG& x) {return unsigned(std::atomic_ref<LONG>(x).load(std::memory_order_acquire));}
+    static unsigned load(LONG& x) {return sharedRead(x);}
     struct Data {
         LONG magic,epoch,accepted,offered;
         LONG reserved[12];
@@ -93,13 +89,9 @@ public:
     static constexpr unsigned bytes=sizeof(Data);
     bool open(const std::wstring& profile) {
         data_=nullptr;
-        if(profile==L":disabled:") return false;
-        auto file=profile.empty()?userFile(L"intelligence-v1.bin"):profile+L".intelligence";
-        uint32_t n=0;
-        if(file.empty()) return false;
-        auto p=static_cast<Data*>(map_.map(file,bytes,n));
-        if(!p || (n && n!=bytes)) return false;
-        if(!n || (load(p->magic)==0 && !load(p->epoch)))
+        auto p=profileMap<Data>(map_,profile,L"intelligence-v1.bin",L".intelligence");
+        if(!p) return false;
+        if(!load(p->magic) && !load(p->epoch))
             InterlockedCompareExchange(&p->magic,signature,0);
         if(load(p->magic)!=signature) return false;
         data_=p;

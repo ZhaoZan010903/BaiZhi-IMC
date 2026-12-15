@@ -47,7 +47,7 @@ final class Bridge implements AutoCloseable {
         android.content.SharedPreferences prefs=context.getSharedPreferences("assets",0);
         boolean fresh=prefs.getLong(key,-1)==update;
         byte[] buf=null;
-        for(String name:new String[]{"qing.lex","wubi.lex","t9.lex"}){
+        for(String name:new String[]{"baizhi.lex","wubi.lex","t9.lex"}){
             File dest=new File(folder,name);
             if(fresh && dest.length()>0 && dest.length()==prefs.getLong(name,-1)) continue;
             if(buf==null) buf=new byte[65536];

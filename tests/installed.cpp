@@ -8,8 +8,8 @@
 #include <system_error>
 
 namespace fs = std::filesystem;
-using namespace qing::tsf;
-std::atomic<long> qing::tsf::locks{};
+using namespace baizhi::tsf;
+std::atomic<long> baizhi::tsf::locks{};
 
 // SDK msctf.h. MinGW currently omits this particular flag.
 #ifndef TF_IPPMF_FORPROCESS
@@ -40,12 +40,12 @@ struct LocalProfile {
     }
     ~LocalProfile() {
         std::error_code ec;
-        fs::remove(path / L"QingIME" / L"ranking-v1.bin", ec);
-        fs::remove(path / L"QingIME" / L"habits-v1.bin", ec);
-        fs::remove(path / L"QingIME" / L"links-v1.bin", ec);
-        fs::remove(path / L"QingIME" / L"adaptive-v1.bin", ec);
-        fs::remove(path / L"QingIME" / L"modes-v1.bin", ec);
-        fs::remove(path / L"QingIME", ec);
+        fs::remove(path / L"BaiZhi-IMC" / L"ranking-v1.bin", ec);
+        fs::remove(path / L"BaiZhi-IMC" / L"habits-v1.bin", ec);
+        fs::remove(path / L"BaiZhi-IMC" / L"links-v1.bin", ec);
+        fs::remove(path / L"BaiZhi-IMC" / L"adaptive-v1.bin", ec);
+        fs::remove(path / L"BaiZhi-IMC" / L"modes-v1.bin", ec);
+        fs::remove(path / L"BaiZhi-IMC", ec);
         fs::remove(path, ec);
     }
 };
@@ -74,7 +74,7 @@ static std::wstring read_document(ITfContext* ctx, TfClientId client) {
 static BOOL CALLBACK find_candidate(HWND wnd, LPARAM param) {
     wchar_t name[80]{};
     if (IsWindowVisible(wnd) && GetClassNameW(wnd, name, ARRAYSIZE(name)) &&
-        std::wstring_view(name).starts_with(L"QingIME.Candidate.")) {
+        std::wstring_view(name).starts_with(L"BaiZhi-IMC.Candidate.")) {
         *reinterpret_cast<bool*>(param) = true;
         return FALSE;
     }
@@ -144,18 +144,18 @@ static void test(const fs::path& scratch) {
         CHECK(focused.Get() == doc.Get());
     };
     active();
-    HMODULE moduleHandle = GetModuleHandleW(L"QingIME03.dll");
+    HMODULE moduleHandle = GetModuleHandleW(L"BaiZhi-IMC.dll");
     CHECK(moduleHandle != nullptr);
     wchar_t file[32768]{};
     const DWORD n = GetModuleFileNameW(moduleHandle, file, ARRAYSIZE(file));
     CHECK(n && n < ARRAYSIZE(file));
-    fs::path expected = L"C:\\Program Files\\QingIME";
+    fs::path expected = L"C:\\Program Files\\BaiZhi-IMC";
     if (sizeof(void*) == 4) expected /= L"x86";
-    CHECK(fs::equivalent(file, expected / L"QingIME03.dll"));
+    CHECK(fs::equivalent(file, expected / L"BaiZhi-IMC.dll"));
 
     std::puts("PASS registered profile, foreground TIP CLSID and installed DLL path");
     // Ask the real TSF language-bar manager in this disposable process for
-    // the mode item. Only click after checking that it belongs to QingIME.
+    // the mode item. Only click after checking that it belongs to BaiZhi-IMC.
     {
         constexpr GUID mode{0x2c77a81e,0x41cc,0x4178,{0xa3,0xa7,0x5f,0x8a,0x98,0x75,0x68,0xe6}};
         auto bar = query<ITfLangBarItemMgr>(manager.Get());
@@ -237,7 +237,7 @@ static void test(const fs::path& scratch) {
     CHECK(text() == L"你好世界");
     press(VK_OEM_PERIOD);
     CHECK(text() == L"你好世界。");
-    CHECK(fs::is_regular_file(scratch / L"QingIME" / L"ranking-v1.bin"));
+    CHECK(fs::is_regular_file(scratch / L"BaiZhi-IMC" / L"ranking-v1.bin"));
     OK(manager->SetFocus(nullptr));
     OK(doc->Pop(TF_POPF_ALL));
     std::puts("PASS installed DLL, native TSF keystroke manager, popup-only spelling, cancel, backspace, commit, Tab passthrough, punctuation, isolated ranking");

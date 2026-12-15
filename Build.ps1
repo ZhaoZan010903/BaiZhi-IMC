@@ -11,8 +11,7 @@ function Invoke-Tool([string]$Program, [string[]]$Arguments) {
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($Preview -and $Installer) { throw 'A local trial cannot be packaged as an installer.' }
-    $appVersion = (Select-String -LiteralPath 'win/resources.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
-    $version = ([version]$appVersion.Replace(',','.')).ToString(3)
+    $version = & .\tools\Version.ps1
     $snapshot = @(Select-String -LiteralPath 'data/trends.tsv' -Encoding UTF8 -Pattern '^# snapshot (\d+\.\d+\.\d+) (\d{4}-\d{2}-\d{2})$')
     if ($snapshot.Count -ne 1) { throw 'Expected one # snapshot VERSION YYYY-MM-DD in data/trends.tsv.' }
     $review = $snapshot[0].Matches[0].Groups
@@ -22,12 +21,8 @@ try {
         if ($review[1].Value -ne $version) {
             throw "Review data/trends.tsv for $version and update its snapshot header before packaging."
         }
-        # A preview may advance ahead of the stable installer. Never overwrite
-        # an existing setup executable with a payload for another version.
-        $setupVersion = (Select-String -LiteralPath 'packaging/gui/setup.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
-        if ($appVersion -ne $setupVersion) {
-            throw 'Application and installer versions differ. Use -Preview for the trial or build the installer from the stable release tag.'
-        }
+        $installerVersionLine = Select-String -LiteralPath 'packaging/Setup.ps1' -SimpleMatch ("`$version = '$version'")
+        if (!$installerVersionLine) { throw 'Installer version mismatch in packaging/Setup.ps1' }
     }
     $dest = if ($Preview) { "build/BaiZhi-$version" } else { 'release' }
     $name = 'llvm-mingw-20261202-ucrt-x86_64'
@@ -62,10 +57,10 @@ try {
         New-Item -ItemType Directory -Force -Path "$dest/x86" | Out-Null
     }
     Invoke-Tool $cc ($common + $link + @('tools/compile.cpp','-o','build/compile.exe'))
-    Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/qing.lex')
-    Copy-Item -LiteralPath 'build/qing.lex' -Destination "$dest/qing.lex" -Force
+    Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/baizhi.lex')
+    Copy-Item -LiteralPath 'build/baizhi.lex' -Destination "$dest/baizhi.lex" -Force
     Invoke-Tool $cc ($common + $link + @('tools/trends.cpp','-o','build/trends.exe'))
-    Invoke-Tool '.\build\trends.exe' @('data/trends.tsv','build/qing.lex','build/trends.inc')
+    Invoke-Tool '.\build\trends.exe' @('data/trends.tsv','build/baizhi.lex','build/trends.inc')
     ('inline constexpr wchar_t trendsReviewed[] = L"' + $date + '";') |
         Set-Content -LiteralPath 'build/trends-info.hpp' -Encoding ascii
     Write-Output "Offline phrase list reviewed $date for $($review[1].Value)"
@@ -79,14 +74,14 @@ try {
     Invoke-Tool $windres @('--codepage=65001','-I.','win/dictionary.rc','-o','build/dict.res','-O','res')
     Invoke-Tool $windres @('--codepage=65001','-DSETTINGS=1','-I.','win/resources.rc','-o','build/settings.res','-O','res')
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/settings.cpp','build/settings.res',
-            '-o',"$dest/BaiZhiSettings.exe",'-lgdiplus','-lcomdlg32','-lole32','-luuid') + $win)
+            '-o',"$dest/BaiZhi-IMC-Settings.exe",'-lgdiplus','-lcomdlg32','-lole32','-luuid') + $win)
     Invoke-Tool $cc ($common + $link + @('-mwindows','-municode','win/dictionary.cpp','build/dict.res',
-            '-o',"$dest/QingDict.exe",'-lcomdlg32') + $win)
+            '-o',"$dest/BaiZhi-IMC-Dict.exe",'-lcomdlg32') + $win)
     if ($Test) {
-        $editor = Start-Process -FilePath ".\$dest/QingDict.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+        $editor = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Dict.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
         if ($editor.ExitCode -ne 0) { throw 'Dictionary window smoke test failed' }
         foreach ($mode in '--smoke','--preview') {
-            $settings = Start-Process -FilePath ".\$dest/BaiZhiSettings.exe" -ArgumentList $mode -WorkingDirectory (Resolve-Path 'build').Path -WindowStyle Hidden -PassThru -Wait
+            $settings = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Settings.exe" -ArgumentList $mode -WorkingDirectory (Resolve-Path 'build').Path -WindowStyle Hidden -PassThru -Wait
             if ($settings.ExitCode -ne 0) { throw "Settings $mode failed" }
             Write-Output "PASS settings $mode"
         }
@@ -100,26 +95,26 @@ try {
             Invoke-Tool $compiler ($common + @('-c',"$unit.cpp",'-o',$obj))
             $objects += $obj
         }
-        $dll = if ($Preview) { "build/$arch-preview.dll" } elseif ($arch -eq 'x86_64') { 'release/QingIME03.dll' } else { 'release/x86/QingIME03.dll' }
-        Invoke-Tool $compiler ($link + $objects + @('-shared','win/tsf/QingIME.def','build/tip.res','-o',$dll) + $tsf)
+        $dll = if ($Preview) { "build/$arch-preview.dll" } elseif ($arch -eq 'x86_64') { 'release/BaiZhi-IMC.dll' } else { 'release/x86/BaiZhi-IMC.dll' }
+        Invoke-Tool $compiler ($link + $objects + @('-shared','win/tsf/BaiZhi-IMC.def','build/tip.res','-o',$dll) + $tsf)
         if ($arch -eq 'x86_64') {
             Invoke-Tool $cc ($common + $link + $objects[0..3] + @('-mwindows','-municode','win/try/main.cpp','build/try.res',
-                '-o',"$dest/QingTry.exe",'-limm32','-lcomctl32','-lshcore','-ldwmapi') + $win)
+                '-o',"$dest/BaiZhi-IMC-Try.exe",'-limm32','-lcomctl32','-lshcore','-ldwmapi') + $win)
             if ($Test) {
                 Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode','tests/engine.cpp','-lpsapi','-o','build/engine.exe'))
-                Invoke-Tool '.\build\engine.exe' @("$dest/qing.lex")
-                Invoke-Tool '.\build\engine.exe' @("$dest/qing.lex",'--bench')
+                Invoke-Tool '.\build\engine.exe' @("$dest/baizhi.lex")
+                Invoke-Tool '.\build\engine.exe' @("$dest/baizhi.lex",'--bench')
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/corrections.cpp','-lpsapi','-o','build/corrections.exe'))
-                Invoke-Tool '.\build\corrections.exe' @("$dest/qing.lex")
+                Invoke-Tool '.\build\corrections.exe' @("$dest/baizhi.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
-                Invoke-Tool '.\build\schemes.exe' @("$dest/qing.lex")
-                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols') {
+                Invoke-Tool '.\build\schemes.exe' @("$dest/baizhi.lex")
+                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
-                    Invoke-Tool ".\build\test-$suite.exe" @("$dest/qing.lex")
+                    Invoke-Tool ".\build\test-$suite.exe" @("$dest/baizhi.lex")
                 }
-                $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+                $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
-                $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke-preview' -WindowStyle Hidden -PassThru -Wait
+                $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke-preview' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Offline preview test failed with exit code $($app.ExitCode)" }
                 Write-Output 'PASS offline example buttons and isolated trial input'
                 Write-Output 'PASS trial'
@@ -143,7 +138,7 @@ try {
         }
     }
     if (!$Preview) {
-        Invoke-Tool $cc ($common + $link + @('-municode','tools/profile.cpp','-lole32','-loleaut32','-luuid','-o','release/QingProfile.exe'))
+        Invoke-Tool $cc ($common + $link + @('-municode','tools/profile.cpp','-lole32','-loleaut32','-luuid','-o','release/BaiZhi-IMC-Profile.exe'))
         foreach ($file in 'Setup.ps1','Install.cmd','Uninstall.cmd') {
             Copy-Item -LiteralPath "packaging/$file" -Destination 'release' -Force
         }
@@ -160,7 +155,7 @@ try {
     if ($Installer) {
         & .\packaging\Build-Installer.ps1 -ToolBin $ToolBin -Test:$Test
     }
-    Write-Output "Build finished. Try $dest/QingTry.exe without registration."
+    Write-Output "Build finished. Try $dest/BaiZhi-IMC-Try.exe without registration."
 } finally {
     Pop-Location
 }

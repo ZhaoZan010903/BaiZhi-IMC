@@ -1,4 +1,4 @@
-# Run after building build\qing.lex and build\trends.inc with Build.ps1.
+# Run after building build\baizhi.lex and build\trends.inc with Build.ps1.
 param([string]$Compiler)
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "../../..")).Path

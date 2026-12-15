@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace qing {
+namespace baizhi {
 // Both the standalone trial and the x64 text service live next to the editor.
 // The 32-bit text service occupies the x86 subdirectory of the same installation.
 inline std::wstring dictionaryDirectory(std::wstring_view modulePath, bool x86Service) {
@@ -31,7 +31,7 @@ inline bool launchCompanion(HMODULE module, Companion tool) {
     source.resize(n);
     const auto directory = dictionaryDirectory(source, module != nullptr && sizeof(void*) == 4);
     if (directory.empty()) return false;
-    const auto path = directory + (tool == Companion::settings ? L"BaiZhiSettings.exe" : L"QingDict.exe");
+    const auto path = directory + (tool == Companion::settings ? L"BaiZhi-IMC-Settings.exe" : L"BaiZhi-IMC-Dict.exe");
     std::wstring command = L"\"" + path + L"\"";
     STARTUPINFOW startup{};
     startup.cb = sizeof startup;
@@ -44,4 +44,4 @@ inline bool launchCompanion(HMODULE module, Companion tool) {
 }
 inline bool launchDictionary(HMODULE module) { return launchCompanion(module, Companion::dictionary); }
 inline bool launchSettings(HMODULE module) { return launchCompanion(module, Companion::settings); }
-} // namespace qing
+} // namespace baizhi

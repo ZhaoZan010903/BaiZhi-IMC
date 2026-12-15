@@ -24,7 +24,7 @@ try {
     $out=Join-Path $PWD.Path "$build/jni-test"
     $apk="$out/BaiZhi-JniTest.apk"
     $abis=@('arm64-v8a','armeabi-v7a','x86_64','x86')
-    $required=@("$build/assets/qing.lex","$build/assets/wubi.lex","$build/assets/t9.lex")
+    $required=@("$build/assets-v2/baizhi.lex","$build/assets-v2/wubi.lex","$build/assets-v2/t9.lex")
     foreach ($abi in $abis) { $required+="$build/lib/$abi/libbaizhi.so" }
     foreach ($source in $required) {
         if (!(Test-Path -LiteralPath $source -PathType Leaf)) {
@@ -42,7 +42,7 @@ try {
     Invoke-BaiZhiTestTool "$jdk/java.exe" (@('-cp',"$sdk/lib/d8.jar",'com.android.tools.r8.D8',
         '--min-api','26','--lib',$platform,'--output',$out) + $classes)
     Invoke-BaiZhiTestTool "$sdk/aapt2.exe" @('link','-I',$platform,'--manifest',
-        'android/tests/jni/AndroidManifest.xml','-A',"$build/assets",'-o',"$out/unsigned.apk")
+        'android/tests/jni/AndroidManifest.xml','-A',"$build/assets-v2",'-o',"$out/unsigned.apk")
     $zip=[IO.Compression.ZipFile]::Open("$out/unsigned.apk",'Update')
     try {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,"$out/classes.dex",'classes.dex') | Out-Null

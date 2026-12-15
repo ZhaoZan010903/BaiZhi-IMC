@@ -1,6 +1,7 @@
 #ifndef WINVER
 #define WINVER 0x0A00
 #endif
+#include <baizhi/version.h>
 #include <windows.h>
 #include <windowsx.h>
 #include <commctrl.h>
@@ -11,7 +12,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "../preview_profile.hpp"
 #include "candidate_window.hpp"
 #include "popup_menu.hpp"
@@ -20,7 +21,7 @@
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
-constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.3 离线预览";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · " BAIZHI_VERSION_W L" 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
@@ -46,7 +47,7 @@ std::wstring lexPath() {
     auto slash = path.find_last_of(L"\\/");
     if (slash == std::wstring::npos) return {};
     path.resize(slash + 1);
-    return path.append(L"qing.lex");
+    return path.append(L"baizhi.lex");
 }
 
 void rect(HDC dc, RECT r, COLORREF color, int radius = 0) {
@@ -72,9 +73,9 @@ struct Palette {
 };
 
 struct App {
-    qing::Session session;
-    qing::CandidateWindow popup;
-    qing::StatusBar status;
+    baizhi::Session session;
+    baizhi::CandidateWindow popup;
+    baizhi::StatusBar status;
     bool active{};
     int iconId{}, shownModes = -1;
     unsigned scheme{};
@@ -181,7 +182,7 @@ struct App {
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
               chatDraft ? L"游戏试打 · 回车选词" : (scheme || !session.chinese()) ? L"试填需要中文全拼" :
-                  preview ? L"0.8.3 · 离线预览" : L"0.8.3 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
+                  preview ? BAIZHI_VERSION_W L" · 离线预览" : BAIZHI_VERSION_W L" · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -374,8 +375,8 @@ struct App {
         if (!ClientToScreen(edit, &p)) return {};
         return {p.x, p.y, p.x + 1, p.y + px(27)};
     }
-    qing::CandidateWindow::Spelling spelling() const {
-        using Spelling=qing::CandidateWindow::Spelling;
+    baizhi::CandidateWindow::Spelling spelling() const {
+        using Spelling=baizhi::CandidateWindow::Spelling;
         if (chatDraft && !draft.empty() && !session.view().items.empty()) return Spelling::inlineDraft;
         return draft.empty() && !session.view().inlinePreedit.empty() ? Spelling::popup : Spelling::preference;
     }
@@ -424,9 +425,9 @@ struct App {
     }
     void action(int index) {
         shiftTime = 0;
-        if (index == qing::CandidateWindow::dictionaryCommand) return command(dictionary);
-        if (index == qing::CandidateWindow::settingsCommand) return command(settings);
-        if (index == qing::CandidateWindow::statusCommand) {
+        if (index == baizhi::CandidateWindow::dictionaryCommand) return command(dictionary);
+        if (index == baizhi::CandidateWindow::settingsCommand) return command(settings);
+        if (index == baizhi::CandidateWindow::statusCommand) {
             if (preview) {
                 const auto r=anchor();
                 if (!IsRectEmpty(&r)) popup.notify(r,L"离线预览使用窗口内工具栏");
@@ -436,13 +437,13 @@ struct App {
             return present();
         }
         apply(session.click(index));
-        if (index<=qing::Session::schemeCommand && index>=qing::Session::schemeCommand-3) {
+        if (index<=baizhi::Session::schemeCommand && index>=baizhi::Session::schemeCommand-3) {
             const auto r=anchor();
             if (!IsRectEmpty(&r)) popup.notify(r,session.view().scheme==session.view().preferredScheme ?
                                                 L"已切换输入方案" : L"下次输入时切换方案");
             return;
         }
-        if (index == qing::CandidateWindow::preeditCommand) {
+        if (index == baizhi::CandidateWindow::preeditCommand) {
             const auto r = anchor();
             if (!IsRectEmpty(&r)) popup.notify(r,session.inlineMode() ? L"拼音显示在编辑框" : L"拼音显示在候选栏");
             return;
@@ -486,9 +487,9 @@ struct App {
                          !shortcut && shift && vk == VK_SPACE ? -5 :
                          ctrlOnly && shift && vk == 'E' ? -6 :
                          ctrlOnly && shift && vk=='N' && session.composing() && !session.view().scheme &&
-                         !session.emoji() ? qing::Session::nameCommand :
+                         !session.emoji() ? baizhi::Session::nameCommand :
                          ctrlOnly && shift && vk == 'P' && session.composing() && !session.emoji()
-                             ? qing::CandidateWindow::preeditCommand : 0;
+                             ? baizhi::CandidateWindow::preeditCommand : 0;
         if (mode) {
             if (!repeated) action(mode);
             return true;
@@ -557,7 +558,7 @@ struct App {
             chatDraft=sample.kind==Example::chat && session.gameChatEnabled();
             for (wchar_t ch:std::wstring_view(sample.keys))
                 session.key(ch-L'a'+L'A',false);
-            if(sample.kind==Example::name && !session.view().names) session.click(qing::Session::nameCommand);
+            if(sample.kind==Example::name && !session.view().names) session.click(baizhi::Session::nameCommand);
             // Present only the finished draft to avoid intermediate flashes.
             apply({});
             return;
@@ -580,22 +581,22 @@ struct App {
         } else if (id == clear) {
             SendMessageW(edit, EM_SETSEL, 0, -1);
             replace({}, true);
-        } else if (id == dictionary && !qing::launchDictionary(nullptr)) {
-            MessageBoxW(window, L"无法打开个人词库。请检查 QingDict.exe。", title, MB_ICONERROR);
-        } else if (id == settings && !qing::launchSettings(nullptr)) {
-            MessageBoxW(window, L"无法打开输入设置。请检查 BaiZhiSettings.exe。", title, MB_ICONERROR);
+        } else if (id == dictionary && !baizhi::launchDictionary(nullptr)) {
+            MessageBoxW(window, L"无法打开个人词库。请检查 BaiZhi-IMC-Dict.exe。", title, MB_ICONERROR);
+        } else if (id == settings && !baizhi::launchSettings(nullptr)) {
+            MessageBoxW(window, L"无法打开输入设置。请检查 BaiZhi-IMC-Settings.exe。", title, MB_ICONERROR);
         }
     }
     HMENU makeMenu() const {
         HMENU menu=CreatePopupMenu();
         if (!menu) return nullptr;
-        qing::menus::scheme(menu,session.view().preferredScheme);
-        qing::menus::position(menu,session.inlineMode());
+        baizhi::menus::scheme(menu,session.view().preferredScheme);
+        baizhi::menus::position(menu,session.inlineMode());
         AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
-        AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::dictionaryCommand,L"个人词库…");
-        if (!preview) AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::statusCommand,
+        AppendMenuW(menu,MF_STRING,-baizhi::CandidateWindow::dictionaryCommand,L"个人词库…");
+        if (!preview) AppendMenuW(menu,MF_STRING,-baizhi::CandidateWindow::statusCommand,
                                   session.statusBarVisible() ? L"隐藏悬浮栏" : L"显示悬浮栏");
-        AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::settingsCommand,L"输入设置…");
+        AppendMenuW(menu,MF_STRING,-baizhi::CandidateWindow::settingsCommand,L"输入设置…");
         return menu;
     }
     void contextMenu(POINT pt) {
@@ -605,9 +606,9 @@ struct App {
             pt={segment.left,segment.bottom};
             ClientToScreen(window,&pt);
         }
-        const auto selected=qing::menus::track(menu,window,pt,dpi,GetRValue(pal.card)<128,false);
+        const auto selected=baizhi::menus::track(menu,window,pt,dpi,GetRValue(pal.card)<128,false);
         if (selected && window && active) {
-            if (auto cmd=qing::menus::command(selected,session.inlineMode())) action(cmd);
+            if (auto cmd=baizhi::menus::command(selected,session.inlineMode())) action(cmd);
         }
     }
     // Native buttons normally take focus on mouse-down. Keep the edit and
@@ -727,7 +728,7 @@ struct App {
         }
         auto* a = reinterpret_cast<App*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (!a) return DefWindowProcW(hwnd, msg, wp, lp);
-        if (qing::menus::handle(hwnd,msg,lp)) return TRUE;
+        if (baizhi::menus::handle(hwnd,msg,lp)) return TRUE;
         switch (msg) {
         case WM_CREATE:
             return a->controls(reinterpret_cast<CREATESTRUCTW*>(lp)->hInstance) ? 0 : -1;
@@ -795,7 +796,7 @@ struct App {
             } else if (HIWORD(wp)==BN_CLICKED && LOWORD(wp)>=firstSample && LOWORD(wp)<=lastSample) {
                 a->command(LOWORD(wp));
             } else if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= chinese && LOWORD(wp) <= settings) {
-                if (LOWORD(wp)==settings) a->action(qing::CandidateWindow::settingsCommand);
+                if (LOWORD(wp)==settings) a->action(baizhi::CandidateWindow::settingsCommand);
                 else a->command(LOWORD(wp));
             }
             return 0;
@@ -851,7 +852,7 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = preview ? L"QingIME.Try.Preview083" : L"QingIME.Try";
+        wc.lpszClassName = preview ? L"BaiZhi-IMC.Try.Preview090" : L"BaiZhi-IMC.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};
@@ -922,12 +923,12 @@ struct App {
         if (!press(VK_OEM_PERIOD) || text() != L"你好。") return 14;
         SendMessageW(edit, EM_SETSEL, 0, 2);
         press('W');
-        if (!positionKey() || spelling()!=qing::CandidateWindow::Spelling::popup || text()!=L"你好。") return 39;
+        if (!positionKey() || spelling()!=baizhi::CandidateWindow::Spelling::popup || text()!=L"你好。") return 39;
         if (!press(VK_ESCAPE) || text() != L"你好。") return 15;
         DWORD begin{},end{};
         SendMessageW(edit,EM_GETSEL,reinterpret_cast<WPARAM>(&begin),reinterpret_cast<LPARAM>(&end));
         if (begin!=0 || end!=2) return 40;
-        action(qing::CandidateWindow::preeditCommand);
+        action(baizhi::CandidateWindow::preeditCommand);
         SendMessageW(edit, EM_SETSEL, text().size(), -1);
         SendMessageW(edit, WM_CHAR, VK_RETURN, 0);
         if (SendMessageW(edit, EM_GETLINECOUNT, 0, 0) != 2) return 16;
@@ -1001,7 +1002,7 @@ struct App {
         if (!GetWindowTextW(buttons[8],name,32) || std::wstring_view(name)!=L"输入设置…") return 65;
         auto menu=makeMenu();
         const bool valid=menu && GetSubMenu(menu,0) &&
-            GetMenuItemID(menu,GetMenuItemCount(menu)-1)==-qing::CandidateWindow::settingsCommand;
+            GetMenuItemID(menu,GetMenuItemCount(menu)-1)==-baizhi::CandidateWindow::settingsCommand;
         if (menu) DestroyMenu(menu);
         if (!valid) return 66;
         for (char c : std::string("NIHAO")) if (!press(c)) return 67;
@@ -1030,13 +1031,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     const bool previewTest=mode==L"--smoke-preview" || mode==L"--smoke-071";
     const bool test=mode==L"--smoke" || previewTest;
     App app;
-    app.preview=previewTest || (!test && (mode==L"--preview" || mode==L"--preview-071" || qing::previewFlag()));
-    if (app.preview && !test && !qing::preparePreview()) {
+    app.preview=previewTest || (!test && (mode==L"--preview" || mode==L"--preview-071" || baizhi::previewFlag()));
+    if (app.preview && !test && !baizhi::preparePreview()) {
         MessageBoxW(nullptr,L"无法创建独立的试打目录，请将预览版放在可写入的文件夹中。",previewTitle,MB_ICONERROR);
         return 4;
     }
     if (!app.session.open(lexPath(), test ? L":disabled:" : L"")) {
-        if (!test) MessageBoxW(nullptr, L"无法读取词库。请将 qing.lex 放在试打程序旁边。", title, MB_ICONERROR);
+        if (!test) MessageBoxW(nullptr, L"无法读取词库。请将 baizhi.lex 放在试打程序旁边。", title, MB_ICONERROR);
         return 2;
     }
     if (!app.create(instance)) return 3;

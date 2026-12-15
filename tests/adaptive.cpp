@@ -1,4 +1,4 @@
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "adaptive.hpp"
 #include "modes.hpp"
 #include <chrono>
@@ -8,7 +8,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 namespace fs=std::filesystem;
 
 void check(bool ok,const char* label) {

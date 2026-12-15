@@ -1,10 +1,10 @@
 #pragma once
-#include <windows.h>
+#include "storage.hpp"
 #include <string>
 
 // Standalone trials and their companion tools share a disposable profile.
 // No process-global change to the machine/user environment or registry.
-namespace qing {
+namespace baizhi {
 inline std::wstring previewDirectory() {
     std::wstring path(32768,L'\0');
     auto size=GetModuleFileNameW(nullptr,path.data(),DWORD(path.size()));
@@ -30,12 +30,7 @@ inline bool preparePreview() {
     auto dir=previewDirectory();
     if (dir.empty()) return false;
     dir+=L"PreviewData";
-    auto ensure=[](const std::wstring& path) {
-        if (!CreateDirectoryW(path.c_str(),nullptr) && GetLastError()!=ERROR_ALREADY_EXISTS) return false;
-        DWORD attr=GetFileAttributesW(path.c_str());
-        return attr!=INVALID_FILE_ATTRIBUTES && (attr&FILE_ATTRIBUTE_DIRECTORY) && !(attr&FILE_ATTRIBUTE_REPARSE_POINT);
-    };
-    if (dir.size()+32>=1024 || !ensure(dir) || !ensure(dir+L"\\QingIME")) return false;
+    if (dir.size()+32>=1024 || !profiles::ensure(dir) || profiles::openDirectory(dir).empty()) return false;
     return SetEnvironmentVariableW(L"LOCALAPPDATA",dir.c_str()) &&
            SetEnvironmentVariableW(L"BAIZHI_LOCAL_PREVIEW",L"1");
 }

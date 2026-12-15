@@ -3,7 +3,7 @@
 #include <olectl.h>
 #include <utility>
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 namespace {
 // GUID_LBI_INPUTMODE from ctffunc.h is missing from MinGW's libuuid.
 constexpr GUID input_mode{0x2c77a81e, 0x41cc, 0x4178,
@@ -170,4 +170,4 @@ void LanguageBar::detach() noexcept {
     // Some hosts retain a stale button or fail to unadvise on removal.
     button->release_sink();
 }
-} // namespace qing::tsf
+} // namespace baizhi::tsf

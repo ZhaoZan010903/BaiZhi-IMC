@@ -40,7 +40,7 @@ function Build-BaiZhiNative {
              '-shared','-Wl,--gc-sections','-Wl,--no-undefined','-Wl,-z,max-page-size=16384','-s',
              "-I$out/port/engine","-I$out/port/include",'-Iandroid/port',
              "$out/port/engine/decode.cpp","$out/port/engine/session.cpp",'android/native/bridge.cpp')
-    $deps=@(Get-ChildItem -LiteralPath "$out/port/engine","$out/port/include/qing","$out/port/build",'android/port' -File |
+    $deps=@(Get-ChildItem -LiteralPath "$out/port/engine","$out/port/include/baizhi","$out/port/build",'android/port' -File |
         Where-Object Extension -In '.hpp','.h','.cpp','.inc' | Select-Object -ExpandProperty FullName)
     $deps+=@('android/native/bridge.cpp','android/Build.ps1',$ndkCompiler)
     $jobs=@{}
@@ -66,7 +66,7 @@ function Test-BaiZhiComponents {
     if (!(Test-BaiZhiCurrent $check ($headers + $tests + 'build/trends.inc' + 'build/language.inc'))) {
         Invoke-BaiZhiTool $hostCompiler ($hostFlags + $tests + @('-municode','-luser32','-ladvapi32','-o',$check))
     }
-    Invoke-BaiZhiTool "./$check" @("$assets/t9.lex","$assets/qing.lex")
+    Invoke-BaiZhiTool "./$check" @("$assets/t9.lex","$assets/baizhi.lex")
     Invoke-BaiZhiTool "$jdk/javac.exe" @('--release','8','-encoding','UTF-8','-d',"$out/host",
         "$app/java/im/baizhi/InkRecognizer.java",'android/tests/InkTest.java')
     Invoke-BaiZhiTool "$jdk/java.exe" @('-Dfile.encoding=UTF-8','-cp',"$out/host",'im.baizhi.InkTest',"$assets/ink.bin")
@@ -202,16 +202,16 @@ try {
     $targets=[ordered]@{'arm64-v8a'='aarch64-linux-android'; 'armeabi-v7a'='armv7a-linux-androideabi';
                          'x86_64'='x86_64-linux-android'; 'x86'='i686-linux-android'}
     $out='build/android'
-    $assets="$out/assets"
+    $assets="$out/assets-v2"
     New-Item -ItemType Directory -Path "$out/host",$assets -Force | Out-Null
-    $headers=@(Get-ChildItem -LiteralPath engine,include/qing,android/native -File |
+    $headers=@(Get-ChildItem -LiteralPath engine,include/baizhi,android/native -File |
         Where-Object Extension -In '.hpp','.h','.inc' | Select-Object -ExpandProperty FullName)
     & ./tools/Train.ps1 -ToolBin "$llvm/bin"
     $headers+=$hostCompiler
-    Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv') "$assets/qing.lex"
+    Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv') "$assets/baizhi.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"
     Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv') "$assets/t9.lex"
-    Build-BaiZhiIndex 'tools/trends.cpp' @('data/trends.tsv',"$assets/qing.lex") 'build/trends.inc'
+    Build-BaiZhiIndex 'tools/trends.cpp' @('data/trends.tsv',"$assets/baizhi.lex") 'build/trends.inc'
     Invoke-BaiZhiTool node.exe @('android/ink/prepare.js')
     Invoke-BaiZhiTool node.exe @('android/port/generate.js')
     Copy-BaiZhiNotices

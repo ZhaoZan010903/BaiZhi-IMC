@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace qing::hant {
+namespace baizhi::hant {
 struct Rule { uint16_t offset, length; };
 #include "hant.inc"
 
@@ -47,4 +47,4 @@ inline std::u16string convert(std::u16string_view input) {
     }
     return output;
 }
-} // namespace qing::hant
+} // namespace baizhi::hant

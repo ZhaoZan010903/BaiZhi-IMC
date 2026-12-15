@@ -1,4 +1,4 @@
-// Compile a small local phrase list without changing any qing.lex offsets.
+// Compile a small local phrase list without changing any baizhi.lex offsets.
 // The output contains integer offsets only, no pointers or static constructors.
 #include "emoji.hpp"
 #include <filesystem>
@@ -8,7 +8,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 struct Row {
     std::string code;
     unsigned word, prefix;
@@ -122,9 +122,9 @@ struct Table {
 };
 }
 int main(int argc,char** argv) try {
-    if (argc!=4) throw std::runtime_error("usage: trends data/trends.tsv build/qing.lex build/trends.inc");
+    if (argc!=4) throw std::runtime_error("usage: trends data/trends.tsv build/baizhi.lex build/trends.inc");
     Lexicon lex;
-    if (!lex.open(std::filesystem::path(argv[2]).wstring())) throw std::runtime_error("invalid qing.lex");
+    if (!lex.open(std::filesystem::path(argv[2]).wstring())) throw std::runtime_error("invalid baizhi.lex");
     std::ifstream in(argv[1],std::ios::binary);
     if (!in) throw std::runtime_error("cannot open trends.tsv");
     std::string line;

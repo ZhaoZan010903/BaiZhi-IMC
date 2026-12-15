@@ -1,4 +1,4 @@
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "custom.hpp"
 #include "quick.hpp"
 #include "modes.hpp"
@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 using namespace std::chrono;
-using qing::Session;
+using baizhi::Session;
 
 std::string utf8(std::wstring_view w) {
     std::string r(w.size()*4,0);
@@ -137,8 +137,8 @@ void test(Session& s, const std::wstring& lex) {
     check(s.view().markedReading==L"shou'xdao","strike after manual split");
     first("shoudao",L"收到");check(s.key(VK_OEM_4,false)==L"收" && !s.composing(),"first character of selected word");
     first("shoudao",L"收到");check(s.key(VK_OEM_6,false)==L"到" && !s.composing(),"last character of selected word");
-    check(qing::quick::character(L"𰻝面",false)==L"𰻝" && qing::quick::character(L"词𰻝",true)==L"𰻝","surrogate pair extraction");
-    check(qing::quick::character(L"GitHub",true).empty() && qing::quick::character(L"👍",false).empty(),"protect other text");
+    check(baizhi::quick::character(L"𰻝面",false)==L"𰻝" && baizhi::quick::character(L"词𰻝",true)==L"𰻝","surrogate pair extraction");
+    check(baizhi::quick::character(L"GitHub",true).empty() && baizhi::quick::character(L"👍",false).empty(),"protect other text");
     check(s.key(VK_OEM_4,false)==L"【" && s.key(VK_OEM_6,false)==L"】","ordinary punctuation preserved");
     first("sj",L"时间");
     auto now=s.view().items.at(1);
@@ -148,12 +148,12 @@ void test(Session& s, const std::wstring& lex) {
     check(s.view().items.at(1).size()==10 && s.view().items.at(1)[4]==L'-' && s.view().items.at(4).ends_with(L"日"),"date formats");
     first("xq",L"需求");check(s.view().items.at(1).starts_with(L"星期"),"week");
     {
-        using namespace qing::quick;
-        SYSTEMTIME leap{2024,2,3,28,9,5,7,0};
-        std::vector<qing::Candidate> result{{L"明天",8,10}};
+        using namespace baizhi::quick;
+        CivilTime leap{2024,2,28,3,9,5,7};
+        std::vector<baizhi::Candidate> result{{L"明天",8,10}};
         addAt(Kind::tomorrow,leap,8,result);
         check(result[1].transient && result[1].text==L"2月29日 周四","leap year relative date");
-        SYSTEMTIME jan{2026,1,4,1,0,0,3,0};
+        CivilTime jan{2026,1,1,4,0,0,3};
         result.clear();addAt(Kind::yesterday,jan,7,result);
         check(result[0].text==L"12月31日 周三","year rollover");
         result.clear();addAt(Kind::dateTime,jan,2,result);
@@ -231,7 +231,7 @@ void test(Session& s, const std::wstring& lex) {
     s.key(VK_ESCAPE,false);
     check(!s.composing() && s.view().items.empty() && !s.wants('1',false),"clear");
     s.toggle(); check(!s.wants('A',false), "English mode"); s.toggle();
-    auto path = std::filesystem::temp_directory_path() / ("qing-test-" + std::to_string(GetCurrentProcessId())+".bin");
+    auto path = std::filesystem::temp_directory_path() / ("baizhi-test-" + std::to_string(GetCurrentProcessId())+".bin");
     std::wstring learned;
     {
         Session u;
@@ -297,8 +297,8 @@ void test(Session& s, const std::wstring& lex) {
     }
     {
         std::wstring error;
-        check(qing::UserLexicon::save(path.wstring(),L"bz 白纸\nbz 白纸\nlong cheng\t龙城\n晨曦\tchen xi\t65",error), "import");
-        check(!qing::UserLexicon::save(path.wstring(),L"missing",error), "reject invalid vocabulary");
+        check(baizhi::UserLexicon::save(path.wstring(),L"bz 白纸\nbz 白纸\nlong cheng\t龙城\n晨曦\tchen xi\t65",error), "import");
+        check(!baizhi::UserLexicon::save(path.wstring(),L"missing",error), "reject invalid vocabulary");
         Session u; u.open(lex,path.wstring());
         type(u,"bz");check(u.view().items.at(0)==L"白纸","deduplicate custom word");
         u.reset(); type(u,"lc");check(u.view().items.at(0)==L"龙城","custom initials");
@@ -325,7 +325,7 @@ void test(Session& s, const std::wstring& lex) {
         check(u.view().items.at(0)==L"👍","recent emoji survive restart");
     }
     {
-        using M=qing::Modes;
+        using M=baizhi::Modes;
         M panel;
         panel.open(path.wstring());
         panel.set(M::Known,0);
@@ -378,7 +378,7 @@ void test(Session& s, const std::wstring& lex) {
         if (i%23==0) s.reset();
         if (rng()%19 == 0) s.key(VK_OEM_7,false);
         else s.key('A'+rng()%26,false);
-        check(s.view().items.size()<=(s.emoji()?qing::View::emojiSlots:qing::View::columns) &&
+        check(s.view().items.size()<=(s.emoji()?baizhi::View::emojiSlots:baizhi::View::columns) &&
               s.view().preedit.size()<=96, "view bounds");
         const auto& v=s.view();
         check(v.inlinePreedit.empty(),"no duplicate inline text by default");

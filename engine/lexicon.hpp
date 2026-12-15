@@ -1,14 +1,13 @@
 #pragma once
 #include "format.hpp"
 #include "habits.hpp"
-#include <windows.h>
 #include <algorithm>
 #include <array>
 #include <string>
 #include <vector>
 #include <utility>
 
-namespace qing {
+namespace baizhi {
 struct Hit {
     std::wstring_view text;
     const uint16_t* ids;
@@ -195,13 +194,10 @@ class Preferences {
     }
     static constexpr unsigned tag = 0xffffff00u;
 public:
-    void open(std::wstring path) {
-        data_ = nullptr;
-        if (path == L":disabled:") return;
-        if (path.empty()) path=userFile(L"ranking-v1.bin");
-        if (path.empty()) return;
-        uint32_t ignored{};
-        data_ = static_cast<LONG*>(storage_.map(path, slots * sizeof(LONG), ignored));
+    void open(const std::wstring& profile) {
+        using Rows=LONG[slots];
+        auto rows=profileMap<Rows>(storage_,profile,L"ranking-v1.bin",L"");
+        data_=rows ? *rows : nullptr;
     }
     void clear() { if(data_) for(unsigned i=0;i<slots;++i) InterlockedExchange(data_+i,0); }
     void forget(std::string_view code,std::wstring_view text) {
@@ -209,16 +205,16 @@ public:
         auto h=fingerprint(code,text);
         auto g=data_+(h%(slots/4))*4;
         for(int i=0;i<4;++i) {
-            auto old=static_cast<volatile LONG*>(g)[i];
+            auto old=LONG(sharedRead(g[i]));
             if((unsigned(old)&tag)==(h&tag)) InterlockedCompareExchange(g+i,0,old);
         }
     }
     float bonus(std::string_view code, std::wstring_view text) const {
         if (!data_) return 0;
         auto h = fingerprint(code, text);
-        const volatile LONG* group = data_ + (h % (slots / 4)) * 4;
+        const LONG* group = data_ + (h % (slots / 4)) * 4;
         for (int i = 0; i < 4; ++i) {
-            uint32_t entry = group[i];
+            uint32_t entry = sharedRead(group[i]);
             if ((entry & tag) == (h & tag)) return std::min(5.f, (entry & 255) * 0.36f);
         }
         return 0;
@@ -232,7 +228,7 @@ public:
             unsigned count = 256;
             uint32_t old = 0;
             for (int i=0; i<4; ++i) {
-                uint32_t v = static_cast<volatile LONG*>(group)[i];
+                uint32_t v = sharedRead(group[i]);
                 if ((v & tag) == (h & tag)) { index = i; old = v; count = v & 255; break; }
                 if ((v & 255) < count) { count = v & 255; index = i; old = v; }
             }
@@ -251,7 +247,7 @@ struct Candidate {
     bool corrected : 1 = false;
     bool transient : 1 = false; // Dynamic values such as the current time must not be learned.
     uint8_t correctedTail = 0; // Raw bytes in a learned phrase's corrected final piece.
-    uint16_t trendOffset = UINT16_MAX; // Separate from learned qing.lex record IDs.
+    uint16_t trendOffset = UINT16_MAX; // Separate from learned baizhi.lex record IDs.
     bool suggested = false; // Never feed a supplemental suggestion back into the base ranker.
     // All typed syllables match a dictionary entry. 'used' alone cannot
     // distinguish this from a completion, abbreviation or corrected spelling.

@@ -1,7 +1,7 @@
 #pragma once
 #include "lexicon.hpp"
 
-namespace qing {
+namespace baizhi {
 namespace trend_data {
 struct Entry {
     uint16_t offset,word;

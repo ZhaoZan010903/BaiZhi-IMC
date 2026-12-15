@@ -1,13 +1,13 @@
 // Replay the README example with the exact model produced by tools/Train.ps1.
 // The reference frame exposes intermediate gates hidden by the fast runtime.
 // All adaptation below is in memory. No user input or personal file is read.
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "intelligence.hpp"
 #include <cmath>
 #include <cstdio>
 
 int main() {
-    using namespace qing;
+    using namespace baizhi;
     BzGru model{};
     for(int gate=0;gate<3;gate++) for(int i=0;i<BZ_D;i++) for(int j=0;j<BZ_W;j++)
         model.w[gate][i][j]=bz_value(language::gates[gate][i][j]);

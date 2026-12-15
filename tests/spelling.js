@@ -1,10 +1,10 @@
 // End-to-end check for the two-syllable cohort in 问题记录.md.
-// node tests/spelling.js [--all] [engine.exe] [qing.lex]
+// node tests/spelling.js [--all] [engine.exe] [baizhi.lex]
 'use strict';
 const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const all=process.argv[2]==='--all';
-const [engine='build/engine.exe', lex='release/qing.lex'] = process.argv.slice(all?3:2);
+const [engine='build/engine.exe', lex='release/baizhi.lex'] = process.argv.slice(all?3:2);
 const singles=new Set(), top=new Map();
 for (const line of readFileSync('data/lexicon.tsv','utf8').split(/\r?\n/)) {
     const [py, text, n] = line.split('\t');

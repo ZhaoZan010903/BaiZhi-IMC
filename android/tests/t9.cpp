@@ -1,6 +1,6 @@
 // Host regressions for the same compact digit index and C++ Session used by JNI.
 #include "t9.hpp"
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -9,7 +9,7 @@
 
 namespace {
 namespace fs=std::filesystem;
-using namespace qing;
+using namespace baizhi;
 int failures{};
 void check(bool ok,std::string_view label) {
     if (!ok) {++failures; std::cerr<<"FAIL nine-key: "<<label<<"\n";}
@@ -118,9 +118,9 @@ void bench(const T9& t) {
 }
 }
 int wmain(int argc,wchar_t** argv) {
-    if (argc!=3) {std::cerr<<"usage: t9check t9.lex qing.lex\n";return 2;}
-    qing::T9 t;
-    qing::Session s;
+    if (argc!=3) {std::cerr<<"usage: t9check t9.lex baizhi.lex\n";return 2;}
+    baizhi::T9 t;
+    baizhi::Session s;
     if (!t.open(argv[1]) || !s.open(argv[2],L":disabled:")) return 3;
     conversions(t,s);
     auto syllables=coverage(t,argv[2]);

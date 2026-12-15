@@ -14,7 +14,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace qing {
+namespace baizhi {
 // Session uses these logical keys internally, independent of Android KeyEvent values.
 enum : unsigned {
     VK_BACK=8, VK_TAB=9, VK_RETURN=13, VK_ESCAPE=27, VK_SPACE=32, VK_PRIOR=33, VK_NEXT=34,
@@ -118,4 +118,4 @@ inline bool replaceFile(const std::u16string& path,std::string_view bytes) {
     unlink(tmp.c_str());
     return false;
 }
-} // namespace qing
+} // namespace baizhi

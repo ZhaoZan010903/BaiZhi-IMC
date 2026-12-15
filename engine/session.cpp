@@ -1,4 +1,4 @@
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "lexicon.hpp"
 #include "context.hpp"
 #include "custom.hpp"
@@ -11,16 +11,23 @@
 #include "schemes.hpp"
 #include "trends.hpp"
 #include <utility>
+#if defined(__ANDROID__) || defined(BAIZHI_UTF16)
+#include "hant.hpp"
+#endif
 
-namespace qing {
+namespace baizhi {
 namespace {
 static_assert(View::emojiSlots<=32 && View::emojiGroups==std::size(emoji_data::titles));
 std::wstring traditional(std::wstring_view text) {
+#if defined(__ANDROID__) || defined(BAIZHI_UTF16)
+    return hant::convert(text);
+#else
     if (text.empty()) return {};
     wchar_t buffer[format::maxInput*2+2];
     const int len=LCMapStringEx(L"zh-CN",LCMAP_TRADITIONAL_CHINESE,text.data(),int(text.size()),
                                 buffer,ARRAYSIZE(buffer),nullptr,nullptr,0);
     return len>0 ? std::wstring(buffer,len) : std::wstring(text);
+#endif
 }
 // The decoder proposes at most one edit. Locate its differing span without
 // aligning the syllable separators, then project it back onto the reading.
@@ -456,6 +463,19 @@ bool Session::open(const std::wstring& path, const std::wstring& profile) {
     p->user.open(profile);
     p->modes.open(profile);
     p->refresh();
+    return true;
+}
+bool Session::replaceSpelling(std::string_view keys) {
+    refreshModes();
+    if (emoji() || !chinese() || p->view.scheme || keys.size()>format::maxInput ||
+        keys.find_first_not_of("abcdefghijklmnopqrstuvwxyz'")!=keys.npos) return false;
+    if (keys.empty()) p->clear();
+    else {
+        if (p->raw.empty()) p->user.refresh();
+        p->lastDigit=false;
+        p->raw=keys;
+        p->update();
+    }
     return true;
 }
 void Session::reset() {

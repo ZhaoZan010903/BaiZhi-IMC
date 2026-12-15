@@ -1,3 +1,4 @@
+#include <baizhi/version.h>
 #include <windows.h>
 #include <windowsx.h>
 #include <commdlg.h>
@@ -12,7 +13,7 @@
 
 namespace {
 using namespace paper;
-using qing::Modes;
+using baizhi::Modes;
 constexpr int width=818,height=556;
 constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键",L"智能输入",L"我的习惯",L"游戏聊天"};
 constexpr int pages=int(std::size(titles));
@@ -31,9 +32,9 @@ struct Control { RectF area; Action action; unsigned mask,value; };
 struct Panel {
     HWND window{};
     Modes modes;
-    qing::game_chat::Programs games;
-    qing::Personal memory;
-    std::vector<qing::Personal::Rule> records;
+    baizhi::game_chat::Programs games;
+    baizhi::Personal memory;
+    std::vector<baizhi::Personal::Rule> records;
     unsigned offset{};
     void refreshRecords() {
         records.clear();
@@ -101,7 +102,7 @@ struct Panel {
         int clear=add({18,height-94,159,38},reset);
         cue(clear);
         text(g,L"恢复默认设置",31,height-76,14,gray);
-        text(g,preview?L"离线试打   /   0.8.3":L"白纸   /   0.8.3",31,height-34,13,muted);
+        text(g,preview?L"离线试打   /   " BAIZHI_VERSION_W:L"白纸   /   " BAIZHI_VERSION_W,31,height-34,13,muted);
         text(g,titles[page],230,43,24,ink,true);
         text(g,notes[page],231,79,13,muted);
         auto row=[&](float y,const wchar_t* name,const wchar_t* desc) {
@@ -339,9 +340,9 @@ struct Panel {
                 file.nMaxFile=DWORD(path.size());
                 file.Flags=OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_DONTADDTORECENT|OFN_HIDEREADONLY;
                 if(!GetOpenFileNameW(&file)) return;
-                auto name=qing::game_chat::basename(path.data());
+                auto name=baizhi::game_chat::basename(path.data());
                 if(!updated.append(name)) {
-                    const auto message=qing::game_chat::builtIn(name) || games.contains(name)
+                    const auto message=baizhi::game_chat::builtIn(name) || games.contains(name)
                         ? L"此程序已在游戏列表中，无需再次添加。" : L"无法添加，请选择有效的 .exe 文件。";
                     MessageBoxW(window,message,L"白纸输入法",MB_ICONINFORMATION);
                     return;
@@ -376,7 +377,7 @@ struct Panel {
                     L"清除自动学习、手动固定、姓名和隐藏规则？\n个人词库与设置会保留。此操作无法撤销。":
                     L"清除自动学习、词频、权重、关联与表情记录？\n手动规则和个人词库会保留。此操作无法撤销。",
                     L"白纸输入法",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)==IDYES) {
-                    qing::Preferences prefs; qing::Habits habits; qing::AdaptiveRanker adaptive;
+                    baizhi::Preferences prefs; baizhi::Habits habits; baizhi::AdaptiveRanker adaptive;
                     prefs.open({});habits.open({});adaptive.open({});
                     prefs.clear();habits.clear();adaptive.clear();memory.reset(item.action==clearRules);
                     for(auto& i:modes.data->recent) InterlockedExchange(&i,0);
@@ -386,14 +387,14 @@ struct Panel {
             case choose: modes.set(item.mask,item.value); break;
             case flip: InterlockedXor(&modes.data->flags,item.mask); break;
             case editor:
-                if (!testing && !qing::launchDictionary(nullptr))
+                if (!testing && !baizhi::launchDictionary(nullptr))
                     MessageBoxW(window,L"无法打开个人词库，请检查安装文件。",L"白纸输入法",MB_ICONERROR);
                 break;
             case clearWeights:
                 if (!testing && MessageBoxW(window,L"重置个人排序、跨句记录和神经网络增量权重？\n\n"
                     L"无法撤销。个人词库、手动规则、词频和原有搭配会保留。",
                     L"白纸输入法",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)==IDYES) {
-                    qing::AdaptiveRanker model;
+                    baizhi::AdaptiveRanker model;
                     if (model.open({}) && (memory || memory.open({}))) {model.clear();memory.reset(false);}
                     else MessageBoxW(window,L"无法访问学习文件，未重置权重。",L"白纸输入法",MB_ICONERROR);
                 }
@@ -508,11 +509,11 @@ struct Panel {
 
 int run(HINSTANCE app,int show,std::wstring_view arg) {
     Panel panel;
-    panel.preview=qing::previewFlag();
-    const auto className=panel.preview ? L"BaiZhi.Input.Preview.083" : L"BaiZhi.Input.Settings.07";
+    panel.preview=baizhi::previewFlag();
+    const auto className=panel.preview ? L"BaiZhi.Input.Preview.090" : L"BaiZhi.Input.Settings.090";
     panel.testing=arg==L"--smoke" || arg==L"--preview";
     if (!panel.testing) {
-        if (panel.preview && !qing::preparePreview()) return 1;
+        if (panel.preview && !baizhi::preparePreview()) return 1;
         if (HWND other=FindWindowW(className,nullptr)) {
             ShowWindow(other,SW_RESTORE); SetForegroundWindow(other); return 0;
         }
@@ -536,7 +537,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
     RECT r{0,0,LONG(width*scale),LONG(height*scale)};
     AdjustWindowRectExForDpi(&r,style,FALSE,0,dpi);
     int cx=r.right-r.left,cy=r.bottom-r.top;
-    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.8.3 · 试打设置" : L"白纸输入法 · 设置",style,
+    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 " BAIZHI_VERSION_W L" · 试打设置" : L"白纸输入法 · 设置",style,
         (work.left+work.right-cx)/2,(work.top+work.bottom-cy)/2,cx,cy,nullptr,nullptr,app,&panel);
     if (!win) return 3;
     if (panel.testing) {

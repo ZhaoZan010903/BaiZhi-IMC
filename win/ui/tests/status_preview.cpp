@@ -13,7 +13,7 @@
     std::exit(1); \
 } } while (false)
 
-namespace qing {
+namespace baizhi {
 struct StatusBarTest {
     using Bar = StatusBar::Bar;
     static inline bool remembered{};
@@ -203,10 +203,10 @@ struct StatusBarTest {
         CHECK(writes==3 && !remembered && !IsWindowVisible(bar.window));
     }
 };
-} // namespace qing
+} // namespace baizhi
 
 int main() {
-    const auto name = L"QingStatus.Private." + std::to_wstring(GetCurrentProcessId());
+    const auto name = L"BaiZhiStatus.Private." + std::to_wstring(GetCurrentProcessId());
     HDESK original=GetThreadDesktop(GetCurrentThreadId());
     HDESK isolated=CreateDesktopW(name.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
     CHECK(isolated && SetThreadDesktop(isolated));
@@ -214,9 +214,9 @@ int main() {
     ULONG_PTR token{};
     CHECK(Gdiplus::GdiplusStartup(&token,&input,nullptr)==Gdiplus::Ok);
     {
-        qing::DpiScope scope;
-        qing::StatusBarTest::previews();
-        qing::StatusBarTest::interaction();
+        baizhi::DpiScope scope;
+        baizhi::StatusBarTest::previews();
+        baizhi::StatusBarTest::interaction();
     }
     Gdiplus::GdiplusShutdown(token);
     CHECK(SetThreadDesktop(original));

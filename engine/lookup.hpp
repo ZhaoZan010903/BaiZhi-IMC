@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace qing {
+namespace baizhi {
 // All three auxiliary dictionaries are queried on every keystroke. Hash
 // their first two letters at compile time, preserving source order within
 // each bucket. Always check the complete key after a bucket hit.

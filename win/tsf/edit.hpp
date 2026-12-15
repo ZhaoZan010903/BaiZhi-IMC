@@ -6,7 +6,7 @@
 #include <inputscope.h>
 #include <utility>
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 
 template<class F> class Edit final : public ITfEditSession, private Object {
     F task_;
@@ -147,4 +147,4 @@ inline RECT caret_rect(ITfContext* ctx, TfEditCookie cookie, ITfRange* sel, cons
     return {cursor.x, cursor.y, cursor.x + 1, cursor.y + 1};
 }
 
-} // namespace qing::tsf
+} // namespace baizhi::tsf

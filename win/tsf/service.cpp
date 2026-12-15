@@ -5,7 +5,7 @@
 #include "format.hpp"
 #include "language_bar.hpp"
 #include "status_bar.hpp"
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 
 #include <array>
 #include <string_view>
@@ -18,7 +18,7 @@ struct ITfTextLayoutSink : IUnknown {
 };
 #endif
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 namespace {
 constexpr IID layout_sink{0x2af2d06a, 0xdd5b, 0x4927, {0xa0, 0xb4, 0x54, 0xf1, 0x9c, 0x91, 0xfa, 0xde}};
 
@@ -157,7 +157,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             auto path = module_path();
             const auto end = path.find_last_of(L"\\/");
             if (end == std::wstring::npos) return false;
-            path.replace(end + 1, std::wstring::npos, L"qing.lex");
+            path.replace(end + 1, std::wstring::npos, L"baizhi.lex");
             opened_ = session_.open(path);
             modesReady_ = opened_;
             if (opened_) check_client();
@@ -305,7 +305,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             if (!self->editing_ && !self->notifying_) {
                 if (!self->host_draws()) {
                     // The app may have moved its chat box while painting the list itself.
-                    auto hr=qing::tsf::request(ctx.Get(),self->client_,TF_ES_SYNC|TF_ES_READ,
+                    auto hr=baizhi::tsf::request(ctx.Get(),self->client_,TF_ES_SYNC|TF_ES_READ,
                         [=](TfEditCookie cookie)->HRESULT {
                             auto sel=selection(ctx.Get(),cookie);
                             if (ctx.Get()!=self->context_.Get() || !sel || sensitive(ctx.Get(),cookie,sel.Get()) ||
@@ -864,4 +864,4 @@ HRESULT make_service(REFIID iid, void** out) noexcept try {
 } catch (...) {
     return E_OUTOFMEMORY;
 }
-} // namespace qing::tsf
+} // namespace baizhi::tsf

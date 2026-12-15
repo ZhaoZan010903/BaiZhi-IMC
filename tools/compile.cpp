@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-using namespace qing::format;
+using namespace baizhi::format;
 namespace {
 struct Word {
     std::wstring text;
@@ -148,7 +148,7 @@ void save(const char* path) {
 }
 }
 int main(int argc, char** argv) try {
-    if (argc != 4) throw std::runtime_error("usage: compile lexicon.tsv predictions.tsv qing.lex");
+    if (argc != 4) throw std::runtime_error("usage: compile lexicon.tsv predictions.tsv baizhi.lex");
     load(argv[1], false);
     load(argv[2], true);
     save(argv[3]);

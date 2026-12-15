@@ -70,7 +70,7 @@ struct ChatUI final : ITfUIElementSink {
 
 enum class Client { uiOnly, added, ordinary };
 static void game_chat_test(IClassFactory* factory,Client mode,bool bench=false) {
-    using namespace qing;
+    using namespace baizhi;
     using game_chat::Programs;
     const bool uiOnly=mode==Client::uiOnly;
     const bool ordinary=mode==Client::ordinary;

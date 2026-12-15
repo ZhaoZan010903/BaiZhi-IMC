@@ -1,8 +1,8 @@
 // Included by the Android build of tests/engine.cpp. Executed in an isolated
-// writable directory containing qing.lex, wubi.lex and t9.lex, never an app profile.
+// writable directory containing baizhi.lex, wubi.lex and t9.lex, never an app profile.
 int main() {
     Session s;
-    const std::u16string lex=u"qing.lex";
+    const std::u16string lex=u"baizhi.lex";
     if (!s.open(lex,u":disabled:")) return 3;
     check(hant::convert(u"头发发展中国😀") == u"頭髮發展中國😀","CLDR longest match");
     check(hant::convert(u"两只周一丰度一出戏")==u"兩隻週一丰度一齣戲","CLDR contextual rules");

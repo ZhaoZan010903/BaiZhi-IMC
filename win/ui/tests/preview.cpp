@@ -13,7 +13,7 @@
     std::exit(1); \
 } } while (false)
 
-namespace qing {
+namespace baizhi {
 using menus::inCandidates;
 using menus::inEditor;
 struct CandidateWindowTest {
@@ -302,12 +302,12 @@ struct CandidateWindowTest {
     }
 
     static void run() {
-        constexpr auto directory = LR"(C:\Program Files\QingIME\)";
-        CHECK(dictionaryDirectory(LR"(C:\Program Files\QingIME\QingTry.exe)", false) == directory);
-        CHECK(dictionaryDirectory(LR"(C:\Program Files\QingIME\QingIME03.dll)", false) == directory);
-        CHECK(dictionaryDirectory(LR"(C:\Program Files\QingIME\x86\QingIME03.dll)", true) == directory);
-        CHECK(dictionaryDirectory(LR"(C:\Program Files\QingIME\other\QingIME03.dll)", true).empty());
-        CHECK(dictionaryDirectory(LR"(.\QingTry.exe)", false).empty());
+        constexpr auto directory = LR"(C:\Program Files\BaiZhi-IMC\)";
+        CHECK(dictionaryDirectory(LR"(C:\Program Files\BaiZhi-IMC\BaiZhi-IMC-Try.exe)", false) == directory);
+        CHECK(dictionaryDirectory(LR"(C:\Program Files\BaiZhi-IMC\BaiZhi-IMC.dll)", false) == directory);
+        CHECK(dictionaryDirectory(LR"(C:\Program Files\BaiZhi-IMC\x86\BaiZhi-IMC.dll)", true) == directory);
+        CHECK(dictionaryDirectory(LR"(C:\Program Files\BaiZhi-IMC\other\BaiZhi-IMC.dll)", true).empty());
+        CHECK(dictionaryDirectory(LR"(.\BaiZhi-IMC-Try.exe)", false).empty());
         previews();
         typing();
         cycle();
@@ -320,17 +320,17 @@ struct CandidateWindowTest {
                   "non-activation, stable GDI and USER handle counts after 40 cycles.");
     }
 };
-} // namespace qing
+} // namespace baizhi
 
 int main() {
-    const auto name=L"QingPopup.Private."+std::to_wstring(GetCurrentProcessId());
+    const auto name=L"BaiZhiPopup.Private."+std::to_wstring(GetCurrentProcessId());
     HDESK original=GetThreadDesktop(GetCurrentThreadId());
     HDESK desktop=CreateDesktopW(name.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
     CHECK(desktop && SetThreadDesktop(desktop));
     Gdiplus::GdiplusStartupInput input;
     ULONG_PTR token{};
     CHECK(Gdiplus::GdiplusStartup(&token, &input, nullptr) == Gdiplus::Ok);
-    qing::CandidateWindowTest::run();
+    baizhi::CandidateWindowTest::run();
     Gdiplus::GdiplusShutdown(token);
     CHECK(SetThreadDesktop(original));
     CloseDesktop(desktop);

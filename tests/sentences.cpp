@@ -1,4 +1,4 @@
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "modes.hpp"
 #include "lexicon.hpp"
 #include <filesystem>
@@ -6,7 +6,7 @@
 #include <random>
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 int failures{};
 void check(bool ok,std::string_view label) {
     if (!ok) {++failures; std::cerr<<"FAIL sentence: "<<label<<"\n";}

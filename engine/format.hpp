@@ -5,8 +5,8 @@
 
 // All offsets are relative to the start of the mapping. No native pointers or
 // size_t in this format, so 32-bit and 64-bit clients share the same file.
-namespace qing::format {
-constexpr char magic[] = "QINGLEX4";
+namespace baizhi::format {
+constexpr char magic[] = "BAIZHIL4";
 constexpr unsigned maxInput = 96, maxWord = 48;
 constexpr int nSyl = 512;
 enum Table : unsigned { Full, Short, Next, Tables };

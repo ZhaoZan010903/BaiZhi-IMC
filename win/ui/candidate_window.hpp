@@ -4,7 +4,7 @@
 #include <memory>
 #include <string_view>
 
-namespace qing {
+namespace baizhi {
 struct View;
 
 // Create and use on the composing thread. The popup never takes keyboard focus.
@@ -33,4 +33,4 @@ private:
     struct Popup;
     std::unique_ptr<Popup> popup_, notice_;
 };
-} // namespace qing
+} // namespace baizhi

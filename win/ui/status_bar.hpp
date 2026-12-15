@@ -2,7 +2,7 @@
 
 #include <memory>
 
-namespace qing {
+namespace baizhi {
 // A non-activating, per-input-thread window. Only its position is persisted here.
 class StatusBar {
 public:
@@ -23,4 +23,4 @@ private:
     struct Bar;
     std::unique_ptr<Bar> bar_;
 };
-} // namespace qing
+} // namespace baizhi

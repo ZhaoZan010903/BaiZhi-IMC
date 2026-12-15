@@ -4,7 +4,7 @@
 #include <gdiplus.h>
 #include <cstdio>
 
-namespace qing {
+namespace baizhi {
 struct CandidateWindowTest {
     static bool saveCandidates(App& app, std::wstring_view raw) {
         CandidateWindow::Popup popup;
@@ -108,7 +108,7 @@ struct CandidateWindowTest {
         app.command(clear);
         if (app.session.inlineMode()) app.action(CandidateWindow::preeditCommand);
         if (int result=app.previewSmoke()) return result;
-        if (!save(app,L"preview-083.png")) return 95;
+        if (!save(app,L"preview-090.png")) return 95;
         ShowWindow(app.window,SW_SHOW);
         SetActiveWindow(app.window);
         SetFocus(app.edit);
@@ -124,9 +124,9 @@ struct CandidateWindowTest {
                 app.text()!=(samples[i].kind==Example::chat?samples[i].keys:L"") || app.session.view().preedit!=samples[i].keys ||
                 app.session.view().items.size()<=selected[i] ||
                 app.session.view().items[selected[i]]!=expected[i]) return int(97+i);
-            if (i==0 && !save(app,L"haodi-083.png")) return 101;
-            if (i==1 && (!app.session.emoji() || !save(app,L"ve-083.png"))) return 102;
-            if (app.chatDraft && !save(app,L"game-083.png")) return 117;
+            if (i==0 && !save(app,L"haodi-090.png")) return 101;
+            if (i==1 && (!app.session.emoji() || !save(app,L"ve-090.png"))) return 102;
+            if (app.chatDraft && !save(app,L"game-090.png")) return 117;
             if (!app.key(app.chatDraft ? VK_RETURN : '1'+selected[i],false,false,false,false,false) || app.session.composing() ||
                 app.text()!=expected[i] || IsWindowVisible(app.popup.popup_->window)) return 103;
             app.command(clear);
@@ -186,7 +186,7 @@ struct CandidateWindowTest {
     }
     static int run() {
         App app;
-        if (!app.session.open(L"..\\qing.lex", L":disabled:") ||
+        if (!app.session.open(L"..\\baizhi.lex", L":disabled:") ||
             !app.create(GetModuleHandleW(nullptr))) return 1;
         if (int result = app.smoke()) return result;
         if (!save(app, L"empty.png")) return 2;
@@ -226,22 +226,22 @@ struct CandidateWindowTest {
         if (int result=examples(app)) return result;
         App isolated;
         isolated.preview=true;
-        if (!isolated.session.open(L"..\\qing.lex", L":disabled:") ||
+        if (!isolated.session.open(L"..\\baizhi.lex", L":disabled:") ||
             !isolated.create(GetModuleHandleW(nullptr))) return 94;
         return isolated.previewSmoke();
     }
 };
-} // namespace qing
+} // namespace baizhi
 
 int main() {
-    const auto name=L"QingTry.Private."+std::to_wstring(GetCurrentProcessId());
+    const auto name=L"BaiZhi-IMC-Try.Private."+std::to_wstring(GetCurrentProcessId());
     HDESK original=GetThreadDesktop(GetCurrentThreadId());
     HDESK isolated=CreateDesktopW(name.c_str(),nullptr,nullptr,0,GENERIC_ALL,nullptr);
     if (!isolated || !SetThreadDesktop(isolated)) return 83;
     Gdiplus::GdiplusStartupInput input;
     ULONG_PTR token{};
     if (Gdiplus::GdiplusStartup(&token, &input, nullptr) != Gdiplus::Ok) return 8;
-    const int result = qing::CandidateWindowTest::run();
+    const int result = baizhi::CandidateWindowTest::run();
     Gdiplus::GdiplusShutdown(token);
     if (!SetThreadDesktop(original)) return 84;
     CloseDesktop(isolated);

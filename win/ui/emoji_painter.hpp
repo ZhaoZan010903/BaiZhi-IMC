@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace qing {
+namespace baizhi {
 // Load the Windows color font renderer only on demand. Normal pinyin uses GDI.
 class EmojiPainter {
     HMODULE graphics_ = LoadLibraryExW(L"d2d1.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -84,4 +84,4 @@ public:
         return SUCCEEDED(target_->EndDraw());
     }
 };
-} // namespace qing
+} // namespace baizhi

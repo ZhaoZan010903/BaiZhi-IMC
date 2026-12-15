@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 #include <utility>
-namespace qing {
+namespace baizhi {
 // Offsets also serve the offline phrase editor. No text parsing, tree building
 // or disk scan in host applications during keystrokes.
 class UserLexicon {
@@ -13,26 +13,24 @@ class UserLexicon {
     Mapping map_;
     const Header* h_{};
     std::wstring path_;
-    FILETIME version_{};
-    ULONGLONG nextCheck_{};
+    FileStamp version_{};
+    uint64_t nextCheck_{};
 public:
     static constexpr size_t limit=500000;
     static constexpr size_t maxRows=20000;
     void open(const std::wstring& profile={}) {
         h_=nullptr; version_={}; nextCheck_=0;
-        path_=profile==L":disabled:" ? L"" : profile.empty() ? userFile(L"phrases-v1.bin") : profile+L".words";
+        path_=profileFile(profile,L"phrases-v1.bin",L".words");
         refresh();
     }
     void refresh() {
         if (path_.empty()) return;
-        auto now=GetTickCount64();
+        auto now=uptimeMillis();
         if (now<nextCheck_) return;
         nextCheck_=now+1500;
-        WIN32_FILE_ATTRIBUTE_DATA meta{};
-        if(!GetFileAttributesExW(path_.c_str(),GetFileExInfoStandard,&meta)) {
-            h_=nullptr; version_={}; return;
-        }
-        if(h_ && !CompareFileTime(&version_,&meta.ftLastWriteTime)) return;
+        FileStamp stamp{};
+        if(!FileStamp::read(path_,stamp)) {h_=nullptr; version_={};return;}
+        if(h_ && version_==stamp) return;
         uint32_t size=0;
         h_=nullptr;
         auto head=static_cast<const Header*>(map_.map(path_,0,size));
@@ -40,7 +38,7 @@ public:
             head->total!=size || (size&1) || head->source>size || (head->source&1) ||
             size-head->source > 2*limit || head->count>maxRows*2 ||
             sizeof(Header)+head->count*sizeof(Entry)>head->source) return;
-        h_=head; version_=meta.ftLastWriteTime;
+        h_=head; version_=stamp;
     }
     std::wstring_view source() const {
         if(!h_) return {};
@@ -108,7 +106,7 @@ public:
             }
             if (key.empty() || key.size()>96 || word.empty() || word.size()>96 ||
                 word.find(L'\0')!=word.npos || word.find(L'\r')!=word.npos) {
-                error=L"第 "+std::to_wstring(n)+L" 行格式有误。请用英文字母或拼音、空格、词语。单项最多 96 个字符。";return false;
+                error=L"第 "+decimal(n)+L" 行格式有误。请用英文字母或拼音、空格、词语。单项最多 96 个字符。";return false;
             }
             if(++count>maxRows) {error=L"最多可保存 20,000 条短语。";return false;}
             rows.emplace_back(key,word);
@@ -127,16 +125,10 @@ public:
         Header header{signature,uint32_t(bytes.size()+2*text.size()),uint32_t(rows.size()),uint32_t(bytes.size())};
         std::memcpy(bytes.data(),&header,sizeof(header));
         if(!text.empty()) {auto v=format::asBytes(text); bytes.insert(bytes.end(),v.begin(),v.end());}
-        auto path=profile.empty() ? userFile(L"phrases-v1.bin") : profile+L".words";
+        auto path=profileFile(profile,L"phrases-v1.bin",L".words");
         if (path.empty() || profile==L":disabled:") {error=L"个人词库路径不可用。";return false;}
-        auto tmp=path+L"."+std::to_wstring(GetCurrentProcessId())+L".tmp";
-        auto f=CreateFileW(tmp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
-        if(f==INVALID_HANDLE_VALUE) {error=L"无法创建临时文件。";return false;}
-        DWORD done=0;
-        bool ok=WriteFile(f,bytes.data(),DWORD(bytes.size()),&done,nullptr) && done==bytes.size() && FlushFileBuffers(f);
-        CloseHandle(f);
-        if(!ok || !MoveFileExW(tmp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) {
-            DeleteFileW(tmp.c_str()); error=L"未能写入词库，原文件保持不变。";return false;
+        if(!replaceFile(path,{bytes.data(),bytes.size()})) {
+            error=L"未能写入词库，原文件保持不变。";return false;
         }
         return true;
     }

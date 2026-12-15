@@ -1,11 +1,11 @@
 #pragma once
 #include "candidate_window.hpp"
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include <algorithm>
 #include <array>
 #include <string_view>
 
-namespace qing::menus {
+namespace baizhi::menus {
 inline constexpr UINT restore=1,hide=2,inCandidates=101,inEditor=102;
 inline constexpr UINT firstScheme=-Session::schemeCommand;
 inline void scheme(HMENU menu,unsigned current) {
@@ -183,7 +183,7 @@ struct Skin {
 };
 
 // Never interpret an unrelated control's itemData as one of our rows.
-inline constexpr wchar_t property[]=L"QingIME.MenuSkin";
+inline constexpr wchar_t property[]=L"BaiZhi-IMC.MenuSkin";
 inline bool handle(HWND owner,UINT message,LPARAM data) {
     if (message!=WM_MEASUREITEM && message!=WM_DRAWITEM) return false;
     auto skin=static_cast<const Skin*>(GetPropW(owner,property));

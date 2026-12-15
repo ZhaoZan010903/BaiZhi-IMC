@@ -1,51 +1,12 @@
 #pragma once
-#include <windows.h>
+#include "runtime.hpp"
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include <algorithm>
 #include <vector>
 
-namespace qing {
-// A mapping is owned by one text service. Windows shares the backing pages
-// between processes. Never read or verify the whole dictionary on activation.
-class Mapping {
-    void* base_{};
-public:
-    Mapping() = default;
-    Mapping(const Mapping&) = delete;
-    Mapping& operator=(const Mapping&) = delete;
-    ~Mapping() { if (base_) UnmapViewOfFile(base_); }
-    void* map(const std::wstring& file, uint32_t writableBytes, uint32_t& size) {
-        if (base_) { UnmapViewOfFile(base_); base_ = nullptr; }
-        HANDLE f = CreateFileW(file.c_str(), GENERIC_READ | (writableBytes ? GENERIC_WRITE : 0),
-            FILE_SHARE_READ | FILE_SHARE_DELETE | (writableBytes ? FILE_SHARE_WRITE : 0),
-            nullptr, writableBytes ? OPEN_ALWAYS : OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (f == INVALID_HANDLE_VALUE) return nullptr;
-        LARGE_INTEGER n{};
-        bool ok = GetFileSizeEx(f, &n) && n.QuadPart < (1LL << 30);
-        if (writableBytes && n.QuadPart!=0 && n.QuadPart!=writableBytes) ok=false;
-        size = n.LowPart;
-        HANDLE fileMap = ok ? CreateFileMappingW(f, nullptr, writableBytes ? PAGE_READWRITE : PAGE_READONLY,
-                                                 0, writableBytes, nullptr) : nullptr;
-        CloseHandle(f);
-        if (fileMap) {
-            base_ = MapViewOfFile(fileMap, writableBytes ? FILE_MAP_WRITE : FILE_MAP_READ, 0, 0, writableBytes);
-            CloseHandle(fileMap);
-        }
-        return base_;
-    }
-};
-
-inline std::wstring userFile(const wchar_t* leaf) {
-    wchar_t dir[1024];
-    auto size = GetEnvironmentVariableW(L"LOCALAPPDATA", dir, 1024);
-    if (!size || size >= 1024) return {};
-    std::wstring path = std::wstring(dir) + L"\\QingIME";
-    if (!CreateDirectoryW(path.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return {};
-    return path + L"\\" + leaf;
-}
-
+namespace baizhi {
 // No sentence or keystroke log. Each completed selection replaces a bounded
 // recent/context slot. Manually composed phrases refer to dictionary records.
 class Habits {
@@ -75,26 +36,19 @@ class Habits {
     }
 public:
     static uint32_t today() {
-        FILETIME f{};
-        GetSystemTimeAsFileTime(&f);
-        return static_cast<uint32_t>(((uint64_t(f.dwHighDateTime)<<32) + f.dwLowDateTime) / 864000000000ull) & 4095;
+        // Preserve the modulo-4096 day number of legacy FILETIME profiles.
+        return (brainDay()+134774u)&4095u;
     }
 private:
     static uint32_t pairKey(std::string_view code, std::wstring_view previous) {
         if (previous.size()>2) previous.remove_prefix(previous.size()-2);
         return hash(code,previous);
     }
-    static unsigned load(const LONG* word) { return *static_cast<const volatile LONG*>(word); }
+    static unsigned load(const LONG* word) { return sharedRead(*word); }
 public:
     void open(const std::wstring& profile) {
-        data_=nullptr;
-        links_=nullptr;
-        if (profile==L":disabled:") return;
-        auto file=profile.empty() ? userFile(L"habits-v1.bin") : profile+L".habits";
-        uint32_t unused{};
-        if (!file.empty()) data_=static_cast<Data*>(mapping_.map(file,sizeof(Data),unused));
-        auto links=profile.empty() ? userFile(L"links-v1.bin") : profile+L".links";
-        if (!links.empty()) links_=static_cast<Links*>(linkMapping_.map(links,sizeof(Links),unused));
+        data_=profileMap<Data>(mapping_,profile,L"habits-v1.bin",L".habits");
+        links_=profileMap<Links>(linkMapping_,profile,L"links-v1.bin",L".links");
     }
     void clear() {
         if(data_) {

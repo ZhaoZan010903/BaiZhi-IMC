@@ -8,7 +8,7 @@
 #include <new>
 #include <string>
 
-namespace qing::tsf {
+namespace baizhi::tsf {
 using Microsoft::WRL::ComPtr;
 
 inline constexpr CLSID service_id{0x9da19392, 0xef8a, 0x4c09,
@@ -42,4 +42,4 @@ template<class T> ComPtr<T> query(IUnknown* source) noexcept {
     if (source) source->QueryInterface(IID_PPV_ARGS(result.GetAddressOf()));
     return result;
 }
-} // namespace qing::tsf
+} // namespace baizhi::tsf

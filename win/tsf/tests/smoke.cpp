@@ -14,9 +14,9 @@
 #include <filesystem>
 #include <thread>
 
-using namespace qing::tsf;
+using namespace baizhi::tsf;
 namespace fs = std::filesystem;
-std::atomic<long> qing::tsf::locks{};
+std::atomic<long> baizhi::tsf::locks{};
 
 static void check(bool ok, int line, const char* operation, HRESULT hr = E_FAIL) {
     if (ok) return;
@@ -123,9 +123,9 @@ static HWND visible_window(std::wstring_view prefix) {
     EnumThreadWindows(GetCurrentThreadId(), WindowMatch::find, reinterpret_cast<LPARAM>(&match));
     return match.visible;
 }
-static bool visible_candidate() { return visible_window(L"QingIME.Candidate."); }
-static bool visible_notice() { return visible_window(L"QingIME.Notice."); }
-static HWND status_window() { return visible_window(L"QingIME.Status."); }
+static bool visible_candidate() { return visible_window(L"BaiZhi-IMC.Candidate."); }
+static bool visible_notice() { return visible_window(L"BaiZhi-IMC.Notice."); }
+static HWND status_window() { return visible_window(L"BaiZhi-IMC.Status."); }
 
 static ComPtr<ITfLangBarItemButton> input_mode(ITfThreadMgr* manager) {
     constexpr GUID mode{0x2c77a81e,0x41cc,0x4178,{0xa3,0xa7,0x5f,0x8a,0x98,0x75,0x68,0xe6}};
@@ -525,7 +525,7 @@ static void exercise(IClassFactory* factory, bool bench) {
     prefix+=L"好滴";
     CHECK(document()==with(L"") && !visible_candidate());
     type("VE");
-    const auto panel=visible_window(L"QingIME.Candidate.");
+    const auto panel=visible_window(L"BaiZhi-IMC.Candidate.");
     RECT grid{};
     CHECK(panel && GetClientRect(panel,&grid) && document()==with(L""));
     CHECK(SendMessageW(panel,WM_MOUSEACTIVATE,0,0)==MA_NOACTIVATE);
@@ -617,9 +617,9 @@ static void exercise(IClassFactory* factory, bool bench) {
     select_first(0);
     type("K");
     CHECK(press(VK_SPACE) && document().starts_with(L"看生日快乐"));
-    qing::Modes settings;
+    baizhi::Modes settings;
     settings.open({});
-    settings.set(qing::Modes::Known,qing::Modes::NoShift);
+    settings.set(baizhi::Modes::Known,baizhi::Modes::NoShift);
     BOOL handled=TRUE;
     HR(keys->OnTestKeyDown(context.Get(),VK_SHIFT,1,&handled));
     CHECK(!handled);
@@ -627,12 +627,12 @@ static void exercise(IClassFactory* factory, bool bench) {
     CHECK(!handled);
     for (unsigned scheme=0;scheme<4;++scheme) {
         constexpr const char* spellings[]{"NIHAO","NIHC","NIHK","WQVB"};
-        settings.set(qing::Modes::Known,scheme<<5);
+        settings.set(baizhi::Modes::Known,scheme<<5);
         select_first(0);
         type(spellings[scheme]);
         CHECK(press(VK_SPACE) && document().starts_with(L"你好"));
     }
-    settings.set(qing::Modes::Known,0);
+    settings.set(baizhi::Modes::Known,0);
     std::puts("PASS adjacent context, caret reset, shared settings, four schemes and disabled Shift");
     select_first(0);
     type("WAI");
@@ -736,7 +736,7 @@ static void run_smoke(int argc, wchar_t** argv) {
 }
 
 int wmain(int argc, wchar_t** argv) {
-    const auto name=L"QingIME-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
+    const auto name=L"BaiZhi-IMC-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
     const auto profile=fs::temp_directory_path()/name;
     CHECK(fs::create_directory(profile));
     CHECK(SetEnvironmentVariableW(L"LOCALAPPDATA", profile.c_str()));
@@ -752,14 +752,14 @@ int wmain(int argc, wchar_t** argv) {
     worker.join();
     // TSF can retain a desktop handle until the process exits.
     CloseDesktop(desktop);
-    fs::remove(profile / "QingIME" / "ranking-v1.bin");
-    fs::remove(profile / "QingIME" / "habits-v1.bin");
-    fs::remove(profile / "QingIME" / "links-v1.bin");
-    fs::remove(profile / "QingIME" / "adaptive-v1.bin");
-    fs::remove(profile / "QingIME" / "intelligence-v1.bin");
-    fs::remove(profile / "QingIME" / "modes-v1.bin");
-    fs::remove(profile / "QingIME" / "game-chat-v1.txt");
-    fs::remove(profile / "QingIME");
+    fs::remove(profile / "BaiZhi-IMC" / "ranking-v1.bin");
+    fs::remove(profile / "BaiZhi-IMC" / "habits-v1.bin");
+    fs::remove(profile / "BaiZhi-IMC" / "links-v1.bin");
+    fs::remove(profile / "BaiZhi-IMC" / "adaptive-v1.bin");
+    fs::remove(profile / "BaiZhi-IMC" / "intelligence-v1.bin");
+    fs::remove(profile / "BaiZhi-IMC" / "modes-v1.bin");
+    fs::remove(profile / "BaiZhi-IMC" / "game-chat-v1.txt");
+    fs::remove(profile / "BaiZhi-IMC");
     fs::remove(profile);
     return 0;
 }

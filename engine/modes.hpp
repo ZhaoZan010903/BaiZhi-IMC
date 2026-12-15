@@ -1,7 +1,7 @@
 #pragma once
 #include "habits.hpp"
 
-namespace qing {
+namespace baizhi {
 inline std::string scopedCode(unsigned scheme, std::string_view raw) {
     std::string code;
     if (scheme) code+=char('0'+scheme);
@@ -26,13 +26,11 @@ struct Modes {
     Mapping mapping;
     bool chinese=true;
     void open(const std::wstring& profile) {
-        data=&local; local={};
-        if (profile==L":disabled:") return;
-        auto path = profile.empty() ? userFile(L"modes-v1.bin") : profile+L".modes";
-        uint32_t size{};
-        if (!path.empty()) if(auto p=mapping.map(path,sizeof(Storage),size)) data=static_cast<Storage*>(p);
+        local={};
+        data=profileMap<Storage>(mapping,profile,L"modes-v1.bin",L".modes");
+        if(!data) data=&local;
     }
-    unsigned flags() const {return static_cast<const volatile Storage*>(data)->flags;}
+    unsigned flags() const {return sharedRead(data->flags);}
     unsigned scheme() const {return (flags()&Scheme)>>5;}
     void set(unsigned mask, unsigned value) {
         for (;;) {

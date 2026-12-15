@@ -1,5 +1,5 @@
 #include <jni.h>
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include <t9.hpp>
 #include <custom.hpp>
 #include <modes.hpp>
@@ -8,7 +8,7 @@
 #include "hant.hpp"
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 using Text = std::u16string;
 Text read(JNIEnv* env,jstring str) {
     if (!str) return {};
@@ -147,7 +147,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_im_baizhi_Bridge_create(JNIEnv* env,jcla
     auto user=e->dir+u"/user";
     e->modes.open(user);
     e->modes.set(Modes::Known,flags);
-    if (!e->session.open(e->dir+u"/qing.lex",user)) return 0;
+    if (!e->session.open(e->dir+u"/baizhi.lex",user)) return 0;
     return reinterpret_cast<jlong>(e.release());
 }
 
@@ -205,16 +205,16 @@ extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_dictionary(JNIEnv* en
     auto user=read(env,dir)+u"/user";
     if (content) {
         Text error;
-        qing::UserLexicon::save(user,read(env,content),error);
+        baizhi::UserLexicon::save(user,read(env,content),error);
         return java(env,error);
     }
-    qing::UserLexicon words;
+    baizhi::UserLexicon words;
     words.open(user);
     return java(env,words.source());
 }
 
 extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_traditional(JNIEnv* env,jclass,jstring text) {
-    return java(env,qing::hant::convert(read(env,text)));
+    return java(env,baizhi::hant::convert(read(env,text)));
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_learning(
@@ -224,7 +224,7 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_learning(
     if(!data.open(user)) return nullptr;
     if(action==1 || action==2) {
         Session session;
-        if(!session.open(folder+u"/qing.lex",user)) return nullptr;
+        if(!session.open(folder+u"/baizhi.lex",user)) return nullptr;
         session.clearLearning(action==2);
         Preferences t9;
         t9.open(user+u".t9");t9.clear();

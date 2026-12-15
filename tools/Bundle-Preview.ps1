@@ -6,10 +6,9 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 try {
-    $v=(Select-String -LiteralPath 'win/resources.rc' -Pattern '^\s*PRODUCTVERSION\s+([\d,]+)').Matches[0].Groups[1].Value
-    $version=([version]$v.Replace(',','.')).ToString(3)
+    $version=& .\tools\Version.ps1
     $source=(Resolve-Path -LiteralPath "build/BaiZhi-$version").Path
-    $files=@('QingTry.exe','QingDict.exe','BaiZhiSettings.exe','preview.flag','preview.md','qing.lex','wubi.lex',
+    $files=@('BaiZhi-IMC-Try.exe','BaiZhi-IMC-Dict.exe','BaiZhi-IMC-Settings.exe','preview.flag','preview.md','baizhi.lex','wubi.lex',
         'LICENSE.llvm.txt','LICENSE.rime-ice.txt','LICENSE.txt','LICENSE.unicode.txt','LICENSE.wubi.txt')
     $paths=@($files | ForEach-Object {Join-Path $source $_})
     foreach($path in $paths) {
@@ -31,8 +30,8 @@ try {
             throw "Round trip failed for $name"
         }
     }
-    foreach($program in 'QingTry','BaiZhiSettings','QingDict') {
-        $mode=if ($program -eq 'QingTry') {'--smoke-preview'} else {'--smoke'}
+    foreach($program in 'BaiZhi-IMC-Try','BaiZhi-IMC-Settings','BaiZhi-IMC-Dict') {
+        $mode=if ($program -eq 'BaiZhi-IMC-Try') {'--smoke-preview'} else {'--smoke'}
         $proc=Start-Process -FilePath "$copy/$program.exe" -WorkingDirectory (Resolve-Path $copy).Path -ArgumentList $mode -WindowStyle Hidden -PassThru -Wait
         if($proc.ExitCode) {throw "Trial smoke failure $program ($($proc.ExitCode))"}
     }

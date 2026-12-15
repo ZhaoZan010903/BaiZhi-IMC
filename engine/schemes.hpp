@@ -5,7 +5,7 @@
 #include "terms.hpp"
 #include <memory>
 
-namespace qing {
+namespace baizhi {
 namespace double_pinyin {
 // The two schemes share the initial keys. A final key may have two values,
 // e.g. 小鹤 k means ing after j and uai after k. Check against the resident

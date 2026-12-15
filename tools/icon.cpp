@@ -53,7 +53,7 @@ int writeIcon(const char* path, Artwork art, const std::array<unsigned,N>& sizes
         const auto stride = ((n+31)/32)*4;
         for (unsigned row=0; row<n; ++row) for (unsigned col=0; col<n; ++col) {
             if (art == Artwork::brand) {
-                const auto pixel = qing::brand::pixel((col+.5f)/n,1.f-(row+.5f)/n,1.f/n,8);
+                const auto pixel = baizhi::brand::pixel((col+.5f)/n,1.f-(row+.5f)/n,1.f/n,8);
                 if (!(pixel>>24)) mask[row*stride+col/8] |= 0x80u>>(col%8);
                 std::fwrite(&pixel,4,1,f);
                 continue;
@@ -86,6 +86,6 @@ int main() {
     constexpr std::array<unsigned,5> modes{16,20,24,32,64};
     constexpr std::array<unsigned,9> sizes{16,20,24,32,40,48,64,128,256};
     return writeIcon("build/baizhi.ico",Artwork::brand,sizes) ||
-           writeIcon("build/qing.ico",Artwork::chinese,modes) ||
+           writeIcon("build/chinese.ico",Artwork::chinese,modes) ||
            writeIcon("build/english.ico",Artwork::english,modes);
 }

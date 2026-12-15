@@ -1,11 +1,12 @@
 #pragma code_page(65001)
 #include <windows.h>
+#include "include/baizhi/version.h"
 101 ICON "build/baizhi.ico"
 1 RT_MANIFEST "packaging/gui/setup.manifest"
 201 RCDATA "build/baizhi.pack"
 1 VERSIONINFO
- FILEVERSION 0,8,3,0
- PRODUCTVERSION 0,8,3,0
+ FILEVERSION BAIZHI_FILE_VERSION
+ PRODUCTVERSION BAIZHI_FILE_VERSION
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -14,10 +15,10 @@ BEGIN
         BLOCK "080404B0"
         BEGIN
             VALUE "FileDescription", "白纸输入法 · 安装程序\0"
-            VALUE "OriginalFilename", "BaiZhi-IMC-0.8.3-Setup.exe\0"
+            VALUE "OriginalFilename", "BaiZhi-IMC-" BAIZHI_VERSION "-Setup.exe\0"
             VALUE "ProductName", "白纸输入法\0"
-            VALUE "ProductVersion", "0.8.3\0"
-            VALUE "FileVersion", "0.8.3\0"
+            VALUE "ProductVersion", BAIZHI_VERSION "\0"
+            VALUE "FileVersion", BAIZHI_VERSION "\0"
         END
     END
     BLOCK "VarFileInfo"

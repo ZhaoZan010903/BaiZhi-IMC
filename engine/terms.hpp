@@ -1,7 +1,7 @@
 #pragma once
 #include "lexicon.hpp"
 #include "lookup.hpp"
-namespace qing {
+namespace baizhi {
 // Supplement the base dictionary without changing its record offsets. This
 // preserves the references to phrases learned with the previous release.
 struct Term {const char *full,*initials; const wchar_t* word;};

@@ -3,7 +3,7 @@
 #include "lookup.hpp"
 #include <array>
 
-namespace qing::vocabulary {
+namespace baizhi::vocabulary {
 using Text=std::wstring_view;
 using Code=std::string_view;
 struct Latin {Code code;Text word;};

@@ -1,4 +1,4 @@
-#include <qing/session.hpp>
+#include <baizhi/session.hpp>
 #include "intelligence.hpp"
 #include <filesystem>
 #include <fstream>
@@ -7,14 +7,14 @@
 #include <numeric>
 
 namespace {
-using namespace qing;
+using namespace baizhi;
 namespace fs=std::filesystem;
 using Clock=std::chrono::steady_clock;
 void check(bool value,const char* what) {
     if(!value) throw std::runtime_error(what);
 }
 struct Profile {
-    fs::path dir=fs::temp_directory_path()/(L"BaiZhi-08-"+std::to_wstring(GetCurrentProcessId())+L"-"+
+    fs::path dir=fs::temp_directory_path()/(L"BaiZhi-AI-"+std::to_wstring(GetCurrentProcessId())+L"-"+
                                             std::to_wstring(GetTickCount64()));
     std::wstring file=(dir/L"probe").wstring();
     Modes panel;

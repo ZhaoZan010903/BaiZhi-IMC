@@ -5,7 +5,7 @@
 #include <set>
 #include <stdexcept>
 
-using namespace qing;
+using namespace baizhi;
 namespace fs=std::filesystem;
 namespace {
 using Results=std::vector<Candidate>;
@@ -151,16 +151,16 @@ void testWubi(const fs::path& path,const Scratch& tmp) {
     first(w.decode("vb"),L"好",2,"continue after separator");
     check(w.decode("zzzz").empty() && w.decode("zzjp").size()==89,"missing and large group");
     check(w.decode(std::string(97,'a')).empty(),"input size limit");
-    w.prepare((tmp.dir/"qing.lex").wstring());
+    w.prepare((tmp.dir/"baizhi.lex").wstring());
     check(!w.loaded() && w.decode("a").empty() && !w.loaded(),"missing sidecar");
     {
         std::ofstream corrupt(tmp.dir/"wubi.lex",std::ios::binary);
         corrupt<<"QWB1";
         check(bool(corrupt),"write short header");
     }
-    w.prepare((tmp.dir/"qing.lex").wstring());
+    w.prepare((tmp.dir/"baizhi.lex").wstring());
     check(w.decode("wqvb").empty() && !w.loaded(),"short header");
-    w.prepare((tmp.dir/"qing.lex").wstring()); // Release the bad mapping before changing the fixture.
+    w.prepare((tmp.dir/"baizhi.lex").wstring()); // Release the bad mapping before changing the fixture.
     {
         using namespace wubi_format;
         std::ofstream corrupt(tmp.dir/"wubi.lex",std::ios::binary);
@@ -179,7 +179,7 @@ void testWubi(const fs::path& path,const Scratch& tmp) {
 }
 
 static int run(const fs::path& path) {
-    if (path.empty()) {std::cerr<<"usage: schemes.exe release/qing.lex\n";return 2;}
+    if (path.empty()) {std::cerr<<"usage: schemes.exe release/baizhi.lex\n";return 2;}
     try {
         Scratch tmp;
         Lexicon lex;

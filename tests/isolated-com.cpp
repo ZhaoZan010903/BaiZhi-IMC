@@ -38,8 +38,8 @@ struct Scratch {
         std::error_code ec;
         for (auto leaf : {L"ranking-v1.bin", L"habits-v1.bin", L"modes-v1.bin", L"links-v1.bin",
                           L"adaptive-v1.bin", L"intelligence-v1.bin", L"game-chat-v1.txt"})
-            fs::remove(path / L"QingIME" / leaf, ec);
-        fs::remove(path / L"QingIME", ec);
+            fs::remove(path / L"BaiZhi-IMC" / leaf, ec);
+        fs::remove(path / L"BaiZhi-IMC", ec);
         fs::remove(path, ec);
     }
 };
@@ -51,9 +51,9 @@ fs::path installed_path() {
     DWORD size = sizeof(root);
     CHECK(RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion",
         L"ProgramFilesDir", RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr, root, &size) == ERROR_SUCCESS);
-    auto path = fs::path(root) / L"QingIME";
+    auto path = fs::path(root) / L"BaiZhi-IMC";
     if (sizeof(void*) == 4) path /= L"x86";
-    return path / L"QingIME03.dll";
+    return path / L"BaiZhi-IMC.dll";
 }
 
 void verify(const std::wstring& name, const fs::path& scratch, bool bench) {
@@ -64,7 +64,7 @@ void verify(const std::wstring& name, const fs::path& scratch, bool bench) {
     ComPtr<IClassFactory> factory;
     HR(CoGetClassObject(service_id, CLSCTX_INPROC_SERVER, nullptr, IID_PPV_ARGS(factory.GetAddressOf())));
     CHECK(factory != nullptr);
-    HMODULE dll = GetModuleHandleW(L"QingIME03.dll");
+    HMODULE dll = GetModuleHandleW(L"BaiZhi-IMC.dll");
     CHECK(dll);
     wchar_t file[32768]{};
     const DWORD n = GetModuleFileNameW(dll, file, ARRAYSIZE(file));
@@ -91,15 +91,15 @@ void verify(const std::wstring& name, const fs::path& scratch, bool bench) {
     HKEY registered{};
     CHECK(RegOpenKeyExW(HKEY_LOCAL_MACHINE,key.c_str(),0,KEY_READ,&registered)==ERROR_SUCCESS);
     RegCloseKey(registered);
-    std::printf("PASS %zu-bit COM activation by CLSID and installed QingIME03.dll path\n", sizeof(void*)*8);
+    std::printf("PASS %zu-bit COM activation by CLSID and installed BaiZhi-IMC.dll path\n", sizeof(void*)*8);
     check_isolation(name);
     exercise(factory.Get(), bench);
     game_chat_test(factory.Get(),Client::uiOnly,bench);
     game_chat_test(factory.Get(),Client::added);
     game_chat_test(factory.Get(),Client::ordinary);
     check_isolation(name);
-    CHECK(fs::is_regular_file(scratch / L"QingIME" / L"ranking-v1.bin"));
-    CHECK(fs::is_regular_file(scratch / L"QingIME" / L"modes-v1.bin"));
+    CHECK(fs::is_regular_file(scratch / L"BaiZhi-IMC" / L"ranking-v1.bin"));
+    CHECK(fs::is_regular_file(scratch / L"BaiZhi-IMC" / L"modes-v1.bin"));
     std::puts("PASS private TSF document, composition, Tab, punctuation, selection, Shift, full-width, emoji");
 }
 } // namespace
@@ -111,7 +111,7 @@ int main(int argc, char** argv) try {
     HR(CoCreateGuid(&id));
     wchar_t guid[42]{};
     CHECK(StringFromGUID2(id, guid, ARRAYSIZE(guid)));
-    const std::wstring name = L"QingIME-Test-" + std::wstring(guid);
+    const std::wstring name = L"BaiZhi-IMC-Test-" + std::wstring(guid);
     Scratch scratch(name);
     CHECK(SetEnvironmentVariableW(L"LOCALAPPDATA", scratch.path.c_str()));
     const auto original = input_name();

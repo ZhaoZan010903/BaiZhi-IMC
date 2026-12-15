@@ -1,4 +1,5 @@
 #pragma once
+#include "../../include/baizhi/version.h"
 #include "bundle.hpp"
 #include <shlobj.h>
 #include <shellapi.h>
@@ -69,9 +70,9 @@ template<class F> void visitBundle(F visit) {
 inline bool currentCopy(const fs::path& dir) try {
     wchar_t version[32]{};
     DWORD n=sizeof(version);
-    if(RegGetValueW(HKEY_LOCAL_MACHINE,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QingIME",
+    if(RegGetValueW(HKEY_LOCAL_MACHINE,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\BaiZhi-IMC",
         L"DisplayVersion",RRF_RT_REG_SZ,nullptr,version,&n)!=ERROR_SUCCESS ||
-        std::wstring_view(version)!=L"0.8.3") return false;
+        std::wstring_view(version)!=BAIZHI_VERSION_W) return false;
     // A missing capability needs the elevated repair path even when all
     // installed file hashes match (e.g. an interrupted category registration).
     constexpr auto category=L"Software\\Microsoft\\CTF\\TIP\\{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}"
@@ -86,17 +87,17 @@ inline bool currentCopy(const fs::path& dir) try {
         return a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_REPARSE_POINT)
             && bool(a&FILE_ATTRIBUTE_DIRECTORY)==folder;
     };
-    if(!plain(dir,true) || !plain(dir/L"x86",true) || !plain(dir/L".qingime-files")) return false;
+    if(!plain(dir,true) || !plain(dir/L"x86",true) || !plain(dir/L".baizhi-imc-files")) return false;
     visitBundle([&](size_t i,const Header& h,const unsigned char*){
         const std::wstring_view name(files[i].path);
-        if(name==L"QingTry.exe") return;
+        if(name==L"BaiZhi-IMC-Try.exe") return;
         auto verify=[&](const fs::path& file) {
             require(plain(file) && fs::file_size(file)==h.plain);
             auto data=readFile(file);
             require(sha256(data)==h.sha256);
         };
         verify(dir/name);
-        if(name==L"qing.lex" || name==L"wubi.lex") verify(dir/L"x86"/name);
+        if(name==L"baizhi.lex" || name==L"wubi.lex") verify(dir/L"x86"/name);
     });
     return true;
 } catch(...) {return false;}
@@ -160,9 +161,9 @@ inline int machine() try {
 inline int tryIt(bool check) try {
     Stage payload(false);
     payload.unpack(!check);
-    if(check && (run(payload.path()/L"QingDict.exe",L"--smoke") ||
-                 run(payload.path()/L"BaiZhiSettings.exe",L"--smoke"))) return trialFailed;
-    return run(payload.path()/L"QingTry.exe",check ? L"--smoke" : L"",!check)==0 ? 0 : trialFailed;
+    if(check && (run(payload.path()/L"BaiZhi-IMC-Dict.exe",L"--smoke") ||
+                 run(payload.path()/L"BaiZhi-IMC-Settings.exe",L"--smoke"))) return trialFailed;
+    return run(payload.path()/L"BaiZhi-IMC-Try.exe",check ? L"--smoke" : L"",!check)==0 ? 0 : trialFailed;
 } catch(...) {return damaged;}
 inline int requestMachine(HWND parent) {
     if(IsUserAnAdmin()) {
@@ -187,7 +188,7 @@ inline int requestMachine(HWND parent) {
 inline int install(HWND parent) try {
     // Keep the interactive process at its original privilege level. Only
     // the machine phase asks Windows for elevation, once per installation.
-    const auto dir=programs()/L"QingIME";
+    const auto dir=programs()/L"BaiZhi-IMC";
     if(!currentCopy(dir)) {
         if(int status=requestMachine(parent)) return status;
     }

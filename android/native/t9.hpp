@@ -9,7 +9,7 @@
 
 // The digit index contains spellings, not Chinese strings. Session remains
 // responsible for character selection, corrections and contextual ranking.
-namespace qing {
+namespace baizhi {
 namespace t9_data {
 constexpr char magic[] = "BZT901";
 constexpr unsigned limit = format::maxInput;

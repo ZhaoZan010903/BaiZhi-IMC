@@ -8,7 +8,7 @@
 #include <map>
 #include <stdexcept>
 
-using namespace qing::wubi_format;
+using namespace baizhi::wubi_format;
 namespace {
 struct Entry {
     std::wstring text;
@@ -18,10 +18,10 @@ struct Entry {
 using Groups=std::map<uint32_t,std::vector<uint32_t>>;
 
 std::wstring convert(std::string_view text) {
-    if (text.empty() || text.size()>4*qing::format::maxInput) throw std::runtime_error("bad text size");
+    if (text.empty() || text.size()>4*baizhi::format::maxInput) throw std::runtime_error("bad text size");
     std::wstring result(text.size(),0);
     int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text.data(),int(text.size()),result.data(),int(result.size()));
-    if (!n || n>int(qing::format::maxInput)) throw std::runtime_error("bad UTF-8 or overlong text");
+    if (!n || n>int(baizhi::format::maxInput)) throw std::runtime_error("bad UTF-8 or overlong text");
     result.resize(n);
     return result;
 }

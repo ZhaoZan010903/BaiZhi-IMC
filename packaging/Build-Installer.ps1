@@ -10,9 +10,9 @@ try {
     $common=@('-std=c++20','-O2','-Wextra','-Wall','-static','-s','-municode','-DUNICODE','-D_UNICODE',
         '-DNOMINMAX','-D_WIN32_WINNT=0x0A00','-DWINVER=0x0A00','-ffunction-sections','-fdata-sections',
         '-Wl,--gc-sections','-Wl,--no-insert-timestamp')
-    $version='0.8.3'
+    $version=& .\tools\Version.ps1
     $exe="release\BaiZhi-IMC-$version-Setup.exe"
-    foreach($file in 'QingIME03.dll','x86\QingIME03.dll','BaiZhiSettings.exe','QingDict.exe','QingTry.exe') {
+    foreach($file in 'BaiZhi-IMC.dll','x86\BaiZhi-IMC.dll','BaiZhi-IMC-Settings.exe','BaiZhi-IMC-Dict.exe','BaiZhi-IMC-Try.exe') {
         if ((Get-Item -LiteralPath (Join-Path 'release' $file)).VersionInfo.ProductVersion -ne $version) {
             throw "Unexpected version of $file. Rebuild using Build.ps1 -Installer."
         }

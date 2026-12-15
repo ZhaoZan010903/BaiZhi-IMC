@@ -9,7 +9,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace qing::t9_data;
+using namespace baizhi::t9_data;
 struct Row {
     std::string digits,letters;
     unsigned bin;
@@ -40,8 +40,8 @@ void prefixes(std::string_view full,float score,size_t maxMissing,unsigned flags
 // "chi" + "bql" and "jiu" + "bql", for example, are both viable while
 // typing. Session still resolves 冰淇淋 vs 不去了 from the actual context.
 void endings(std::wstring_view word,const std::string& pinyin,float weight) {
-    for (const auto& ending:qing::sentence::endings) {
-        float affinity=qing::sentence::relation(word,ending.word);
+    for (const auto& ending:baizhi::sentence::endings) {
+        float affinity=baizhi::sentence::relation(word,ending.word);
         if (affinity<5.f) continue;
         float score=std::clamp(weight+affinity*.5f-3.f,12.f,19.f);
         add(pinyin+std::string(ending.pinyin),score);
@@ -106,7 +106,7 @@ void load(const char* path,bool supplemental) {
 }
 
 void supplementalWords() {
-    for (const auto& t:qing::terms) {
+    for (const auto& t:baizhi::terms) {
         add(t.full,17.5f);
         add(t.initials,13.5f);
         endings(t.word,t.full,17.5f);

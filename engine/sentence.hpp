@@ -1,7 +1,7 @@
 #pragma once
 #include "lexicon.hpp"
 
-namespace qing::sentence {
+namespace baizhi::sentence {
 constexpr int limit=24;
 
 // These final particles can attach to a whole expression without a

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Prepare QingIME's offline dictionary from pinned Rime Ice sources (Python 3.9+)."""
+"""Prepare BaiZhi-IMC's offline dictionary from pinned Rime Ice sources (Python 3.9+)."""
 import argparse
 import hashlib
 import re

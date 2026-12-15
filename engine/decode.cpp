@@ -4,7 +4,7 @@
 #include "sentence.hpp"
 #include <bit>
 
-namespace qing {
+namespace baizhi {
 using namespace format;
 namespace {
 constexpr float invalid = -10000;

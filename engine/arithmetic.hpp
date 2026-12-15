@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace qing::arithmetic {
+namespace baizhi::arithmetic {
 inline bool active(std::string_view raw) {
     return raw.size()>1 && raw[0]=='v' &&
         ((raw[1]>='0' && raw[1]<='9') || raw[1]=='=' || raw[1]=='(' ||
@@ -137,4 +137,4 @@ inline void update(std::string_view raw,std::vector<Candidate>& out,std::wstring
     put(formula+L"="+answer);
     if(formula!=answer) put(formula);
 }
-} // namespace qing::arithmetic
+} // namespace baizhi::arithmetic

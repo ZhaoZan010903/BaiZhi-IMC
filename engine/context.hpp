@@ -1,7 +1,7 @@
 #pragma once
 #include "lexicon.hpp"
 
-namespace qing {
+namespace baizhi {
 // This lives only in the composing session. Keep a pronunciation only where
 // the dictionary gave us exactly one syllable per UTF-16 character.
 struct History {
@@ -145,7 +145,7 @@ inline void continuations(const Lexicon& lex,const Habits& habits,std::wstring_v
         pool.push_back({std::wstring(word),used,score,record});
     });
     // Add frequent collocations without changing the offsets of old learned
-    // phrases in qing.lex. Keep single-key suggestions behind deliberate picks.
+    // phrases in baizhi.lex. Keep single-key suggestions behind deliberate picks.
     struct Pair { std::wstring_view before,word; std::string_view full,shortCode; };
     static constexpr Pair pairs[]{
         {L"今天",L"天气","tianqi","tq"}, {L"今天",L"下午","xiawu","xw"},

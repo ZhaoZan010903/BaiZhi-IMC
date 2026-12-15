@@ -1,9 +1,10 @@
 #pragma once
 #include "modes.hpp"
+#include "format.hpp"
 #include <array>
 #include <vector>
 
-namespace qing::game_chat {
+namespace baizhi::game_chat {
 // Check the current TSF client only. A launcher, unrelated desktop app or
 // another running game must not change the active application's input mode.
 inline std::wstring_view basename(std::wstring_view path) {
@@ -61,18 +62,9 @@ struct Programs {
     bool save() const {
         const auto path=userFile(L"game-chat-v1.txt");
         if (path.empty()) return false;
-        const auto tmp=path+L"."+std::to_wstring(GetCurrentProcessId())+L".tmp";
         std::wstring content(1,wchar_t(0xfeff));
         for (const auto& entry:names) content+=entry+L"\r\n";
-        HANDLE file=CreateFileW(tmp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
-        if (file==INVALID_HANDLE_VALUE) return false;
-        DWORD n{};
-        const auto bytes=DWORD(content.size()*sizeof(wchar_t));
-        const bool ok=WriteFile(file,content.data(),bytes,&n,nullptr) && n==bytes;
-        CloseHandle(file);
-        if (ok && MoveFileExW(tmp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) return true;
-        DeleteFileW(tmp.c_str());
-        return false;
+        return replaceFile(path,format::asBytes(content));
     }
 };
 
@@ -92,4 +84,4 @@ inline RECT chatAnchor(RECT client) {
     const auto y=client.top+(client.bottom-client.top)*3/4;
     return {x,y,x+1,y+1};
 }
-} // namespace qing::game_chat
+} // namespace baizhi::game_chat

@@ -1,4 +1,4 @@
-// Run with a read-only qing.lex. Do not use the current user's learned words.
+// Run with a read-only baizhi.lex. Do not use the current user's learned words.
 #include "lexicon.hpp"
 #include <chrono>
 #include <iostream>
@@ -48,10 +48,10 @@ constexpr Example everyday[]{
 };
 
 struct Runner {
-    qing::Lexicon lex;
-    qing::Preferences prefs;
-    qing::Habits habits;
-    auto lookup(std::string_view s) const { return qing::decode(lex,prefs,habits,s,{}); }
+    baizhi::Lexicon lex;
+    baizhi::Preferences prefs;
+    baizhi::Habits habits;
+    auto lookup(std::string_view s) const { return baizhi::decode(lex,prefs,habits,s,{}); }
 
     int rank(const Example& e, bool print) const {
         auto hits=lookup(e.typed);
@@ -102,16 +102,16 @@ struct Runner {
                 {"zhon'guo",L"zhong'guo",true}, {"ni'hao'shi'jje",L"ni'hao'shi'jie",true}}) {
             std::string source=e.raw;
             std::wstring shown=L"stale";
-            auto hits=qing::decode(lex,prefs,habits,source,{},&shown);
+            auto hits=baizhi::decode(lex,prefs,habits,source,{},&shown);
             check(source==e.raw && shown==e.shown && !hits.empty() &&
                   hits[0].corrected==e.corrected && !hits[0].transient &&
                   hits[0].used==source.size() &&
-                  qing::correctedReading(lex,hits[0])==(e.corrected ? e.shown : L""),source);
+                  baizhi::correctedReading(lex,hits[0])==(e.corrected ? e.shown : L""),source);
         }
-        check(qing::spaced(lex,"shouduao")==L"shou'du'ao","original split");
+        check(baizhi::spaced(lex,"shouduao")==L"shou'du'ao","original split");
         for (auto e:everyday) {
             std::wstring shown;
-            auto hits=qing::decode(lex,prefs,habits,e.typed,{},&shown);
+            auto hits=baizhi::decode(lex,prefs,habits,e.typed,{},&shown);
             std::erase(shown,L'\'');
             std::string raw(e.typed);
             std::erase(raw,'\'');
@@ -120,13 +120,13 @@ struct Runner {
         }
         for (auto e:preserve) {
             std::wstring shown;
-            auto hits=qing::decode(lex,prefs,habits,e.typed,{},&shown);
-            check(!hits.empty() && !hits[0].corrected && shown==qing::spaced(lex,e.typed),e.typed);
+            auto hits=baizhi::decode(lex,prefs,habits,e.typed,{},&shown);
+            check(!hits.empty() && !hits[0].corrected && shown==baizhi::spaced(lex,e.typed),e.typed);
         }
         auto hasReading=[&](std::string_view key,std::wstring_view word,std::wstring_view reading) {
             auto hits=lookup(key);
             auto it=std::find_if(hits.begin(),hits.end(),[&](auto& h){return h.text==word;});
-            return it!=hits.end() && qing::candidateReading(lex,*it,key)==reading;
+            return it!=hits.end() && baizhi::candidateReading(lex,*it,key)==reading;
         };
         check(hasReading("fangan",L"方案",L"fang'an") && hasReading("fangan",L"反感",L"fan'gan"),
               "candidate-specific split");
@@ -142,25 +142,25 @@ struct Runner {
         auto tail=lookup("shouduao");
         if (!tail.empty()) {
             for (std::string_view code:{"nihaoshouduao","nihao'shouduao"}) {
-                qing::Candidate learned{L"你好收到",unsigned(code.size()),18.5f,tail[0].record,true,false,8};
-                check(qing::candidateReading(lex,learned,code)==L"ni'hao'shou'dao","learned correction");
+                baizhi::Candidate learned{L"你好收到",unsigned(code.size()),18.5f,tail[0].record,true,false,8};
+                check(baizhi::candidateReading(lex,learned,code)==L"ni'hao'shou'dao","learned correction");
             }
         } else check(false,"missing tail");
         // A different selected candidate may need a different reading.
         auto hits=lookup("shijje");
         auto alt=std::find_if(hits.begin(),hits.end(),[](auto& h){return h.text==L"视觉";});
-        check(alt!=hits.end() && qing::correctedReading(lex,*alt)==L"shi'jue","alternate reading");
+        check(alt!=hits.end() && baizhi::correctedReading(lex,*alt)==L"shi'jue","alternate reading");
         auto normal=lookup("zhonggo");
         auto choice=std::find_if(normal.begin(),normal.end(),[](auto& h){return h.text==L"中国";});
         check(!normal.empty() && !normal.front().corrected && choice!=normal.end() &&
-              qing::correctedReading(lex,*choice)==L"zhong'guo","alternate after completion");
-        check(qing::correctedReading(lex,{L"错",1,1,0xffffffffu,true}).empty(),"bad offset");
+              baizhi::correctedReading(lex,*choice)==L"zhong'guo","alternate after completion");
+        check(baizhi::correctedReading(lex,{L"错",1,1,0xffffffffu,true}).empty(),"bad offset");
         if (!hits.empty()) {
             hits[0].text=L"变更";
-            check(qing::correctedReading(lex,hits[0]).empty(),"record mismatch");
+            check(baizhi::correctedReading(lex,hits[0]).empty(),"record mismatch");
         }
         std::wstring shown=L"stale";
-        check(qing::decode(lex,prefs,habits,"",{},&shown).empty() && shown.empty(),"reset");
+        check(baizhi::decode(lex,prefs,habits,"",{},&shown).empty() && shown.empty(),"reset");
         for (auto code:{"shi","yi","cheng","xian","m","shijje","nihaoshijie"}) {
             auto result=lookup(code);
             bool unique=result.size()<=180;
@@ -189,7 +189,7 @@ struct Runner {
                 // Retain the 0.8.1 benchmark population for comparison. The
                 // production decoder no longer uses this score to protect words.
                 bool strong=false,exact=false;
-                lex.visit(qing::format::Full,error,[&](qing::Hit h) {
+                lex.visit(baizhi::format::Full,error,[&](baizhi::Hit h) {
                     exact=true;
                     strong=h.count==1 || h.weight>=11.5f;
                     return false;
@@ -258,7 +258,7 @@ struct Runner {
                             "bian","fang","wang","wu","ji","xiang","yuan","li","yu","shu",
                             "ta","tian","ying","shi","ci","mei","jie","ye","liu","jian"}) {
                 auto start=steady_clock::now();
-                auto hits=qing::decode(lex,prefs,habits,code,{},&shown);
+                auto hits=baizhi::decode(lex,prefs,habits,code,{},&shown);
                 auto stop=steady_clock::now();
                 if (pass) us.push_back(duration<double,std::micro>(stop-start).count());
             }

@@ -11,7 +11,7 @@ const url = 'https://registry.npmjs.org/hanzi-writer-data/-/' + name;
 const expected = '72baf3d82b114e60d6e40ea05f24d2262a05cd39d544e2f322ba2fceb7beff15';
 const build = path.resolve(__dirname, '../../build/android');
 const cache = path.join(build, 'ink');
-const assets = path.join(build, 'assets');
+const assets = path.join(build, 'assets-v2');
 fs.mkdirSync(cache, {recursive:true});
 fs.mkdirSync(assets, {recursive:true});
 const source = path.join(cache, name);

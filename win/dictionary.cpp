@@ -1,3 +1,4 @@
+#include <baizhi/version.h>
 #include "custom.hpp"
 #include "preview_profile.hpp"
 #include <commdlg.h>
@@ -7,7 +8,7 @@
 namespace {
 constexpr int body=201, importButton=202, exportButton=203, saving=204, title=206, counter=207;
 constexpr wchar_t caption[]=L"白纸输入法 · 个人词库";
-using namespace qing;
+using namespace baizhi;
 
 std::wstring readEdit(HWND dlg) {
     HWND edit=GetDlgItem(dlg,body);
@@ -76,7 +77,7 @@ struct Editor {
         if(msg==WM_INITDIALOG) {
             self=reinterpret_cast<Editor*>(l);
             SetWindowLongPtrW(dlg,DWLP_USER,l);
-            if (self->preview) SetWindowTextW(dlg,L"白纸 0.8.3 · 试打专用词库");
+            if (self->preview) SetWindowTextW(dlg,L"白纸 " BAIZHI_VERSION_W L" · 试打专用词库");
             SendMessageW(dlg,WM_SETICON,ICON_SMALL,reinterpret_cast<LPARAM>(LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCE(101))));
             self->heading=CreateFontW(-MulDiv(21,int(GetDpiForWindow(dlg)),96),0,0,0,FW_SEMIBOLD,0,0,0,DEFAULT_CHARSET,
                 OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Microsoft YaHei UI");
@@ -138,7 +139,7 @@ struct Editor {
 int WINAPI wWinMain(HINSTANCE h,HINSTANCE,PWSTR args,int) {
     Editor app;
     app.test=std::wstring_view(args)==L"--smoke";
-    app.preview=!app.test && qing::previewFlag();
-    if (app.preview && !qing::preparePreview()) return 2;
+    app.preview=!app.test && baizhi::previewFlag();
+    if (app.preview && !baizhi::preparePreview()) return 2;
     return int(DialogBoxParamW(h,MAKEINTRESOURCEW(200),nullptr,Editor::dialog,reinterpret_cast<LPARAM>(&app)));
 }
