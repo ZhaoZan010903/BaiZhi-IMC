@@ -174,7 +174,7 @@ struct Panel {
             toggle(346,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
             const auto info=std::wstring(L"全拼可用，随版本离线更新。词表日期  ")+trendsReviewed;
             toggle(396,L"本地热梗词库",info.c_str(),Modes::NoTrends);
-            row(446,L"个人词库",L"编辑全拼短语、缩写，或导入常用词。");
+            row(446,L"个人词库",L"用全拼、简拼或混拼调出自己的短语。");
             int id=add({640,452,124,34},editor);
             fill(controls[id].area,9,light);
             cue(id);

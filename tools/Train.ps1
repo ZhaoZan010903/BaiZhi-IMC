@@ -24,6 +24,6 @@ function Build-BaiZhiModel([string]$Name,[string]$Source,[string[]]$Inputs,[stri
 Build-BaiZhiModel 'language' 'tools/train.c' @('data/dialogues.tsv','engine/predictions.tsv',
     'data/conversation.tsv','data/lexicon.tsv') @('engine/neural.h')
 Build-BaiZhiModel 'topics' 'tools/topics.cpp' @('data/topics.tsv','data/dialogues.tsv',
-    'data/lexicon.tsv') @('engine/topic_features.hpp','engine/format.hpp','tools/corpus.hpp')
+    'data/lexicon.tsv') @('engine/topic_features.hpp','engine/phonetic.hpp','engine/format.hpp','tools/corpus.hpp')
 Build-BaiZhiModel 'sequence' 'tools/sequence.cpp' @('data/phrasing.tsv','data/topics.tsv','data/conversation.tsv',
     'data/dialogues.tsv','engine/predictions.tsv','data/lexicon.tsv') @('engine/sequence.hpp','engine/format.hpp','tools/corpus.hpp')

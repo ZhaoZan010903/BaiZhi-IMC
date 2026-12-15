@@ -297,12 +297,24 @@ void test(Session& s, const std::wstring& lex) {
     }
     {
         std::wstring error;
-        check(baizhi::UserLexicon::save(path.wstring(),L"bz 白纸\nbz 白纸\nlong cheng\t龙城\n晨曦\tchen xi\t65",error), "import");
+        check(baizhi::UserLexicon::save(path.wstring(),L"bz 白纸\nbz 白纸\nlong cheng\t龙城\n晨曦\tchen xi\t65\n"
+                                        L"qing he gong zuo shi\t晴禾工作室\nhan ao di\t汉奥迪\n"
+                                        L"qing'he'gong'zuo'shi\t晴禾工作室\n",error), "import");
         check(!baizhi::UserLexicon::save(path.wstring(),L"missing",error), "reject invalid vocabulary");
         Session u; u.open(lex,path.wstring());
         type(u,"bz");check(u.view().items.at(0)==L"白纸","deduplicate custom word");
         u.reset(); type(u,"lc");check(u.view().items.at(0)==L"龙城","custom initials");
         u.reset(); type(u,"chenxi");check(u.view().items.at(0)==L"晨曦","import TSV");
+        for(auto key:{"qinghgzshi","qhgongzuos","qing'he'gz's","qing'he'gong'zuo'shi"}) {
+            u.reset();type(u,key);
+            check(std::count(u.view().items.begin(),u.view().items.end(),L"晴禾工作室")==1 &&
+                  choose(u,L"晴禾工作室"),"mixed user phrase and deduplication");
+        }
+        u.reset();type(u,"qinghgo");
+        check(std::find(u.view().items.begin(),u.view().items.end(),L"晴禾工作室")==u.view().items.end(),
+              "private phrases do not complete unrelated prefixes");
+        u.reset();type(u,"haodi");
+        check(u.candidateText(0)==L"好滴" && u.candidateText(1)==L"汉奥迪","mixed alias preserves exact spelling");
         u.reset(); type(u,"dianzan");
         check(choose(u,L"👍") && !u.wants(VK_TAB,false),"emoji passes Tab after commit");
         check(u.statusBarVisible(), "floating toolbar on by default");

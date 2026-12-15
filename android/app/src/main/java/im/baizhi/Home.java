@@ -523,7 +523,7 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
     private void editWords(String source) {
         LinearLayout body=column();
         body.setPadding(dp(20),dp(10),dp(20),0);
-        TextView help=label("每行一条，用空格分开拼音和词语。音节之间加空格，可同时生成首字母缩写。",14,MUTED,false);
+        TextView help=label("每行一条，编码和短语用空格隔开。用半角单引号标出音节，保存后可混用全拼与首字母。",14,MUTED,false);
         body.addView(help);
         LinearLayout transfer=row();
         TextView read=button("导入文本");
@@ -545,7 +545,7 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         input.setBackground(round(PAPER,12));
         input.setPadding(dp(12),dp(10),dp(12),dp(10));
-        input.setHint("bai zhi 白纸输入法\nwdz 我的地址");
+        input.setHint("bai'zhi'shu'ru'fa 白纸输入法\nwdz 我的地址");
         input.setText(source);
         body.addView(input);
         AlertDialog dialog=editor=new AlertDialog.Builder(this).setTitle("个人词库")

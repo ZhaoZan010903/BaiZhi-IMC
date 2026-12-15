@@ -13,7 +13,7 @@ using Code=std::string_view;
 struct Dialogue {Text cue,reply;Code spelling;};
 #include "../build/topics.inc"
 static_assert(std::size(weights)==count*std::size(features));
-static_assert(std::size(offsets)==buckets+1 && std::size(labelKeys)==count);
+static_assert(std::size(offsets)==phonetic::buckets+1 && std::size(labelKeys)==count);
 constexpr unsigned turns=6;
 constexpr unsigned maxUnits=160;
 inline Text text(const Word& word) {return {characters+word.text,word.units};}
@@ -105,10 +105,8 @@ struct Hit {
 // spellings normally visit fewer than ten rows. No per-key scan of the table.
 inline Hit lookup(Code raw,const Trace* trace) {
     if(raw.size()<2 || (!trace && raw.size()<4) || raw.front()<'a' || raw.front()>'z') return {};
-    unsigned next=1+(raw[1]=='\'');
-    if(next==raw.size() || raw[next]<'a' || raw[next]>'z') return {};
-    unsigned key=raw.size()>=4 && raw.substr(0,4).find('\'')==raw.npos ?
-        prefixBucket(raw):bucket(raw[0],raw[next]);
+    const auto key=phonetic::bucket(raw);
+    if(key>=phonetic::buckets) return {};
     Hit best;
     for(unsigned i=offsets[key];i<offsets[key+1];++i) {
         const auto& row=words[ids[i]];

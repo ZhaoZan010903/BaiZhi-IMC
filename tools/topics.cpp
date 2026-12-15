@@ -2,6 +2,7 @@
 // examples. Also compile the small, independently versioned phrase index.
 // This host executable never reads a user profile or samples keystrokes.
 #include "topic_features.hpp"
+#include "phonetic.hpp"
 #include "corpus.hpp"
 #include <algorithm>
 #include <array>
@@ -60,7 +61,7 @@ struct Corpus {
     std::wstring characters;
     std::string parts;
     std::vector<Word> words;
-    std::array<std::vector<uint16_t>,buckets> index;
+    std::array<std::vector<uint16_t>,baizhi::phonetic::buckets> index;
 
     void load(const char* path,const Checks& keys) {
         unsigned label=0;
@@ -93,24 +94,7 @@ struct Corpus {
                     words.size()<65535,"local phrase index exceeds its offset range");
             samples.push_back({word,label});
             auto id=uint16_t(words.size());
-            // The second typed letter can continue the first syllable, or
-            // start the second syllable in a mixed spelling.
-            auto a=reading[0],b=reading[reading.find('\'')+1];
-            index[bucket(a,b)].push_back(id);
-            if(reading[1]!='\'' && reading[1]!=b) index[bucket(a,reading[1])].push_back(id);
-            // Index every possible four-letter prefix of a mixed reading.
-            // At most four syllables can affect this, regardless of word length.
-            for(unsigned mask=0;mask<16;++mask) {
-                std::string prefix;
-                Code remain=code;
-                for(unsigned n=0;prefix.size()<4 && !remain.empty();++n) {
-                    auto token=take(remain,' ');
-                    prefix+=(mask&(1u<<n))?token:token.substr(0,1);
-                }
-                if(prefix.size()<4) continue;
-                auto& bucket=index[prefixBucket(prefix)];
-                if(bucket.empty() || bucket.back()!=id) bucket.push_back(id);
-            }
+            baizhi::phonetic::indexReading(reading,[&](unsigned key){index[key].push_back(id);});
             words.push_back({uint16_t(characters.size()),uint16_t(parts.size()),
                 uint8_t(label),uint8_t(word.size()),uint8_t(reading.size())});
             characters+=word;
