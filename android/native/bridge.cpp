@@ -4,6 +4,7 @@
 #include <custom.hpp>
 #include <modes.hpp>
 #include <personal.hpp>
+#include <symbols.hpp>
 #include "hant.hpp"
 
 namespace {
@@ -106,7 +107,9 @@ struct Engine {
             resolve(!unlock); // Keep the earlier choice when unlocking it.
             return {};
         }
+        const unsigned slot=action==1 && value>=0 ? unsigned(value) : 0;
         const bool choose=!wasEmoji && !digits.empty() && !session.view().items.empty() &&
+            slot<session.view().items.size() && !(session.view().temporary&(1u<<slot)) &&
             ((action==1 && value>=0) || (action==0 && value==VK_SPACE));
         std::string spelling;
         if (choose) {
@@ -159,7 +162,8 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_tick(
     const auto& v=e.session.view();
     const int flags=v.chinese | (v.chinesePunctuation<<1) | (v.fullWidth<<2) | (v.emoji<<3) |
                     (v.inlineMode<<4) | ((v.page>0)<<5) | (v.hasNext<<6) |
-                    (v.names<<7) | (v.continuation<<8) | ((v.suggestion+1)<<9);
+                    (v.names<<7) | (v.continuation<<8) | ((v.suggestion+1)<<9) |
+                    (v.tools<<12) | (v.arithmetic<<13) | int(v.temporary<<14);
     const jint info[]={flags,v.strikeStart,v.strikeLength,v.insertStart,v.insertLength,jint(v.items.size())};
     env->SetIntArrayRegion(meta,0,6,info);
     auto array=env->NewObjectArray(5+v.items.size()+(v.emoji?0:e.alternatives.size()),
@@ -178,6 +182,22 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_tick(
     put(v.emoji?Text{}:Text(e.digits.begin(),e.digits.end()));
     for (auto& word:v.items) put(word);
     if (!v.emoji) for (auto& code:e.alternatives) put(Text(code.begin(),code.end()));
+    return array;
+}
+
+// Titles and whole UTF-16 strings come from the same tables as Windows.
+extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_symbols(JNIEnv* env,jclass,jint group) {
+    symbols::List items;
+    if(group==-1) for(auto& section:symbols::sections) items.push_back(section.title);
+    else if(unsigned(group)<symbols::Count) items=symbols::section(unsigned(group));
+    auto array=env->NewObjectArray(jsize(items.size()),env->FindClass("java/lang/String"),nullptr);
+    if(!array) return nullptr;
+    for(size_t i=0;i<items.size();++i) {
+        auto word=java(env,items[i]);
+        if(!word) return nullptr;
+        env->SetObjectArrayElement(array,jsize(i),word);
+        env->DeleteLocalRef(word);
+    }
     return array;
 }
 

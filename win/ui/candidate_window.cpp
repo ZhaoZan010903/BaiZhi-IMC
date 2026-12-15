@@ -319,6 +319,7 @@ struct CandidateWindow::Popup {
             view.scheme == next.scheme && view.page == next.page && view.hasNext == next.hasNext &&
             view.selected == next.selected && view.preedit == next.preedit && view.reading == next.reading &&
             view.items == next.items && view.markedReading == next.markedReading &&
+            view.tools==next.tools && view.temporary==next.temporary &&
             view.suggestion==next.suggestion && view.names==next.names && view.continuation==next.continuation &&
             view.strikeStart == next.strikeStart && view.strikeLength == next.strikeLength &&
             view.insertStart == next.insertStart && view.insertLength == next.insertLength;
@@ -454,7 +455,7 @@ struct CandidateWindow::Popup {
                 [](wchar_t c) { return c >= 0x4e00 && c <= 0x9fff; });
             wordWidths[i] = glyph[i] ? 0 : han && fonts.hanWidth ? fonts.hanWidth*int(item.size())
                                                                  : canvas.width(item,fonts.word);
-            widths[i] = glyph[i] ? px(62) : wordWidths[i] + px(33);
+            widths[i] = glyph[i] ? px(62) : wordWidths[i] + px(view.arithmetic?22:33);
             rowWidth += widths[i];
         }
         // Trim only long phrases, preserving short candidates and the number keys.
@@ -585,7 +586,7 @@ struct CandidateWindow::Popup {
         }
         // Paint each font in one batch. Text that fits needs no second layout pass.
         SelectObject(canvas.dc,fonts.number);
-        for (int i = 0; i < count; ++i) {
+        for (int i = 0; !view.arithmetic && i < count; ++i) {
             RECT number = choices[i];
             number.left += px(6);
             number.right = std::min<LONG>(number.right, number.left + px(12));
@@ -597,7 +598,7 @@ struct CandidateWindow::Popup {
         for (int i = 0; i < count; ++i) {
             const bool selected = i == view.selected;
             RECT word = choices[i];
-            word.left += px(23);
+            word.left += px(view.arithmetic?10:23);
             word.right -= px(7);
             if (glyph[i]) {
                 if (!deferEmoji && !emojiPainter) emojiPainter = std::make_unique<EmojiPainter>(px(22));
@@ -650,7 +651,7 @@ struct CandidateWindow::Popup {
                     view.statusBarVisible ? L"隐藏悬浮栏" : L"显示悬浮栏");
         menus::position(list,view.inlineMode);
         menus::scheme(list,view.preferredScheme);
-        if(!view.scheme && !view.emoji && !view.continuation)
+        if(!view.scheme && !view.emoji && !view.continuation && !view.tools)
             AppendMenuW(list,MF_STRING,-Session::nameCommand,view.names?L"退出人名模式\tCtrl+Shift+N":L"人名模式\tCtrl+Shift+N");
         AppendMenuW(list, MF_STRING, -CandidateWindow::settingsCommand, L"输入设置…");
         return list;
@@ -686,7 +687,8 @@ struct CandidateWindow::Popup {
         int slot=hit(local);
         const auto snapshot=view.items;
         const auto spelling=view.preedit;
-        HMENU list = item && slot>=0 && slot<count && !view.emoji && !view.continuation ? wordMenu(slot):makeMenu();
+        HMENU list = item && slot>=0 && slot<count && !view.emoji && !view.continuation &&
+            !view.tools && !(view.temporary & (1u<<slot)) ? wordMenu(slot):makeMenu();
         if (!list) return;
         const int result=menus::track(list,owner,screen,fonts.dpi,pal.dark);
         // TrackPopupMenu runs a nested message loop. The host may have released its text service.

@@ -19,7 +19,7 @@ $tokens = $errors = $null
 $setup = [Management.Automation.Language.Parser]::ParseFile($source, [ref]$tokens, [ref]$errors)
 if ($errors.Count) { throw $errors[0] }
 $functions = @('Test-PlainPath','Test-Package','Get-FileDigest','Test-Installation',
-    'Remove-OldImages','Test-ExistingService','Get-Release07','Update-QingIME',
+    'Remove-OldImages','Test-ExistingService','Get-KnownRelease','Update-QingIME',
     'Test-CurrentPayload','Install-QingIME')
 foreach ($statement in $setup.EndBlock.Statements) {
     if ($statement -is [Management.Automation.Language.AssignmentStatementAst]) {
@@ -72,8 +72,8 @@ try {
         $profile060 = $hashes[6]
         $settings070 = $hashes[14]
     }
-    $prior = Get-Release07
-    Assert-Upgrade ($prior -in '070','071','072') 'prior release and lexicons'
+    $prior = Get-KnownRelease
+    Assert-Upgrade ($prior -in '070','071','072','080') 'prior release and lexicons'
     $editor = Join-Path $target 'QingDict.exe'
     $saved = [IO.File]::ReadAllBytes($editor)
     [IO.File]::WriteAllText($editor,'changed')
@@ -90,16 +90,16 @@ try {
     $blocked = 0
     $marker = Join-Path $target "BaiZhiSettings.exe.$prior.prev"
     [IO.File]::WriteAllText($marker,'unrelated')
-    Assert-Upgrade ((Install-QingIME) -eq 11 -and (Get-Release07)) 'partial file rollback'
+    Assert-Upgrade ((Install-QingIME) -eq 11 -and (Get-KnownRelease)) 'partial file rollback'
     Assert-Upgrade ([IO.File]::ReadAllText($marker) -eq 'unrelated') 'backup conflict'
     [IO.File]::Delete($marker)
     $mock.Fail = $true
-    Assert-Upgrade ((Install-QingIME) -eq 11 -and $mock.Restored -and (Get-Release07)) 'full rollback'
+    Assert-Upgrade ((Install-QingIME) -eq 11 -and $mock.Restored -and (Get-KnownRelease)) 'full rollback'
     $mock.Fail = $false
     $lock = [IO.File]::OpenRead((Join-Path $target 'qing.lex'))
     try { Assert-Upgrade ((Install-QingIME) -eq 0) 'upgrade while dictionary is mapped' }
     finally { $lock.Dispose() }
-    Assert-Upgrade ($mock.Version -eq '0.8.0' -and (Test-CurrentPayload)) 'all installed hashes'
+    Assert-Upgrade ($mock.Version -eq '0.8.1' -and (Test-CurrentPayload)) 'all installed hashes'
     Assert-Upgrade ((Install-QingIME) -eq 0 -and (Test-CurrentPayload)) 'same-version repair'
     $debris = @(Get-ChildItem -LiteralPath $target -File -Force -Recurse |
         Where-Object { $_.Name -match '\.(prev|next)$' })

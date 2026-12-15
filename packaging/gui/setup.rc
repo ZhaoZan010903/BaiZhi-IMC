@@ -4,8 +4,8 @@
 1 RT_MANIFEST "packaging/gui/setup.manifest"
 201 RCDATA "build/baizhi.pack"
 1 VERSIONINFO
- FILEVERSION 0,8,0,0
- PRODUCTVERSION 0,8,0,0
+ FILEVERSION 0,8,1,0
+ PRODUCTVERSION 0,8,1,0
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -14,10 +14,10 @@ BEGIN
         BLOCK "080404B0"
         BEGIN
             VALUE "FileDescription", "白纸输入法 · 安装程序\0"
-            VALUE "OriginalFilename", "BaiZhi-IMC-0.8.0-Setup.exe\0"
+            VALUE "OriginalFilename", "BaiZhi-IMC-0.8.1-Setup.exe\0"
             VALUE "ProductName", "白纸输入法\0"
-            VALUE "ProductVersion", "0.8.0\0"
-            VALUE "FileVersion", "0.8.0\0"
+            VALUE "ProductVersion", "0.8.1\0"
+            VALUE "FileVersion", "0.8.1\0"
         END
     END
     BLOCK "VarFileInfo"

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="244" viewBox="0 0 960 244" role="img" aria-labelledby="t d">
+  <title id="t">同样打 kh，银行开户，线上开会</title>
+  <desc id="d">银行和线上两个前文依次亮起，按下 k 和 h 后，候选分别补出开户与开会。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".45"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#e3f0fd"/></linearGradient>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#162b4c}
+      .code{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .blue{fill:#175deb}
+      .muted{fill:#566f94}
+      .mid{text-anchor:middle}
+      @media(prefers-reduced-motion:no-preference){
+        .upper{animation:highlight 8s ease infinite}
+        .lower{animation:highlight 8s ease 4s infinite}
+        .a{animation:fillin 8s ease infinite}
+        .b{animation:fillin 8s ease -4s infinite}
+        .press{animation:press 4s ease-in-out infinite}
+        .focus{animation:move 8s ease-in-out infinite}
+      }
+      @keyframes highlight{0%,45%,100%{opacity:.1}8%,39%{opacity:1}}
+      @keyframes fillin{0%,12%,98%,100%{opacity:.22;transform:translateX(-6px)}19%,92%{opacity:1;transform:translateX(0)}}
+      @keyframes press{0%,12%,33%,100%{transform:translateY(0)}19%,26%{transform:translateY(4px)}}
+      @keyframes move{0%,41%,100%{transform:translateY(0)}50%,91%{transform:translateY(104px)}}
+    </style>
+  </defs>
+  <rect width="960" height="244" rx="24" fill="url(#paper)"/>
+  <g fill="#fff">
+    <rect x="23" y="26" width="256" height="88" rx="16"/>
+    <rect x="23" y="130" width="256" height="88" rx="16"/>
+    <rect x="665" y="26" width="269" height="88" rx="16"/>
+    <rect x="665" y="130" width="269" height="88" rx="16"/>
+  </g>
+  <g stroke="#2877ee" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 60 79 46l25 14ZM59 87h40m-45 6h50M63 67v13m10-13v13m12-13v13m10-13v13"/>
+    <rect x="55" y="154" width="49" height="32" rx="5"/>
+    <path d="M79 186v9m-14 0h28m-22-20 8-7 8 7"/>
+    <path class="upper" d="M299 70h28q17 0 28 19l14 22m202 0 14-22q11-19 28-19h34l-8-8m8 8-8 8" stroke-dasharray="6 8"/>
+    <path class="lower" d="M299 174h28q17 0 28-19l14-22m202 0 14 22q11 19 28 19h34l-8 8m8-8-8-8" stroke-dasharray="6 8"/>
+  </g>
+  <g font-size="30" font-weight="600">
+    <text x="143" y="80">银行</text><text x="143" y="184">线上</text>
+  </g>
+  <g fill="#bcd0ef">
+    <rect x="389" y="91" width="72" height="70" rx="16"/>
+    <rect x="481" y="91" width="72" height="70" rx="16"/>
+  </g>
+  <g class="press">
+    <rect x="389" y="86" width="72" height="70" rx="16" fill="white"/>
+    <rect x="481" y="86" width="72" height="70" rx="16" fill="white"/>
+    <g font-size="36"><text class="code mid blue" x="425" y="132">k</text><text class="code mid blue" x="517" y="132">h</text></g>
+  </g>
+  <rect x="802" y="39" width="105" height="62" rx="14" fill="#e1eeff" class="focus"/>
+  <g font-size="30">
+    <text x="700" y="80">银行</text><text x="700" y="184">线上</text>
+    <text x="824" y="80" class="blue a" font-weight="600">开户</text>
+    <text x="824" y="184" class="blue b" font-weight="600">开会</text>
+  </g>
+</svg>

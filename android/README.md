@@ -12,11 +12,17 @@
 
 以上为 Android 15 模拟器上的实际输入画面。首个安卓构建版本为 `0.7.1-android.1`，支持 Android 8.0 及以上，包名 `im.baizhi`。
 
-## 0.8.0 源码与试用版
+## 0.8.1 源码与试用版
 
 与 Windows 共用[智能输入引擎](../docs/intelligence.md)。选择 26 键全拼，输入 `l` 主动选“了”，下次试试直接按空格。输入“开会。”后打 `jd`，第 2 位会推荐“记得准时参加”。中文模式下输入 `gith` 可选 GitHub。组词时点击“人名”切换，长按候选管理固定与隐藏规则。设置中的“智能输入”可切换推荐位置和管理学习记录。
 
-页首仍为已经发布的 0.7.1 首测版。0.8.0 源码可以构建两个包。原包名版 `im.baizhi` 必须用原发布证书才能覆盖相同包名的旧版。使用本机新签名时，建议在普通构建后执行 `pwsh -File android/Build.ps1 -Preview`，得到 `release/BaiZhi-IMC-Android-0.8.0-Preview.apk`。试用版的包名是 `im.baizhi.preview`，应用名称为“白纸输入法 · 试用”，可以与旧版分别保留词库和学习数据。
+在中文键盘点 **123**，工具栏上就能看到「符号」「算式」「颜文字」。点「符号」后可以左右滑动分类，挑一个符号后面板保持打开，方便连续输入。用九键和手写也有这个入口。算式键盘上点等号提交结果，或点候选中的完整等式。点「返回」取消。
+
+中文 26 键全拼下，试试 `yi` 选 ①、`jiahao` 选 +、`deerta` 选 Δ。输 `vxheart` 能选 ❤️，`vyxiao` 能选 `(^_^)`。输入 `v` 再点 **123** 可以直接打开算式键盘。[查看与 Windows 共用的符号表和例子](../docs/symbols.md)
+
+页首仍为已经发布的 0.7.1 首测版。0.8.1 源码可以构建两个包。原包名版 `im.baizhi` 必须用原发布证书才能覆盖相同包名的旧版。使用本机新签名时，建议在普通构建后执行 `pwsh -File android/Build.ps1 -Preview`，得到 `release/BaiZhi-IMC-Android-0.8.1-Preview.apk`。试用版的包名是 `im.baizhi.preview`，应用名称为“白纸输入法 · 试用”，可以与旧版分别保留词库和学习数据。
+
+[0.8.1 的验证范围和安装包大小](../docs/verification-081.md)包括本机 JNI 测试与仍需在设备上检查的项目。
 
 ## 第一次用
 
@@ -64,7 +70,7 @@ Windows x64、PowerShell 7、Node.js 20 或更新版本，在仓库根目录执�
 pwsh -NoProfile -File android/Build.ps1 -FetchTools -Test
 ~~~
 
-首次构建会下载并校验 JDK 17、Android SDK 36、NDK r29、LLVM-MinGW 和手写数据。工具位于本项目的 `.tools`，不修改系统 PATH。准备好缓存后使用 `pwsh -File android/Build.ps1 -Test` 即可离线重建。生成文件为 `release/BaiZhi-IMC-Android-0.8.0.apk`，包含 arm64-v8a、armeabi-v7a、x86_64 和 x86。脚本会检查签名和对齐。
+首次构建会下载并校验 JDK 17、Android SDK 36、NDK r29、LLVM-MinGW 和手写数据。工具位于本项目的 `.tools`，不修改系统 PATH。准备好缓存后使用 `pwsh -File android/Build.ps1 -Test` 即可离线重建。生成文件为 `release/BaiZhi-IMC-Android-0.8.1.apk`，包含 arm64-v8a、armeabi-v7a、x86_64 和 x86。脚本会检查签名和对齐。
 
 本地签名密钥位于 `.tools/android-signing/baizhi.p12`，密码由当前 Windows 用户的 DPAPI 保护。请保留签名材料，迁机前需另外安全备份可恢复的密钥和密码。换密钥签名的 APK 无法直接更新原安装。勿将签名材料放入仓库或源码包。
 

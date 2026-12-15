@@ -1,211 +1,247 @@
 <p align="center">
-  <img width="100%" src="docs/baizhi.svg" alt="白纸输入法，Windows 离线拼音、双拼和五笔。输入 shouduao，多打的 u 被划掉，按空格得到「收到」。">
+  <img width="100%" src="docs/baizhi.svg" alt="白纸输入法 · 更小，更轻便，更安全，更懂你。输入 shouduao，多打的 u 被划掉，按空格得到「收到」。">
 </p>
 
 <p align="center">
   <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe">Windows 正式版 · 0.7.1</a></strong>
-  　·　<strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk">Android 首测版 · 下载 APK</a></strong>
+  　·　<strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk">Android 首测版 · 0.7.1</a></strong>
 </p>
 
 <p align="center">
   <a href="docs/guide.md">Windows 指南</a>
   　·　<a href="android/README.md">Android 指南</a>
-  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases">更新说明</a>
-  　·　<a href="docs/verification.md">Windows 性能实测</a>
-  　·　<a href="LICENSE">MIT 许可</a>
+  　·　<a href="docs/symbols.md">符号怎么打</a>
+  　·　<a href="docs/intelligence.md">白纸记住了什么</a>
+  　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases">发布记录</a>
 </p>
 
-**白纸是一款离线中文输入法。** Windows 10 / 11 x64 和 Android 共用一套 C++ 选词引擎。用全拼、简拼、小鹤双拼、自然码双拼或五笔 86 都能打字。敲错了有纠错，常选的词会慢慢往前排。装好就能用，不用注册账号。
-
-手机上打「你好」，26 键敲 `nihao`，九键按 `64426`，也可以用手写。点纸飞机就能换布局。[Android 首测版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1)支持 Android 8.0 及以上。[看三种键盘的截图和安装步骤](android/README.md)。
+**白纸是一款离线中文输入法。** 在电脑上用全拼、简拼、双拼或五笔 86，到了手机上还可以用九键和手写。不用注册账号，断开网络也能打字、纠错、学词。
 
 做白纸，最开始是因为我想关掉一个提示。
 
 我打了两个字「收到」，按下空格，底下又冒出一排词，问我要不要按 Tab 继续写。可我这句话一共就两个字啊。
 
-所以在白纸里，**选完词，候选栏就收起来**。Tab 留给你切输入框、缩进代码。广告、皮肤商店、AI 助手和语音输入也都省了。
+所以在白纸里，**选完词，候选栏就收起来。** Tab 留给你切输入框、缩进代码。等你真的打算再说点什么，敲下一个字母，白纸再来帮忙。
 
-## 0.8.0 · 单打 l，先给我「了」
+> 这份 README 写的是 **0.8.1 源码版**。页首下载的是已经发布的 0.7.1。想试下面的新功能，可以[在 Windows 上单独试打](docs/preview.md)，也可以[构建能和旧版共存的 Android 试用包](android/README.md)。
 
-新档案单打 `l`，按 2 选「了」。下一次再敲 `l`，就能直接按空格。完整拼音 `lai` 仍然优先给「来」。想永久固定某个编码，Windows 右键候选，Android 长按候选。
+## 更小，更轻便，更安全，更懂你
 
-先打「开会。」再输入 `jd`。原来的第一候选还在，第二个位置给「记得准时参加」。平时经常一起说的两段话，白纸会逐渐学起来。默认上屏后收起候选。需要在句末直接看到推荐，可开启「连续联想」。
+**更小。** 这次把拼音、五笔、表情和本机学习一起装进去，Windows 安装包约 18.6 MB。Android 再带上九键、手写和四种处理器架构，APK 约 22.9 MB。[看看这次怎么测的](docs/verification-081.md)
 
-![开会后输入 jd，在第二位推荐记得准时参加](docs/dialogue-080.png)
+**更轻便。** Windows 上可以先试打，不用安装。平时打拼音，五笔词库就留在硬盘上。手机上第一次打开手写，白纸才去加载笔画。
 
-在中文全拼下，输入 `gith` 可选 GitHub。拼人名时按 Ctrl + Shift + N，手机上点「人名」。试试 `zhangwei` 选「张薇」，再打 `zw`。
+**更安全。** 输入和选词留在这台设备上。Android 版没有申请联网权限。学习可以暂停，记住的习惯也可以逐条删。自己的词库里存了什么，随时能打开看。
 
-<p><img src="docs/english-080.png" width="48%" alt="中文模式下的 GitHub 补全">　<img src="docs/names-080.png" width="48%" alt="张伟、张威、张维、张薇等姓名候选"></p>
+**更懂你。** 比如我打「了」，只想按一个 `l`。第一次选给白纸看，下次按空格就行。至于「来」，我还是习惯打 `lai`。
 
-Windows 和 Android 共用一套 C11 神经网络、C++ 解码器和词库。两个平台的界面分目录维护，代码沿用同一个主分支。个人学习数据保留在各自的设备上。
+![一开始 l 的第一项是来，按 2 选了。下次 l 首选了，lai 仍然首选来。](docs/shortcut.svg)
 
-[智能输入与本机学习](docs/intelligence.md) · [Windows 试打](docs/preview.md) · [Android 构建与并行试用](android/README.md) · [0.8.0 实测](docs/verification-080.md)
+## 0.8.1 · 想打个 ①，怎么还得去复制？
 
-### 「邮」后面是「箱」，「照」后面是「相」
+列清单，打到第一行，我想要一个带圈的 1。换到符号页，翻了两页，回来时已经忘了第一条要写什么。
 
-先用 `yi` 选「意」，接着敲 `w` 就能看到「外」。继续打到 `wai`，首选仍是「外」。如果你平时单打 `wai` 更常选「歪」，也可以试试这组对照。
+现在，中文全拼下敲 `yi`，第一排是「一、以、已、意、①」。按 <kbd>4</kbd> 还是「意」，按 <kbd>5</kbd> 就是 ①。要写到第十二条，直接打 `v12`，按空格得到 ⑫。
 
-<p><img src="docs/context-080.png" width="48%" alt="先选意，再打 wai，首选外">　<img src="docs/context-typo-080.png" width="48%" alt="把 wai 打成 wsi，候选栏标出错键，首选仍是外"></p>
+<p align="center">
+  <img width="49%" src="docs/ordinal.svg" alt="yi 按 5，给「发会议纪要」前面加一个 ①">
+  <img width="49%" src="docs/delta.svg" alt="deerta 按 2 选 Δ，按 3 选 δ">
+</p>
 
-| 已经上屏 | 接着输入 | 新档案的首选 |
+写物理作业也一样。念「德尔塔」，就打 `deerta`。想要大写的 Δ，按 2。小写的 δ，按 3。
+
+| 想写 | 按读音找 | 知道要哪个，直接敲完按空格 |
 | --- | --- | --- |
-| 邮 | `xiang` 或错按成 `xiamg` | 箱 |
-| 照 | `xiang` | 相 |
-| 计 | `suanji` 或 `sj` | 算机，合起来就是「计算机」 |
-| 中华 | `rmghg` | 人民共和国 |
+| ①　②　⑫ | `yi`、`er`、`shier` | `v1`、`v2`、`v12` |
+| +　−　×　÷ | `jiahao`、`jianhao`、`chenghao`、`chuhao` | `vjiahao`、`vjianhao`、`vchenghao`、`vchuhao` |
+| √　∫　∞ | `genhao`、`jifen`、`wuqiongda` | `vsqrt`、`vjifen`、`vinfinity` |
+| Δ　π　Ω | `deerta`、`yuanzhoulv`、`oumu` | `vdelta`、`vpi`、`vomega` |
+| ℃　m²　m/s² | `sheshidu`、`pingfangmi`、`jiasudu` | `vsheshidu`、`vpingfangmi`、`vjiasudu` |
 
-**边打边学**会把全拼和简拼的选择联系起来。比如用 `huifu` 改选「恢复」，再打 `hf` 也能受益。还可以分开选「系统」「需要」「恢复」和「消息」「需要」「回复」，下次打到「需要」时，白纸会参考前面说的是系统还是消息。
+想不起名字，敲 `vf` 看常用符号，`vm` 看数学，`vg` 看希腊字母，`vp` 看物理和单位。手机上点 **123 → 符号**，就能按分类挑。两端共用[同一份符号表](docs/symbols.md)。
 
-右键悬浮栏、候选栏或试打窗口，可以直接选输入方案和拼音位置。菜单会标出当前选项，方案旁边的例子都是「你好」的打法。
+### 12 加 3 乘 2，等于多少？
 
-<p><img src="docs/menu-072.png" width="240" alt="悬浮栏右键菜单，当前使用全拼，拼音在候选栏显示">　<img src="docs/scheme-072.png" width="240" alt="输入方案子菜单，四种输入方案及你好示例"></p>
+敲 `v12+3*2`，答案已经在候选栏里了。只填答案，按空格。想把过程也写出来，按一下 <kbd>→</kbd> 再按空格。
 
-本节介绍当前源码里的功能。页首 Windows 下载仍指向 0.7.1 正式版。[用独立档案试打 0.8.0](docs/preview.md) · [学习设置和本机数据](docs/guide.md#自动记住打字习惯)
+![输入 v12+3*2，空格得到 18，右方向键加空格得到 12+3×2=18](docs/equation.svg)
+
+加上括号试试 `v(12+3)*2`，答案就变成了 30。写算式时，数字继续参与计算，左右键换候选。按等号也能确认。手机中文键盘点 **123 → 算式**，可以直接按键算。算式和结果都不拿来学词。
+
+### 今天想回一个笑脸，还是一串笑脸？
+
+`vx` 找 Emoji，`vy` 找颜文字。只打这两个字母就可以翻页，接着打拼音或英文能缩小范围。
+
+![vxheart 选红心，vyxiao 选笑脸颜文字](docs/faces.svg)
+
+| 今天的心情 | Emoji | 颜文字 |
+| --- | --- | --- |
+| 开心 | `vxsmile` → 😊 | `vyxiao` → `(^_^)` |
+| 好的 | `vxdianzan` → 👍 | `vyok` → `(￣▽￣)ゞ` |
+| 哭了 | `vxku` → 😭 | `vyku` → `(T_T)` |
+| 喜欢 | `vxheart` → ❤️ | `vyai` → `(｡♥‿♥｡)` |
+
+原来打 `xiaoku` 选 😂 的习惯照旧。Windows 上按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>，手机上点笑脸，都能打开表情面板。双拼和五笔继续按原方案使用 `v` 键。
 
 ## 同样是 `kh`，去银行「开会」？
 
-先敲 `yinhang`，按空格选「银行」。等你接着敲 `kh`，排第一的是「开户」。换成「线上」再敲 `kh`，这回才是「开会」。
+先敲 `yinhang`，按空格选「银行」。等你接着打 `kh`，排第一的是「开户」。换成「线上」再敲 `kh`，这回才是「开会」。
 
-也可以一口气打完。比如约朋友吃饭，`jtwswmyqqcfb` 就能打出「今天晚上我们一起去吃饭吧」。遇到更长的句子，可以前面打全拼，最后几个字只敲首字母。
+![银行后面的 kh 选开户，线上后面的 kh 选开会](docs/context.svg)
 
-![试打窗口里混用全拼和简拼，首选为「如果明天下雨我们就改成线上开会」](docs/preview-071-sentence.png)
+前面只打了一个字也行。`yi` 选「意」，接着打 `wai`，首选是「外」。手一滑，把 `a` 按成了旁边的 `s`，白纸仍然能把「意外」接起来。
 
-## `hbl` 是「回报率」，还是「夯爆了」？
+<p align="center">
+  <img src="docs/context-080.png" width="49%" alt="先选意，再打 wai，首选外">
+  <img src="docs/context-typo-080.png" width="49%" alt="把 wai 按成 wsi，仍然能选外">
+</p>
 
-第一次打，白纸先给「回报率」，「夯爆了」紧跟在后面。如果你更常用第二个，选它就好。白纸会记住你的选择。打全拼 `hangbaole`，第一次就能直接按空格。
+再试试「邮」后面打 `xiang`，还有「照」后面打 `xiang`。前一个要「箱」，后一个要「相」。
 
-| 想说的话 | 试试这样敲 |
-| --- | --- |
-| 爱你老己 | `ainilaoji` 或 `anlj` |
-| 吃瓜吃懵了 | `chiguachimengle` 或 `cgcml` |
-| 中式DNA觉醒 | `zhongshidnajuexing` 或 `zsdnajx`，不用切英文 |
-| 穿了和穿搭是两回事 | `clhcdslhs` |
+### 上一句说完了，下一句呢？
 
-**0.7.1 正式版**把词表更新到了 2026 年 12 月 13 日，收录 [346 条网络用语和聊天短句](data/trends.md)。以后跟着版本更新，打字时不用联网。长句联想和热梗词库都在全拼方案下生效，可以在[候选与学习](docs/learning.png)里分别关掉。
+打「开会。」之后，白纸收起候选栏。等你敲下 `jd`，原来的第一项还在，第二项是「记得准时参加」。
 
-## 打「哆啦A梦」，中间那个 A 怎么办？
+![开会后输入 jd，第二位是「记得准时参加」](docs/dialogue-080.png)
 
-在中文模式打 `duola`，看到「哆啦」，按住 <kbd>Shift</kbd> 敲一下 <kbd>A</kbd>。这时候输入框里已经是「哆啦A」了。松开手继续打 `meng`，按空格收尾。下一个字照样可以打中文。
+你常常连着说的两段话，反复确认后也能成为候选。习惯把推荐放在第三位，可以在「智能输入」里选「保守」。喜欢刚打完句号就看到下一句，可以打开「连续联想」。
 
-知道这个词怎么拼，也可以一口气输入 `duolaameng`。如果接下来要写一段英文，轻按一下 <kbd>Shift</kbd> 就行，写完再按一下切回来。整个过程都留在白纸里。
+白纸用一套自己写的 [C 语言小型神经网络](engine/neural.h)配合词库和本机记录，给能接上的候选排序。能接多长，取决于词库里有什么、你常用哪些说法。[看看白纸是怎么学的](docs/intelligence.md)
 
-## 你习惯怎么打「你好」？
+## 打「张薇」和 GitHub，都不用切走
 
-右键悬浮栏、候选栏或试打窗口，点 **输入设置…**。第一排就能选输入方案，下面是默认语言、简繁体和全半角。换方案也不用清空选词记录。
+中文全拼下输入 `zhangwei`，按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>，手机上点「人名」。选过「张薇」，下次可以试试只打 `zw`。
 
-![输入设置。全拼 nihao、小鹤 nihc、自然码 nihk、五笔 wqvb，都能打出你好](docs/settings.png)
+要给同事发 GitHub 地址，敲 `gith` 就能选 GitHub。要的正好是这四个小写字母，Windows 上按 <kbd>Enter</kbd> 原样输入。
 
-五笔有 13 万多条字词，短码和连打都能用。试试 `wqvbkhlg`，选出「你好」之后还剩 `khlg`，再选一次就是「中国」。[五笔码表和例子](data/wubi/README.md)
+<p align="center">
+  <img src="docs/names-080.png" width="49%" alt="人名候选里的张伟、张威、张维、张薇">
+  <img src="docs/english-080.png" width="49%" alt="中文模式里用 gith 补全 GitHub">
+</p>
+
+还有个老问题，打「哆啦A梦」，中间那个 A 怎么办？打 `duola`，看到「哆啦」，按住 Shift 敲 A。松开手接着打 `meng`，按空格收尾。知道整词怎么拼，也可以一口气打 `duolaameng`。
 
 ## 一句话，打到一半可以偷懒
 
-比如「我想去北京」。前半句已经敲完了 `woxiang`，后面三个字懒得打全，直接接上 `qbj` 就行。整句只敲首字母 `wxqbj` 也能出来。三种打法用的是同一个输入框，随时换，不用开关。
+比如「我想去北京」。前半句敲完了 `woxiang`，后面三个字懒得打全，直接接上 `qbj` 就行。整句只敲首字母 `wxqbj` 也能出来。
 
-![全拼 woxiangqubeijing、混拼 woxiangqbj、简拼 wxqbj，首选都是我想去北京](docs/mixed.svg)
+![全拼 woxiangqubeijing、混拼 woxiangqbj、简拼 wxqbj，都能打出「我想去北京」](docs/mixed.svg)
 
-拼音上面的撇号会跟着你选的词走。打 `fangan`，第一项是「方案」`fang'an`。按一下 <kbd>→</kbd> 移到「反感」，撇号也往左挪了一格，变成 `fan'gan`。想自己指定分法，可以直接打 `xi'an` 选「西安」。
+遇到 `fangan`，第一项「方案」读作 `fang'an`。按一下右方向键移到「反感」，撇号也往左挪了一格，变成 `fan'gan`。想自己分开，可以直接打 `xi'an` 选「西安」。
+
+<details>
+<summary>再试几句长的，还有「夯爆了」</summary>
+
+| 想说的话 | 试试这样敲 |
+| --- | --- |
+| 今天晚上我们一起去吃饭吧 | `jtwswmyqqcfb` |
+| 爱你老己 | `ainilaoji` 或 `anlj` |
+| 中式DNA觉醒 | `zhongshidnajuexing` 或 `zsdnajx` |
+| 穿了和穿搭是两回事 | `clhcdslhs` |
+
+第一次敲 `hbl`，白纸先给「回报率」，「夯爆了」紧跟在后面。如果常用第二个，选它就好。完整输入 `hangbaole`，第一次就能直接按空格。当前版本沿用[346 条网络用语和聊天短句](data/trends.md)，更新词表跟着版本走。
+
+</details>
 
 ## 手比脑子快的时候
 
-`shouduao`，这串拼音就是我想做纠错的原因。多按了一个 `u`，发现时后面的 `ao` 也打完了。白纸把那个 `u` 划掉，「收到」照样排第一。
+`shouduao`，这串拼音就是我想做纠错的原因。多按了一个 `u`，发现时后面的 `ao` 也打完了。白纸把多余的 `u` 划掉，「收到」照样排第一。
 
 | 多敲一个 `u` | 漏了一个 `i` | `ao` 按成了 `oa` |
 | :---: | :---: | :---: |
 | ![shouduao 纠正为收到](docs/candidate-shouduao.png) | ![beijng 补上 i 得到北京](docs/candidate-beijng.png) | ![nihoa 调换字母得到你好](docs/candidate-nihoa.png) |
 
-红线划掉多余或按错的字母，蓝色标出补回来的部分。猜对了按 <kbd>空格</kbd>，猜错了可以换个候选。要打的就是那串字母？按 <kbd>Enter</kbd> 原样填进输入框。退格也按你实际敲过的顺序删。
+红线划掉多余或按错的字母，蓝色标出补回来的部分。猜对了按空格，猜错了换个候选。退格仍按你实际敲过的顺序删。
 
 ## 我打的是「松竹里」，怎么成了「送助理」？
 
-这例子是实测时碰到的。第一次敲 `songzhuli`，白纸还真把「送助理」排在第一。
+第一次敲 `songzhuli`，白纸还真把「送助理」排在第一。
 
-这时先别清空重打。在同一串拼音里，按 <kbd>4</kbd> 选「松竹」，剩下的 `li` 按空格选「里」。**下次再打，第一项就是「松竹里」了。** 关掉应用再打开也记得。
+先别清空重打。在同一串拼音里，先选「松竹」，剩下的 `li` 再选「里」。**下次再打，第一项就是「松竹里」了。**
 
-![逐段学词演示。第一次分两次选出松竹和里，下次直接选松竹里](docs/learn.svg)
+![逐段学词演示。分两次选出松竹和里，下次直接选松竹里](docs/learn.svg)
 
-同音词也会看前文。比如你在「我的」后面选过「师姐」，单独打 `shijie` 时又选回「世界」。下次单打可以是「世界」，接在「我的」后面，只敲一个 `s` 就有机会看见「师姐」。
-
-也可以试试先打「生日」，按空格。候选栏收起来了。等你敲下 `k`，才会看到「快乐」。如果想暂停学习，打开[候选与学习](docs/learning.png)，关掉「记住选词习惯」。原来的记录会留着。
-
-- **平时照常打字就能学。** 只记确认过的选择。翻一页看看、按 Esc 取消，都不算。
-- **固定短语可以自己加。** 点候选栏的「…」打开个人词库，写一行 `dz 松竹里北门`，以后打 `dz` 就能选。也支持批量导入 UTF-8 的 TXT、TSV 文件。
+想自己定一个缩写，打开个人词库，写一行 `dz 松竹里北门`。以后打 `dz`，两个字母就到家了。Windows 上右键候选、Android 上长按候选，还能固定、降权或隐藏一个词。
 
 <details>
-<summary>它在电脑里记了些什么？</summary>
+<summary>它在我的设备上记了些什么？</summary>
 
-0.8.0 的基础网络参数与自动学习文件合计约 **27.64 MB**，采用固定容量。Windows 学习记录在 `%LOCALAPPDATA%\QingIME`。其中包含计数、词库索引、上下文指纹、权重，以及可读的短码、词语和手动规则。手工短语单独保存。文件没有加密，卸载时会保留，请别把密码和验证码存进个人词库。
+基础神经网络参数和 Windows 自动学习文件合计约 **27.64 MB**，采用固定容量。这个数字和安装包体积、运行内存是三个不同的量。手工添加的个人词库另存。
 
-目录名沿用了旧版清简拼音，方便升级时接着用原来的数据。[查看详细说明](docs/guide.md#自动记住打字习惯)
+Windows 记录放在 `%LOCALAPPDATA%\QingIME`。其中有计数、词库索引、上下文指纹、权重，也有可读的短码、词语和手动规则。手机上的学习数据保存在应用自己的目录，两个设备各学各的。
+
+这些文件没有另外加密。卸载 Windows 版会保留个人数据。请别把密码或验证码存进个人词库。想暂停学习，可以关掉「记住选词习惯」。要清除已有记录，打开「我的习惯」。[数据说明与清理方法](docs/guide.md#自动记住打字习惯)
 
 </details>
 
-## 打两个字母，填上现在的时间
+## 下班打卡，敲两个字母
 
-写工作记录时，敲 `sj`，通常按 <kbd>2</kbd> 就是当前时分，按 <kbd>5</kbd> 可以精确到秒。第一项还给「时间」这个词。下面用下班打卡举个例子。
+写工作记录时敲 `sj`，通常按 <kbd>2</kbd> 是当前时分，按 <kbd>5</kbd> 可以精确到秒。第一项还给「时间」这个词。
 
 ![sj 的候选栏。按 2 输入 18:32，按 5 输入 18:32:07，实际使用时读取电脑当前时间](docs/clock.svg)
 
-| 想输入什么 | 怎么打 |
+日期用 `rq`，星期用 `xq`。想知道明天几号，可以直接打 `mingtian`。[更多时间、日期和取字快捷键](docs/guide.md#时间日期和取字)
+
+## 你习惯怎么打「你好」？
+
+| 用什么打 | 怎么打 |
 | --- | --- |
-| 今天的日期、星期 | `rq`、`xq` |
-| 明天几月几号、周几 | `mingtian`，也可以试试 `zuotian`、`houtian` |
-| 日期加时间、Unix 秒级时间戳 | `dt`、`sjc` |
-| 只想要「收到」里的一个字 | 高亮「收到」，按 <kbd>[</kbd> 取「收」，按 <kbd>]</kbd> 取「到」 |
-| 👍 或 😂 | 打 `dianzan` 或 `xiaoku`，也能按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> 用拼音或英文搜表情 |
+| 全拼、小鹤双拼、自然码双拼 | `nihao`、`nihc`、`nihk` |
+| 五笔 86 | `wqvb`。连打 `wqvbkhlg`，先选「你好」，再选「中国」 |
+| Android 九键 | `64426`。上方可以横滑改选读音 |
+| Android 手写 | 一次写一个字。写错一笔，点「撤笔」 |
 
-## 聊天框和候选栏，拼音只显示一份
+<p align="center">
+  <img width="31%" src="android/screens/pinyin.png" alt="手机 26 键全拼">
+  <img width="31%" src="android/screens/nine.png" alt="手机九键输入你好">
+  <img width="31%" src="android/screens/ink.png" alt="手机手写输入木">
+</p>
 
-默认把拼音放在候选栏里，选好词之前聊天框里的内容保持原样。习惯盯着光标打字的话，组字时按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> 就能换到右图的样子。白纸会记住上次的选择。
+Windows 上右键悬浮栏或候选栏就能换方案。想盯着光标打字，组字时按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>，拼音就从候选栏搬进编辑框。轻按 Shift 切换中英文。
 
-| 默认，拼音在候选栏 | 拼音在编辑框 |
-| :---: | :---: |
-| ![聊天框为空，候选栏显示带删除线的拼音](docs/shouduao-candidate.png) | ![编辑框显示修正后的拼音，候选栏收成一行](docs/shouduao-inline.png) |
+<p align="center">
+  <img src="docs/menu-072.png" width="240" alt="悬浮栏右键菜单">
+  <img src="docs/scheme-072.png" width="240" alt="四种输入方案与你好示例">
+</p>
 
-<p align="center"><img src="docs/status-cn.png" width="295" alt="中文悬浮栏">　<img src="docs/status-en.png" width="295" alt="英文悬浮栏"></p>
+## 可以先试打，再决定装不装
 
-轻按 <kbd>Shift</kbd> 切换中英文，任务栏图标也跟着在「中」和「A」之间切换。<kbd>Ctrl</kbd> + <kbd>.</kbd> 切换中英文标点，<kbd>Shift</kbd> + <kbd>空格</kbd> 切换全角和半角。拖着纸飞机可以移动悬浮栏，嫌挡地方就右键隐藏。
+<img align="right" src="docs/installer.png" width="42%" alt="Windows 安装器里的立即安装和先试打">
 
-## Windows 上可以先试打，再决定装不装
+**Windows 10 / 11 x64**　[下载安装包 0.7.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe)
 
-<img align="right" src="docs/installer.png" width="44%" alt="白纸输入法安装器，立即安装和先试打两个入口">
+打开 EXE，点「先试打」，无需管理员权限。决定安装时点「立即安装」或「立即升级」，授权后用 <kbd>Win</kbd> + <kbd>空格</kbd> 选「白纸输入法」。原来的默认输入法会保留。
 
-**[下载白纸输入法 0.7.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1/BaiZhi-IMC-0.7.1-Setup.exe)** · Windows 10 / 11 x64
+**Android 8.0 及以上**　[下载首测包 0.7.1](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.7.1-android.1/BaiZhi-IMC-Android-0.7.1.apk)
 
-1. 打开 EXE，点「先试打」。点击窗口上方的示例就能看到候选，无需管理员权限。
-2. 点「立即安装」或「立即升级」，确认 Windows 管理员授权。原来的默认输入法会保留。
-3. 按 <kbd>Win</kbd> + <kbd>空格</kbd>，选择「白纸输入法」。
-
-从 0.7.0 或 0.7.1 升级会保留个人词库、设置和选词习惯。之前下载过免安装预览版的朋友，请单独安装正式版，试打记录不会自动导入。已打开的程序可能需要完全退出再重开。卸载入口在 Windows「已安装的应用」里。
+打开白纸，点「启用」，在系统输入法列表里打开白纸，返回后点「选择」。[手机安装、权限与三种布局](android/README.md)
 
 <br clear="all">
 
-> Windows 安装包尚未进行代码签名。请从[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)下载，页面附有 SHA-256 校验值。
+Windows 安装包尚未进行代码签名。请从[项目发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)下载并核对对应版本的 SHA-256。
 
-## Windows 上的速度和内存怎么样？
+## 自己编译 0.8.1
 
-拼音词库有 58 万多条读音记录，按需映射到内存。五笔词库在第一次输入五笔时加载，切换回拼音就释放。输入服务随应用加载，不用一直开着试打窗口，也没有单独常驻的后台进程。
+Windows 和 Android 共用一套 C++20 引擎、C11 神经网络和符号表。桌面界面放在 [win](win/)，手机界面放在 [android](android/)，都在同一个主分支维护。
 
-| 0.7.1 本机实测 | 每键耗时中位数 | 每键耗时 P95 |
-| --- | ---: | ---: |
-| 64 位引擎，预热后每轮 18,900 次按键 | 9.4 微秒 | 22.3 微秒 |
-| 64 位 Windows 输入服务，含候选窗调用，每轮 120 次按键 | 0.306 毫秒 | 0.761 毫秒 |
-
-结果取五轮测试的中位数。第二项在隔离测试文档中直接加载正式版 DLL，测试进程的私有提交量比加载前多约 1.1 MiB，包含测试文档和窗口的开销。具体数字会随机器和应用变化。[查看首键耗时、工作集和测试方法](docs/verification.md)
-
-<details>
-<summary>自己编译一份</summary>
-
-在当前源码目录打开 Windows PowerShell，运行以下命令构建 0.8.0。脚本会下载并校验指定版本的 LLVM-MinGW，构建和测试不会自动安装输入法。
+在 Windows x64 上打开 PowerShell 7，按需运行。初次构建会下载并校验工具，测试不会自动安装输入法。
 
 ```powershell
+# Windows 免安装试打
+.\Build.ps1 -FetchCompiler -Test -Preview
+.\tools\Bundle-Preview.ps1
+
+# Windows 安装包
 .\Build.ps1 -FetchCompiler -Test -Installer
+
+# Android 原包名版和并行试用版，另需 Node.js 20 或更高版本
+.\android\Build.ps1 -FetchTools -Test
+.\android\Build.ps1 -Preview
 ```
 
-安装包位于 `release\BaiZhi-IMC-0.8.0-Setup.exe`。只想在独立档案中试打，可改用 `.\Build.ps1 -FetchCompiler -Test -Preview`。[本地试打说明](docs/preview.md)
+成品在 `release`。本地新签名的 Android 包无法直接覆盖用其他证书签名的旧版，可以选择 `-Preview.apk` 并行试用。
 
-[拼音解码](engine/decode.cpp) · [组字与纠错](engine/session.cpp) · [在线排序](engine/adaptive.hpp) · [前文匹配](engine/context.hpp) · [本机学习](engine/habits.hpp) · [Windows TSF](win/tsf/) · [安装器](packaging/gui/)
-
-</details>
+[0.8.1 验证与速度](docs/verification-081.md) · [输入和纠错](engine/session.cpp) · [符号库](engine/symbols.inc) · [算式解析](engine/arithmetic.hpp) · [本机学习](engine/intelligence.hpp) · [Windows TSF](win/tsf/) · [Android 键盘](android/app/src/main/java/im/baizhi/Keyboard.java)
 
 ## 开源许可
 

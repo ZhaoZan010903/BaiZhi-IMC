@@ -163,6 +163,23 @@ struct CandidateWindowTest {
         app.action(Session::nameCommand);
         if(!app.session.view().names || !save(app,L"names-080.png")) return 115;
         app.command(clear);
+        struct Example {const char *keys;const wchar_t *shot,*word;unsigned slot;};
+        for(const auto& example:std::initializer_list<Example>{
+                {"YI",L"ordinal-081.png",L"①",4},
+                {"JIAHAO",L"plus-081.png",L"+",1},
+                {"DEERTA",L"greek-081.png",L"Δ",1},
+                {"VXHEART",L"emoji-081.png",L"❤️",0},
+                {"VYXIAO",L"faces-081.png",L"(^_^)",0}}) {
+            if(!enter(example.keys) || !save(app,example.shot) ||
+               !app.key('1'+example.slot,false,false,false,false,false) ||
+               app.text()!=example.word || app.session.composing()) return 116;
+            app.command(clear);
+        }
+        if(!enter("V12") || !app.key(VK_OEM_PLUS,false,true,false,false,false) ||
+           !enter("3") || !app.key('8',false,true,false,false,false) || !enter("2") ||
+           !save(app,L"math-081.png") || !app.key(VK_RIGHT,false,false,false,false,false) ||
+           !enter(" ") || app.text()!=L"12+3×2=18") return 117;
+        app.command(clear);
         return 0;
     }
     static int run() {

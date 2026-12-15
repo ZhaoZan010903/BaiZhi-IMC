@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="428" viewBox="0 0 1200 428" role="img" aria-labelledby="title desc">
-  <title id="title">白纸输入法 · Windows 离线中文输入法</title>
+  <title id="title">白纸输入法 · Windows 与 Android 离线中文输入法</title>
   <desc id="desc">纸飞机沿着蓝色虚线起飞。输入 shouduao，多按的 u 被划掉，按下空格便得到“收到”。</desc>
   <defs>
     <linearGradient id="paper" x2="1" y2=".3"><stop stop-color="#fcfcfa"/><stop offset="1" stop-color="#e4efff"/></linearGradient>
@@ -42,9 +42,9 @@
       <path d="M894 259 1118 58 1029 327Z" fill="url(#flap)"/>
       <path d="M894 259 1118 58" stroke="#c4e7ff" stroke-width="2"/>
     </g>
-    <text x="68" y="66" class="mono blue letter">BAIZHI  /  IME FOR WINDOWS</text>
+    <text x="68" y="66" class="mono blue letter">BAIZHI  /  WINDOWS + ANDROID</text>
     <text x="62" y="171" font-size="78" font-weight="800" letter-spacing="2">白纸输入法</text>
-    <text x="67" y="233" font-size="29" font-weight="500">全拼 · 双拼 · 五笔　离线学词</text>
+    <text x="67" y="233" font-size="29" font-weight="500">更小，更轻便，更安全，更懂你。</text>
     <rect x="66" y="287" width="415" height="80" rx="18" fill="#fff" stroke="#d1e0fa" stroke-width="2"/>
     <g id="spell">
       <g font-size="27" class="mono">
@@ -64,6 +64,6 @@
       <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
       <text x="357" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE</text>
     </g>
-    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">C++20  /  TSF</text>
+    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">OFFLINE  /  0.8.1</text>
   </g>
 </svg>

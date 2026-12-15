@@ -20,6 +20,8 @@ struct View {
     bool chinesePunctuation = true;
     bool fullWidth = false;
     bool emoji = false;
+    bool tools = false, arithmetic = false;
+    unsigned temporary = 0; // Bit per visible slot without word-learning actions.
     bool statusBarVisible = true;
     unsigned scheme = 0;
     bool shiftEnabled = true;
@@ -50,6 +52,7 @@ public:
     std::wstring key(unsigned vk, bool shift);
     static constexpr int schemeCommand = -20; // Subtract layout index (0..3).
     static constexpr int nameCommand = -30;
+    static constexpr int mathCommand = -31;
     // Right-click actions encode the visible slot (0..4) in the units digit.
     static constexpr int pinCommand=-40, unpinCommand=-50, rememberName=-60,
         suppressCommand=-70, forgetCommand=-80, promoteCommand=-110, demoteCommand=-120;

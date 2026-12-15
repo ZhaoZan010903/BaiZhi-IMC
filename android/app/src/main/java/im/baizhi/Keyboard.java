@@ -16,7 +16,9 @@ import static im.baizhi.KeyViews.*;
 
 /** The IME owns one native session. Only a confirmed candidate enters the editor by default. */
 public final class Keyboard extends InputMethodService implements SharedPreferences.OnSharedPreferenceChangeListener {
-    private static final int LETTERS=0, NINE=1, INK=2, SYMBOL=3, NUMBER=4, SHELF=5;
+    private static final int LETTERS=0, NINE=1, INK=2, SYMBOL=3, NUMBER=4, SHELF=5, CALC=6;
+    private int symbolGroup, symbolPage;
+    private String[] sectionTitles, sectionWords;
     private static final int NO_CONTEXT=1<<10;
     private final Handler main=new Handler(Looper.getMainLooper());
     private SharedPreferences settings;
@@ -237,6 +239,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
     private int surface(){
         if (showShelf) return SHELF;
         if (numeric) return NUMBER;
+        if (!plain() && f.has(MATH)) return CALC;
         if (symbols!=0) return SYMBOL;
         return chinese() && !f.has(EMOJI) ? layout : LETTERS;
     }
@@ -363,6 +366,11 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
     }
     private void switchSymbols(){
         if(hasInk() || f.has(EMOJI)) return;
+        if(chinese() && (flags&SCHEME)==0 && f.raw().equals("v")) {
+            shifted=locked=false;
+            send(KEY,187);
+            return;
+        }
         if (composing()) send(KEY,32);
         if (composing()) return;
         shifted=locked=false;
@@ -386,6 +394,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
                 case NINE: nineKeys(); break;
                 case SYMBOL: symbolKeys(); break;
                 case NUMBER: numberKeys(); break;
+                case CALC: calculationKeys(); break;
                 default: letters();
             }
             // A fast thumb may land on the new layout before the next vsync.
@@ -473,11 +482,14 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
     }
     @Override public boolean onKeyDown(int keyCode,KeyEvent event){
         if(keyCode==KeyEvent.KEYCODE_BACK && showShelf) {switchShelf();return true;}
+        if(keyCode==KeyEvent.KEYCODE_BACK && !plain() && f.has(MATH)) {reset();return true;}
+        if(keyCode==KeyEvent.KEYCODE_BACK && symbols==3) {symbols=1;refresh();return true;}
         return super.onKeyDown(keyCode,event);
     }
     private void toolbar(){
-        boolean showCode=hasCode && !showShelf;
+        boolean showCode=hasCode && !showShelf && symbols==0;
         int mode=showShelf?20:plain()?(secure?11:numeric?12:failed?13:14):(chinese() && symbols==0 ? layout : 3);
+        if(!plain() && !showShelf && symbols!=0) mode=chinese()?15:16;
         if(showCode) mode+=32;
         if(upper!=null){upper.setVisibility(View.GONE);lower.setVisibility(View.GONE);}
         if(barMode==mode && toolbar!=null){toolbar.setVisibility(View.VISIBLE);return;}
@@ -507,6 +519,16 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         } else if(plain()){
             String text=secure?"密码输入 · 不学习":numeric?"数字键盘":failed?"词库不可用 · 英文":"正在准备词库…";
             ui.add(l,ui.label(text,14,ui.muted),3.6f);
+        } else if(symbols!=0){
+            ui.button(l,"符号",1.6f,15,ui.blue,ui.key,()->openSymbols(symbolGroup,0));
+            if(chinese()) ui.button(l,"算式",1.6f,15,ui.blue,ui.key,()->{
+                symbols=0;
+                send(CLICK,OPEN_MATH);
+            });
+            ui.button(l,"颜文字",1.8f,14,ui.blue,ui.key,()->{
+                if(sectionTitles==null) sectionTitles=Bridge.symbols(-1);
+                openSymbols(sectionTitles.length-1,0);
+            });
         } else if(showLayouts){
             String[] names={"26 键","9 键","手写"};
             for(int i=0;i<names.length;i++){
@@ -601,7 +623,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         numberLabel.setText(f.digits());
         readingLabel.setText(ink?"手写":marked());
         category.setVisibility(emoji?View.VISIBLE:View.GONE);
-        boolean pinyin=!ink && !emoji && !f.has(CONTINUATION) && surface()==LETTERS && (flags&SCHEME)==0;
+        boolean pinyin=!ink && !emoji && !f.has(CONTINUATION|TOOLS) && surface()==LETTERS && (flags&SCHEME)==0;
         split.setVisibility(pinyin?View.VISIBLE:View.GONE);
         nameMode.setVisibility(pinyin?View.VISIBLE:View.GONE);
         nameMode.setText(f.has(NAMES)?"退出":"人名");
@@ -622,7 +644,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         }
         for(;at<codes.getChildCount();at++) codes.getChildAt(at).setVisibility(View.GONE);
         int count=ink?inkWords.length:f.candidates();
-        boolean literal=!ink && count==0 && !emoji;
+        boolean literal=!ink && count==0 && !emoji && !f.has(MATH);
         shownCount=literal?1:count;
         inkChoices=ink;
         for(int i=0;i<shownCount;i++){
@@ -637,7 +659,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
                 });
                 if(i==0) item.setTypeface(Typeface.DEFAULT_BOLD);
                 item.setOnLongClickListener(v -> {
-                    if(inkChoices || index>=f.candidates() || f.has(EMOJI|CONTINUATION) ||
+                    if(inkChoices || index>=f.candidates() || f.has(EMOJI|CONTINUATION|TOOLS) || f.temporary(index) ||
                        noLearn || (flags&NO_LEARN)!=0) return false;
                     PopupMenu menu=new PopupMenu(this,v);
                     int[] ids={40,50,60,110,120,80,70};
@@ -654,13 +676,15 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
                 });
             }
             item.setVisibility(View.VISIBLE);
-            item.setTextColor(i==0 || (!ink && (f.info[0]>>9)==i+1)?ui.blue:ui.ink);
+            item.setTextColor(i==0 || (!ink && f.suggestion()==i)?ui.blue:ui.ink);
             item.setText(ink?inkWords[i]:literal?f.raw():f.word(i));
         }
         for(int i=shownCount;i<choices.getChildCount();i++) choices.getChildAt(i).setVisibility(View.GONE);
         prev.setVisibility(!ink && f.has(PREV)?View.VISIBLE:View.GONE);
         next.setVisibility(!ink && f.has(NEXT)?View.VISIBLE:View.GONE);
-        ((HorizontalScrollView)codes.getParent()).scrollTo(0,0);
+        HorizontalScrollView trail=(HorizontalScrollView)codes.getParent();
+        if(f.has(MATH)) trail.post(()->trail.fullScroll(View.FOCUS_RIGHT));
+        else trail.scrollTo(0,0);
         ((HorizontalScrollView)choices.getParent()).scrollTo(0,0);
     }
     private LinearLayout row(){
@@ -753,7 +777,74 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         bottom();
     }
 
+    private void openSymbols(int group,int page) {
+        if(plain() || composing()) return;
+        if(sectionTitles==null) sectionTitles=Bridge.symbols(-1);
+        if(sectionWords==null || group!=symbolGroup) sectionWords=Bridge.symbols(group);
+        symbolGroup=group;
+        symbolPage=page;
+        symbols=3;
+        built=-1;
+        refresh();
+    }
+    private void catalog(){
+        LinearLayout tabs=scroll(row());
+        boolean faces=symbolGroup==sectionTitles.length-1;
+        for(int i=0;i<sectionTitles.length;i++){
+            final int group=i;
+            TextView tab=cell(tabs,14,i==symbolGroup?ui.blue:ui.muted,12,()->openSymbols(group,0));
+            tab.setText(sectionTitles[i]);
+            if(i==symbolGroup) {
+                tab.setTypeface(Typeface.DEFAULT_BOLD);
+                HorizontalScrollView host=(HorizontalScrollView)tabs.getParent();
+                tab.post(()->host.scrollTo(tab.getLeft()-(host.getWidth()-tab.getWidth())/2,0));
+            }
+        }
+        int columns=faces?2:7, pageSize=2*columns;
+        int pages=(sectionWords.length+pageSize-1)/pageSize;
+        for(int i=0;i<2;i++){
+            LinearLayout l=row();
+            for(int j=0;j<columns;j++){
+                int id=pageSize*symbolPage+columns*i+j;
+                if(id>=sectionWords.length) {ui.add(l,new Space(this),1);continue;}
+                String word=sectionWords[id];
+                TextView label=key(l,word,1,faces?16:word.length()>2?14:20,false,()->{
+                    if(!active || plain() || symbols!=3) return;
+                    f=bridge.send(RESET,0);
+                    commit(word);
+                });
+                label.setAutoSizeTextTypeUniformWithConfiguration(ui.dp(10),ui.dp(faces?16:21),1,
+                        android.util.TypedValue.COMPLEX_UNIT_PX);
+            }
+        }
+        LinearLayout l=row();
+        key(l,backName(),1.4f,15,true,this::switchSymbols);
+        key(l,"123",1.1f,15,true,()->{symbols=1;refresh();});
+        ui.add(l,ui.icon(LEFT,"上一页",ui.ink,ui.function,
+                ()->openSymbols(symbolGroup,(symbolPage+pages-1)%pages)),1);
+        ui.add(l,ui.label((symbolPage+1)+" / "+pages,14,ui.muted),1.35f);
+        ui.add(l,ui.icon(RIGHT,"下一页",ui.ink,ui.function,
+                ()->openSymbols(symbolGroup,(symbolPage+1)%pages)),1);
+        eraseKey(l,1.25f);
+    }
+    private void calculationKeys(){
+        for(String keys:new String[]{"789/(","456*)","123-^","0.+%="}){
+            LinearLayout l=row();
+            for(char c:keys.toCharArray()){
+                String title=c=='*'?"×":c=='/'?"÷":String.valueOf(c);
+                if(c=='=') ui.button(l,title,1,21,Color.WHITE,ui.accent,this::space);
+                else key(l,title,1,21,c<'0' || c>'9',()->symbol(c));
+            }
+            if(keys.startsWith("7")) eraseKey(l,1.25f);
+            if(keys.startsWith("4")) key(l,"清空",1.25f,15,true,()->{reset();send(CLICK,OPEN_MATH);});
+            if(keys.startsWith("1")) key(l,"算式",1.25f,15,true,()->{
+                if(f.candidates()>0) send(CLICK,f.candidates()-1);
+            });
+            if(keys.startsWith("0")) key(l,"返回",1.25f,15,true,this::reset);
+        }
+    }
     private void symbolKeys(){
+        if(symbols==3){catalog();return;}
         String[] lines=symbols==1?new String[]{"1234567890","-/:;()$&@\"","'!?+*=#"}:
                 new String[]{"[]{}#%^*+=","_\\|~<>€£¥•","&@…·—°"+(char)96};
         for(int i=0;i<3;i++){

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="272" viewBox="0 0 480 272" role="img" aria-labelledby="t d">
+  <title id="t">打 yi，按 5 选 ①</title>
+  <desc id="d">白纸保留一、以、已、意的顺序。按下数字 5，带圈的 1 落在清单第一项前面。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".45"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#e1edff"/></linearGradient>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#162b4c}
+      .code{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .blue{fill:#175deb}
+      .muted{fill:#566f94}
+      .mid{text-anchor:middle}
+      @media(prefers-reduced-motion:no-preference){
+        .press{animation:press 6s ease infinite}
+        .move{animation:move 6s cubic-bezier(.2,.8,.3,1) infinite}
+        .ink{animation:ink 6s ease infinite}
+        .stamp{animation:stamp 6s ease infinite}
+      }
+      @keyframes press{0%,26%,44%,100%{transform:translateY(0)}31%,39%{transform:translateY(4px)}}
+      @keyframes move{0%,32%{transform:translate(327px,88px);opacity:0}36%{transform:translate(327px,88px);opacity:1}55%,93%{transform:translate(0,0);opacity:1}99%,100%{opacity:0}}
+      @keyframes ink{0%,30%,98%,100%{opacity:1}38%,88%{opacity:0}}
+      @keyframes stamp{0%,34%,90%,100%{opacity:1}43%,80%{opacity:.5}}
+    </style>
+  </defs>
+  <rect width="480" height="272" rx="24" fill="url(#paper)"/>
+  <path d="M176 43h54" stroke="#b7ceef" stroke-width="2" stroke-dasharray="3 5"/>
+  <text x="32" y="49" class="blue" font-size="20" font-weight="600">给清单编个号</text>
+  <path d="M247 43h55m-6-6 6 6-6 6" fill="none" stroke="#6b91c8" stroke-width="2.5" stroke-linecap="round"/>
+  <g font-size="23" class="mid">
+    <rect x="323" y="22" width="60" height="42" rx="10" fill="#c6d9f5"/>
+    <rect x="323" y="18" width="60" height="42" rx="10" fill="white"/>
+    <text x="353" y="47" class="code">yi</text>
+    <rect x="397" y="22" width="48" height="42" rx="10" fill="#164fc5"/>
+    <g class="press"><rect x="397" y="18" width="48" height="42" rx="10" fill="#2669f7"/><text x="421" y="47" class="code" style="fill:white">5</text></g>
+  </g>
+  <rect x="22" y="81" width="436" height="74" rx="14" fill="#fff"/>
+  <circle class="ink" cx="63" cy="118" r="16" stroke="#a1bde5" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
+  <text x="96" y="128" font-size="27" font-weight="600">发会议纪要</text>
+  <path d="M279 117h150" stroke="#e2ebfa" stroke-width="5" stroke-linecap="round"/>
+  <rect x="22" y="174" width="436" height="70" rx="14" fill="#fff"/>
+  <g font-size="24">
+    <text x="40" y="216" class="muted code" font-size="16">1</text><text x="58" y="217">一</text>
+    <text x="116" y="216" class="muted code" font-size="16">2</text><text x="134" y="217">以</text>
+    <text x="192" y="216" class="muted code" font-size="16">3</text><text x="210" y="217">已</text>
+    <text x="268" y="216" class="muted code" font-size="16">4</text><text x="286" y="217">意</text>
+  </g>
+  <g class="stamp">
+    <rect x="337" y="183" width="104" height="52" rx="12" fill="#e3efff"/>
+    <text x="354" y="217" class="code blue" font-size="18">5</text>
+    <text x="390" y="219" class="mid blue" font-size="29">①</text>
+  </g>
+  <g class="move"><circle cx="63" cy="118" r="16" fill="white" stroke="#175deb" stroke-width="2.2"/><text x="63" y="126" class="blue code mid" font-size="23">1</text></g>
+</svg>

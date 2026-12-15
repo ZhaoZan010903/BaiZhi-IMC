@@ -40,6 +40,7 @@ public final class BridgeTest extends Instrumentation {
                 correction();
                 schemes();
                 extras();
+                symbolsAndMath();
             }
             personalDictionary();
             learning();
@@ -265,6 +266,45 @@ public final class BridgeTest extends Instrumentation {
         type("dianzan");
         equal("👍", engine.state.word(2));
         equal("👍", engine.send(CLICK, 2).commit());
+    }
+
+    private void symbolsAndMath() {
+        phase = "symbol catalogue and calculation";
+        engine.send(CONFIG,NO_LEARN);
+        String[] titles=Bridge.symbols(-1);
+        check(titles.length==13,"symbol groups");
+        int words=0;
+        for(int i=0;i<titles.length;i++){
+            String[] group=Bridge.symbols(i);
+            check(group.length>0,"empty group");
+            words+=group.length;
+            if(titles[i].equals("物理")) check(Arrays.asList(group).contains("m/s²"),"unit");
+            if(titles[i].equals("颜文字")) check(Arrays.asList(group).contains("(^_^)"),"face");
+        }
+        check(words>900 && Bridge.symbols(titles.length).length==0,"catalogue bounds");
+        Frame f=type("yi");
+        equal("意",f.word(3));
+        check(f.temporary(4) && !f.temporary(3),"temporary slot");
+        equal("①",engine.send(CLICK,4).commit());
+        type("jiahao");
+        equal("+",engine.send(CLICK,1).commit());
+        type("deerta");
+        equal("Δ",engine.send(CLICK,1).commit());
+        type("vxheart");
+        check(f.has(TOOLS) && f.suggestion()==-1,"explicit Emoji");
+        picked("❤️");
+        type("vyku");
+        picked("(T_T)");
+        engine.send(CLICK,OPEN_MATH);
+        check(f.has(MATH),"arithmetic keypad");
+        type("12");
+        engine.send(KEY,187,true);
+        type("3");
+        engine.send(KEY,'8',true);
+        type("2");
+        equal("18",f.word(0));
+        equal("12+3×2=18",engine.send(CLICK,1).commit());
+        check(!f.has(MATH),"return to original layout");
     }
 
     private void personalDictionary() throws IOException {

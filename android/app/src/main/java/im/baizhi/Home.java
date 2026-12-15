@@ -290,7 +290,7 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
         preference(extras,"显示剪贴板入口","点按入口时才读取当前剪贴板","clipboard",true);
         addSmsOption(extras);
         toggle(extras,"时间与日期","sj 时间、rq 日期、xq 星期、ts 时间戳",NO_QUICK,true);
-        toggle(extras,"候选中显示 Emoji","输入 dianzan 试试",NO_EMOJI,true);
+        toggle(extras,"候选中显示 Emoji","dianzan 带出 👍。全拼用 vx 搜表情，vy 搜颜文字",NO_EMOJI,true);
         toggle(extras,"本地热梗词库","随应用版本更新",NO_TRENDS,true);
         TextView enter=label("聊天时，轻点发送键发送，长按发送键换行。换行需要应用支持多行输入。",13,MUTED,false);
         enter.setPadding(dp(8),dp(12),dp(8),0);

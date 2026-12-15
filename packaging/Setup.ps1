@@ -14,7 +14,7 @@ $target = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'QingIME'
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
 $product = '白纸输入法'
-$version = '0.8.0'
+$version = '0.8.1'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\QingIME'
 $hostExe = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
 $clsid = '{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}'
@@ -49,6 +49,11 @@ $patch070 = @('E98CA662D7412E8F34A47552EE19434545A8340F2FA0E4B4D90E2E16448A992F'
               '0F9A2685427D778183E6A6F752F154782A18965EF091CAE0CEC3A1BE7C819E06')
 $editor070 = 'D3AFAF16D3232A08DC46942306F8D099CE6744B540469797CB912793D7C7588E'
 $settings070 = '78C70C7E1507930E1FDAACD4915F1CB790F8BFB385513AD8A9B8FBAC66A5DEA7'
+$stamp080 = '8B3BA500F31906049801C53BFA3C15FC31E80E9862D6D41A1A7FA4EE05600AF9'
+$patch080 = @('F8AC54482EC32E33A116CDFE8254B8E745DBAE921147A3A5EC0DCDBF98F997FF',
+              '2B25868A887B604C8E274723A527921EA2E8107F5E1494CB6F8F15FEEDB63E45')
+$editor080 = 'F23B1F3D9689DEAA74EBCCEDFCCA6441FC8A3B22346FB2A349CD64D997E8D55C'
+$settings080 = '3EA6AAB58A681AE1AF2EC6F3B19E0E8EADECFB886B52C3A8E88146D133F48079'
 $stamp072 = '837BE99CC8582C11D327E116AAFD1129F88F724A6C632583AA9E36A527B070E3'
 $patch072 = @('113B64231D183BC99100098DE673EA47A27A0CF118E95E0A4522394383FBC530',
               'D80CA8AE4C567CD7D5D35DB815C8AEDF91BD7EB7E1405D0C740B49A7CDBA1EE7')
@@ -342,7 +347,7 @@ function Invoke-Legacy([string] $Operation) {
 function Remove-OldImages {
     foreach ($i in 0,1) {
         # A process can still map 0.3.0's .prev when 0.3.1 is upgraded.
-        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev','.072.prev') {
+        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev','.072.prev','.080.prev') {
             $previous = Join-Path $target ($payload[$i] + $suffix)
             $known = if ($suffix -eq '.prev') { $initial03[$i] }
                      elseif ($suffix -eq '.031.prev') { $patch031[$i] }
@@ -351,7 +356,8 @@ function Remove-OldImages {
                      elseif ($suffix -eq '.060.prev') { $patch060[$i] }
                      elseif ($suffix -eq '.070.prev') { $patch070[$i] }
                      elseif ($suffix -eq '.071.prev') { $patch071[$i] }
-                     else { $patch072[$i] }
+                     elseif ($suffix -eq '.072.prev') { $patch072[$i] }
+                     else { $patch080[$i] }
             try {
                 if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
                     (Get-FileDigest $previous) -eq $known) { [IO.File]::Delete($previous) }
@@ -375,6 +381,8 @@ function Remove-OldImages {
         'BaiZhiSettings.exe.071.prev'=$settings071
         'QingDict.exe.072.prev'=$editor072; 'QingProfile.exe.072.prev'=$profile060
         'BaiZhiSettings.exe.072.prev'=$settings072
+        'QingDict.exe.080.prev'=$editor080; 'QingProfile.exe.080.prev'=$profile060
+        'BaiZhiSettings.exe.080.prev'=$settings080
     }
     foreach ($file in $tools.Keys) {
         $previous = Join-Path $target $file
@@ -405,11 +413,11 @@ function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict, [switch] 
     return ($old[3] -eq (Get-FileDigest (Join-Path $PSScriptRoot 'qing.lex'))) -and ($old[3] -eq $old[4])
 }
 
-function Get-Release07 {
+function Get-KnownRelease {
     $digest = Get-FileDigest $stamp
-    if ($digest -notin $stamp070,$stamp071,$stamp072 -or !(Test-Installation -Complete)) { return $false }
+    if ($digest -notin $stamp070,$stamp071,$stamp072,$stamp080 -or !(Test-Installation -Complete)) { return $false }
     foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Owned') { return $false } }
-    # Both dictionaries are unchanged in 0.8.0. Keep their live mappings and
+    # Both dictionaries are unchanged in 0.8.1. Keep their live mappings and
     # x86 hard links in place. The refreshed phrase table lives in the DLLs.
     $record = [IO.File]::ReadAllLines($stamp)
     foreach ($lex in 'qing.lex','wubi.lex') {
@@ -417,6 +425,7 @@ function Get-Release07 {
         $index = [array]::IndexOf($files,$lex)
         if ($index -lt 0 -or $source -ne $record[$index+1] -or $source -ne $record[$index+2]) { return $false }
     }
+    if ($digest -eq $stamp080) { return '080' }
     if ($digest -eq $stamp072) { return '072' }
     if ($digest -eq $stamp071) { return '071' }
     return '070'
@@ -426,9 +435,9 @@ function Update-QingIME {
     if (!(Test-Package)) { return 3 }
     if (!(Test-PlainPath $target $true) -or !(Test-Path -LiteralPath $stamp -PathType Leaf) -or
         !(Test-PlainPath $stamp $false)) { return 6 }
-    $from07 = Get-Release07
-    $from060 = !$from07 -and (Test-ExistingService $patch060 $true -WithProfile)
-    $withProfile = $from060 -or $from07
+    $priorVersion = Get-KnownRelease
+    $from060 = !$priorVersion -and (Test-ExistingService $patch060 $true -WithProfile)
+    $withProfile = $from060 -or $priorVersion
     if (!$withProfile -and (Get-UninstallerState) -ne 'Absent') { return 6 }
     $from050 = !$withProfile -and (Test-ExistingService $patch050 $true)
     $from040 = !$withProfile -and !$from050 -and (Test-ExistingService $patch040 $true)
@@ -437,7 +446,7 @@ function Update-QingIME {
     $patch = $hasTray -or $from031 -or (Test-ExistingService $initial03 $false)
     $add = $added070
     $replace = $scripts + @('.qingime-files')
-    if ($from07) {
+    if ($priorVersion) {
         $add = @()
         $replace = @($added070 | Where-Object { $_ -notlike '*.lex' }) + $replace
     }
@@ -475,7 +484,7 @@ function Update-QingIME {
             $dest = Join-Path $target $file
             if ($file -ne '.qingime-files' -and
                 (Get-FileDigest $dest) -eq (Get-FileDigest (Join-Path $PSScriptRoot $file))) { continue }
-            $backup = if ($from07) { "$dest.$from07.prev" }
+            $backup = if ($priorVersion) { "$dest.$priorVersion.prev" }
                       elseif ($from060) { "$dest.060.prev" }
                       elseif ($from050 -and $file -like '*.dll') { "$dest.050.prev" }
                       elseif ($from040 -and $file -like '*.dll') { "$dest.040.prev" }

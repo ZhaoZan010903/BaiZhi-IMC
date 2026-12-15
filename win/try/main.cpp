@@ -20,7 +20,7 @@
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
-constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.0 离线预览";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.1 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
@@ -178,7 +178,7 @@ struct App {
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
               (scheme || !session.chinese()) ? L"试填需要中文全拼" :
-                  preview ? L"0.8.0 · 离线预览" : L"0.8.0 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
+                  preview ? L"0.8.1 · 离线预览" : L"0.8.1 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -187,7 +187,9 @@ struct App {
         rect(dc, {footer.left, footer.top, footer.right - px(4), footer.top + 1}, pal.line);
 
         struct Hint { const wchar_t* key; const wchar_t* name; int width; };
-        const Hint hints[]{{L"Space", L"确认", 52}, {L"1–5", L"选词", 39}, {L"− / =", L"翻页", 43},
+        const bool math=session.view().arithmetic;
+        const Hint hints[]{{L"Space", L"确认", 52}, {math?L"← →":L"1–5", L"选词", 39},
+                           {math?L"=":L"− / =", math?L"上屏":L"翻页", 43},
                            {L"Esc", L"取消", 38}, {L"Shift", L"切换中英文", 44}};
         const int gap = std::clamp<int>((card.right - card.left - px(441)) / 4, px(8), px(30));
         int x = card.left + px(2), y = card.bottom + px(18);
@@ -283,7 +285,7 @@ struct App {
             }
         }
         const int modes = session.chinese() | (session.chinesePunctuation()<<1) |
-                          (session.fullWidth()<<2) | (session.shiftEnabled()<<3);
+                          (session.fullWidth()<<2) | (session.shiftEnabled()<<3) | (session.view().arithmetic<<4);
         if (modes!=shownModes || scheme!=session.view().scheme) {
             const int delta=modes^shownModes;
             if (delta&1) for (int i:{0,1}) InvalidateRect(buttons[i],nullptr,FALSE);
@@ -304,7 +306,7 @@ struct App {
             }
             if (((delta&1) || scheme!=session.view().scheme) && !GetWindowTextLengthW(edit))
                 InvalidateRect(edit,nullptr,FALSE);
-            if ((delta&8) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
+            if ((delta&24) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
             else if (delta&1) {
                 RECT hint{card.left+px(112),segment.top,segment.left-px(108),segment.bottom};
                 InvalidateRect(window,&hint,FALSE);
@@ -818,7 +820,7 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = preview ? L"QingIME.Try.Preview080" : L"QingIME.Try";
+        wc.lpszClassName = preview ? L"QingIME.Try.Preview081" : L"QingIME.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};

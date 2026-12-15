@@ -11,7 +11,8 @@ final class Bridge implements AutoCloseable {
     static { System.loadLibrary("baizhi"); }
     static final int KEY=0, CLICK=1, RESET=2, DIGIT=3, SELECT=4, CONFIG=5, READ=6, ERASED=7;
     static final int CHINESE=1, PUNCT=2, WIDE=4, EMOJI=8, INLINE=16, PREV=32, NEXT=64;
-    static final int NAMES=128, CONTINUATION=256;
+    static final int NAMES=128, CONTINUATION=256, TOOLS=1<<12, MATH=1<<13;
+    static final int OPEN_MATH=-31;
     static final int SCHEME=3<<5, NO_LEARN=1<<9, START_EN=1<<13, TRADITIONAL=1<<14;
     static final class Frame {
         final int[] info=new int[6];
@@ -23,6 +24,8 @@ final class Bridge implements AutoCloseable {
         String inlineText(){return data[3];}
         String digits(){return data[4];}
         int candidates(){return data==null?0:info[5];}
+        int suggestion(){return ((info[0]>>9)&7)-1;}
+        boolean temporary(int slot){return has(1<<(14+slot));}
         String word(int i){return data[5+i];}
         String[] spellings(){return Arrays.copyOfRange(data,5+info[5],data.length);}
     }
@@ -81,4 +84,5 @@ final class Bridge implements AutoCloseable {
     private static native String[] tick(long ptr,int action,int value,boolean shift,int[] meta);
     private static native String dictionary(String path,String contents);
     static native String traditional(String text);
+    static native String[] symbols(int group);
 }

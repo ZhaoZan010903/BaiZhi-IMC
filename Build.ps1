@@ -113,7 +113,7 @@ try {
                 Invoke-Tool '.\build\corrections.exe' @("$dest/qing.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
                 Invoke-Tool '.\build\schemes.exe' @("$dest/qing.lex")
-                foreach ($suite in 'sentences','trends','adaptive','intelligence') {
+                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/qing.lex")
                 }

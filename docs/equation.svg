@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="244" viewBox="0 0 960 244" role="img" aria-labelledby="t d">
+  <title id="t">输入 v12+3*2，先乘后加</title>
+  <desc id="d">空格确认 18，按右方向键再按空格，得到 12+3×2=18。数字继续参与计算。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".45"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#e1edff"/></linearGradient>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#162b4c}
+      .code{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .blue{fill:#175deb}
+      .muted{fill:#566f94}
+      .mid{text-anchor:middle}
+      @media(prefers-reduced-motion:no-preference){
+        .cursor{animation:cursor 7.5s step-end infinite}
+        .reveal{animation:reveal 7.5s step-end infinite}
+        .focus{animation:focus 7.5s ease infinite}
+        .right{animation:press 7.5s ease infinite}
+        .space{animation:press 7.5s ease 1.25s infinite}
+        .result{animation:result 7.5s ease infinite}
+        .chosen{animation:chosen 7.5s ease infinite}
+      }
+      @keyframes reveal{0%,100%{width:19px}7%{width:38px}12%{width:57px}17%{width:76px}22%{width:95px}27%{width:114px}32%,96%{width:174px}}
+      @keyframes cursor{0%,100%{transform:translateX(-114px)}7%{transform:translateX(-95px)}12%{transform:translateX(-76px)}17%{transform:translateX(-57px)}22%{transform:translateX(-38px)}27%{transform:translateX(-19px)}32%,96%{transform:translateX(0)}}
+      @keyframes focus{0%,44%,100%{transform:translateX(-115px) scaleX(.36)}51%,92%{transform:translateX(0) scaleX(1)}}
+      @keyframes press{0%,42%,53%,100%{transform:translateY(0)}46%,49%{transform:translateY(4px)}}
+      @keyframes result{0%,60%,100%{opacity:0;transform:translateY(7px)}66%,94%{opacity:1;transform:translateY(0)}}
+      @keyframes chosen{0%,31%,99%,100%{opacity:0}35%,95%{opacity:1}}
+    </style>
+  </defs>
+  <rect width="960" height="244" rx="24" fill="url(#paper)"/>
+  <defs><clipPath id="typing"><rect class="reveal" width="174" height="58"/></clipPath></defs>
+  <g fill="#fff">
+    <rect x="24" y="22" width="912" height="87" rx="17"/>
+    <rect x="24" y="132" width="570" height="87" rx="17"/>
+  </g>
+  <text x="51" y="74" font-size="23" class="muted">算式</text>
+  <path d="M127 44v43M382 44v43" stroke="#d8e3f4" stroke-width="2"/>
+  <g transform="translate(167 35)">
+    <text y="41" clip-path="url(#typing)" font-size="33" class="code" textLength="133" lengthAdjust="spacingAndGlyphs">v12+3*2</text>
+    <path d="M137 11v37" stroke="#2062f8" stroke-width="3" class="cursor"/>
+  </g>
+  <g class="result"><g transform="translate(415 0)">
+    <text x="0" y="74" font-size="23" class="muted">上屏</text>
+    <path d="M80 66h67m-8-8 8 8-8 8" stroke="#7496c8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text x="189" y="77" class="blue code" font-size="37" font-weight="600">12+3×2=18</text>
+  </g></g>
+  <g class="chosen">
+    <g transform="translate(161 148)"><rect class="focus" width="238" height="55" rx="11" fill="#deecff"/></g>
+    <g class="mid" font-size="28">
+      <text x="89" y="186" class="code">18</text>
+      <text x="280" y="186" class="blue code" font-weight="600">12+3×2=18</text>
+      <text x="495" y="186" class="code">12+3×2</text>
+    </g>
+  </g>
+  <g fill="#bdd1ee">
+    <rect x="628" y="149" width="79" height="59" rx="12"/>
+    <rect x="755" y="149" width="166" height="59" rx="12"/>
+  </g>
+  <g class="right">
+    <rect x="628" y="144" width="79" height="59" rx="12" fill="#fff"/>
+    <path d="M652 174h31m-10-10 10 10-10 10" stroke="#175deb" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="731" y="183" class="mid muted code" font-size="27">+</text>
+  <g class="space">
+    <rect x="755" y="144" width="166" height="59" rx="12" fill="#fff"/>
+    <text x="817" y="182" class="mid blue" font-size="23">空格</text>
+    <path d="M858 172v8h32v-8" fill="none" stroke="#175deb" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

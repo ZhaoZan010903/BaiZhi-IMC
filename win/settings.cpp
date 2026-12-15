@@ -96,7 +96,7 @@ struct Panel {
         int clear=add({18,height-94,159,38},reset);
         cue(clear);
         text(g,L"恢复默认设置",31,height-76,14,gray);
-        text(g,preview?L"离线试打   /   0.8.0":L"白纸   /   0.8.0",31,height-34,13,muted);
+        text(g,preview?L"离线试打   /   0.8.1":L"白纸   /   0.8.1",31,height-34,13,muted);
         text(g,titles[page],230,43,24,ink,true);
         text(g,notes[page],231,79,13,muted);
         auto row=[&](float y,const wchar_t* name,const wchar_t* desc) {
@@ -184,7 +184,7 @@ struct Panel {
             options(257,Modes::Inline,L"候选栏",L"编辑框");
             if (preview) row(332,L"悬浮工具栏",L"离线试打使用窗口下方的工具栏，不影响系统版悬浮栏。");
             else toggle(332,L"悬浮工具栏",L"显示中英文、标点、全半角和表情入口。",Modes::HideBar);
-            toggle(407,L"候选中的 Emoji",L"输入 dianzan 时显示点赞表情。表情面板仍可单独打开。",Modes::NoEmoji);
+            toggle(407,L"候选中的 Emoji",L"dianzan 带出 👍。全拼下可用 vx 搜表情，vy 搜颜文字。",Modes::NoEmoji);
             break;
         case 4: {
             constexpr unsigned values[]{Modes::Cautious,0,Modes::Eager};
@@ -426,7 +426,7 @@ struct Panel {
 int run(HINSTANCE app,int show,std::wstring_view arg) {
     Panel panel;
     panel.preview=qing::previewFlag();
-    const auto className=panel.preview ? L"BaiZhi.Input.Preview.080" : L"BaiZhi.Input.Settings.07";
+    const auto className=panel.preview ? L"BaiZhi.Input.Preview.081" : L"BaiZhi.Input.Settings.07";
     panel.testing=arg==L"--smoke" || arg==L"--preview";
     if (!panel.testing) {
         if (panel.preview && !qing::preparePreview()) return 1;
@@ -452,7 +452,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
     RECT r{0,0,LONG(width*scale),LONG(height*scale)};
     AdjustWindowRectExForDpi(&r,style,FALSE,0,dpi);
     int cx=r.right-r.left,cy=r.bottom-r.top;
-    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.8.0 · 试打设置" : L"白纸输入法 · 设置",style,
+    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.8.1 · 试打设置" : L"白纸输入法 · 设置",style,
         (work.left+work.right-cx)/2,(work.top+work.bottom-cy)/2,cx,cy,nullptr,nullptr,app,&panel);
     if (!win) return 3;
     if (panel.testing) {

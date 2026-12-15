@@ -4,6 +4,7 @@
 #include "custom.hpp"
 #include "modes.hpp"
 #include "emoji.hpp"
+#include "arithmetic.hpp"
 #include "terms.hpp"
 #include "intelligence.hpp"
 #include "quick.hpp"
@@ -192,7 +193,7 @@ struct Session::State {
         v.markedReading.clear();
         v.inlinePreedit.clear();
         if (picking || raw.empty()) return;
-        if (v.scheme) {
+        if (v.scheme || v.tools) {
             if (v.inlineMode) v.inlinePreedit=v.preedit;
             return;
         }
@@ -220,8 +221,10 @@ struct Session::State {
         size_t start = static_cast<size_t>(v.page) * perPage;
         v.items.resize(std::min<size_t>(perPage,choices.size()-std::min(start,choices.size())));
         v.suggestion=-1;
+        v.temporary=0;
         for (size_t i=0; i<v.items.size(); ++i) {
             auto& choice=choices[start+i];
+            if(choice.transient) v.temporary|=1u<<i;
             if(choice.suggested && v.suggestion<0) v.suggestion=int(i);
             v.items[i]=(options&Modes::Traditional) && !picking && !choice.transient
                 ? traditional(choice.text) : choice.text;
@@ -230,7 +233,9 @@ struct Session::State {
         v.hasNext = start + perPage < choices.size();
         displayReading();
         if(v.continuation) v.reading=L"接着写";
-        else if(brain.names && !picking && !raw.empty()) {
+        else if(!v.scheme && !picking && !brain.names && raw=="v" && choices.empty())
+            v.reading=L"v   ·   vx 表情    vy 颜文字    vf 符号    v= 算式";
+        else if(brain.names && !picking && !raw.empty() && !v.tools) {
             v.reading=L"人名  ·  "+v.preedit;
             v.strikeLength=v.insertLength=0;
         }
@@ -244,6 +249,8 @@ struct Session::State {
         view.preedit.clear();
         view.reading.clear();
         view.items.clear();
+        view.tools=view.arithmetic=false;
+        view.temporary=0;
         view.continuation=false;
         view.suggestion=-1;
         view.page=view.selected=0;
@@ -257,6 +264,7 @@ struct Session::State {
     }
     void update() {
         view.continuation=false;
+        view.tools=view.arithmetic=false;
         view.page = view.selected = 0;
         view.preedit.assign(raw.begin(),raw.end());
         if(picking) {
@@ -267,6 +275,21 @@ struct Session::State {
             if(choices.empty()) view.reading+=L"  ·  无匹配";
             render();
             return;
+        }
+        if(raw.size()>1 && raw.front()=='v' && (!view.scheme || raw[1]=='=')) {
+            choices.clear();
+            std::wstring title;
+            view.arithmetic=arithmetic::active(raw);
+            if(view.arithmetic) arithmetic::update(raw,choices,title);
+            else if(!brain.names) symbols::command(raw,(options&Modes::NoLearning)?nullptr:modes.data->recent,choices,title);
+            if(!title.empty()) {
+                if(!view.arithmetic) user.add(choices,raw);
+                view.tools=true;
+                view.reading=title+L"  ·  "+view.preedit;
+                if(!view.arithmetic && choices.empty()) view.reading+=L"  ·  无匹配";
+                render();
+                return;
+            }
         }
         const Preferences neutral;
         const Habits empty;
@@ -306,7 +329,10 @@ struct Session::State {
             choices.insert(choices.begin()+where,{std::wstring(icon),unsigned(raw.size()),0});
         }
         if (!(options&Modes::NoQuick)) quick::add(raw,choices);
+        const auto* symbol=(!view.scheme && !brain.names) ? symbols::lookup(raw) : nullptr;
+        symbols::preferName(symbol,raw,choices);
         brain.rank(lex,options,view.scheme,raw,choices);
+        if(symbol) symbols::add(symbol,raw,choices);
         if (!view.scheme) user.add(choices,raw);
         render();
     }
@@ -340,7 +366,7 @@ struct Session::State {
             brain.reset();
             return result;
         }
-        if(picking || (c.used==raw.size() && result==emoji_data::direct(raw))) {
+        if(picking || view.tools || (c.used==raw.size() && result==emoji_data::direct(raw))) {
             correction={};
             if (learn) modes.used(emoji_data::indexOf(result));
             clear();
@@ -459,6 +485,8 @@ void Session::passed(unsigned vk) {
 bool Session::wants(unsigned vk, bool shift) const {
     if(vk==VK_TAB) return false;
     if(p->view.continuation && vk==VK_ESCAPE) return true;
+    if(!emoji() && (p->view.arithmetic || (p->raw=="v" && !p->view.scheme)) &&
+       arithmetic::key(vk,shift,p->view.arithmetic)) return true;
     if (vk >= 'A' && vk <= 'Z') return emoji() || (chinese() && (!shift || composing())) || fullWidth();
     if(emoji()) {
         if(vk==VK_ESCAPE || vk==VK_BACK || vk==VK_RETURN || vk==VK_SPACE ||
@@ -483,7 +511,10 @@ bool Session::wants(unsigned vk, bool shift) const {
 }
 std::wstring Session::click(int index) {
     refreshModes();
-    if(index==nameCommand && !emoji() && !p->view.scheme) {
+    if(index==mathCommand && !emoji() && !composing() && chinese()) {
+        p->raw="v=";p->update();return {};
+    }
+    if(index==nameCommand && !emoji() && !p->view.scheme && !p->view.tools) {
         p->brain.names=!p->brain.names;
         if(composing()) p->update();
         else p->reflect();
@@ -495,7 +526,7 @@ std::wstring Session::click(int index) {
         unsigned n=p->view.page*perPage+slot;
         if(slot>=perPage || n>=p->choices.size()) return {};
         const auto& c=p->choices[n];
-        if(c.transient || c.used!=p->raw.size() || language::sensitive(c.text)) return {};
+        if(p->view.tools || c.transient || c.used!=p->raw.size() || language::sensitive(c.text)) return {};
         if(action==rememberName && !p->view.scheme) p->brain.rememberName(p->lex,p->raw,c.text);
         else if(action==unpinCommand || action==pinCommand || action==suppressCommand ||
                 action==forgetCommand || action==promoteCommand || action==demoteCommand) {
@@ -575,6 +606,20 @@ std::wstring Session::key(unsigned vk, bool shift) {
         return {};
     }
     if (vk == VK_ESCAPE) { reset(); return {}; }
+    if(v.arithmetic || (!v.scheme && raw=="v")) {
+        if(char c=arithmetic::key(vk,shift,v.arithmetic)) {
+            if(c=='=' && v.arithmetic) return p->take(v.selected);
+            if(raw.size()<format::maxInput) {raw+=c;p->update();}
+            return {};
+        }
+        if(v.arithmetic) {
+            if(vk==VK_BACK && raw=="v=") {reset();return {};}
+            if(vk==VK_SPACE) return p->take(v.selected);
+            if((vk>='A' && vk<='Z') || vk==VK_OEM_7) return {};
+        }
+        if(!v.scheme && shift && (vk=='X' || vk=='Y')) shift=false;
+    }
+    if(v.tools && shift && vk>='A' && vk<='Z') shift=false;
     if (chinese() && !shift && vk >= 'A' && vk <= 'Z') {
         if (raw.empty() && !v.scheme) p->user.refresh();
         std::wstring overflow;

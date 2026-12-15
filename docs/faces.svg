@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" role="img" aria-labelledby="t d">
+  <title id="t">vx 搜 Emoji，vy 搜颜文字</title>
+  <desc id="d">输入 vxheart 可以选红心，输入 vyxiao 可以选笑脸颜文字。两种写法都留在中文全拼里。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".45"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#ebeaff"/></linearGradient>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#162b4c}
+      .code{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .blue{fill:#175deb}
+      .muted{fill:#566f94}
+      .mid{text-anchor:middle}
+      @media(prefers-reduced-motion:no-preference){
+        .beat{animation:beat 4s ease-in-out infinite;transform-origin:358px 111px}
+        .wave{animation:wave 4s ease-out infinite;transform-origin:358px 111px}
+        .face{animation:hop 4s ease-in-out 1.65s infinite}
+        .second{animation:tap 4s ease-in-out 1.65s infinite}
+        .first{animation:tap 4s ease-in-out infinite}
+      }
+      @keyframes beat{0%,13%,38%,100%{transform:scale(1)}19%,30%{transform:scale(1.15)}24%{transform:scale(.96)}}
+      @keyframes wave{0%,15%,100%{opacity:0;transform:scale(.72)}21%{opacity:1}46%{opacity:0;transform:scale(1.27)}}
+      @keyframes hop{0%,13%,38%,100%{transform:translateY(0)}19%{transform:translateY(-9px)}25%{transform:translateY(2px)}31%{transform:translateY(-4px)}}
+      @keyframes tap{0%,4%,19%,100%{opacity:0}10%,14%{opacity:1}}
+    </style>
+  </defs>
+  <rect width="960" height="224" rx="24" fill="url(#paper)"/>
+  <path d="M480 34v156" stroke="#c3d8f4" stroke-width="2" stroke-dasharray="4 7"/>
+  <g font-size="21" font-weight="600">
+    <text x="35" y="77" class="blue">搜表情</text>
+    <text x="515" y="77" class="blue">搜颜文字</text>
+  </g>
+  <g fill="white">
+    <rect x="33" y="100" width="164" height="59" rx="13"/>
+    <rect x="512" y="100" width="154" height="59" rx="13"/>
+    <path d="M303 45h110q22 0 22 22v87q0 22-22 22H292l-20 14 9-32V67q0-22 22-22Z"/>
+    <path d="M752 45h151q22 0 22 22v87q0 22-22 22H741l-20 14 9-32V67q0-22 22-22Z"/>
+  </g>
+  <g fill="#c0dbff">
+    <rect x="33" y="100" width="164" height="59" rx="13" class="first" opacity="0"/>
+    <rect x="512" y="100" width="154" height="59" rx="13" class="second" opacity="0"/>
+  </g>
+  <g font-size="28">
+    <text x="115" y="138" class="code mid"><tspan class="blue" font-weight="600">vx</tspan>heart</text>
+    <text x="589" y="138" class="code mid"><tspan class="blue" font-weight="600">vy</tspan>xiao</text>
+  </g>
+  <path d="M215 129h36m-8-8 8 8-8 8M681 129h30m-8-8 8 8-8 8" stroke="#678bbb" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  <circle class="wave" cx="358" cy="111" r="43" stroke="#ffbdce" fill="none" stroke-width="3" opacity="0"/>
+  <g class="beat">
+    <path d="M358 146c-10-8-40-29-40-50 0-23 28-29 40-10 12-19 40-13 40 10 0 21-30 42-40 50Z" fill="#fa4f6b"/>
+    <path d="M327 98q0-12 11-14" stroke="#ffb9ba" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g class="face">
+    <text class="mid code blue" x="827" y="123" font-size="40" font-weight="600">(^_^)</text>
+    <path d="M754 77l7 8m7-18 3 10m121 68 7 7m-2-19 11 2" stroke="#82adff" stroke-linecap="round" stroke-width="3.5"/>
+  </g>
+</svg>
