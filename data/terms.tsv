@@ -1,0 +1,483 @@
+# 白纸常用短语与中英混输。三列依次为索引方式、读音、输出文本。
+# phrase 生成拼音及首字母，exact 只用完整编码。english 参加英文提示，both 也参加完整编码匹配。
+# 小写音节逐字校对。大写字母块原样占用按键，省略空格及连字符。
+
+# 项目短语和混写
+exact	duo la	哆啦
+phrase	duo la A meng	哆啦A梦
+exact	DUOLAMENG	哆啦A梦
+exact	B zhan	B站
+exact	UP zhu	UP主
+exact	ASHARE	A股
+exact	A gu	A股
+exact	PI tu	P图
+exact	U pan	U盘
+exact	USB jie kou	USB 接口
+exact	C yu yan	C语言
+exact	WIFI mi ma	Wi-Fi 密码
+exact	PPT mu ban	PPT 模板
+exact	PDF wen jian	PDF 文件
+phrase	bai zhi shu ru fa	白纸输入法
+phrase	quan ban jiao	全半角
+phrase	zhong ying wen biao dian	中英文标点
+phrase	ying wen biao dian	英文标点
+phrase	zhong wen biao dian	中文标点
+phrase	yong hu ci ku	用户词库
+phrase	ge ren ci ku	个人词库
+phrase	zi ding yi duan yu	自定义短语
+phrase	zi ding yi ci ku	自定义词库
+phrase	zi dong xue xi	自动学习
+phrase	ci ku dao ru	词库导入
+phrase	ci ku dao chu	词库导出
+phrase	biao qing bao	表情包
+phrase	biao qing fu hao	表情符号
+phrase	yi jian fu zhi	一键复制
+phrase	shou dao qing hui fu	收到请回复
+phrase	shou dao xie xie	收到谢谢
+phrase	wan dian hui fu	晚点回复
+phrase	wo zai kai hui	我在开会
+phrase	deng wo yi xia	等我一下
+phrase	bu zhao ji	不着急
+phrase	yi hui er jian	一会儿见
+phrase	chu fa le	出发了
+phrase	yi jing dao le	已经到了
+phrase	shou dao le ma	收到了吗
+phrase	gang mang wan	刚忙完
+exact	GGMW	刚忙完
+phrase	gong zuo qun	工作群
+phrase	xiang mu qun	项目群
+phrase	hui yi ji yao	会议纪要
+phrase	xiang mu jin du	项目进度
+phrase	xu qiu ping shen	需求评审
+phrase	dai ban shi xiang	待办事项
+phrase	jin zhan tong bu	进展同步
+phrase	ming tian zai shuo	明天再说
+phrase	shou kuan ma	收款码
+phrase	kuai di dan hao	快递单号
+phrase	ding dan hao	订单号
+phrase	fa piao tai tou	发票抬头
+phrase	di zhi fa gei wo	地址发给我
+phrase	bei wang lu	备忘录
+phrase	gao xing neng	高性能
+phrase	ben di bu shu	本地部署
+phrase	yong hu ti yan	用户体验
+phrase	xiu gai luo ji	修改逻辑
+phrase	yuan ma fen xi	源码分析
+phrase	ban ben hui gun	版本回滚
+phrase	fu wu qi di zhi	服务器地址
+phrase	yun yuan sheng	云原生
+phrase	jian kong gao jing	监控告警
+phrase	wei fu wu	微服务
+phrase	shu ju ku lian jie	数据库连接
+phrase	shu ju fen xi	数据分析
+phrase	ban ben kong zhi	版本控制
+phrase	dai ma ping shen	代码评审
+phrase	yuan ma ku	源码库
+phrase	yuan cheng zhuo mian	远程桌面
+phrase	you hua xing neng	优化性能
+phrase	qian hou duan	前后端
+phrase	liang hua jiao yi	量化交易
+phrase	liang hua tou zi	量化投资
+phrase	feng xian guan li	风险管理
+phrase	zi chan pei zhi	资产配置
+phrase	gen zong wu cha	跟踪误差
+phrase	hui ce bao gao	回测报告
+phrase	jiao yi ce lve	交易策略
+exact	JIAOYICELUE	交易策略
+phrase	li shi shu ju	历史数据
+phrase	zui da hui che	最大回撤
+phrase	nian hua shou yi lv	年化收益率
+phrase	zi jin fei lv	资金费率
+phrase	gu piao shi chang	股票市场
+phrase	zhi shu ji jin	指数基金
+phrase	xiao hong shu	小红书
+phrase	shi pin hao	视频号
+phrase	peng you quan	朋友圈
+phrase	gong zhong hao	公众号
+phrase	lian jie fa gei wo	链接发给我
+phrase	yi jian san lian	一键三连
+phrase	you yi shuo yi	有一说一
+phrase	jue jue zi	绝绝子
+phrase	qing xu jia zhi	情绪价值
+phrase	song chi gan	松弛感
+phrase	you dian dong xi	有点东西
+phrase	wang luo re ci	网络热词
+phrase	zhu ye lian jie	主页链接
+phrase	you dian yi si	有点意思
+
+# 术语及大小写
+both	GITHUB	GitHub
+both	GITLAB	GitLab
+english	GIT	Git
+english	GITEE	Gitee
+english	GITBASH	Git Bash
+both	WINDOWS	Windows
+english	WINRAR	WinRAR
+both	PYTHON	Python
+both	JAVASCRIPT	JavaScript
+english	JAVA	Java
+both	TYPESCRIPT	TypeScript
+both	VSCODE	VS Code
+english	VISUALSTUDIO	Visual Studio
+english	CODEX	Codex
+english	CODE	Code
+english	OPENAI	OpenAI
+english	CHATGPT	ChatGPT
+english	GPT	GPT
+english	CLAUDE	Claude
+english	GEMINI	Gemini
+english	DEEPSEEK	DeepSeek
+english	ANDROID	Android
+english	ANDROIDSTUDIO	Android Studio
+english	KOTLIN	Kotlin
+english	IOS	iOS
+english	IPAD	iPad
+both	IPHONE	iPhone
+english	APPLE	Apple
+both	MACOS	macOS
+english	MACBOOK	MacBook
+english	MYSQL	MySQL
+english	POSTGRESQL	PostgreSQL
+english	SQLITE	SQLite
+english	MONGODB	MongoDB
+english	DOCKER	Docker
+english	NGINX	Nginx
+english	REDIS	Redis
+english	CMAKE	CMake
+english	CLANG	Clang
+both	CPP	C++
+english	CSHARP	C#
+english	RUST	Rust
+english	GOLANG	Go
+english	LINUX	Linux
+english	UBUNTU	Ubuntu
+english	DEBIAN	Debian
+english	POWERSHELL	PowerShell
+english	NODEJS	Node.js
+english	NODE	Node.js
+english	NPM	npm
+english	VUE	Vue
+english	REACT	React
+english	NEXTJS	Next.js
+english	VITE	Vite
+english	FLUTTER	Flutter
+english	SPRING	Spring
+english	SPRINGBOOT	Spring Boot
+english	KUBERNETES	Kubernetes
+english	JUPYTER	Jupyter
+english	PYTORCH	PyTorch
+english	TENSORFLOW	TensorFlow
+english	NUMPY	NumPy
+english	PANDAS	pandas
+english	PIP	pip
+english	ANACONDA	Anaconda
+english	OLLAMA	Ollama
+english	OPENCV	OpenCV
+english	JSON	JSON
+english	YAML	YAML
+english	HTML	HTML
+english	CSS	CSS
+english	XML	XML
+english	SQL	SQL
+english	MARKDOWN	Markdown
+english	LATEX	LaTeX
+english	REGEX	Regex
+english	WEB	Web
+english	WEBSOCKET	WebSocket
+english	API	API
+english	SDK	SDK
+english	NDK	NDK
+english	IDE	IDE
+english	DLL	DLL
+english	EXE	EXE
+english	APK	APK
+english	ADB	ADB
+english	GRADLE	Gradle
+english	HTTP	HTTP
+english	HTTPS	HTTPS
+english	SSH	SSH
+english	DNS	DNS
+english	TCP	TCP
+english	UDP	UDP
+english	URL	URL
+english	VPN	VPN
+both	WIFI	Wi-Fi
+english	BLUETOOTH	Bluetooth
+english	ETHERNET	Ethernet
+english	USB	USB
+english	CPU	CPU
+english	GPU	GPU
+english	RAM	RAM
+english	SSD	SSD
+english	HDMI	HDMI
+english	NVIDIA	NVIDIA
+english	INTEL	Intel
+english	AMD	AMD
+english	CUDA	CUDA
+english	RTX	RTX
+english	RASPBERRYPI	Raspberry Pi
+english	MICROSOFT	Microsoft
+english	GOOGLE	Google
+english	CHROME	Chrome
+english	EDGE	Edge
+english	FIREFOX	Firefox
+english	SAFARI	Safari
+english	BING	Bing
+english	YOUTUBE	YouTube
+english	GMAIL	Gmail
+english	OUTLOOK	Outlook
+english	ONEDRIVE	OneDrive
+english	OFFICE	Office
+both	EXCEL	Excel
+english	WORD	Word
+both	POWERPOINT	PowerPoint
+english	PPT	PPT
+english	PDF	PDF
+english	WPS	WPS
+english	PHOTOSHOP	Photoshop
+english	ADOBE	Adobe
+english	FIGMA	Figma
+english	CANVA	Canva
+english	NOTION	Notion
+english	OBSIDIAN	Obsidian
+english	BLENDER	Blender
+english	UNITY	Unity
+english	UNREAL	Unreal Engine
+english	STEAM	Steam
+english	MINECRAFT	Minecraft
+english	SWITCH	Switch
+english	PLAYSTATION	PlayStation
+english	XBOX	Xbox
+english	EPIC	Epic Games
+both	WECHAT	WeChat
+english	QQ	QQ
+english	WECHATPAY	WeChat Pay
+english	ALIPAY	Alipay
+english	TAOBAO	Taobao
+english	TIKTOK	TikTok
+english	BILIBILI	bilibili
+english	DISCORD	Discord
+english	TELEGRAM	Telegram
+english	SLACK	Slack
+english	ZOOM	Zoom
+english	TEAMS	Teams
+english	TWITTER	Twitter
+english	FACEBOOK	Facebook
+english	INSTAGRAM	Instagram
+english	SPOTIFY	Spotify
+english	NETFLIX	Netflix
+english	WHATSAPP	WhatsApp
+english	HELLO	Hello
+english	THANKS	Thanks
+english	THANKYOU	Thank you
+english	SORRY	Sorry
+english	PLEASE	Please
+english	OKAY	OK
+english	GOOD	Good
+english	NICE	Nice
+english	LOVE	love
+english	HAPPY	Happy
+english	BYE	Bye
+english	EMAIL	Email
+both	EMOJI	Emoji
+english	MEETING	meeting
+english	SCHEDULE	schedule
+english	PLAN	plan
+english	APP	App
+english	TEST	test
+english	DEBUG	Debug
+english	BUG	Bug
+english	ERROR	error
+english	LOG	log
+english	SERVER	server
+english	CLIENT	client
+english	UPDATE	update
+english	BETA	Beta
+english	ALPHA	Alpha
+english	DOWNLOAD	download
+english	UPLOAD	upload
+english	INSTALL	install
+english	MERGE	merge
+english	BRANCH	branch
+english	MAIN	main
+english	MASTER	master
+english	COMMIT	commit
+english	PUSH	push
+english	PULL	pull
+english	RELEASE	Release
+english	BUILD	build
+english	DATA	data
+english	MODEL	model
+english	PROMPT	prompt
+english	LLM	LLM
+english	TRANSFORMER	Transformer
+english	TOKEN	token
+english	BACKEND	backend
+english	FRONTEND	frontend
+english	PLUGIN	plugin
+english	CACHE	cache
+english	COOKIE	Cookie
+english	CLOUD	Cloud
+english	PNG	PNG
+english	JPEG	JPEG
+english	JPG	JPG
+english	GIF	GIF
+english	SVG	SVG
+english	ZIP	ZIP
+english	GITHUB cang ku	GitHub 仓库
+english	GIT ti jiao	Git 提交
+english	WINDOWS xi tong	Windows 系统
+english	PYTHON jiao ben	Python 脚本
+english	CPP tou wen jian	C++ 头文件
+english	LINUX fu wu qi	Linux 服务器
+english	ANDROID ban ben	Android 版本
+english	API jie kou	API 接口
+english	JSON wen jian	JSON 文件
+english	GITHUB xiang mu	GitHub 项目
+english	GITHUB shang	GitHub 上
+english	DOCKER jing xiang	Docker 镜像
+
+# 文件、会议与协作
+exact	PDF zhuan huan	PDF 转换
+exact	PDF he bing	PDF 合并
+exact	PDF yu lan	PDF 预览
+exact	PDF ban ben	PDF 版本
+exact	PPT wen jian	PPT 文件
+exact	PPT yuan wen jian	PPT 源文件
+exact	WORD wen dang	Word 文档
+exact	EXCEL biao ge	Excel 表格
+exact	EXCEL gong shi	Excel 公式
+exact	EXCEL han shu	Excel 函数
+exact	CSV wen jian	CSV 文件
+exact	ZIP ya suo bao	ZIP 压缩包
+exact	PNG tu pian	PNG 图片
+exact	SVG dong tu	SVG 动图
+exact	GIF dong tu	GIF 动图
+exact	HTML ye mian	HTML 页面
+exact	MARKDOWN wen dang	Markdown 文档
+exact	OCR shi bie	OCR 识别
+exact	HDMI jie kou	HDMI 接口
+exact	USB shu ju xian	USB 数据线
+exact	TYPEC jie kou	Type-C 接口
+exact	TYPEC shu ju xian	Type-C 数据线
+exact	WIFI lian jie	Wi-Fi 连接
+exact	WIFI xin hao	Wi-Fi 信号
+exact	WIFI re dian	Wi-Fi 热点
+exact	APP xia zai	App 下载
+exact	APP geng xin	App 更新
+exact	APP shan tui	App 闪退
+exact	QQ qun	QQ 群
+exact	QQ hao	QQ 号
+exact	QQ you xiang	QQ 邮箱
+exact	ZOOM hui yi	Zoom 会议
+exact	PC duan	PC 端
+exact	PC ban	PC 版
+exact	IOS ban ben	iOS 版本
+exact	IOS xi tong	iOS 系统
+exact	MACOS xi tong	macOS 系统
+exact	IPAD ban	iPad 版
+exact	IPHONE shou ji	iPhone 手机
+exact	WINDOWS she zhi	Windows 设置
+
+# 本地开发、模型和硬件
+exact	AI mo xing	AI 模型
+exact	AI hui hua	AI 绘画
+exact	AI sheng cheng	AI 生成
+exact	AI bian cheng	AI 编程
+exact	AI zhu shou	AI 助手
+exact	AI sou suo	AI 搜索
+exact	AI shu ru fa	AI 输入法
+exact	AI fan yi	AI 翻译
+exact	AI zhai yao	AI 摘要
+exact	LLM tui li	LLM 推理
+exact	GPU jia su	GPU 加速
+exact	GPU xian cun	GPU 显存
+exact	GPU zhan yong	GPU 占用
+exact	CPU zhan yong	CPU 占用
+exact	CPU wen du	CPU 温度
+exact	SSD ying pan	SSD 硬盘
+exact	NVIDIA qu dong	NVIDIA 驱动
+exact	CUDA ban ben	CUDA 版本
+exact	CUDA jia su	CUDA 加速
+exact	API wen dang	API 文档
+exact	API diao yong	API 调用
+exact	API mi yao	API 密钥
+exact	API wang guan	API 网关
+exact	IP di zhi	IP 地址
+exact	DNS jie xi	DNS 解析
+exact	DNS fu wu qi	DNS 服务器
+exact	HTTP qing qiu	HTTP 请求
+exact	HTTP xiang ying	HTTP 响应
+exact	HTTPS zheng shu	HTTPS 证书
+exact	SSH lian jie	SSH 连接
+exact	URL di zhi	URL 地址
+exact	SDK ban ben	SDK 版本
+exact	SDK jie ru	SDK 接入
+exact	UI she ji	UI 设计
+exact	UI jie mian	UI 界面
+exact	SQL yu ju	SQL 语句
+exact	SQL cha xun	SQL 查询
+exact	MYSQL shu ju ku	MySQL 数据库
+exact	JSON ge shi	JSON 格式
+exact	JSON shu ju	JSON 数据
+exact	GIT fen zhi	Git 分支
+exact	GIT cang ku	Git 仓库
+exact	GIT chong tu	Git 冲突
+exact	GITHUB lian jie	GitHub 链接
+exact	GITHUB zhu ye	GitHub 主页
+exact	DOCKER rong qi	Docker 容器
+exact	LINUX xi tong	Linux 系统
+exact	PYTHON huan jing	Python 环境
+exact	PYTHON dai ma	Python 代码
+exact	JAVA xiang mu	Java 项目
+exact	APK an zhuang bao	APK 安装包
+exact	BUG xiu fu	Bug 修复
+exact	BUG fan kui	Bug 反馈
+exact	FPS you xi	FPS 游戏
+exact	LOL ke hu duan	LOL 客户端
+exact	STEAM hao you	Steam 好友
+exact	STEAM you xi	Steam 游戏
+
+# 规范大小写
+english	CSV	CSV
+english	TYPEC	Type-C
+english	WEBP	WebP
+english	WEBM	WebM
+english	HEIC	HEIC
+english	FLAC	FLAC
+english	AVIF	AVIF
+english	RAW	RAW
+english	OCR	OCR
+english	UTF	UTF
+english	LORA	LoRA
+english	ONNX	ONNX
+english	CUDNN	cuDNN
+english	TENSORRT	TensorRT
+english	CLIP	CLIP
+english	DIFFUSION	Diffusion
+english	EMBEDDING	embedding
+english	INFERENCE	inference
+english	AGENT	Agent
+english	MCP	MCP
+english	DATASET	dataset
+english	PYCHARM	PyCharm
+english	WEBSTORM	WebStorm
+english	INTELLIJ	IntelliJ IDEA
+english	VIM	Vim
+english	NEOVIM	Neovim
+english	EMACS	Emacs
+english	TERMINAL	Terminal
+english	WSL	WSL
+english	BASH	Bash
+english	ZSH	Zsh
+english	GITHUBACTIONS	GitHub Actions
+english	PULLREQUEST	Pull Request
+english	ISSUE	Issue
+english	README	README
+english	CHANGELOG	CHANGELOG
+english	FIGJAM	FigJam
+english	AFFINITY	Affinity
+english	UNITYHUB	Unity Hub
+english	OBS	OBS
+english	OBSSTUDIO	OBS Studio
+english	BAIZHIIMC	BaiZhi-IMC

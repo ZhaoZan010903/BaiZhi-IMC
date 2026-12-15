@@ -3,7 +3,7 @@
 // This host executable never reads a user profile or samples keystrokes.
 #include "topic_features.hpp"
 #include "phonetic.hpp"
-#include "corpus.hpp"
+#include "readings.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -17,22 +17,6 @@ namespace {
 using namespace baizhi::topics;
 using Text=std::wstring_view;
 using namespace corpus;
-using Checks=std::map<wchar_t,std::set<std::string,std::less<>>>;
-Checks readings(const char* path) {
-    // The base lexicon validates input only. None of its frequencies, words
-    // or training examples are imported into the topic classifier.
-    Checks keys;
-    lines(path,[&](Code s) {
-        auto spelling=take(s,'\t');
-        if(spelling.find(' ')!=Code::npos) return;
-        auto text=take(s,'\t');
-        if(text.size()!=3) return;
-        wchar_t unit{};
-        if(MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text.data(),3,&unit,1)==1)
-            keys[unit].emplace(spelling);
-    });
-    return keys;
-}
 std::string validate(const Checks& keys,Code spelling,Text word) {
     require(!spelling.empty() && !spelling.ends_with(' '),"invalid spelling");
     std::string parts;

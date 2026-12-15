@@ -208,7 +208,7 @@ try {
     $headers=@(Get-ChildItem -LiteralPath engine,include/baizhi,android/native -File |
         Where-Object Extension -In '.hpp','.h','.inc' | Select-Object -ExpandProperty FullName)
     & ./tools/Train.ps1 -ToolBin "$llvm/bin"
-    $headers+=$hostCompiler
+    $headers+=@($hostCompiler,'build/terms.inc')
     Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv','build/sequence.bin') "$assets/baizhi.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"
     Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv','data/topics.tsv') "$assets/t9.lex"

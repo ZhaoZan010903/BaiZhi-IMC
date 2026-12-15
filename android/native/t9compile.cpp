@@ -117,9 +117,10 @@ void load(const char* path,Source source) {
 
 void supplementalWords() {
     for (const auto& t:baizhi::terms) {
-        add(t.full,17.5f);
+        if(!t.direct) continue;
+        add(t.code,17.5f);
         add(t.initials,13.5f);
-        endings(t.word,t.full,17.5f);
+        endings(t.word,std::string(t.code),17.5f);
     }
     // Common shortcuts and high-frequency conversational chunks. These are
     // spelling priors, never a hard-coded Chinese commit.

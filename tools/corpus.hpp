@@ -6,15 +6,19 @@
 #include <stdexcept>
 #include <string>
 
-// Shared validation for the two build-time text models.
+// Shared validation for the vocabulary compiler and text models.
 namespace corpus {
 using Code=std::string_view;
 inline void require(bool ok,const char* message) { if(!ok) throw std::runtime_error(message); }
-inline std::wstring han(Code s) {
+inline std::wstring utf16(Code s) {
     std::wstring out(s.size(),0);
     auto n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),out.data(),int(out.size()));
     require(n>0 && n<=int(baizhi::format::maxWord),"invalid UTF-8 or text length");
     out.resize(n);
+    return out;
+}
+inline std::wstring han(Code s) {
+    auto out=utf16(s);
     for(auto c:out) require(c>=0x3400 && c<=0x9fff,"expected Chinese text");
     return out;
 }

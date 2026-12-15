@@ -1,6 +1,7 @@
 // The trial and both TSF builds call the same Session code. Keep all preference
 // writes in a private temporary profile and never access a live user's history.
 #include "trends.hpp"
+#include "terms.hpp"
 #include "modes.hpp"
 #include "custom.hpp"
 #include <baizhi/session.hpp>
@@ -25,6 +26,19 @@ int rank(const Session& s,std::wstring_view word) {
 }
 
 void test(Session& s) {
+    unsigned forms=0;
+    for(const auto& term:terms) {
+        if(!term.direct) continue;
+        for(auto key : {term.code,term.initials}) {
+            if(key.empty()) continue;
+            type(s,key);
+            int item=rank(s,term.word);
+            check(item>=0,key);
+            if(item>=0) check(s.click(item)==term.word && !s.composing(),key);
+            ++forms;
+        }
+    }
+    std::cout<<"Project terms: "<<std::size(terms)<<" rows, "<<forms<<" direct spellings\n";
     using namespace trend_data;
     static_assert(sizeof(Entry)==6);
     std::string_view last;

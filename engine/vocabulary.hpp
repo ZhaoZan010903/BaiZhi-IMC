@@ -1,64 +1,10 @@
 #pragma once
-#include "lexicon.hpp"
-#include "lookup.hpp"
+#include "terms.hpp"
 #include <array>
 
 namespace baizhi::vocabulary {
 using Text=std::wstring_view;
 using Code=std::string_view;
-struct Latin {Code code;Text word;};
-inline constexpr Latin english[]{
-    {"github",L"GitHub"},{"gitlab",L"GitLab"},{"git",L"Git"},{"gitee",L"Gitee"},{"gitbash",L"Git Bash"},
-    {"windows",L"Windows"},{"winrar",L"WinRAR"},{"python",L"Python"},{"javascript",L"JavaScript"},
-    {"java",L"Java"},{"typescript",L"TypeScript"},{"vscode",L"VS Code"},{"visualstudio",L"Visual Studio"},
-    {"codex",L"Codex"},{"code",L"Code"},{"openai",L"OpenAI"},{"chatgpt",L"ChatGPT"},
-    {"gpt",L"GPT"},{"claude",L"Claude"},{"gemini",L"Gemini"},{"deepseek",L"DeepSeek"},
-    {"android",L"Android"},{"androidstudio",L"Android Studio"},{"kotlin",L"Kotlin"},{"ios",L"iOS"},
-    {"ipad",L"iPad"},{"iphone",L"iPhone"},{"apple",L"Apple"},{"macos",L"macOS"},{"macbook",L"MacBook"},
-    {"mysql",L"MySQL"},{"postgresql",L"PostgreSQL"},{"sqlite",L"SQLite"},{"mongodb",L"MongoDB"},
-    {"docker",L"Docker"},{"nginx",L"Nginx"},{"redis",L"Redis"},{"cmake",L"CMake"},{"clang",L"Clang"},
-    {"cpp",L"C++"},{"csharp",L"C#"},{"rust",L"Rust"},{"golang",L"Go"},{"linux",L"Linux"},{"ubuntu",L"Ubuntu"},
-    {"debian",L"Debian"},{"powershell",L"PowerShell"},{"nodejs",L"Node.js"},{"node",L"Node.js"},
-    {"npm",L"npm"},{"vue",L"Vue"},{"react",L"React"},{"nextjs",L"Next.js"},{"vite",L"Vite"},
-    {"flutter",L"Flutter"},{"spring",L"Spring"},{"springboot",L"Spring Boot"},{"kubernetes",L"Kubernetes"},
-    {"jupyter",L"Jupyter"},{"pytorch",L"PyTorch"},{"tensorflow",L"TensorFlow"},{"numpy",L"NumPy"},
-    {"pandas",L"pandas"},{"pip",L"pip"},{"anaconda",L"Anaconda"},{"ollama",L"Ollama"},{"opencv",L"OpenCV"},
-    {"json",L"JSON"},{"yaml",L"YAML"},{"html",L"HTML"},{"css",L"CSS"},{"xml",L"XML"},{"sql",L"SQL"},
-    {"markdown",L"Markdown"},{"latex",L"LaTeX"},{"regex",L"Regex"},{"web",L"Web"},{"websocket",L"WebSocket"},
-    {"api",L"API"},{"sdk",L"SDK"},{"ndk",L"NDK"},{"ide",L"IDE"},{"dll",L"DLL"},{"exe",L"EXE"},
-    {"apk",L"APK"},{"adb",L"ADB"},{"gradle",L"Gradle"},{"http",L"HTTP"},{"https",L"HTTPS"},
-    {"ssh",L"SSH"},{"dns",L"DNS"},{"tcp",L"TCP"},{"udp",L"UDP"},{"url",L"URL"},{"vpn",L"VPN"},
-    {"wifi",L"Wi-Fi"},{"bluetooth",L"Bluetooth"},{"ethernet",L"Ethernet"},{"usb",L"USB"},
-    {"cpu",L"CPU"},{"gpu",L"GPU"},{"ram",L"RAM"},{"ssd",L"SSD"},{"hdmi",L"HDMI"},{"nvidia",L"NVIDIA"},
-    {"intel",L"Intel"},{"amd",L"AMD"},{"cuda",L"CUDA"},{"rtx",L"RTX"},{"raspberrypi",L"Raspberry Pi"},
-    {"microsoft",L"Microsoft"},{"google",L"Google"},{"chrome",L"Chrome"},{"edge",L"Edge"},{"firefox",L"Firefox"},
-    {"safari",L"Safari"},{"bing",L"Bing"},{"youtube",L"YouTube"},{"gmail",L"Gmail"},{"outlook",L"Outlook"},
-    {"onedrive",L"OneDrive"},{"office",L"Office"},{"excel",L"Excel"},{"word",L"Word"},{"powerpoint",L"PowerPoint"},
-    {"ppt",L"PPT"},{"pdf",L"PDF"},{"wps",L"WPS"},{"photoshop",L"Photoshop"},{"adobe",L"Adobe"},
-    {"figma",L"Figma"},{"canva",L"Canva"},{"notion",L"Notion"},{"obsidian",L"Obsidian"},{"blender",L"Blender"},
-    {"unity",L"Unity"},{"unreal",L"Unreal Engine"},{"steam",L"Steam"},{"minecraft",L"Minecraft"},
-    {"switch",L"Switch"},{"playstation",L"PlayStation"},{"xbox",L"Xbox"},{"epic",L"Epic Games"},
-    {"wechat",L"WeChat"},{"qq",L"QQ"},{"wechatpay",L"WeChat Pay"},{"alipay",L"Alipay"},{"taobao",L"Taobao"},
-    {"tiktok",L"TikTok"},{"bilibili",L"bilibili"},{"discord",L"Discord"},{"telegram",L"Telegram"},
-    {"slack",L"Slack"},{"zoom",L"Zoom"},{"teams",L"Teams"},{"twitter",L"Twitter"},{"facebook",L"Facebook"},
-    {"instagram",L"Instagram"},{"spotify",L"Spotify"},{"netflix",L"Netflix"},{"whatsapp",L"WhatsApp"},
-    {"hello",L"Hello"},{"thanks",L"Thanks"},{"thankyou",L"Thank you"},{"sorry",L"Sorry"},{"please",L"Please"},
-    {"okay",L"OK"},{"good",L"Good"},{"nice",L"Nice"},{"love",L"love"},{"happy",L"Happy"},{"bye",L"Bye"},
-    {"email",L"Email"},{"emoji",L"Emoji"},{"meeting",L"meeting"},{"schedule",L"schedule"},{"plan",L"plan"},
-    {"app",L"App"},{"test",L"test"},{"debug",L"Debug"},{"bug",L"Bug"},{"error",L"error"},{"log",L"log"},
-    {"server",L"server"},{"client",L"client"},{"update",L"update"},{"beta",L"Beta"},{"alpha",L"Alpha"},
-    {"download",L"download"},{"upload",L"upload"},{"install",L"install"},{"merge",L"merge"},{"branch",L"branch"},
-    {"main",L"main"},{"master",L"master"},{"commit",L"commit"},{"push",L"push"},{"pull",L"pull"},
-    {"release",L"Release"},{"build",L"build"},{"data",L"data"},{"model",L"model"},{"prompt",L"prompt"},
-    {"llm",L"LLM"},{"transformer",L"Transformer"},{"token",L"token"},{"backend",L"backend"},
-    {"frontend",L"frontend"},{"plugin",L"plugin"},{"cache",L"cache"},{"cookie",L"Cookie"},{"cloud",L"Cloud"},
-    {"png",L"PNG"},{"jpeg",L"JPEG"},{"jpg",L"JPG"},{"gif",L"GIF"},{"svg",L"SVG"},{"zip",L"ZIP"},
-    {"githubcangku",L"GitHub 仓库"},{"gittijiao",L"Git 提交"},{"windowsxitong",L"Windows 系统"},
-    {"pythonjiaoben",L"Python 脚本"},{"cpptouwenjian",L"C++ 头文件"},{"linuxfuwuqi",L"Linux 服务器"},
-    {"androidbanben",L"Android 版本"},{"apijiekou",L"API 接口"},{"jsonwenjian",L"JSON 文件"},
-    {"githubxiangmu",L"GitHub 项目"},{"githubshang",L"GitHub 上"},{"dockerjingxiang",L"Docker 镜像"}
-};
-inline constexpr LetterIndex<std::size(english)> englishIndex([](size_t i){return english[i].code;});
 inline bool latin(Text word) {
     return !word.empty() && ((word[0]>=L'A' && word[0]<=L'Z') || (word[0]>=L'a' && word[0]<=L'z'));
 }
@@ -103,7 +49,8 @@ inline bool nameContext(Text prior) {
     return false;
 }
 inline std::wstring given(const Lexicon& lex,Code code) {
-    constexpr Latin common[]{
+    struct Given {Code code;Text word;};
+    static constexpr Given common[]{
         {"wei",L"伟威维薇玮炜巍蔚微卫韦"},{"san",L"三"},{"jie",L"杰洁捷婕"},{"lei",L"雷磊蕾"},
         {"fang",L"芳方坊"},{"hao",L"浩豪昊皓灏"},{"jun",L"军俊君骏钧"},{"ming",L"明铭茗"},
         {"hua",L"华花桦"},{"xin",L"欣鑫新心昕馨辛"},{"qi",L"琪琦启奇绮祺"},{"yi",L"一怡艺依毅逸奕"},

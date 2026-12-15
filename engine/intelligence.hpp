@@ -153,7 +153,9 @@ public:
                 memory.set(scheme,code,picked.text,Personal::Short,replaced?7u:manual?3u:1u);
             }
             if(english && !scheme && !(flags&Modes::NoEnglish))
-                for(auto& item:vocabulary::english) if(item.word==picked.text && item.code.starts_with(code)) {
+                for(auto i=englishIndex.first(code);i;i=englishIndex.next[i]) {
+                    const auto& item=terms[i-1];
+                    if(item.word!=picked.text || !item.code.starts_with(code)) continue;
                     memory.set(0,code,item.word,Personal::English,manual?3u:1u);
                     if(code.size()>3 && std::all_of(item.word.begin(),item.word.end(),[](wchar_t c){return c<128;}))
                         memory.set(0,code.substr(0,3),item.word,Personal::English,1);
@@ -248,9 +250,8 @@ public:
         if(typed && !scheme && !(flags&Modes::NoEnglish) && (raw.size()>=3 || raw=="qq")) {
             const bool empty=pool.empty();
             unsigned added=0;
-            const auto& index=vocabulary::englishIndex;
-            for(auto i=index.first(raw);i;i=index.next[i]) {
-                auto& e=vocabulary::english[i-1];
+            for(auto i=englishIndex.first(raw);i;i=englishIndex.next[i]) {
+                const auto& e=terms[i-1];
                 if(!e.code.starts_with(raw)) continue;
                 if(e.code==raw) {
                     if(empty && !pool.empty() && pool.front().transient) {

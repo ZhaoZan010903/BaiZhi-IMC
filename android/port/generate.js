@@ -87,6 +87,7 @@ for (const name of fs.readdirSync(path.join(root,'engine')))
     if (/\.(h|hpp|cpp|inc)$/.test(name)) port('engine/'+name);
 port('include/baizhi/session.hpp');
 port('build/trends.inc');
+port('build/terms.inc');
 port('build/language.inc');
 port('build/topics.inc');
 port('android/native/t9.hpp','engine/t9.hpp');

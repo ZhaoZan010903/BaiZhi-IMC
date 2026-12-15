@@ -86,10 +86,10 @@ for(const row of rows('data/phrasing.tsv')) {
         assert(!reaches(0,target),'template contains full evaluation sentence '+target+' in '+row);
     }
 }
-for(const file of ['data/topics.tsv','data/conversation.tsv','data/dialogues.tsv','engine/predictions.tsv']) {
+for(const file of ['data/topics.tsv','data/trends.tsv','data/terms.tsv','data/conversation.tsv','data/dialogues.tsv','engine/predictions.tsv']) {
     for(const row of rows(file)) {
-        const [a,b]=row.split('\t');
-        const value=file.endsWith('predictions.tsv') ? a+b:b;
+        const [a,b,c]=row.split('\t');
+        const value=file.endsWith('predictions.tsv') ? a+b : file.endsWith('terms.tsv') ? c : b;
         assert(!sentences.has(value),'duplicate evaluation sentence in '+file+' '+value);
     }
 }

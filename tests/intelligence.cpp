@@ -120,6 +120,13 @@ void languages(const std::wstring& lex,Profile& p) {
     s.click(Session::unpinCommand);s.reset();
     pick(s,"github",L"GitHub");s.reset();
     pick(s,"githubcangku",L"GitHub 仓库");s.reset();
+    pick(s,"aimoxing",L"AI 模型");s.reset();
+    pick(s,"svgdongtu",L"SVG 动图");s.reset();
+    pick(s,"wifilianjie",L"Wi-Fi 连接");s.reset();
+    pick(s,"jiaoyicelve",L"交易策略");s.reset();
+    pick(s,"jiaoyicelue",L"交易策略");s.reset();
+    pick(s,"gmw",L"刚忙完");s.reset();
+    pick(s,"ggmw",L"刚忙完");s.reset();
     type(s,"git");check(at(s,L"GitHub")==1 && at(s,L"GitLab")==2,"overlapping Latin keys");
     s.reset();type(s,"w");check(at(s,L"Windows")==-1,"single key not polluted");
     s.reset();type(s,"zhangwei");s.click(Session::nameCommand);
@@ -133,6 +140,7 @@ void languages(const std::wstring& lex,Profile& p) {
     s.reset();type(s,"zs");check(at(s,L"只是")==0,"avoid ambiguous name");
     p.panel.set(Modes::Known,Modes::NoNames|Modes::NoEnglish);
     s.reset();type(s,"gith");check(at(s,L"GitHub")==-1,"no English");
+    s.reset();type(s,"aimoxing");check(at(s,L"AI 模型")==-1,"no mixed English entries");
     s.reset();type(s,"zw");check(at(s,L"张薇")==-1,"no automatic name");
     p.panel.set(Modes::Known,Modes::AutoSpace);
     s.reset();pick(s,"wo",L"我");type(s,"github");
