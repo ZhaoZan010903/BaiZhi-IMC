@@ -1,6 +1,6 @@
 # 白纸输入法 · Android 0.9.0
 
-**[下载试用 APK · 28.5 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-Android-0.9.0-Preview.apk)**　·　[发行说明](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.0)　·　[校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/SHA256SUMS.txt)　·　[Windows](../README.md)
+**[下载试用 APK · 29.2 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-Android-0.9.0-Preview.apk)**　·　[发行说明](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.0)　·　[校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/SHA256SUMS.txt)　·　[Windows](../README.md)
 
 全键盘、九键、手写。三种布局共用一条候选栏，换布局时保留各自的输入方案。手机和电脑使用同一套中文解码器、拼音与五笔词库、话题网络和组句模型，学习记录留在各自设备上。
 
