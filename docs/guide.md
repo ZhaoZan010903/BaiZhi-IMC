@@ -2,20 +2,18 @@
 
 白纸适用于 **Windows 10 / 11 x64**，支持全拼、简拼、双拼和五笔 86。输入和学习都在本机完成，无需联网、登录或启动独立后台程序。
 
-**0.8.2** 的纠错、智能输入和表情面板可通过[源码构建](#自行构建和测试)体验。下方下载链接指向之前发布的版本。
-
-想试试 0.8.1 的选词、符号和算式？可以直接[下载免安装试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Preview.zip)，解压后运行 `QingTry.exe`，跟着[试打指南](preview.md)敲几句。日常使用也可以继续下载 [0.7.1 正式版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1)。
+[下载 0.8.2 免安装试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/BaiZhi-IMC-0.8.2-Preview.zip)，解压后运行 `QingTry.exe`。试打只在当前窗口生效，个人数据与系统版分开。[试打指南](preview.md)
 
 ## 下载与安装
 
-1. [下载 0.8.1 预览版单文件安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-0.8.1-Setup.exe)。安装包尚未进行代码签名，请先核对[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1)中的 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/SHA256SUMS.txt)。
-2. 打开 `BaiZhi-IMC-0.8.1-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
+1. [下载 0.8.2 安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/BaiZhi-IMC-0.8.2-Setup.exe)。安装包尚未进行代码签名，请先核对[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.2)中的 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/SHA256SUMS.txt)。
+2. 打开 `BaiZhi-IMC-0.8.2-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
 3. 安装后在记事本等应用中按 **Win + 空格** 选择 **白纸输入法**。默认使用全拼。输入 `nihao` 再按空格即可得到“你好”。安装会保留原来的默认键盘。
 
 要校验下载文件，在安装包所在文件夹打开 PowerShell，运行下列命令并与同一版本发布页的校验值比对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.1-Setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.2-Setup.exe
 ```
 
 ## 设置与输入方案
@@ -247,7 +245,7 @@ long cheng	龙城
 .\build\test-symbols.exe .\release\qing.lex
 ```
 
-### 0.8.2 开发版验证
+### 0.8.2 验证
 
 [纠错与智能输入、表情、速度和升级回归](verification-082.md)
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="428" viewBox="0 0 1200 428" role="img" aria-labelledby="title desc">
   <title id="title">白纸输入法 · Windows 与 Android 离线中文输入法</title>
-  <desc id="desc">纸飞机沿着蓝色虚线起飞。输入 shouduao，多按的 u 被划掉，按下空格便得到“收到”。</desc>
+  <desc id="desc">输入 haodi，白纸保留完整拼音并给出「好滴」。输入 shouduao，多按的 u 被划掉，空格确认「收到」。</desc>
   <defs>
     <linearGradient id="paper" x2="1" y2=".3"><stop stop-color="#fcfcfa"/><stop offset="1" stop-color="#e4efff"/></linearGradient>
     <linearGradient id="wing" x2="1" y2=".5"><stop stop-color="#7cbeff"/><stop offset="1" stop-color="#185aff"/></linearGradient>
@@ -14,18 +14,24 @@
       .blue{fill:#1556ed}
       .wrong{fill:#e4514e}
       .letter{letter-spacing:3px;font-size:15px;font-weight:600}
-      @media(prefers-reduced-motion:no-preference){
-        #plane{animation:fly 6s ease-in-out infinite}
-        #line{animation:run 12s linear infinite}
-        #cross{animation:strike 6s ease-in-out infinite}
-        #spell{animation:spell 6s ease-in-out infinite}
-        #commit{animation:commit 6s ease-in-out infinite}
+      #spell,#commit,#done{opacity:0}
+      @media (prefers-reduced-motion:no-preference){
+        #plane{animation:fly 6s cubic-bezier(.77,0,.175,1) infinite}
+        #full{animation:full 12s ease-in-out infinite}
+        #done{animation:done 12s ease-in-out infinite}
+        #spell{animation:spell 12s ease-in-out infinite}
+        #cross{animation:strike 12s ease-in-out infinite}
+        #commit{animation:commit 12s ease-in-out infinite}
+        #cursor{animation:caret 1.2s ease-in-out infinite}
       }
-      @keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-      @keyframes run{to{stroke-dashoffset:-160}}
-      @keyframes strike{0%,13%,100%{stroke-dashoffset:23}24%,90%{stroke-dashoffset:0}}
-      @keyframes spell{0%,52%,99%,100%{opacity:1}58%,93%{opacity:0}}
-      @keyframes commit{0%,53%,99%,100%{opacity:0}61%,91%{opacity:1}}
+      @media (prefers-reduced-motion:reduce){#cursor{animation:caret 6s ease-in-out infinite}}
+      @keyframes fly{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-9px)}}
+      @keyframes caret{0%,100%{opacity:1}50%{opacity:.35}}
+      @keyframes full{0%,24%,100%{opacity:1}27%,97%{opacity:0}}
+      @keyframes done{0%,26%,50%,100%{opacity:0}29%,47%{opacity:1}}
+      @keyframes spell{0%,49%,77%,100%{opacity:0}52%,74%{opacity:1}}
+      @keyframes strike{0%,56%,78%,100%{opacity:0}59%,75%{opacity:1}}
+      @keyframes commit{0%,76%,98%,100%{opacity:0}79%,95%{opacity:1}}
     </style>
   </defs>
   <g clip-path="url(#page)">
@@ -44,8 +50,22 @@
     </g>
     <text x="68" y="66" class="mono blue letter">BAIZHI  /  WINDOWS + ANDROID</text>
     <text x="62" y="171" font-size="78" font-weight="800" letter-spacing="2">白纸输入法</text>
-    <text x="67" y="233" font-size="29" font-weight="500">更小，更轻便，更安全，更懂你。</text>
+    <text x="67" y="233" font-size="29" font-weight="500">离线中文输入，词库和模型都在本机。</text>
     <rect x="66" y="287" width="415" height="80" rx="18" fill="#fff" stroke="#d1e0fa" stroke-width="2"/>
+    <g id="full">
+      <text x="94" y="337" class="mono" font-size="28">hao'di</text>
+      <path id="cursor" d="M197 312v30" stroke="#1556ed" stroke-width="2.5"/>
+      <path d="M268 307v40" stroke="#d9e3f2"/>
+      <rect x="287" y="301" width="109" height="52" rx="12" fill="#e4f0ff"/>
+      <text x="300" y="335" class="mono blue" font-size="21">1</text>
+      <text x="323" y="336" class="blue" font-size="26" font-weight="600">好滴</text>
+      <path d="M420 325v8h35v-8" stroke="#7897bc" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <g id="done">
+      <text x="93" y="337" font-size="30" font-weight="600">好滴</text>
+      <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
+      <text x="357" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE</text>
+    </g>
     <g id="spell">
       <g font-size="27" class="mono">
         <text x="94" y="337" class="mono" textLength="96" lengthAdjust="spacingAndGlyphs">shou'd</text>
@@ -64,6 +84,6 @@
       <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
       <text x="357" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE</text>
     </g>
-    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">OFFLINE  /  0.8.2</text>
+    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">LOCAL  /  OFFLINE</text>
   </g>
 </svg>

@@ -1,12 +1,10 @@
 # 白纸输入法的神经网络是怎样工作的？
 
-> 下文保留 0.8.1 的计算示例。0.8.2 沿用相同的量化参数，推理增加第二字比较、混合读音检索和纠错学习保护，详见[智能输入](intelligence.md)。
-
 打完「开会。」，白纸收起候选栏。再敲 `jd`，第一项还是「监督」，第二项多了一句「记得准时参加」。
 
 这六个字从哪里来？为什么刚好排在第二位？如果我常说的是「记得带电脑」，白纸能学到哪一步？
 
-本文沿着这次输入，从 [0.8.1 预览版源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.8.1-preview.1) 走一遍。示例使用默认全拼、均衡档、新档案。图中的状态和分数来自本次 Windows 构建的实际参数。只想在键盘上试一试，可以先看[智能输入操作指南](intelligence.md)。
+下文重放[共享引擎](../engine/intelligence.hpp)的一次实际计算。采用默认的中文全拼、均衡档与空白个人档案。日常设置见[智能输入指南](intelligence.md)。
 
 ![确认开会和句号后，GRU 更新三次。输入 jd 召回内置回复，词表分 12.60 加网络贡献约 0.98，均衡档把它放在监督后面。](neural-overview.svg)
 
@@ -18,7 +16,7 @@
 | 判断哪个推荐和上文更合适 | [C11 门控循环单元](../engine/neural.h)与[个人向量](../engine/personal.hpp) | 「开会。」压缩成 32 个数，参与计算「记」的相关分 |
 | 决定推荐放在哪 | [Intelligence::rank](../engine/intelligence.hpp) | 均衡档保留普通首选，把胜出的推荐插入第 2 位 |
 
-「记得准时参加」整句已写在 `data/dialogues.tsv` 里。它既是训练样本，也会被编译成可搜索的回复。个人常用语还有另一条来源，白纸可以按词库位置把你反复确认过的词重新拼在一起。**网络给已经找得到的候选打分，能写出哪些话取决于候选从哪里来。** 当前版本不会逐字循环生成任意回答。
+「记得准时参加」整句已写在 `data/dialogues.tsv` 里。它既是训练样本，也会被编译成可搜索的回复。个人常用语还有另一条来源，白纸可以按词库位置把你反复确认过的词重新拼在一起。网络给已经检索到的候选打分。另有 24 条口语回复仅参与检索。
 
 ## 一、什么时候读入一个字
 
@@ -95,7 +93,7 @@ h = z ⊙ p + (1 − z) ⊙ n
 
 ### 再把语境加入评分
 
-假设候选文字为 `w`，当前状态为 `h`。基础输出表与输入表彼此独立，基础输出只查 **`w` 的第一个 UTF-16 单元**。个人向量按输入方案和整词指纹查找。对拼起来的个人长短语，评分使用它的第一个已记录词，避免长短形式因切分方式不同而互相压制。
+假设候选文字为 `w`，当前状态为 `h`。基础输出表与输入表彼此独立，基础相关分先查 **`w` 的第一个 UTF-16 单元**。首字相同的普通中文转换还会比较第二字，见下文。个人向量按输入方案和整词指纹查找。对拼起来的个人长短语，评分使用它的第一个已记录词，避免长短形式因切分方式不同而互相压制。
 
 ```text
 基础相关分 = 0.26 × dot(h, 还原后的目标行)
@@ -115,11 +113,11 @@ h = z ⊙ p + (1 − z) ⊙ n
 
 ### 最后决定放在第几位
 
-网络还可以从普通转换里提名一项。首选必须覆盖全部按键且不是临时条目。引擎在前 12 项内把其余候选和首选比较，跳过未用完整串、临时、已经纠错、或基础分落后首选超过 9 分的项。相关分领先**超过 1.15** 才能提名，起始分为 `4 + 领先值 − 0.08 × 下标`，下标从 0 开始。随后也经过上面的推荐评分。
+网络还可以从普通转换里提名一项。首选必须覆盖全部按键且不是临时条目。引擎在前 12 项内把其余候选和首选比较，跳过未用完整串、临时、已经纠错、或基础分落后首选超过 9 分的项。若中文候选与首选的首字相同、第二字不同，还会在状态副本上推进一次共同首字。第二字点积之差乘 0.26，限制在 [−2, 2] 后加到领先值上。整组候选复用这一次预演，原状态不变。最终领先**超过 1.15** 才能提名，起始分为 `4 + 领先值 − 0.08 × 下标`，下标从 0 开始。随后也经过上面的推荐评分。
 
-普通中文候选充足时，均衡档把一条胜出的推荐放到第 2 位，保守档放到第 3 位。积极档在推荐分至少为 10、原首选有效且没有短码首选或手工固定时，才允许推荐进入第 1 位。姓名模式、英文空候选、连续联想和自定义词库还有各自的处理分支。
+普通中文候选充足时，均衡档把一条胜出的推荐放到第 2 位，保守档放到第 3 位。积极档在推荐分至少为 10、原首选有效、未命中完整拼音且没有短码首选或手工固定时，才允许推荐进入第 1 位。姓名模式、英文空候选、连续联想和自定义词库还有各自的处理分支。
 
-这也解释了 [`haodi` 的过度纠错](../问题记录.md)。新会话还没有上文，网络无法凭空为「好滴」增加语境分。只看默认档保护了原首选，也无法推断基础解码器的首选一定正确。
+完整全拼的保护发生在解码和最终放置两个阶段。以 `haodi` 为例，原拼音命中「好滴」时，`aodi` 的纠错项无法靠词频或跨句推荐替换它。复现方法见[纠错回归](verification-082.md)。
 
 ## 四、用户选了一次词，什么会改变
 
@@ -148,9 +146,10 @@ q对照 ← 限幅并取整(q对照 − 2048 × 更新幅度 × h)
 
 | 操作 | 更新方式 |
 | --- | --- |
-| 直接接受首选 | 以 0.045 的较小幅度更新选中行 |
+| 直接接受普通首选 | 以 0.045 的较小幅度更新选中行 |
 | 主动选择其他词 | 使用 `0.7 × sigmoid(−Δ)`，增加选中行，降低被跳过的首选行 |
-| 单字上屏后退格改选 | 同一方案、同一编码、4 秒内等条件成立时，对照词改为被撤销的字，系数从 0.7 升至 1.0 |
+| 用空格或标点接受自动纠错首选 | 只推进当前语境，跳过这次自动训练 |
+| 最多四个汉字上屏后全部退格，再改选 | 同一方案、同一编码、4 秒内等条件成立时，对照词改为被撤销的词，系数从 0.7 升至 1.0 |
 | 只按退格，或者还没有上文 | 不产生这次成对的个人向量更新 |
 
 **为什么刚打开输入法，只选一次 `l → 了` 也能记住？** 一至两键的短码走独立计数。普通主动改选给新偏好加 3，达到阈值后，同一输入方案和编码可以直接优先显示。这个过程不要求 GRU 已有上文，也不会把完整的 `lai` 一起改掉。
@@ -161,7 +160,7 @@ Windows 和 Android 的构建脚本都会调用 [Train.ps1](../tools/Train.ps1)�
 
 | 数据源 | 每条样本取什么 | 每轮重复 |
 | --- | --- | ---: |
-| [跨句样本](../data/dialogues.tsv) | 提示词 + 「。」 + 回复，同时导出 81 组回复与拼音 | 10 |
+| [跨句样本](../data/dialogues.tsv) | 前 81 组按提示词 + 「。」 + 回复训练，另 24 组只导出供检索 | 10 |
 | [词语搭配](../engine/predictions.tsv) | 前词和后词连在一起 | 4 |
 | [日常表达](../data/conversation.tsv) | 第二列汉字文本 | 4 |
 | [基础词库](../data/lexicon.tsv) | 词频至少 8,000 的词，按剩余名额做蓄水池采样 | 1 |
@@ -226,72 +225,17 @@ Windows 和 Android 的构建脚本都会调用 [Train.ps1](../tools/Train.ps1)�
 
 最后一项同时使用了个人短语和末尾匹配，样本也经过专门设计。它说明这条路径可工作，不能用来估计真实人群的预测准确率。
 
-<details>
-<summary>复现四张图中的数值，包括 32 维状态与一次改选前后的相关分</summary>
+### 复算神经元的数值
 
-本次构建的 `build/language.inc` 的 SHA-256 为 `357E273CA0DA5CD97E23D7B1713793FC6F196755BAE4167EB2B3307DAC2B77EB`。用相同训练器和输入重新生成后字节一致。编译器和数学库不同可能使数值有细微差异。
-
-下面的 PowerShell 片段使用仓库自动准备的 LLVM-MinGW，从标准输入编译一个临时的数值检查程序。它直接读取已编译的参数，个人向量用进程内的零数组模拟，不打开日常输入档案。
+[数值重放程序](../tools/neural-trace.cpp)读取同一份量化参数，用参考实现展开门值，并与运行时逐维核对。改选实验使用内存中的零向量，程序不打开个人档案。当前 `build/language.inc` 的 SHA-256 为 `2BEF5A3A7619D8D12B41DC9CD7ED7059230C88016272A69B6504CE347AD3F66B`。不同编译器和数学库可能造成末位差异。
 
 ```powershell
-$clang = (Get-ChildItem .tools -Directory -Filter 'llvm-mingw*' |
-    Select-Object -First 1).FullName + '\bin\clang++.exe'
-$flags = @('-std=c++20','-O2','-static','-Iengine','-Iinclude','-DNOMINMAX',
-           '-DUNICODE','-D_UNICODE','-D_WIN32_WINNT=0x0A00')
-@'
-#include <qing/session.hpp>
-#include "intelligence.hpp"
-#include <cstdio>
-using namespace qing;
-void trace(const wchar_t *s) {
-    float h[BZ_D]={};
-    for (;*s;++s) {
-        unsigned id=bz_symbol(*s);
-        float x[BZ_D];
-        for (int i=0;i<BZ_D;i++) x[i]=bz_value(language::inputs[id][i]);
-        BzFrame v{};
-        bz_forward(&language::model(),x,h,&v);
-        language::advance(h,*s);
-        printf("U+%04X  %u  %.6f  %.6f  %.6f  %.6f  %.6f\n",
-            unsigned(*s),id,x[0],v.z[0],v.r[0],v.n[0],h[0]);
-        printf("state");
-        for(auto a:h) printf(" %.7f",a);
-        printf("\n");
-    }
-    for(auto unit:std::wstring_view(L"记监")) {
-        auto dot=bz_project(h,language::targets[bz_symbol(unit)]);
-        printf("target %04X %u %.7f %.7f\n",unsigned(unit),bz_symbol(unit),dot,.26f*dot);
-    }
-}
-
-int main() {
-    trace(L"开会。");
-    float h[BZ_D]={};
-    for(auto c:std::wstring_view(L"设计方案。")) language::advance(h,c);
-    int16_t u[3][BZ_D]={};
-    float scores[3]={};
-    for(int step=0;step<=5;++step) {
-        printf("%d",step);
-        for (int k=0;k<3;k++) {
-            auto base=bz_project(h,language::targets[bz_symbol(L"想像项"[k])])*.26f;
-            float adapt=bz_personal(u[k],h);
-            scores[k]=std::clamp(base+adapt,-6.f,6.f);
-            printf(" %.7f",scores[k]);
-        }
-        auto delta=scores[2]-scores[0];
-        float rate=.7f*bz_sigmoid(-delta);
-        printf(" %.7f %.9f\n",delta,rate);
-        bz_adapt(u[0],h,-rate);
-        bz_adapt(u[2],h,rate);
-    }
-}
-'@ | & $clang @flags -x c++ - -o build/neural-trace.exe
-if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+$clang = (Get-Item '.tools/llvm-mingw-*/bin/clang++.exe' | Select-Object -First 1).FullName
+& $clang -std=c++20 -O2 -static -DNOMINMAX -DUNICODE -D_UNICODE -Iengine -Iinclude tools/neural-trace.cpp -o build/neural-trace.exe
+if ($LASTEXITCODE) { throw 'Compilation failed' }
 .\build\neural-trace.exe
 ```
 
-`U+` 行依次输出码位、散列行及 `x、z、r、n、h` 的第 0 维。`state` 行是该步的全部状态。`target` 行给出目标码位、散列行、点积与基础相关分。最后六行是更新次数、「想、像、项」三项的相关分、差值和下一次更新幅度。示例只重放数学运算，候选位置由上面的会话测试验证。
+`U+` 行给出字符、散列行及第 0 维的输入、旧状态、两扇门、候选状态和更新结果。`mix` 展开旧状态与新信息的贡献。`state` 输出全部 32 维。`target` 给出「记」「监」的首字点积，`offer` 给出内置接句分。`feedback` 依次输出更新次数、「想、像、项」相关分、差值和下一次更新幅度。候选位置由上面的会话测试另行验证。
 
-</details>
-
-[项目首页](../README.md) · [智能输入操作指南](intelligence.md) · [0.8.1 验证记录](verification-081.md) · [已知纠错问题](../问题记录.md)
+[项目首页](../README.md) · [智能输入操作指南](intelligence.md) · [验证记录](verification-082.md) · [纠错问题与修复](../问题记录.md)
