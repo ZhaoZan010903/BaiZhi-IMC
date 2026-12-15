@@ -97,11 +97,8 @@ try {
         Write-Output "PASS $arch identical replay without the spelling filter"
     }
     Invoke-Checked node @('tests/corpus.js','--split')
-    foreach ($set in 'tests/quality','tests/validation','tests/segments','build/segment-validation') {
-        Write-Output "$set.tsv (0.8.3 then $version)"
-        Invoke-Checked "$old/quality.exe" @("$old/base.lex","$set.tsv")
-        Invoke-Checked "$new/test-quality.exe" @($dict,"$set.tsv")
-    }
+    Invoke-Checked node @('tests/rankings.js',"$old/quality.exe","$old/base.lex",
+        "$new/test-quality.exe",$dict,$version,"$output/rankings.tsv")
     $samples=foreach ($i in 1..$Runs) {
         $order=if ($i % 2) {0,1} else {1,0}
         foreach ($index in $order) {

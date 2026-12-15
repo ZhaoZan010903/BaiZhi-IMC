@@ -43,7 +43,7 @@ function splitKeys(target,code) {
     }
     return match(0,0);
 }
-const sentences=new Set(),seen=new Set();
+const sentences=new Set(),validation=new Set(),seen=new Set();
 for(const file of ['tests/quality.tsv','tests/validation.tsv','tests/segments.tsv']) {
     const parts=new Set();
     for(const row of rows(file)) {
@@ -57,6 +57,7 @@ for(const file of ['tests/quality.tsv','tests/validation.tsv','tests/segments.ts
         if(group==='sentence') {
             assert(!prompt && !sentences.has(target),'invalid sentence '+row);
             sentences.add(target);
+            if(file==='tests/validation.tsv') validation.add(target);
             const keys=splitKeys(target,code);
             assert(keys,row);
             for(let i=1;i<target.length;++i) parts.add(['char',target.slice(0,i),keys[i],target[i]].join('\t'));
@@ -93,4 +94,20 @@ for(const file of ['data/topics.tsv','data/trends.tsv','data/terms.tsv','data/co
         assert(!sentences.has(value),'duplicate evaluation sentence in '+file+' '+value);
     }
 }
+// Topic headers contain examples that rows() normally skips as comments.
+for(const row of readFileSync('data/topics.tsv','utf8').split(/\r?\n/)) {
+    if(!row.startsWith('#@')) continue;
+    for(const cue of row.split('\t')[1].split(' '))
+        assert(!sentences.has(cue),'topic cue matches an evaluation sentence: '+cue);
+}
+// Whole sentences already present in the shared dictionary would count as
+// retrieval rather than composition. Report these separately in development.
+const direct=new Set();
+for(const row of rows('data/lexicon.tsv')) {
+    const word=row.split('\t')[1];
+    if(!sentences.has(word)) continue;
+    assert(!validation.has(word),'whole validation target in base lexicon: '+word);
+    direct.add(word);
+}
+console.log('Whole-sentence entries in base lexicon:',direct.size,'development, 0 validation');
 console.log('PASS '+seen.size+' evaluation readings, '+sentences.size+' sentences outside the template space');
