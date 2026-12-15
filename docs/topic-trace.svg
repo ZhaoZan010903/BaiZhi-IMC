@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="454" viewBox="0 0 1200 454" role="img" aria-labelledby="title desc">
+  <title id="title">48 个主题输出分量，逐字更新，逐句衰减</title>
+  <desc id="desc">图中各点对应实际 INT8 模型的一个输出。单字“会”得 1.50 分，未触发推荐。“会议纪要”让会议沟通得 9.38 分，有效值截到 8。之后没有新证据时，六句内每隔一句乘 0.9，再下一句移出窗口。</desc>
+  <defs>
+    <clipPath id="trim"><rect width="1200" height="454" rx="28"/></clipPath>
+    <linearGradient id="night" x2="1" y2=".2"><stop stop-color="#0d2051"/><stop offset=".65" stop-color="#101c3a"/><stop offset="1" stop-color="#101f43"/></linearGradient>
+    <linearGradient id="stripes" x2="0" y2="1"><stop stop-color="#89ffe2"/><stop offset="1" stop-color="#2c87aa"/></linearGradient>
+    <pattern id="grid" width="37" height="36" x="428.5" y="81" patternUnits="userSpaceOnUse"><circle cx="18.5" cy="18" r="13" fill="#142951" stroke="#2b4471"/></pattern>
+    <path id="direct" d="M354 146C397 146 393 189 424 189"/>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      text{fill:#f5fbff;font-weight:500}.mid{text-anchor:middle}
+      .head{font-size:25px;font-weight:650;letter-spacing:1px}.caption{font-size:23px;fill:#b4caed}
+      .number{font:700 78px Consolas,'Liberation Mono',monospace;fill:#83ffde}
+      .ageNum{font-size:23px;fill:#d8fff6}.age{opacity:1}
+      .step{opacity:0}.s3{opacity:1}.spark{opacity:0}
+      @media (prefers-reduced-motion:no-preference){
+        .step{animation:frame3 11s steps(1,end) infinite}.s0{animation-name:frame0}.s1{animation-name:frame1}.s2{animation-name:frame2}
+        @keyframes frame0{0%{opacity:1}15%,100%{opacity:0}}
+        @keyframes frame1{0%{opacity:0}15%{opacity:1}30%,100%{opacity:0}}
+        @keyframes frame2{0%{opacity:0}30%{opacity:1}45%,100%{opacity:0}}
+        @keyframes frame3{0%{opacity:0}45%,100%{opacity:1}}
+        .spark{animation:flow 1.65s ease-in-out infinite}
+        @keyframes flow{0%,5%{stroke-dashoffset:22;opacity:0}20%,48%{opacity:1}63%,100%{stroke-dashoffset:-125;opacity:0}}
+        .age{animation:11s ease-in-out infinite}
+        .a0{animation-name:t0}@keyframes t0{0%,47%{opacity:.17}51%,92%{opacity:1}100%{opacity:.17}}
+        .a1{animation-name:t1}@keyframes t1{0%,52%{opacity:.17}56%,92%{opacity:1}100%{opacity:.17}}
+        .a2{animation-name:t2}@keyframes t2{0%,57%{opacity:.17}61%,92%{opacity:1}100%{opacity:.17}}
+        .a3{animation-name:t3}@keyframes t3{0%,62%{opacity:.17}66%,92%{opacity:1}100%{opacity:.17}}
+        .a4{animation-name:t4}@keyframes t4{0%,67%{opacity:.17}71%,92%{opacity:1}100%{opacity:.17}}
+        .a5{animation-name:t5}@keyframes t5{0%,72%{opacity:.17}76%,92%{opacity:1}100%{opacity:.17}}
+        .a6{animation-name:t6}@keyframes t6{0%,77%{opacity:.17}81%,92%{opacity:1}100%{opacity:.17}}
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="454" fill="url(#night)"/>
+    <path d="M54 314H1146" stroke="#324672" stroke-width="2"/>
+    <text class="head" x="58" y="61">已确认的字</text>
+    <text class="caption" x="58" y="247">单字 <tspan class="mono" fill="#ecf6ff">× 0.22</tspan></text>
+    <text class="caption" x="58" y="284">相邻字 <tspan class="mono" fill="#ecf6ff">× 1.00</tspan></text>
+    <text class="head" x="433" y="61">48 个主题</text>
+    <circle cx="618" cy="53" r="5" fill="#83ffde"/><text x="630" y="60" class="caption">正</text>
+    <circle cx="675" cy="53" r="5" fill="#678fed"/><text x="687" y="60" class="caption">负</text>
+    <rect x="429" y="81" width="296" height="216" fill="url(#grid)"/>
+    <text class="head" x="825" y="61">最高分</text>
+    <text class="caption" x="996" y="61">门槛 3.60</text>
+    <g fill="none" stroke="#4671ab" stroke-width="3" stroke-linecap="round">
+      <use href="#direct"/><path d="M728 189C771 189 760 133 801 133m-11-10 11 10-11 10"/>
+      <use class="spark" href="#direct" stroke="#8affdf" stroke-dasharray="22 160" stroke-width="5"/>
+    </g>
+    <g class="step s0">
+      <g transform="translate(58 111)"><rect width="63" height="70" rx="13" fill="#8affdf"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#0a3154;font-weight:650">会</text></g>
+      <g transform="translate(133 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">议</text></g>
+      <g transform="translate(208 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">纪</text></g>
+      <g transform="translate(283 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">要</text></g>
+      
+      <circle cx="447" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="484" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="521" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="558" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="595" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="632" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="669" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="706" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="447" cy="135" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="484" cy="135" r="6.8" fill="#80ffe0" opacity="1.00"/>
+      <circle cx="521" cy="135" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="558" cy="135" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="595" cy="135" r="4.4" fill="#678fed" opacity="0.61"/>
+      <circle cx="632" cy="135" r="4.1" fill="#80ffe0" opacity="0.56"/>
+      <circle cx="669" cy="135" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="706" cy="135" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="447" cy="171" r="4.5" fill="#80ffe0" opacity="0.63"/>
+      <circle cx="484" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="521" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="558" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="595" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="632" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="669" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="706" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="447" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="484" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="521" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="558" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="595" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="632" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="669" cy="207" r="4.4" fill="#80ffe0" opacity="0.61"/>
+      <circle cx="706" cy="207" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="447" cy="243" r="4.1" fill="#80ffe0" opacity="0.56"/>
+      <circle cx="484" cy="243" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="521" cy="243" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="558" cy="243" r="3.6" fill="#80ffe0" opacity="0.47"/>
+      <circle cx="595" cy="243" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="632" cy="243" r="4.4" fill="#678fed" opacity="0.61"/>
+      <circle cx="669" cy="243" r="4.7" fill="#80ffe0" opacity="0.67"/>
+      <circle cx="706" cy="243" r="4.2" fill="#80ffe0" opacity="0.58"/>
+      <circle cx="447" cy="279" r="5.2" fill="#80ffe0" opacity="0.74"/>
+      <circle cx="484" cy="279" r="4.3" fill="#678fed" opacity="0.60"/>
+      <circle cx="521" cy="279" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="558" cy="279" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="595" cy="279" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="632" cy="279" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="669" cy="279" r="4.6" fill="#80ffe0" opacity="0.64"/>
+      <circle cx="706" cy="279" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="484" cy="135" r="15" stroke="#82ffdc" stroke-width="2" fill="none"/>
+      <text class="number" x="825" y="155">1.50</text>
+      <text x="825" y="201" class="caption">第二名　<tspan class="mono" fill="#ecf6ff">0.37</tspan></text>
+      <rect x="825" y="230" width="312" height="57" rx="15" fill="#263f73"/>
+      <text class="mid" x="981" y="268" font-size="26" style="font-weight:650;fill:#e6f0ff">证据不足　暂不参与</text>
+    </g>
+    <g class="step s1">
+      <g transform="translate(58 111)"><rect width="63" height="70" rx="13" fill="#2b60d7"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:white;font-weight:650">会</text></g>
+      <g transform="translate(133 111)"><rect width="63" height="70" rx="13" fill="#8affdf"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#0a3154;font-weight:650">议</text></g>
+      <g transform="translate(208 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">纪</text></g>
+      <g transform="translate(283 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">要</text></g>
+      <path d="M79 192v6h95v-6" fill="none" stroke="#7ff9df" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="447" cy="99" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="484" cy="99" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="521" cy="99" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="99" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="99" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="99" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="669" cy="99" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="706" cy="99" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="447" cy="135" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="484" cy="135" r="11.8" fill="#80ffe0" opacity="1.00"/>
+      <circle cx="521" cy="135" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="558" cy="135" r="5.2" fill="#678fed" opacity="0.75"/>
+      <circle cx="595" cy="135" r="5.0" fill="#678fed" opacity="0.71"/>
+      <circle cx="632" cy="135" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="669" cy="135" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="706" cy="135" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="447" cy="171" r="4.4" fill="#678fed" opacity="0.61"/>
+      <circle cx="484" cy="171" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="521" cy="171" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="171" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="171" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="171" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="669" cy="171" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="706" cy="171" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="447" cy="207" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="484" cy="207" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="521" cy="207" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="558" cy="207" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="595" cy="207" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="632" cy="207" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="669" cy="207" r="4.4" fill="#678fed" opacity="0.62"/>
+      <circle cx="706" cy="207" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="447" cy="243" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="484" cy="243" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="521" cy="243" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="243" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="243" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="632" cy="243" r="5.9" fill="#678fed" opacity="0.87"/>
+      <circle cx="669" cy="243" r="3.9" fill="#678fed" opacity="0.53"/>
+      <circle cx="706" cy="243" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="447" cy="279" r="4.5" fill="#80ffe0" opacity="0.63"/>
+      <circle cx="484" cy="279" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="521" cy="279" r="5.2" fill="#678fed" opacity="0.75"/>
+      <circle cx="558" cy="279" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="595" cy="279" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="279" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="669" cy="279" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="706" cy="279" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="484" cy="135" r="15" stroke="#82ffdc" stroke-width="2" fill="none"/>
+      <text class="number" x="825" y="155">9.84</text>
+      <text x="825" y="201" class="caption">第二名　<tspan class="mono" fill="#ecf6ff">0.13</tspan></text>
+      <rect x="825" y="230" width="312" height="57" rx="15" fill="#83ffde"/>
+      <text class="mid" x="981" y="268" font-size="26" style="font-weight:650;fill:#09284b">会议沟通　8.00</text>
+    </g>
+    <g class="step s2">
+      <g transform="translate(58 111)"><rect width="63" height="70" rx="13" fill="#2b60d7"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:white;font-weight:650">会</text></g>
+      <g transform="translate(133 111)"><rect width="63" height="70" rx="13" fill="#2b60d7"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:white;font-weight:650">议</text></g>
+      <g transform="translate(208 111)"><rect width="63" height="70" rx="13" fill="#8affdf"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#0a3154;font-weight:650">纪</text></g>
+      <g transform="translate(283 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">要</text></g>
+      <path d="M154 192v6h95v-6" fill="none" stroke="#7ff9df" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="447" cy="99" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="484" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="521" cy="99" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="558" cy="99" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="595" cy="99" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="632" cy="99" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="669" cy="99" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="706" cy="99" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="447" cy="135" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="484" cy="135" r="10.7" fill="#80ffe0" opacity="1.00"/>
+      <circle cx="521" cy="135" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="135" r="5.0" fill="#678fed" opacity="0.71"/>
+      <circle cx="595" cy="135" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="632" cy="135" r="4.5" fill="#678fed" opacity="0.62"/>
+      <circle cx="669" cy="135" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="706" cy="135" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="447" cy="171" r="4.3" fill="#678fed" opacity="0.59"/>
+      <circle cx="484" cy="171" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="521" cy="171" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="558" cy="171" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="595" cy="171" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="632" cy="171" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="669" cy="171" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="706" cy="171" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="447" cy="207" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="484" cy="207" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="521" cy="207" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="207" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="207" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="632" cy="207" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="669" cy="207" r="4.3" fill="#678fed" opacity="0.60"/>
+      <circle cx="706" cy="207" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="447" cy="243" r="4.5" fill="#678fed" opacity="0.62"/>
+      <circle cx="484" cy="243" r="4.5" fill="#678fed" opacity="0.63"/>
+      <circle cx="521" cy="243" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="558" cy="243" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="595" cy="243" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="243" r="5.3" fill="#678fed" opacity="0.77"/>
+      <circle cx="669" cy="243" r="4.0" fill="#678fed" opacity="0.54"/>
+      <circle cx="706" cy="243" r="4.5" fill="#678fed" opacity="0.62"/>
+      <circle cx="447" cy="279" r="4.3" fill="#80ffe0" opacity="0.60"/>
+      <circle cx="484" cy="279" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="521" cy="279" r="5.0" fill="#678fed" opacity="0.71"/>
+      <circle cx="558" cy="279" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="595" cy="279" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="632" cy="279" r="3.8" fill="#80ffe0" opacity="0.51"/>
+      <circle cx="669" cy="279" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="706" cy="279" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="484" cy="135" r="15" stroke="#82ffdc" stroke-width="2" fill="none"/>
+      <text class="number" x="825" y="155">7.47</text>
+      <text x="825" y="201" class="caption">第二名　<tspan class="mono" fill="#ecf6ff">0.08</tspan></text>
+      <rect x="825" y="230" width="312" height="57" rx="15" fill="#83ffde"/>
+      <text class="mid" x="981" y="268" font-size="26" style="font-weight:650;fill:#09284b">会议沟通　7.47</text>
+    </g>
+    <g class="step s3">
+      <g transform="translate(58 111)"><rect width="63" height="70" rx="13" fill="#2b60d7"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:white;font-weight:650">会</text></g>
+      <g transform="translate(133 111)"><rect width="63" height="70" rx="13" fill="#2b60d7"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:white;font-weight:650">议</text></g>
+      <g transform="translate(208 111)"><rect width="63" height="70" rx="13" fill="#2b60d7"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:white;font-weight:650">纪</text></g>
+      <g transform="translate(283 111)"><rect width="63" height="70" rx="13" fill="#8affdf"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#0a3154;font-weight:650">要</text></g>
+      <path d="M229 192v6h95v-6" fill="none" stroke="#7ff9df" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="447" cy="99" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="484" cy="99" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="521" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="669" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="706" cy="99" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="447" cy="135" r="4.1" fill="#678fed" opacity="0.56"/>
+      <circle cx="484" cy="135" r="11.6" fill="#80ffe0" opacity="1.00"/>
+      <circle cx="521" cy="135" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="558" cy="135" r="5.1" fill="#678fed" opacity="0.72"/>
+      <circle cx="595" cy="135" r="4.9" fill="#678fed" opacity="0.70"/>
+      <circle cx="632" cy="135" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="669" cy="135" r="4.7" fill="#678fed" opacity="0.65"/>
+      <circle cx="706" cy="135" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="447" cy="171" r="4.6" fill="#678fed" opacity="0.64"/>
+      <circle cx="484" cy="171" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="521" cy="171" r="4.2" fill="#80ffe0" opacity="0.57"/>
+      <circle cx="558" cy="171" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="171" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="171" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="669" cy="171" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="706" cy="171" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="447" cy="207" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="484" cy="207" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="521" cy="207" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="558" cy="207" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="595" cy="207" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="632" cy="207" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="669" cy="207" r="4.6" fill="#678fed" opacity="0.65"/>
+      <circle cx="706" cy="207" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="447" cy="243" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="484" cy="243" r="4.7" fill="#678fed" opacity="0.67"/>
+      <circle cx="521" cy="243" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="558" cy="243" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="595" cy="243" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="632" cy="243" r="5.3" fill="#678fed" opacity="0.77"/>
+      <circle cx="669" cy="243" r="4.5" fill="#678fed" opacity="0.62"/>
+      <circle cx="706" cy="243" r="4.7" fill="#678fed" opacity="0.66"/>
+      <circle cx="447" cy="279" r="4.0" fill="#678fed" opacity="0.54"/>
+      <circle cx="484" cy="279" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="521" cy="279" r="5.1" fill="#678fed" opacity="0.72"/>
+      <circle cx="558" cy="279" r="4.9" fill="#678fed" opacity="0.69"/>
+      <circle cx="595" cy="279" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="632" cy="279" r="4.3" fill="#678fed" opacity="0.60"/>
+      <circle cx="669" cy="279" r="4.8" fill="#678fed" opacity="0.68"/>
+      <circle cx="706" cy="279" r="4.8" fill="#678fed" opacity="0.67"/>
+      <circle cx="484" cy="135" r="15" stroke="#82ffdc" stroke-width="2" fill="none"/>
+      <text class="number" x="825" y="155">9.38</text>
+      <text x="825" y="201" class="caption">第二名　<tspan class="mono" fill="#ecf6ff">0.05</tspan></text>
+      <rect x="825" y="230" width="312" height="57" rx="15" fill="#83ffde"/>
+      <text class="mid" x="981" y="268" font-size="26" style="font-weight:650;fill:#09284b">会议沟通　8.00</text>
+    </g>
+    <text x="58" y="364" class="head">跨句保留</text>
+    <text x="58" y="403" class="caption">每句 × 0.90</text>
+    <g class="age a0"><rect x="306" y="354.6" width="88" height="54.4" fill="url(#stripes)" rx="5"/><text class="mono mid ageNum" x="350" y="345.6">8.00</text></g>
+    <g class="age a1"><rect x="422" y="360.04" width="88" height="48.96" fill="url(#stripes)" rx="5"/><text class="mono mid ageNum" x="466" y="351.04">7.20</text></g>
+    <g class="age a2"><rect x="538" y="364.936" width="88" height="44.064" fill="url(#stripes)" rx="5"/><text class="mono mid ageNum" x="582" y="355.936">6.48</text></g>
+    <g class="age a3"><rect x="654" y="369.3424" width="88" height="39.657599999999995" fill="url(#stripes)" rx="5"/><text class="mono mid ageNum" x="698" y="360.3424">5.83</text></g>
+    <g class="age a4"><rect x="770" y="373.30816" width="88" height="35.69184" fill="url(#stripes)" rx="5"/><text class="mono mid ageNum" x="814" y="364.30816">5.25</text></g>
+    <g class="age a5"><rect x="886" y="376.87748" width="88" height="32.12252" fill="url(#stripes)" rx="5"/><text class="mono mid ageNum" x="930" y="367.87748">4.72</text></g>
+    <g class="age a6"><rect x="1002" y="409" width="88" height="3" fill="#4e648d" rx="5"/><text class="mono mid ageNum" x="1046" y="400">0.00</text></g>
+  </g>
+</svg>

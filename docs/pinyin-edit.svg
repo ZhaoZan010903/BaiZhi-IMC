@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="328" viewBox="0 0 1200 328" role="img" aria-labelledby="title desc">
+  <title id="title">Windows 全拼，随时把光标放回拼音中间</title>
+  <desc id="desc">编辑模式下，单击拼音行或用方向键移动。在 nihoshijie 的 h 后补入 a，后面的 oshijie 完整保留，候选变为你好世界。再次按 F2 回到选词。</desc>
+  <defs>
+    <clipPath id="trim"><rect width="1200" height="328" rx="28"/></clipPath>
+    <linearGradient id="paper" x2="1" y2=".5"><stop stop-color="#edf4ff"/><stop offset="1" stop-color="#d8eaff"/></linearGradient>
+    <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#9abffc"/></pattern>
+    <g id="key"><rect y="4" width="70" height="48" fill="#b4cdee" rx="11"/><rect width="70" height="48" rx="11" fill="white" stroke="#bdd5fa" stroke-width="2"/></g>
+    <g id="mouse"><path d="M0 0 4 48l11-13 10 18 9-5-10-18 17-1Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#142955"/></g>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .label{font-size:24px;fill:#4b648e}.key{font-size:25px;fill:#1d50d2;text-anchor:middle;font-weight:650}
+      .candidate{font-size:32px;fill:#142955}.sel{fill:#1558ee}
+      .num{font-size:23px;fill:#6b82a0}.new{opacity:1}.before{opacity:0}
+      .keys{font-size:42px;letter-spacing:1px}.pointer{opacity:0}#ring{opacity:0;transform-origin:613px 121px}
+      #suffix{transform:translateX(26px)}#caret{transform:translateX(26px)}
+      @media (prefers-reduced-motion:no-preference){
+        .pointer{animation:point 8s cubic-bezier(.25,.05,.22,1) infinite}
+        #ring{animation:tap 8s ease-out infinite}
+        #suffix{animation:shift 8s cubic-bezier(.24,.7,.22,1) infinite}
+        #caret{animation:jump 8s steps(1,end) infinite}
+        #blink{animation:blink 1s steps(1,end) infinite}
+        .before{animation:old 8s steps(1,end) infinite}.new{animation:now 8s steps(1,end) infinite}
+        @keyframes point{0%,6%{transform:translate(875px,242px);opacity:0}14%{opacity:1}29%,33%{transform:translate(612px,120px);opacity:1}46%,100%{transform:translate(656px,201px);opacity:0}}
+        @keyframes tap{0%,29%{opacity:0;transform:scale(.35)}31%{opacity:1}41%,100%{opacity:0;transform:scale(1.8)}}
+        @keyframes shift{0%,49%{transform:translateX(0)}52%,98%{transform:translateX(26px)}100%{transform:translateX(0)}}
+        @keyframes jump{0%{transform:translateX(169px)}31%{transform:translateX(0)}51%{transform:translateX(26px)}99%,100%{transform:translateX(169px)}}
+        @keyframes blink{0%,100%{opacity:1}68%{opacity:.18}}
+        @keyframes old{0%,99%,100%{opacity:1}51%{opacity:0}}
+        @keyframes now{0%,99%,100%{opacity:0}51%{opacity:1}}
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="328" fill="url(#paper)"/>
+    <path d="M575 0h625v328H470Z" fill="url(#dots)" opacity=".45"/>
+    <text x="57" y="84" font-weight="750" font-size="37">从中间改拼音</text>
+    <use href="#key" x="58" y="123"/><text class="key mono" x="93" y="155">F2</text>
+    <text x="151" y="156" class="label">或点拼音行</text>
+    <use href="#key" x="58" y="199"/><text class="key" x="93" y="232">← →</text>
+    <text x="151" y="232" class="label">移动光标</text>
+    <rect x="373" y="70" width="762" height="210" rx="27" fill="#5984cc" opacity=".15"/>
+    <rect x="373" y="61" width="762" height="207" rx="25" fill="#fff" stroke="#cfddf4" stroke-width="2"/>
+    <rect x="399" y="90" width="116" height="50" rx="11" fill="#e6f2ff"/>
+    <text class="sel" x="411" y="124" font-size="27">编辑 <tspan class="mono">F2</tspan></text>
+    <g class="mono keys">
+      <text x="537" y="128" class="mono">nih</text>
+      <g id="suffix"><text x="613" y="128" class="mono">oshijie</text></g>
+      <text x="613" y="128" class="new sel mono" font-weight="700">a</text>
+    </g>
+    <g id="caret"><path id="blink" d="M612 90v49" stroke="#125eff" stroke-width="3"/></g>
+    <g stroke="#4b648e" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M978 107l-8 9 8 9" opacity=".42"/><path d="M1023 107l8 9-8 9"/></g>
+    <path d="M1073 115h27" stroke="#4b648e" stroke-width="7" stroke-dasharray="1 12" stroke-linecap="round"/>
+    <g class="candidate">
+      <g class="before">
+        <rect x="396" y="168" width="228" height="76" rx="15" fill="#e5f1ff"/>
+        <text x="412" y="216" class="sel"><tspan font-size="23">1</tspan>  你好哦世界</text>
+        <text x="644" y="216"><tspan class="num">2</tspan> 你好世界</text>
+        <text x="827" y="216"><tspan class="num">3</tspan> 你</text>
+        <text x="917" y="216"><tspan class="num">4</tspan> 尼</text>
+        <text x="1007" y="216"><tspan class="num">5</tspan> 泥</text>
+      </g>
+      <g class="new">
+        <rect x="396" y="168" width="193" height="76" rx="15" fill="#e5f1ff"/>
+        <text x="412" y="216" class="sel"><tspan font-size="23">1</tspan>  你好世界</text>
+        <text x="613" y="216"><tspan class="num">2</tspan> 你好</text>
+        <text x="754" y="216"><tspan class="num">3</tspan> 你</text>
+        <text x="861" y="216"><tspan class="num">4</tspan> 尼</text>
+        <text x="962" y="216"><tspan class="num">5</tspan> 拟好</text>
+      </g>
+    </g>
+    <circle id="ring" cx="613" cy="121" r="17" fill="none" stroke="#2e79ff" stroke-width="2.5"/>
+    <g class="pointer"><use href="#mouse"/></g>
+  </g>
+</svg>

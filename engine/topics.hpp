@@ -42,18 +42,19 @@ class Trace {
         norm_+=coefficient*coefficient;
         return true;
     }
+    float scale() const {return 1.f/(quantization*std::sqrt(std::max(1.f,norm_)));}
     Scores classify() const {
         Scores out{};
         if(pairs_<.45f) return out;
         const auto top=std::max_element(sum_.begin(),sum_.end());
-        float scale=1.f/(quantization*std::sqrt(std::max(1.f,norm_)));
-        const float high=*top*scale;
+        const auto factor=scale();
+        const float high=*top*factor;
         if(high<3.6f) return out;
         // For ambiguous cues keep both labels, but only as secondary hints.
         float next=0;
-        for(auto it=sum_.begin();it!=sum_.end();++it) if(it!=top) next=std::max(next,*it*scale);
+        for(auto it=sum_.begin();it!=sum_.end();++it) if(it!=top) next=std::max(next,*it*factor);
         if(high-next>=1.4f) out[top-sum_.begin()]=std::min(high,8.f);
-        else for(unsigned i=0;i<count;++i) if(sum_[i]*scale>=high-1.4f) out[i]=3.5f;
+        else for(unsigned i=0;i<count;++i) if(sum_[i]*factor>=high-1.4f) out[i]=3.5f;
         return out;
     }
 public:
@@ -82,6 +83,8 @@ public:
         sum_={};norm_=pairs_=0;last_=0;
         active_=history_;
     }
+    // Unfiltered logit for the replay tool. Decisions always use score().
+    float logit(unsigned i) const {return sum_[i]*scale();}
     float score(unsigned i) const {return active_[i];}
     // A stable key for personal topic transfer, never an ID derived from
     // text. Ignore weak or conflicting evidence at write and lookup time.
