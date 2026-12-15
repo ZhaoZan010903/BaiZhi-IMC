@@ -6,7 +6,7 @@ function Build-BaiZhiModel([string]$Name,[string]$Source,[string[]]$Inputs,[stri
     $cpp=$Source.EndsWith('.cpp')
     $compiler=Join-Path $ToolBin $(if ($cpp) {'clang++.exe'} else {'clang.exe'})
     $language=if ($cpp) {'-std=c++20'} else {'-std=c11'}
-    $output="build/$Name.inc"
+    $output=if ($Name -eq 'sequence') {'build/sequence.bin'} else {"build/$Name.inc"}
     $stamp="build/$Name.sha256"
     $exe="build/train-$Name.exe"
     $hashes=(@($Inputs + $Headers + @($Source,'tools/Train.ps1') | ForEach-Object {
@@ -24,4 +24,6 @@ function Build-BaiZhiModel([string]$Name,[string]$Source,[string[]]$Inputs,[stri
 Build-BaiZhiModel 'language' 'tools/train.c' @('data/dialogues.tsv','engine/predictions.tsv',
     'data/conversation.tsv','data/lexicon.tsv') @('engine/neural.h')
 Build-BaiZhiModel 'topics' 'tools/topics.cpp' @('data/topics.tsv','data/dialogues.tsv',
-    'data/lexicon.tsv') @('engine/topic_features.hpp','engine/format.hpp')
+    'data/lexicon.tsv') @('engine/topic_features.hpp','engine/format.hpp','tools/corpus.hpp')
+Build-BaiZhiModel 'sequence' 'tools/sequence.cpp' @('data/phrasing.tsv','data/topics.tsv','data/conversation.tsv',
+    'data/dialogues.tsv','engine/predictions.tsv','data/lexicon.tsv') @('engine/sequence.hpp','engine/format.hpp','tools/corpus.hpp')

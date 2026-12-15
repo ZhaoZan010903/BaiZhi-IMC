@@ -336,7 +336,7 @@ struct Session::State {
         } else {
             choices=decode(lex,ranking,memory,raw,prior,&view.reading,
                            !(options&Modes::NoCorrection),!(options&Modes::NoFuzzy),
-                           !(options&Modes::NoLongSentences),previous.reading,model);
+                           !(options&Modes::NoLongSentences),previous.reading,model,std::move(choices));
             // Track the owner of the current reading before supplementary
             // words reorder the list. A new first choice needs its own split.
             readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;

@@ -1,4 +1,6 @@
 #include "format.hpp"
+#include "sequence.hpp"
+#include <memory>
 #include <windows.h>
 #include <algorithm>
 #include <cmath>
@@ -89,7 +91,11 @@ void load(const char* path, bool continuation) {
         }
     }
 }
-void save(const char* path) {
+void save(const char* path,const char* modelPath) {
+    auto model=std::make_unique<baizhi::sequence::Weights>();
+    std::ifstream stream(modelPath,std::ios::binary);
+    if(!stream.read(reinterpret_cast<char*>(model.get()),sizeof *model) || stream.peek()!=EOF)
+        throw std::runtime_error("Unexpected phrase model size");
     std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
         if (a.bin != b.bin) return a.bin < b.bin;
         if (a.key != b.key) return a.key < b.key;
@@ -148,22 +154,23 @@ void save(const char* path) {
     std::memcpy(header.signature, magic, sizeof magic);
     const auto offset=indexOffset(header.bytes);
     out.seekp(offset);
-    Index extra{Index::signature,lookupSlots,0,0};
+    Index extra{Index::signature,lookupSlots,sizeof *model,0};
     out.write(reinterpret_cast<const char*>(&extra),sizeof extra);
     out.write(reinterpret_cast<const char*>(index.data()),index.size()*sizeof(index[0]));
+    out.write(reinterpret_cast<const char*>(model.get()),sizeof *model);
     out.seekp(0);
     write(&header, sizeof header);
     write(offsets.data(), static_cast<uint32_t>(offsets.size() * 4));
     out.close();
     std::cout << header.entries << " entries, " << header.syllables << " syllables, "
               << header.groups << " groups, " << header.bytes << " record bytes, "
-              << index.size()*sizeof(index[0]) << " index bytes, max probes " << longest << "\n";
+              << index.size()*sizeof(index[0]) << " index bytes, " << sizeof *model << " scoring bytes, max probes " << longest << "\n";
 }
 }
 int main(int argc, char** argv) try {
-    if (argc != 4) throw std::runtime_error("usage: compile lexicon.tsv predictions.tsv baizhi.lex");
+    if (argc != 5) throw std::runtime_error("usage: compile lexicon.tsv predictions.tsv sequence.bin baizhi.lex");
     load(argv[1], false);
     load(argv[2], true);
-    save(argv[3]);
+    save(argv[4],argv[3]);
     return 0;
 } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

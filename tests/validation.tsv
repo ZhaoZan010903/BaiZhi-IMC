@@ -1,0 +1,162 @@
+# 独立复测。格式与 quality.tsv 相同，未用于选择训练模板和模型参数。
+# 分组、样本数、首选／前三／前五命中数下限。只在 --verify 模式检查。
+# min homophone 24 16 22 24
+# min multi 12 8 10 12
+# min prefix 20 15 17 17
+# min sentence 100 74 87 87
+homophone	我准备去邮局寄一封	xin	信
+homophone	这个包装看起来很	yongxin	用心
+homophone	这次出差麻烦帮我把酒店的房间	yuding	预订
+homophone	按照这次列车原先的	yuding	预定
+homophone	他还在学校攻读硕士	xuewei	学位
+homophone	针灸的时候要找准	xuewei	穴位
+homophone	跑完步感觉有点饿先吃点	dongxi	东西
+homophone	飞机上可以用蓝牙连接无线	erji	耳机
+homophone	最近这支股票的价格一直在	shangzhang	上涨
+homophone	麻烦核对出库单上的商品	shuliang	数量
+homophone	他要对讲义里的几个错误进行	gengzheng	更正
+homophone	厨房的酱油用完了今天去超市买一瓶	cu	醋
+homophone	空调已经开了请把窗户	guanshang	关上
+homophone	古代绘画作品值得仔细	guanshang	观赏
+homophone	从机场出来需要坐一段时间的	daba	大巴
+homophone	车票改签到明天能不能免	shouxufei	手续费
+homophone	新的身份证办下来记得把资料	gengxin	更新
+homophone	我在菜市场买了一条	yu	鱼
+homophone	上课的时候老师讲了牛顿第二	dinglv	定律
+homophone	这个函数的参数类型必须是	zhengshu	整数
+homophone	这份材料打印好以后需要再盖一个	zhang	章
+homophone	你是想用相机拍照还是录	shipin	视频
+homophone	这次抽检有几批次的进口	shipin	食品
+homophone	我们打算周末去商场挑一件	waitao	外套
+multi	医生说我的近视又加深了.|过两个星期.|得再去一次.	shili	视力
+multi	今天刚从家里的车库把车开出来.|去城里.|到了再看.	youxiang	油箱
+multi	电脑里装好新的开发工具了.|等会儿.|说到那个程序.	xiancheng	线程
+multi	煲汤的排骨要提前焯水.|放了一会儿.|再加一点.	shiyan	食盐
+multi	准备在郊外参观当地的民宿.|今天先走吧.|回去还要办.	dengji	登记
+multi	期末考试还有好几门课.|周一上午.|我最担心的是.	wuli	物理
+multi	麻烦把采购单的扫描件发给我.|不急的.|下班前就行.	youxiang	邮箱
+multi	今天要做一组化学反应的对照组.|东西都备好了.|开始吧.	shiyan	实验
+multi	新开服的账号已经升级了.|你看一下.|现在的.	dengji	等级
+multi	昨晚最后一场足球踢得特别好.|有几个队员.|相当有.	shili	实力
+multi	我下个月准备去附近的小镇玩.|周六出发.|先去一趟.	xiancheng	县城
+multi	今天在研究虚拟机的镜像.|下午再装.|先建一个.	shili	实例
+prefix	需要用手机收一下短信的	yanzm	验证码
+prefix	请发我一下这家店的	yysj	营业时间
+prefix	在地图上看一下当前位置附近有没有	tcc	停车场
+prefix	能帮我查一下这趟列车的	fcsj	发车时间
+prefix	这个包裹麻烦修改一下	shdz	收货地址
+prefix	明天开会讨论一下这个项目的	jhshu	计划书
+prefix	请先把系统的缓存数据	qingl	清理
+prefix	我登录不了需要找回我的	dlmm	登录密码
+prefix	给领导发一下上周的工作	gzzj	工作总结
+prefix	这场考试还有多少剩余时间	kaossj	考试时间
+prefix	我想查一下当前快递的	psjd	配送进度
+prefix	开个语音聊天的时候记得打开	mkf	麦克风
+prefix	你们在群里发一下开黑的	yqlj	邀请链接
+prefix	想找个地方出去玩一下有什么好的	lygl	旅游攻略
+prefix	比赛结束后我们就看	jchf	精彩回放
+prefix	麻烦提供一下最新的软件版本	xiazdz	下载地址
+prefix	什么时候可以去办一张新的	sfz	身份证
+prefix	小区物业今天公布了车位的	sfbz	收费标准
+prefix	家里的宽带网络怎么设置	wxwl	无线网络
+prefix	这篇文章放到博客时记得附上	ckwx	参考文献
+sentence		biewangleguanchuanghu	别忘了关窗户
+sentence		wobayaoshilazaicheshangle	我把钥匙落在车上了
+sentence		xiaoqumenkoudezaocandiankaimenlema	小区门口的早餐店开门了吗
+sentence		nichumendeshihoudaibasan	你出门的时候带把伞
+sentence		ruguolaibujijiusuanleba	如果来不及就算了吧
+sentence		mafannihuilaideshihoumaidianniunai	麻烦你回来的时候买点牛奶
+sentence		wozheliturantingdianle	我这里突然停电了
+sentence		jinwanchiwanfanchuqusanbuma	今晚吃完饭出去散步吗
+sentence		bingxianglimianhaiyouyihejidan	冰箱里面还有一盒鸡蛋
+sentence		xiwanzaojidebatoufachuigan	洗完澡记得把头发吹干
+sentence		mamashuotawanshangbuhuilaichifanle	妈妈说她晚上不回来吃饭了
+sentence		woxialourenggelaji	我下楼扔个垃圾
+sentence		louxiahaoxiangyourenzaizhuangxiu	楼下好像有人在装修
+sentence		jialiyoumeiyouduoyudezhixiang	家里有没有多余的纸箱
+sentence		zaozhidaojiubuaoyele	早知道就不熬夜了
+sentence		zhongwuxiangchiyiwanretangmian	中午想吃一碗热汤面
+sentence		kuaidifangzaiqiantaijiukeyile	快递放在前台就可以了
+sentence		xiacijianmianwoqingnichifan	下次见面我请你吃饭
+sentence		nijintianzenmeqidezhemezao	你今天怎么起得这么早
+sentence		loushangdeshengyinyoudianda	楼上的声音有点大
+sentence		zhetangcheyaozuoduojiu	这趟车要坐多久
+sentence		womengangcongjichangchulai	我们刚从机场出来
+sentence		chetingzaidixiaerceng	车停在地下二层
+sentence		qianmianhaoxiangyouduchele	前面好像又堵车了
+sentence		wodaoleyihouzainalidengni	我到了以后在哪里等你
+sentence		qingwenfujinyoumeiyoutingchechang	请问附近有没有停车场
+sentence		congnagechukouchuqubijiaojin	从哪个出口出去比较近
+sentence		woyijingshangchelenimanmanlai	我已经上车了你慢慢来
+sentence		lushangzhuyianquandaojiashuoyisheng	路上注意安全到家说一声
+sentence		zhoumozhunbeiqupashan	周末准备去爬山
+sentence		nimendasuanzainabianzhujitian	你们打算在那边住几天
+sentence		mingtianyizaojiuyaoganfeiji	明天一早就要赶飞机
+sentence		womenzhaogedifangzuoyihuier	我们找个地方坐一会儿
+sentence		zhetiaoluwanshangtebiepiaoliang	这条路晚上特别漂亮
+sentence		ganggangcuoguolezuihouyibanditie	刚刚错过了最后一班地铁
+sentence		shoujikuaimeidianlewoxianguale	手机快没电了我先挂了
+sentence		bangwobazhaopianfadaoqunli	帮我把照片发到群里
+sentence		zhejiadiandedongxihaochima	这家店的东西好吃吗
+sentence		wozaibianlidianmenkoudengzhe	我在便利店门口等着
+sentence		piaomaihaoledaoshihouzhijiequ	票买好了到时候直接去
+sentence		baobiaolideshuzihaoxiangduibushang	报表里的数字好像对不上
+sentence		zhegexuqiuhaixuyaoquerenma	这个需求还需要确认吗
+sentence		jintiandehuinengbunengwanghoutuibangexiaoshi	今天的会能不能往后推半个小时
+sentence		bazuixindelianjiefawoyixia	把最新的链接发我一下
+sentence		woshaoweizhengliyixiazaifageidajia	我稍微整理一下再发给大家
+sentence		wendangwofangzaigongxiangwenjianjialile	文档我放在共享文件夹里了
+sentence		xiangmushenmeshihoukeyishangxian	项目什么时候可以上线
+sentence		ceshihuanjingyoulianbushangle	测试环境又连不上了
+sentence		zhegewentizhiqianyechuxianguo	这个问题之前也出现过
+sentence		gaihaolemafanzaibangwokanyixia	改好了麻烦再帮我看一下
+sentence		zheduandaimakeyishandiaoma	这段代码可以删掉吗
+sentence		wozhelimeiyouquanxiandakai	我这里没有权限打开
+sentence		shoudaoxiaoxiqingjinkuaihuifu	收到消息请尽快回复
+sentence		diannaochongqizhihoujiuhaole	电脑重启之后就好了
+sentence		zheliangtianyizhizaichulibiedeshiqing	这两天一直在处理别的事情
+sentence		woyijinggentongshishuoguole	我已经跟同事说过了
+sentence		mafanzaifayibiangangcaidedizhi	麻烦再发一遍刚才的地址
+sentence		mingtianshangwuhaiyoubiedeanpaima	明天上午还有别的安排吗
+sentence		xiawudekegaidaoxingqiwule	下午的课改到星期五了
+sentence		jinwanyaojiaodezuoyexiewanlema	今晚要交的作业写完了吗
+sentence		tingshuonabiandefengjingtebiehao	听说那边的风景特别好
+sentence		haojiubujianzuijinzenmeyang	好久不见最近怎么样
+sentence		gangcaizaixiyifumeikandaoxiaoxi	刚才在洗衣服没看到消息
+sentence		jintianxinkunilezaodianxiuxi	今天辛苦你了早点休息
+sentence		buzhaojidengnimangwanzaishuo	不着急等你忙完再说
+sentence		nishuodenagewoxiangqilaile	你说的那个我想起来了
+sentence		zhejianshikeyiwandianzailiaoma	这件事可以晚点再聊吗
+sentence		yuanlaishizhemehuishi	原来是这么回事
+sentence		wohaiyiweiniyijingzoule	我还以为你已经走了
+sentence		ruguoyoushijianjiuyiqiquba	如果有时间就一起去吧
+sentence		zhebudianyingwokanguohaojicile	这部电影我看过好几次了
+sentence		youkonggeiwodagedianhua	有空给我打个电话
+sentence		wozaitingnijiezheshuo	我在听你接着说
+sentence		ganggangcaikandaobuhaoyisi	刚刚才看到不好意思
+sentence		chadianwanglejintianshixingqitian	差点忘了今天是星期天
+sentence		dengtianqihaoyidianzaichumen	等天气好一点再出门
+sentence		nengtingjianwoshuohuama	能听见我说话吗
+sentence		xiaciyidingjidetiqiangaosuwo	下次一定记得提前告诉我
+sentence		womeitingqingchunizaishuoyibian	我没听清楚你再说一遍
+sentence		jintianzhendetaikaixinle	今天真的太开心了
+sentence		youxigengxinwanlejiaowoyixia	游戏更新完了叫我一下
+sentence		dengwoliangfenzhongmashanghuilai	等我两分钟马上回来
+sentence		gangcaiwangluoyoudianbuwending	刚才网络有点不稳定
+sentence		nixiankaiyijubuyongdengwo	你先开一局不用等我
+sentence		yourenyiqidapaiweima	有人一起打排位吗
+sentence		wozhebiantingbudaonideshengyin	我这边听不到你的声音
+sentence		zhegerenwuyaozenmewancheng	这个任务要怎么完成
+sentence		zhongyukeyixiabanle	终于可以下班了
+sentence		zhecibisaishenmeshihoukaishi	这次比赛什么时候开始
+sentence		zhegejianpanyongqilaihenshufu	这个键盘用起来很舒服
+sentence		woxianghuanyitaixindeshouji	我想换一台新的手机
+sentence		weishenmeyizhixianshizhengzaijiazai	为什么一直显示正在加载
+sentence		zhegeruanjianzhichilixianshiyongma	这个软件支持离线使用吗
+sentence		dakaiyihoupingmujiuheile	打开以后屏幕就黑了
+sentence		nikeyibazititiaodayidian	你可以把字体调大一点
+sentence		xiazaisuduzenmezhememan	下载速度怎么这么慢
+sentence		mimashucuolezenmeban	密码输错了怎么办
+sentence		nengbunengbayinyueguanxiaoyidian	能不能把音乐关小一点
+sentence		xiageyuejiuyaobanjiale	下个月就要搬家了
+sentence		xiaciyoujihuiyidingzailai	下次有机会一定再来

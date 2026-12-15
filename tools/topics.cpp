@@ -2,54 +2,21 @@
 // examples. Also compile the small, independently versioned phrase index.
 // This host executable never reads a user profile or samples keystrokes.
 #include "topic_features.hpp"
-#include "format.hpp"
-#include <windows.h>
+#include "corpus.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <fstream>
-#include <iostream>
 #include <map>
 #include <numeric>
 #include <random>
 #include <set>
-#include <stdexcept>
-#include <string>
 #include <vector>
 
 namespace {
 using namespace baizhi::topics;
 using Text=std::wstring_view;
-using Code=std::string_view;
+using namespace corpus;
 using Checks=std::map<wchar_t,std::set<std::string,std::less<>>>;
-void require(bool ok,const char* message) { if(!ok) throw std::runtime_error(message); }
-std::wstring han(Code s) {
-    std::wstring out(s.size(),0);
-    auto n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),out.data(),int(out.size()));
-    require(n>0 && n<=int(baizhi::format::maxWord),"invalid UTF-8 or text length");
-    out.resize(n);
-    for(auto c:out) require(c>=0x3400 && c<=0x9fff,"expected Chinese text");
-    return out;
-}
-template<class F> void lines(const char* path,F f) {
-    std::ifstream input(path);
-    require(bool(input),"cannot open input");
-    unsigned row=0;
-    try {
-        for(std::string line;std::getline(input,line);) {
-            ++row;
-            if(!line.empty() && (line[0]!='#' || line.starts_with("#@"))) f(Code(line));
-        }
-    } catch(...) { std::cerr<<path<<" line "<<row<<": "; throw; }
-    require(!input.bad(),"incomplete input");
-}
-Code take(Code& s,char sep) {
-    auto p=s.find(sep);
-    auto part=s.substr(0,p);
-    s=p==Code::npos ? Code{} : s.substr(p+1);
-    require(!part.empty(),"empty field");
-    return part;
-}
 Checks readings(const char* path) {
     // The base lexicon validates input only. None of its frequencies, words
     // or training examples are imported into the topic classifier.
@@ -131,6 +98,19 @@ struct Corpus {
             auto a=reading[0],b=reading[reading.find('\'')+1];
             index[bucket(a,b)].push_back(id);
             if(reading[1]!='\'' && reading[1]!=b) index[bucket(a,reading[1])].push_back(id);
+            // Index every possible four-letter prefix of a mixed reading.
+            // At most four syllables can affect this, regardless of word length.
+            for(unsigned mask=0;mask<16;++mask) {
+                std::string prefix;
+                Code remain=code;
+                for(unsigned n=0;prefix.size()<4 && !remain.empty();++n) {
+                    auto token=take(remain,' ');
+                    prefix+=(mask&(1u<<n))?token:token.substr(0,1);
+                }
+                if(prefix.size()<4) continue;
+                auto& bucket=index[prefixBucket(prefix)];
+                if(bucket.empty() || bucket.back()!=id) bucket.push_back(id);
+            }
             words.push_back({uint16_t(characters.size()),uint16_t(parts.size()),
                 uint8_t(label),uint8_t(word.size()),uint8_t(reading.size())});
             characters+=word;

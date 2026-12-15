@@ -57,7 +57,7 @@ try {
         New-Item -ItemType Directory -Force -Path "$dest/x86" | Out-Null
     }
     Invoke-Tool $cc ($common + $link + @('tools/compile.cpp','-o','build/compile.exe'))
-    Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/baizhi.lex')
+    Invoke-Tool '.\build\compile.exe' @('data/lexicon.tsv','engine/predictions.tsv','build/sequence.bin','build/baizhi.lex')
     Copy-Item -LiteralPath 'build/baizhi.lex' -Destination "$dest/baizhi.lex" -Force
     Invoke-Tool $cc ($common + $link + @('tools/trends.cpp','-o','build/trends.exe'))
     Invoke-Tool '.\build\trends.exe' @('data/trends.tsv','build/baizhi.lex','build/trends.inc')
@@ -108,12 +108,14 @@ try {
                 Invoke-Tool '.\build\corrections.exe' @("$dest/baizhi.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
                 Invoke-Tool '.\build\schemes.exe' @("$dest/baizhi.lex")
-                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile','topics') {
+                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile','topics','sequence') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/baizhi.lex")
                 }
                 Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode','tests/quality.cpp','-o','build/test-quality.exe'))
-                Invoke-Tool '.\build\test-quality.exe' @("$dest/baizhi.lex",'tests/quality.tsv')
+                foreach ($rows in 'quality','validation') {
+                    Invoke-Tool '.\build\test-quality.exe' @("$dest/baizhi.lex","tests/$rows.tsv",'--verify')
+                }
                 $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
                 $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke-preview' -WindowStyle Hidden -PassThru -Wait

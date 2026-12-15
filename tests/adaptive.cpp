@@ -2,7 +2,7 @@
 #include "adaptive.hpp"
 #include "modes.hpp"
 #include <chrono>
-#include <filesystem>
+#include "fixture.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -14,26 +14,15 @@ namespace fs=std::filesystem;
 void check(bool ok,const char* label) {
     if (!ok) throw std::runtime_error(label);
 }
-struct Scratch {
-    fs::path dir=fs::temp_directory_path()/(L"BaiZhi-Adaptive-"+std::to_wstring(GetCurrentProcessId())+
-                                            L"-"+std::to_wstring(GetTickCount64()));
-    std::wstring path=(dir/L"test").wstring();
-    Scratch() {check(fs::create_directory(dir),"create isolated profile");}
-    ~Scratch() {
-        std::error_code ec;
-        for (auto suffix:{L"",L".habits",L".links",L".intelligence",L".adaptive",L".modes"}) fs::remove(path+suffix,ec);
-        fs::remove(dir,ec);
-    }
+struct Scratch : fixture::Profile {
     std::string weights() const {
-        std::ifstream f(fs::path(path+L".adaptive"),std::ios::binary);
+        std::ifstream f(fs::path(stem+L".adaptive"),std::ios::binary);
         std::string data(65536,0);
         check(f.read(data.data(),data.size()) && f.peek()==EOF,"fixed 64 KiB weights");
         return data;
     }
 };
-void type(Session& s,std::string_view keys) {
-    for (auto ch:keys) s.key(ch=='\''?VK_OEM_7:ch-'a'+'A',false);
-}
+using fixture::type;
 bool first(Session& s,std::wstring_view text) {
     const auto& items=s.view().items;
     return !items.empty() && items.front()==text;
@@ -83,10 +72,10 @@ void contextual(const std::wstring& path) {
 void profile(const std::wstring& path) {
     Scratch tmp;
     Modes panel;
-    panel.open(tmp.path);
+    panel.open(tmp.stem);
     {
         Session s;
-        check(s.open(path,tmp.path),"new profile");
+        check(s.open(path,tmp.stem),"new profile");
         auto blank=tmp.weights();
         type(s,"yi");s.key(VK_NEXT,false);s.key(VK_ESCAPE,false);
         type(s,"shouduao");s.key(VK_RETURN,false);
@@ -105,7 +94,7 @@ void profile(const std::wstring& path) {
         check(tmp.weights()!=blank,"deliberate correction writes model");
     }
     Session s;
-    check(s.open(path,tmp.path),"reload profile");
+    check(s.open(path,tmp.stem),"reload profile");
     type(s,"wai");check(first(s,L"歪"),"learned default survives restart");
     s.reset();commit(s,"yi",L"意");type(s,"wai");
     check(first(s,L"外"),"compound overrides unrelated personal first");
@@ -129,8 +118,8 @@ void profile(const std::wstring& path) {
     commit(s,"ui",L"世");type(s,"jp");
     check(first(s,L"界"),"double pinyin context");
     panel.set(Modes::Known,0);
-    check(fs::file_size(tmp.path)+fs::file_size(tmp.path+L".habits")+fs::file_size(tmp.path+L".links")+
-          fs::file_size(tmp.path+L".adaptive")==108*1024,"combined learning file budget");
+    check(fs::file_size(tmp.stem)+fs::file_size(tmp.stem+L".habits")+fs::file_size(tmp.stem+L".links")+
+          fs::file_size(tmp.stem+L".adaptive")==108*1024,"combined learning file budget");
 
     using namespace std::chrono;
     std::vector<double> times;
@@ -150,19 +139,19 @@ void profile(const std::wstring& path) {
 void protection(const std::wstring& path) {
     Scratch tmp;
     Modes panel;
-    panel.open(tmp.path);
+    panel.open(tmp.stem);
     panel.set(Modes::Known,Modes::Eager);
     // Simulate an old profile with a strong habit for a completion, a
     // neighbour and the dropped initial, both globally and after 今天.
     Preferences prefs;
     Habits habits;
-    prefs.open(tmp.path);habits.open(tmp.path);
+    prefs.open(tmp.stem);habits.open(tmp.stem);
     for (auto word:{L"奥迪",L"高低",L"好点"}) for(int i=0;i<20;++i) {
         prefs.learn("haodi",word,true);
         habits.selected("haodi",word,L"今天",true);
     }
     Session s;
-    check(s.open(path,tmp.path),"open biased profile");
+    check(s.open(path,tmp.stem),"open biased profile");
     for (auto flags:{unsigned(Modes::Eager),0u,unsigned(Modes::NoCorrection),unsigned(Modes::NoFuzzy),
                      unsigned(Modes::NoContext),unsigned(Modes::NoLearning)}) {
         panel.set(Modes::Known,flags);s.reset();
@@ -193,13 +182,13 @@ void contrast(const std::wstring& path) {
         commit(s,"xuyao",L"需要");
     };
     {
-        Session s;check(s.open(path,tmp.path),"train personal context");
+        Session s;check(s.open(path,tmp.stem),"train personal context");
         for (auto& item:examples) {
             prepare(s,item);
             commit(s,"huifu",item.choice);
         }
     }
-    Session s;check(s.open(path,tmp.path),"reopen personal context");
+    Session s;check(s.open(path,tmp.stem),"reopen personal context");
     for (auto& item:examples) for (auto code:{"hf","huifu"}) {
         prepare(s,item);type(s,code);
         check(first(s,item.choice),"longer context beats recent two-character preference");
@@ -209,7 +198,7 @@ void model(const std::wstring& path) {
     Scratch tmp;
     Lexicon lex;
     AdaptiveRanker rank,peer;
-    check(lex.open(path) && rank.open(tmp.path) && peer.open(tmp.path),"shared model");
+    check(lex.open(path) && rank.open(tmp.stem) && peer.open(tmp.stem),"shared model");
     Candidate a{L"世界",6,0},b{L"师姐",6,0};
     const unsigned day=4088;
     auto score=[&](std::wstring_view previous,const Candidate& c,unsigned days=0) {

@@ -409,54 +409,114 @@ void exactWords(const Lexicon& lex,const Code& c,std::vector<Candidate>& pool) {
     });
 }
 
-// Only construct suffix paths if there is no whole dictionary match.
-// A chain of words (今天 + 好滴) is stronger evidence than an arbitrary
-// split into characters (首都 + 傲 when the user mistyped 收到).
+// Keep a small set of suffix alternatives at each valid spelling boundary.
+// Every pointer leads to a longer already-finalized prefix of the input.
+// A different word on the left can therefore change the selected suffix.
+struct Tail {
+    const wchar_t* text;
+    const Tail* next;
+    float score,base;
+    uint32_t fingerprint;
+    wchar_t second;
+    uint8_t units;
+    bool allWords,particle;
+    std::wstring_view word() const {return {text,units};}
+    wchar_t first() const {return units?*text:0;}
+};
+struct Alternatives {
+    Tail paths[6];
+    unsigned count;
+    void add(Tail item,unsigned limit) {
+        if(count==limit && paths[count-1].score>=item.score) return;
+        unsigned pos=count;
+        // Collapse the same string reached through different word splits.
+        // Distinct later words can still appear as full-sentence alternatives.
+        for(unsigned i=0;i<count;++i)
+            if(paths[i].fingerprint==item.fingerprint) {
+                if(paths[i].score>=item.score) return;
+                pos=i;break;
+            }
+        if(pos==count) {
+            if(count<limit) ++count;
+            else --pos;
+        }
+        while(pos && paths[pos-1].score<item.score) {
+            paths[pos]=paths[pos-1];
+            --pos;
+        }
+        paths[pos]=item;
+    }
+};
+
 bool conversions(const Lexicon& lex,const Code& c,const bool* reachable,const Context& prior,
                  const Preferences& prefs,bool longSentences,std::vector<Candidate>& pool) {
     const bool sentence=pool.empty() && reachable[c.n];
     const bool separated=c.raw[c.n]!=c.n;
     const std::string_view key=c.key;
-    struct Link {std::wstring_view text; unsigned end; float score; bool word;};
-    Link best[maxInput+1];
-    for (unsigned i=0;i<c.n;++i) best[i].score=invalid;
-    best[c.n].score=0;
+    const auto lm=sentence && longSentences && c.n>=10?lex.model():nullptr;
+    constexpr float scale=1.15f/sequence::quant;
+    Alternatives best[maxInput+1];
+    if(sentence) {
+        for(unsigned i=0;i<c.n;++i) best[i].count=0;
+        best[c.n].count=1;
+        best[c.n].paths[0]={L"",nullptr,0,0,2166136261u,0,0,true,false};
+    }
     for (int i=sentence ? int(c.n)-1 : 0;i>=0;--i) {
         if (!reachable[i] || !c.exact[i]) continue;
+        // A final sound has no right context. Retain more homophones until
+        // its left neighbour is visible, then collapse back to three paths.
+        const unsigned width=lm ? ((c.n-i<=7 && (c.exact[i]&(1u<<(c.n-i))))?6:3) : 1;
         const auto end=std::min<unsigned>(c.n-(i==0),i+30);
         for (unsigned j=i+1;j<=end;++j) {
-            if (!reachable[j] || (i && best[j].score==invalid)) continue;
+            if (!reachable[j] || (i && !best[j].count)) continue;
             const auto spelling=key.substr(i,j-i);
             unsigned seen=0;
+            float high=0;
             lex.visit(Full,spelling,[&](Hit h) {
                 if (separated && !c.allows(lex,h,i,j)) return true;
+                if(!seen) high=h.weight;
                 float value=weight(c,h,i,j-i);
                 if (longSentences && c.n>=10 && i && j==c.n && h.text==L"吧") value+=3.f;
                 if (!i) pool.push_back({std::wstring(h.text),c.raw[j],value-11.f+j*.32f-seen*.35f,h.record});
-                if (sentence && best[j].score!=invalid && seen<3) {
-                    float tail=value-26.3f+best[j].score+prefs.bonus(spelling,h.text);
-                    if (!i) tail+=prior.bonus(h.text);
-                    if (longSentences && j<c.n && c.n>=10) tail+=sentence::relation(h.text,best[j].text);
-                    if (tail>best[i].score)
-                        best[i]={h.text,j,tail,h.count>1 || (i && j==c.n && sentence::particle(h.text))};
+                bool eligible=seen<3 || (lm && seen<6 && high-h.weight<=5.25f);
+                if (sentence && eligible && best[j].count) {
+                    float local=value-26.3f+prefs.bonus(spelling,h.text);
+                    if (!i) local+=prior.bonus(h.text);
+                    const float internal=lm?scale*lm->inside(h.text):0.f;
+                    const bool finalParticle=i && j==c.n && sentence::particle(h.text);
+                    for(unsigned k=0;k<best[j].count;++k) {
+                        const auto& next=best[j].paths[k];
+                        auto part=local;
+                        if(longSentences && j<c.n && c.n>=10) part+=sentence::relation(h.text,next.word());
+                        auto gain=internal+(lm?scale*lm->join(h.text,next.first(),next.second):0.f);
+                        auto score=next.score+part+gain;
+                        if(best[i].count==width && score<=best[i].paths[width-1].score) continue;
+                        auto tag=next.fingerprint;
+                        for(size_t t=h.text.size();t;--t) tag=(tag^unsigned(h.text[t-1]))*16777619u;
+                        best[i].add({h.text.data(),&next,score,next.base+part,tag,
+                            h.text.size()>1?h.text[1]:next.first(),uint8_t(h.text.size()),
+                            next.allWords && (h.count>1 || finalParticle),finalParticle || next.particle},width);
+                    }
                 }
-                return ++seen<(i ? 3u : 9u);
+                return ++seen<(i?(lm?6u:3u):9u) && (!i || eligible);
             });
         }
     }
-    if (!sentence || best[0].score==invalid) return false;
-    std::wstring text;
-    bool words=true,particle=false;
-    for (unsigned i=0;i<c.n;i=best[i].end) {
-        text+=best[i].text;
-        words &= best[i].word;
-        if (best[i].end==c.n) particle=sentence::particle(best[i].text);
+    if(!sentence || !best[0].count) return false;
+    const auto& winner=best[0].paths[0];
+    // The model arbitrates among genuine spellings. Do not accumulate a
+    // length-dependent advantage over the correction or personal rankers.
+    float score=std::max(11.f,winner.base+26.4f);
+    for(unsigned k=0;k<std::min(3u,best[0].count);++k) {
+        const auto& path=best[0].paths[k];
+        std::wstring text;
+        if(k && winner.score-path.score>7.f) break;
+        for(auto* step=&path;step->next;step=step->next) text+=step->word();
+        float penalty=k ? std::max(.5f*k,winner.score-path.score):0.f;
+        pool.push_back({std::move(text),c.raw[c.n],std::max(8.1f,score-penalty)});
+        pool.back().exact=path.allWords && (separated || path.particle);
     }
-    pool.push_back({std::move(text),c.raw[c.n],std::max(11.f,best[0].score+26.4f)});
-    // An unconfirmed join may still be a typo for one known expression
-    // (生日垮了 → 生日快乐). Never edit just its independently valid tail.
-    pool.back().exact=words && (separated || particle);
-    return words;
+    return winner.allWords;
 }
 
 // Mark positions that can end a sequence of whole syllables. Each bit
@@ -556,7 +616,7 @@ std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, st
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
                               std::string_view input, std::wstring_view previous, std::wstring* reading,
                               bool typoCorrections, bool fuzzy, bool longSentences,
-                              std::string_view priorReading,const AdaptiveRanker* model) {
+                              std::string_view priorReading,const AdaptiveRanker* model,std::vector<Candidate> pool) {
     if (!lex || input.empty() || input.size() > maxInput) {
         if (reading) reading->clear();
         return {};
@@ -568,7 +628,8 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
     }
     auto key = std::string_view(c.key);
     Context prior(lex,previous);
-    std::vector<Candidate> pool;
+    // Reuse the active composition's allocation, never its text or scores.
+    pool.clear();
     pool.reserve(c.n<=7 && (c.exact[0] & (1u<<c.n)) ? maxChoices+18 : 64);
     bool reachable[maxInput+1]{};
     markReachable(c,reachable);

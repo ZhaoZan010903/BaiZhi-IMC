@@ -1,5 +1,6 @@
 #pragma once
 #include "format.hpp"
+#include "sequence.hpp"
 #include "habits.hpp"
 #include <algorithm>
 #include <array>
@@ -22,6 +23,7 @@ class Lexicon {
     const format::Header* head_{};
     const uint32_t* offsets_{};
     const uint32_t* index_{};
+    const sequence::Weights* model_{};
     struct Node { uint16_t next[26]{}; bool terminal{}; uint32_t letters{}; };
     std::vector<Node> nodes_;
 public:
@@ -31,6 +33,7 @@ public:
         base_ = static_cast<const char*>(mapping_.map(file, 0, bytes));
         head_ = nullptr;
         index_=nullptr;
+        model_=nullptr;
         if (!base_ || bytes < sizeof(Header) + 4) return false;
         auto h = reinterpret_cast<const Header*>(base_);
         if (std::memcmp(h->signature, magic, sizeof magic) != 0 || h->bytes>bytes || h->bytes<sizeof(Header)+4 ||
@@ -41,9 +44,10 @@ public:
             const auto offset=indexOffset(h->bytes);
             if(bytes<offset+sizeof(Index)+lookupSlots*4) return false;
             auto extra=reinterpret_cast<const Index*>(base_+offset);
-            if(extra->magic!=Index::signature || extra->slots!=lookupSlots || extra->modelBytes ||
-               bytes!=offset+sizeof(Index)+lookupSlots*4 || h->groups>groupMask) return false;
+            if(extra->magic!=Index::signature || extra->slots!=lookupSlots || extra->modelBytes!=sizeof(sequence::Weights) ||
+               bytes!=offset+sizeof(Index)+lookupSlots*4+extra->modelBytes || h->groups>groupMask) return false;
             index_=reinterpret_cast<const uint32_t*>(extra+1);
+            model_=reinterpret_cast<const sequence::Weights*>(index_+lookupSlots);
         }
         nodes_.clear();
         nodes_.reserve(640);
@@ -67,6 +71,7 @@ public:
         head_ = h;
         return true;
     }
+    const sequence::Weights* model() const {return head_ ? model_:nullptr;}
     explicit operator bool() const { return head_ != nullptr; }
     uint32_t size() const { return head_ ? head_->bytes : 0; }
     std::wstring_view recover(uint32_t offset) const {
@@ -293,5 +298,6 @@ class AdaptiveRanker;
 std::vector<Candidate> decode(const Lexicon&, const Preferences&, const Habits&, std::string_view,
                               std::wstring_view, std::wstring* reading = nullptr,
                               bool typoCorrections = true, bool fuzzy = true, bool longSentences = true,
-                              std::string_view priorReading = {}, const AdaptiveRanker* model = nullptr);
+                              std::string_view priorReading = {}, const AdaptiveRanker* model = nullptr,
+                              std::vector<Candidate> pool = {});
 }

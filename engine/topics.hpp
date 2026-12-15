@@ -76,7 +76,7 @@ public:
         for(unsigned turn=0;turn<turns;++turn) {
             auto& row=completed_[(head_+turns-turn)%turns];
             for(unsigned i=0;i<count;++i) history_[i]=std::max(history_[i],row[i]*weight);
-            weight*=.78f;
+            weight*=.9f;
         }
         head_=(head_+1)%turns;
         sum_={};norm_=pairs_=0;last_=0;
@@ -104,15 +104,16 @@ struct Hit {
 // Only two possible second letters for a known reading, so even mixed
 // spellings normally visit fewer than ten rows. No per-key scan of the table.
 inline Hit lookup(Code raw,const Trace* trace) {
-    if(raw.size()<2 || raw.front()<'a' || raw.front()>'z') return {};
+    if(raw.size()<2 || (!trace && raw.size()<4) || raw.front()<'a' || raw.front()>'z') return {};
     unsigned next=1+(raw[1]=='\'');
     if(next==raw.size() || raw[next]<'a' || raw[next]>'z') return {};
-    unsigned key=bucket(raw[0],raw[next]);
+    unsigned key=raw.size()>=4 && raw.substr(0,4).find('\'')==raw.npos ?
+        prefixBucket(raw):bucket(raw[0],raw[next]);
     Hit best;
     for(unsigned i=offsets[key];i<offsets[key+1];++i) {
         const auto& row=words[ids[i]];
         const float affinity=trace?trace->score(row.label):0;
-        if(raw.size()<row.units && affinity<1.f) continue;
+        if(!affinity && (row.units<3 || raw.size()<row.units || (row.units==3 && raw.size()+2<row.letters))) continue;
         auto kind=phonetic::match(raw,spelling(row));
         if(!kind) continue;
         if(kind==phonetic::Prefix && (affinity<1.f || row.units<3 || raw.size()<2)) continue;
@@ -142,16 +143,17 @@ inline Hit augment(Code raw,const Trace* trace,unsigned flags,std::vector<Candid
     bool first=pool.empty() || (found && same==pool.begin());
     if(!first) {
         const auto& old=pool.front();
-        const bool exact=old.exact || (old.record && !old.corrected && old.used==size && !full);
-        const bool confident=hit.affinity>=4.8f && !(flags&Modes::Cautious);
-        const bool specific=full && (word.size()>=3 || confident);
+        const bool exact=old.exact || (old.record && !old.corrected && old.used==size && !full && hit.affinity<5.f);
+        const bool confident=hit.affinity>=4.2f && !(flags&Modes::Cautious);
+        const bool specific=full ? word.size()>=3 || confident : confident && word.size()>=4;
         if(!old.transient && (specific || (!full && word.size()>=5)) && (!exact || (full && confident))) {
             auto prior=learned(old.text);
             first=prior<=0 || learned(word)>prior+1;
         }
     }
     if(!first && exists && !hit.affinity) return {};
-    const auto slot=first?0u:std::min<unsigned>(unsigned(pool.size()),full || hit.affinity ? 1u:2u);
+    const auto slot=first?0u:std::min<unsigned>(unsigned(pool.size()),
+        (full || hit.affinity) && !(flags&Modes::Cautious) ? 1u:2u);
     if(exists) {
         if(full) {
             same->exact=true;

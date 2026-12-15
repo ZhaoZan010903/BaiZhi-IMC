@@ -1,6 +1,6 @@
 #include <baizhi/session.hpp>
 #include "intelligence.hpp"
-#include <filesystem>
+#include "fixture.hpp"
 #include <iostream>
 #include <stdexcept>
 
@@ -8,20 +8,7 @@ namespace {
 using namespace baizhi;
 namespace fs=std::filesystem;
 void check(bool value,const char* message) { if(!value) throw std::runtime_error(message); }
-struct Temporary {
-    fs::path root=fs::temp_directory_path()/(L"bz-topic-"+std::to_wstring(GetCurrentProcessId())+
-                                            L"-"+std::to_wstring(GetTickCount64()));
-    std::wstring stem=(root/L"sample").wstring();
-    Temporary() { check(fs::create_directory(root),"isolated learning data"); }
-    ~Temporary() {
-        std::error_code ec;
-        for(auto& file:fs::directory_iterator(root,ec)) if(file.path().stem()==L"sample") fs::remove(file.path(),ec);
-        fs::remove(root,ec);
-    }
-};
-void type(Session& s,std::string_view code) {
-    for(char c:code) s.key(c=='\''?VK_OEM_7:c-'a'+'A',false);
-}
+using fixture::type;
 int position(const Session& s,std::wstring_view text) {
     for(unsigned n=0;n<s.candidateCount();++n) if(s.candidateText(n)==text) return int(n);
     return -1;
@@ -79,7 +66,7 @@ void trace() {
     check(!t.label() && !topics::lookup("youxiang",&t),"unigram alone is insufficient");
 }
 void context(const wchar_t* lex) {
-    Temporary t;
+    fixture::Profile t;
     Session s;
     Modes flags;flags.open(t.stem);
     check(s.open(lex,t.stem),"open");
@@ -118,7 +105,7 @@ void context(const wchar_t* lex) {
     s.clearLearning(true);
 }
 void transfer(const wchar_t* lex) {
-    Temporary t;
+    fixture::Profile t;
     Session s;
     check(s.open(lex,t.stem),"learning");
     auto prompt=[&](bool first) {

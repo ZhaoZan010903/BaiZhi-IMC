@@ -1,6 +1,6 @@
 #include <baizhi/session.hpp>
 #include "intelligence.hpp"
-#include <filesystem>
+#include "fixture.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -13,26 +13,11 @@ using Clock=std::chrono::steady_clock;
 void check(bool value,const char* what) {
     if(!value) throw std::runtime_error(what);
 }
-struct Profile {
-    fs::path dir=fs::temp_directory_path()/(L"BaiZhi-AI-"+std::to_wstring(GetCurrentProcessId())+L"-"+
-                                            std::to_wstring(GetTickCount64()));
-    std::wstring file=(dir/L"probe").wstring();
+struct Profile : fixture::Profile {
     Modes panel;
-    Profile() {check(fs::create_directory(dir),"create isolated folder");panel.open(file);}
+    Profile() {panel.open(stem);}
 };
-struct Cleanup {
-    fs::path dir;
-    ~Cleanup() {
-        if(dir.empty()) return;
-        std::error_code ec;
-        for(auto suffix:{L"",L".links",L".adaptive",L".habits",L".modes",L".intelligence"})
-            fs::remove((dir/L"probe").wstring()+suffix,ec);
-        fs::remove(dir,ec);
-    }
-};
-void type(Session& s,std::string_view code) {
-    for(char c:code) s.key(c-'a'+'A',false);
-}
+using fixture::type;
 int at(Session& s,std::wstring_view word) {
     auto& v=s.view();
     auto it=std::find(v.items.begin(),v.items.end(),word);
@@ -101,7 +86,7 @@ void mathCheck() {
 }
 void shortCode(const std::wstring& lex,Profile& p) {
     Session s;
-    check(s.open(lex,p.file),"short code profile");
+    check(s.open(lex,p.stem),"short code profile");
     type(s,"l");check(at(s,L"来")==0 && at(s,L"了")==1,"cold l, useful second candidate");
     check(s.click(1)==L"了","explicit l");
     s.reset();type(s,"l");check(at(s,L"了")==0,"l habit");
@@ -115,7 +100,7 @@ void shortCode(const std::wstring& lex,Profile& p) {
     s.clearLearning(true);
     type(s,"l");check(at(s,L"来")==0 && at(s,L"了")==1,"full reset");
     s.click(1);
-    Session other;check(other.open(lex,p.file),"reopen");
+    Session other;check(other.open(lex,p.stem),"reopen");
     type(other,"l");check(at(other,L"了")==0,"cross-session personal l");
     p.panel.set(Modes::Known,Modes::NoLearning);
     other.reset();type(other,"l");check(at(other,L"来")==0,"no personal data");
@@ -129,7 +114,7 @@ void shortCode(const std::wstring& lex,Profile& p) {
     other.clearLearning(true);
 }
 void languages(const std::wstring& lex,Profile& p) {
-    Session s;check(s.open(lex,p.file),"languages");
+    Session s;check(s.open(lex,p.stem),"languages");
     type(s,"gith");check(at(s,L"GitHub")==1 && s.key(VK_RETURN,false)==L"gith","English prefix and literal");
     type(s,"gith");s.click(Session::pinCommand-1);check(at(s,L"GitHub")==0,"pin partial English");
     s.click(Session::unpinCommand);s.reset();
@@ -156,7 +141,7 @@ void languages(const std::wstring& lex,Profile& p) {
     s.clearLearning(true);
 }
 void conversation(const std::wstring& lex,Profile& p) {
-    Session s;check(s.open(lex,p.file),"dialogue");
+    Session s;check(s.open(lex,p.stem),"dialogue");
     auto meeting=[&] {s.reset();pick(s,"kaihui",L"开会");period(s);};
     type(s,"jd");auto first=s.view().items[0];s.reset();
     meeting();check(s.view().items.empty(),"no spontaneous popup");
@@ -189,7 +174,7 @@ void conversation(const std::wstring& lex,Profile& p) {
         s.reset();pick(s,"pingguo",L"苹果");period(s);
         pick(s,"mingtian",L"明天");pick(s,"chufa",L"出发");
     }
-    Session peer;check(peer.open(lex,p.file),"reopen cross sentence");
+    Session peer;check(peer.open(lex,p.stem),"reopen cross sentence");
     pick(peer,"pingguo",L"苹果");period(peer);type(peer,"mt");
     check(at(peer,L"明天出发")==1,"novel learned phrase from two independent commits");
     peer.reset();type(peer,"mtcf");check(at(peer,L"明天出发")>=0,"personal abbreviation");
@@ -217,7 +202,7 @@ void heldOut(const std::wstring& path,Profile& p) {
         {{"gongzuo",L"工作"},{"anpai",L"安排"},{"zhunbei",L"准备"},{"kaihui",L"开会"}},
         {{"ruanjian",L"软件"},{"kaifa",L"开发"},{"kaishi",L"开始"},{"ceshi",L"测试"}}
     };
-    Session s;check(s.open(path,p.file),"holdout");
+    Session s;check(s.open(path,p.stem),"holdout");
     auto commit=[&](Word w){pick(s,w.code,w.text);};
     auto prompt=[&](const Pair& q,bool test) {
         s.reset();
@@ -262,7 +247,7 @@ void heldOut(const std::wstring& path,Profile& p) {
 }
 void adapter(const std::wstring& path,Profile& p) {
     Lexicon lex;check(lex.open(path),"open for neural tests");
-    Intelligence ai;check(ai.memory.open(p.file),"memory");
+    Intelligence ai;check(ai.memory.open(p.stem),"memory");
     ai.reset();
     Candidate today{L"今天",7,18},week{L"下周",1,18},fallback{L"下",1,17},noon{L"下午",1,16};
     ai.learn(lex,Modes::NoLearning,0,"jintian",today,today,false,false);
@@ -290,10 +275,10 @@ void adapter(const std::wstring& path,Profile& p) {
     check(language::sensitive(L"123456") && language::sensitive(L"mail@example.org"),"sensitive exclusions");
     float h[BZ_D]{};h[0]=1.f;
     for(unsigned i=0;i<1000000;i++) ai.memory.train(0x80000000u+i,h,.05f);
-    auto bytes=fs::file_size(p.file+L".intelligence");
+    auto bytes=fs::file_size(p.stem+L".intelligence");
     auto total=language::tensors+language::mutableBytes;
     check(bytes==Personal::bytes && total<=language::budget && language::budget==512000000,"bounded after 1M updates");
-    auto bad=p.file+L".broken";
+    auto bad=p.stem+L".broken";
     {
         std::ofstream f(fs::path(bad+L".intelligence"),std::ios::binary);f<<"wrong format";
     }
@@ -309,8 +294,7 @@ void adapter(const std::wstring& path,Profile& p) {
 int wmain(int argc,wchar_t** argv) try {
     if(argc!=2) return 2;
     mathCheck();
-    Cleanup cleanup;
-    Profile p;cleanup.dir=p.dir;
+    Profile p;
     shortCode(argv[1],p);
     languages(argv[1],p);
     conversation(argv[1],p);

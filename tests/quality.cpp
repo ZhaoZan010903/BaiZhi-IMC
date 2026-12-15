@@ -4,28 +4,18 @@
 #include <baizhi/session.hpp>
 #include "custom.hpp"
 #include "modes.hpp"
-#include <filesystem>
+#include "fixture.hpp"
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <stdexcept>
+#include <sstream>
 
 namespace {
 using namespace baizhi;
 namespace fs=std::filesystem;
 using Text=std::wstring_view;
 void require(bool test,const char* message) {if(!test) throw std::runtime_error(message);}
-struct Fixture {
-    fs::path path=fs::temp_directory_path()/(L"baizhi-eval-"+std::to_wstring(GetCurrentProcessId())+
-                                             L"-"+std::to_wstring(GetTickCount64()));
-    std::wstring stem=(path/L"sample").wstring();
-    Fixture() {require(fs::create_directory(path),"isolated profile");}
-    ~Fixture() {
-        std::error_code ec;
-        for(auto& f:fs::directory_iterator(path,ec)) if(f.path().stem()==L"sample") fs::remove(f.path(),ec);
-        fs::remove(path,ec);
-    }
-};
 struct Case {
     std::string group,keys;
     std::vector<std::string> cues;
@@ -51,18 +41,18 @@ std::string take(std::string_view& line,char separator) {
     line=p==line.npos?std::string_view{}:line.substr(p+1);
     return part;
 }
-void type(Session& session,std::string_view code) {
-    for(auto ch:code) session.key(ch=='\''?VK_OEM_7:ch-'a'+'A',false);
-}
+using fixture::type;
 }
 int wmain(int argc,wchar_t** argv) try {
     if(argc<3) return 2;
-    Fixture f;
+    fixture::Profile f;
     std::ifstream input(fs::path{argv[2]});
     std::wstring dictionary;
     std::vector<Case> cases;
     std::map<std::string,std::wstring> cues;
-    std::map<std::string,Score> results;
+    std::map<std::string,Score> results,minimum;
+    const auto mode=argc>3?std::wstring_view(argv[3]):std::wstring_view{};
+    require(mode.empty() || mode==L"--verbose" || mode==L"--verify","unknown mode");
     auto cue=[&](std::string word) {
         unsigned i=unsigned(cues.size());
         std::string key="zzctx";
@@ -74,6 +64,13 @@ int wmain(int argc,wchar_t** argv) try {
         return key;
     };
     for(std::string s;std::getline(input,s);) {
+        if(s.starts_with("# min ")) {
+            std::istringstream in(s.substr(6));
+            std::string group;
+            Score r;
+            require(bool(in>>group>>r.n>>r.one>>r.three>>r.five) && r.n>=r.five && r.five>=r.three &&
+                    r.three>=r.one && r.one>0 && minimum.emplace(group,r).second,"invalid score thresholds");
+        }
         if(s.empty() || s[0]=='#') continue;
         std::string_view line=s;
         Case c;
@@ -117,7 +114,7 @@ int wmain(int argc,wchar_t** argv) try {
         score.one+=rank==1;
         score.three+=rank>0 && rank<=3;
         score.five+=rank>0 && rank<=5;
-        if(argc>3) {
+        if(mode==L"--verbose") {
             std::cout<<c.group<<'\t'<<c.keys<<'\t'<<utf8(c.expected)<<'\t'<<rank;
             for(auto& item:items) std::cout<<'\t'<<utf8(item);
             std::cout<<'\n';
@@ -125,6 +122,14 @@ int wmain(int argc,wchar_t** argv) try {
     }
     for(auto& [group,r]:results)
         std::cout<<group<<" n="<<r.n<<" top1="<<r.one<<" top3="<<r.three<<" top5="<<r.five<<'\n';
+    if(mode==L"--verify") {
+        require(results.size()==minimum.size(),"every group needs a regression threshold");
+        for(auto& [group,m]:minimum) {
+            auto r=results[group];
+            if(r.n!=m.n || r.one<m.one || r.three<m.three || r.five<m.five)
+                throw std::runtime_error("coverage regression in "+group);
+        }
+    }
     return 0;
 } catch(const std::exception& e) {
     std::cerr<<"Conversion report: "<<e.what()<<"\n";

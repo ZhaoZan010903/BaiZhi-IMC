@@ -208,7 +208,7 @@ try {
         Where-Object Extension -In '.hpp','.h','.inc' | Select-Object -ExpandProperty FullName)
     & ./tools/Train.ps1 -ToolBin "$llvm/bin"
     $headers+=$hostCompiler
-    Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv') "$assets/baizhi.lex"
+    Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv','build/sequence.bin') "$assets/baizhi.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"
     Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv','data/topics.tsv') "$assets/t9.lex"
     Build-BaiZhiIndex 'tools/trends.cpp' @('data/trends.tsv',"$assets/baizhi.lex") 'build/trends.inc'

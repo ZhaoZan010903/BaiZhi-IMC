@@ -8,7 +8,7 @@ namespace language {
 // Decimal MB. This is an upper bound, not a reservation in each host.
 inline constexpr uint64_t budget=512'000'000;
 inline constexpr uint64_t tensors=sizeof(gates)+sizeof(inputs)+sizeof(targets)+
-                                  sizeof(BzInference)+sizeof(topics::weights)+sizeof(topics::features);
+                                  sizeof(BzInference)+sizeof(sequence::Weights)+sizeof(topics::weights)+sizeof(topics::features);
 inline constexpr uint64_t mutableBytes=Personal::bytes+108*1024+sizeof(Modes::Storage);
 static_assert(tensors+mutableBytes<=budget);
 inline const BzInference& model() {
@@ -184,7 +184,7 @@ public:
     topics::Hit augment(unsigned flags,Code raw,Choices& pool,const Preferences& prefs,
                         const Habits& habits,Text previous) {
         if(names) return {};
-        return topics::augment(raw,topical(flags)?&dialogue_.trace:nullptr,flags,pool,prefs,habits,previous);
+        return topics::augment(raw,projected_ && topical(flags)?&dialogue_.trace:nullptr,flags,pool,prefs,habits,previous);
     }
     void rank(const Lexicon& lex,unsigned flags,unsigned scheme,Code raw,Choices& pool,topics::Hit topic={}) {
         if(expire()) topic={};

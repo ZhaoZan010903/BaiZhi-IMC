@@ -1,4 +1,10 @@
 # 分组、已上屏的上下文、实际按键、目标词。| 分段，. 表示句末，空白上下文表示从头连打。
+# 分组、样本数、首选／前三／前五命中数下限。只在 --verify 模式检查。
+# min control 16 16 16 16
+# min homophone 24 18 20 22
+# min multi 12 11 12 12
+# min prefix 32 20 32 32
+# min sentence 64 60 62 62
 homophone	这次新车的油耗降了很多	youxiang	油箱
 homophone	把盖章后的附件寄到我的工作	youxiang	邮箱
 homophone	昨晚的细胞培养需要重做一次	shiyan	实验
