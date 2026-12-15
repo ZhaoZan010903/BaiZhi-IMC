@@ -1,16 +1,16 @@
 # Android 上的白纸输入引擎
 
-Android 和 Windows 共用 [engine](../../engine/) 里的 C++20 解码器、候选排序、纠错和联想逻辑，也能读取同一份 qing.lex 和 wubi.lex。九键将数字组合解析成一组拼音，选定读音后由同一个 Session 计算候选。替换拼音只更新一次解码状态，保留已选的词和上下文。
+Android 和 Windows 共用 [engine](../../engine/) 里的 C++20 解码器、候选排序、纠错和联想逻辑，也能读取同一份 baizhi.lex 和 wubi.lex。九键将数字组合解析成一组拼音，选定读音后由同一个 Session 计算候选。替换拼音只更新一次解码状态，保留已选的词和上下文。
 
-在仓库根目录完成词库构建后，执行以下命令即可生成 Android 源文件。常规 APK 构建会自动执行这一步。
+在仓库根目录运行 `pwsh -File android/Build.ps1 -FetchTools -NativeOnly` 构建词库和基础模型后，可单独执行以下命令重新生成 Android 源文件。常规 APK 构建会自动执行这一步。
 
 ~~~powershell
 node android/port/generate.js
 ~~~
 
-生成结果位于 build/android/port。脚本从原始源文件生成 Android 版本，原文件不变。如果上游的接口发生变化，脚本会在找不到替换位置时报告文件名和源码片段。
+生成结果位于 `build/android/port`。正式构建中的引擎只转换 UTF-16 类型与字面量，共用解码、日历、模型、个人词库与拼写替换逻辑。需要适配测试入口和进程接口时，脚本会核对源码位置。Windows 与 Android 分别实现[桌面存储](../../win/storage.hpp)和[移动存储](platform.hpp)。
 
-- Android 的 wchar_t 为四字节。生成的引擎统一使用 char16_t 和 std::u16string，保留词典和 JNI 接口中的 UTF-16 编码。系统时间格式化在局部缓冲区处理。
+- Android 的 wchar_t 为四字节。生成的引擎统一使用 char16_t 和 std::u16string，保留词典和 JNI 接口中的 UTF-16 编码。日历与时钟由 [quick.hpp](../../engine/quick.hpp) 在各平台调用本地时间函数。
 - [platform.hpp](platform.hpp) 使用 mmap 读取词库，学习记录保存在应用私有目录。个人词库先写入同目录临时文件，写入成功再通过 rename 切换，已有映射仍可继续读取。
 - [hant.hpp](hant.hpp) 用最长匹配处理多字词和部分依赖上下文的简繁转换。比如「头发」和「发展」中的「发」分别转换为「髮」和「發」。人名、地名和依赖语义的一简多繁字可能需要人工确认。
 
@@ -30,7 +30,7 @@ foreach ($test in "engine","t9") {
 }
 ~~~
 
-用 adb 在测试设备的 /data/local/tmp 下新建空目录。将两个可执行文件和 build/android/assets 下的 qing.lex、wubi.lex、t9.lex 放在同一目录。进入该目录，赋予测试程序执行权限后依次运行。测试会在当前目录创建临时文件，请使用独立测试目录。
+用 adb 在测试设备的 /data/local/tmp 下新建空目录。将两个可执行文件和 build/android/assets-v2 下的 baizhi.lex、wubi.lex、t9.lex 放在同一目录。进入该目录，赋予测试程序执行权限后依次运行。测试会在当前目录创建临时文件，请使用独立测试目录。
 
 ~~~sh
 chmod 700 engine-probe t9-probe

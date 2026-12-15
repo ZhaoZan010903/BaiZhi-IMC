@@ -156,5 +156,5 @@
     <rect x="39" y="338" width="963" height="69" rx="10" fill="none" stroke="#477cec" stroke-width="2.5" opacity=".1" class="scan s2"/>
     </g>
   <text x="44" y="474" class="b">初始状态全为 0。确认「开会」推进两步，句末再输入「。」推进一步。</text>
-  <text x="992" y="475" class="end blue sm">0.8.1 实测</text>
+  <text x="992" y="475" class="end blue sm">0.9.0 复算</text>
 </svg>

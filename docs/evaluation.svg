@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="412" viewBox="0 0 1200 412" role="img" aria-labelledby="title desc">
+  <title id="title">白纸 0.8.3 与 0.9.0 的验证集命中数</title>
+  <desc id="desc">相同的 100 条整句中，首选命中从 67 条到 74 条，前三命中从 67 条到 88 条。829 个去重续字任务中，首选命中从 646 个到 690 个。绿色标出命中数的净增量。</desc>
+  <defs>
+    <clipPath id="trim"><rect width="1200" height="412" rx="28"/></clipPath>
+
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      .label,.title{font-size:29px;font-weight:650}.title{font-size:31px}
+      .ver,.note{font-size:24px;fill:#4d6491}.ver{font:600 24px Consolas,'Liberation Mono',monospace}
+      .qty{text-anchor:end;font-size:30px;font-weight:650;fill:#4d6491}.blue{fill:#194fe3}
+      .increase{text-anchor:middle;font:700 29px Consolas,'Liberation Mono',monospace;fill:#007760}
+      .delta{transform-origin:0 9px}
+      @media (prefers-reduced-motion:no-preference){
+        .delta{animation:compare 7.8s cubic-bezier(.25,.8,.2,1) infinite}
+        .b1 .delta{animation-delay:.35s}.b2 .delta{animation-delay:.7s}
+        @keyframes compare{0%{transform:scaleX(.015)}14%,82%{transform:scaleX(1)}96%,100%{transform:scaleX(.015)}}
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="412" fill="#edf3ff"/>
+    <text x="47" y="56" class="title">同一套验证集，两版白纸</text>
+    <text x="1149" y="55" class="note" text-anchor="end">命中数 / 总数</text>
+    <rect x="798" y="36" width="27" height="18" rx="5" fill="#00b993"/>
+    <text x="836" y="55" class="note">净增加</text>
+    <g transform="translate(29 87)" class="box b0">
+      <rect width="370" height="297" rx="22" fill="#fff" stroke="#dbe6f9" stroke-width="2"/>
+      <text class="label" x="33" y="51">整句 · 第一候选</text>
+      <g transform="translate(34 95)">
+        <text class="ver" y="1">0.8.3</text><text class="qty mono" x="302" y="3">67 / 100</text>
+        <rect y="20" width="302" height="18" rx="7" fill="#edf2fb"/>
+        <rect y="20" width="202.34" height="18" rx="7" fill="#90a5ca"/>
+        <path stroke="#acbede" stroke-width="2.5" stroke-dasharray="4 5" d="M202.34 44v15m0 39v6"/>
+        <text class="ver blue" y="90">0.9.0</text><text class="qty mono blue" x="302" y="92">74 / 100</text>
+        <rect y="110" width="302" height="18" rx="7" fill="#edf2fb"/>
+        <rect y="110" width="223.48" height="18" rx="7" fill="#215aff"/>
+        <path stroke="#fff" stroke-width="3" d="M202.34 110v18"/>
+        <g transform="translate(202.34 110)"><rect width="21.14" height="18" rx="5" fill="#00b993" class="delta"/></g>
+        <path d="M202.34 137v6h21.14v-6" fill="none" stroke="#007760" stroke-width="2"/>
+        <text class="increase" x="212.91" y="177">+7</text>
+      </g>
+    </g>
+    <g transform="translate(415 87)" class="box b1">
+      <rect width="370" height="297" rx="22" fill="#fff" stroke="#dbe6f9" stroke-width="2"/>
+      <text class="label" x="33" y="51">整句 · 前三候选</text>
+      <g transform="translate(34 95)">
+        <text class="ver" y="1">0.8.3</text><text class="qty mono" x="302" y="3">67 / 100</text>
+        <rect y="20" width="302" height="18" rx="7" fill="#edf2fb"/>
+        <rect y="20" width="202.34" height="18" rx="7" fill="#90a5ca"/>
+        <path stroke="#acbede" stroke-width="2.5" stroke-dasharray="4 5" d="M202.34 44v15m0 39v6"/>
+        <text class="ver blue" y="90">0.9.0</text><text class="qty mono blue" x="302" y="92">88 / 100</text>
+        <rect y="110" width="302" height="18" rx="7" fill="#edf2fb"/>
+        <rect y="110" width="265.76" height="18" rx="7" fill="#215aff"/>
+        <path stroke="#fff" stroke-width="3" d="M202.34 110v18"/>
+        <g transform="translate(202.34 110)"><rect width="63.42" height="18" rx="5" fill="#00b993" class="delta"/></g>
+        <path d="M202.34 137v6h63.42v-6" fill="none" stroke="#007760" stroke-width="2"/>
+        <text class="increase" x="234.05" y="177">+21</text>
+      </g>
+    </g>
+    <g transform="translate(801 87)" class="box b2">
+      <rect width="370" height="297" rx="22" fill="#fff" stroke="#dbe6f9" stroke-width="2"/>
+      <text class="label" x="33" y="51">续字 · 第一候选</text>
+      <g transform="translate(34 95)">
+        <text class="ver" y="1">0.8.3</text><text class="qty mono" x="302" y="3">646 / 829</text>
+        <rect y="20" width="302" height="18" rx="7" fill="#edf2fb"/>
+        <rect y="20" width="235.33" height="18" rx="7" fill="#90a5ca"/>
+        <path stroke="#acbede" stroke-width="2.5" stroke-dasharray="4 5" d="M235.33 44v15m0 39v6"/>
+        <text class="ver blue" y="90">0.9.0</text><text class="qty mono blue" x="302" y="92">690 / 829</text>
+        <rect y="110" width="302" height="18" rx="7" fill="#edf2fb"/>
+        <rect y="110" width="251.36" height="18" rx="7" fill="#215aff"/>
+        <path stroke="#fff" stroke-width="3" d="M235.33 110v18"/>
+        <g transform="translate(235.33 110)"><rect width="16.03" height="18" rx="5" fill="#00b993" class="delta"/></g>
+        <path d="M235.33 137v6h16.03v-6" fill="none" stroke="#007760" stroke-width="2"/>
+        <text class="increase" x="243.34500000000003" y="177">+44</text>
+      </g>
+    </g>
+  </g>
+</svg>

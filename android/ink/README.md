@@ -10,7 +10,7 @@
 node android/ink/prepare.js
 ~~~
 
-构建脚本核验下载包的 SHA-256，缓存位置为 [build/android/ink](../../build/android/ink/)。它在 [build/android/assets](../../build/android/assets/) 生成以下四个文件，分发时请一同保留。
+构建脚本核验下载包的 SHA-256，缓存位置为 `build/android/ink/`。它在 `build/android/assets-v2/` 生成以下四个文件，分发时请一同保留。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -25,7 +25,7 @@ node android/ink/prepare.js
 
 ~~~powershell
 javac --release 8 -encoding UTF-8 -d build/android/ink android/app/src/main/java/im/baizhi/InkRecognizer.java android/tests/InkTest.java
-java -cp build/android/ink im.baizhi.InkTest build/android/assets/ink.bin
+java -cp build/android/ink im.baizhi.InkTest build/android/assets-v2/ink.bin
 ~~~
 
 测试包括 30 条人工绘制的简化坐标轨迹、平移和缩放、逆笔顺、横折拆笔、模型损坏、非法输入和候选数上限。脚本会测量预热后的桌面 JVM 在八笔样例上的检索时间，结果不代表真机响应时间或实际用户的手写识别率。

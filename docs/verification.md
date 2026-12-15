@@ -1,5 +1,7 @@
 # 白纸输入法 0.7.1 · 本机验证
 
+> 这份记录对应历史版本。[0.9.0 验证与复测](verification-090.md) · [新版使用指南](guide.md)
+
 2026 年 12 月 13 日，Windows 11 x64 26200，Intel Core i5-13490F，LLVM-MinGW Clang 23.1.7，C++20 优化构建。所有打字测试使用禁用学习或隔离的临时档案，未向前台聊天窗口发送字符。
 
 ## 这版能装上吗？
@@ -50,15 +52,8 @@
 
 在仓库根目录运行，不需要安装输入法。
 
-```powershell
-.\Build.ps1 -Test -Installer
-.\win\try\tests\preview.ps1
-.\build\engine.exe release\qing.lex --bench
-.\build\corrections.exe release\qing.lex --bench
-.\build\smoke-x86_64.exe .\build\x86_64.dll --bench
-.\build\smoke-i686.exe .\build\i686.dll --bench
-```
+[查看当时版本的构建命令和旧文件名](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.8.3/docs/verification.md)。
 
-完整构建会用临时样本测试升级。如果电脑上还保留着原版 0.7.0，可以先运行 `.\packaging\tests\upgrade.ps1 -PreviousInstall "$env:ProgramFiles\QingIME"`，测试会把旧版文件复制到项目内再执行。已升级到 0.7.1 之后，可用 `.\build\isolated-com-x86_64.exe` 和 `.\build\isolated-com-i686.exe` 检查实际注册的输入服务。
+完整构建会用临时样本测试升级。旧版的安装目录、注册核验命令与注意事项请看当时的记录。
 
 [功能取舍与旧版对比记录](sogou-review.md) · [返回首页](../README.md)

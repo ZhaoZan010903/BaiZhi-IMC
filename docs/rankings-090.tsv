@@ -1,0 +1,1263 @@
+set	group	context	keys	target	rank_0.8.3	rank_0.9.0	first_0.8.3	first_0.9.0
+tests/quality.tsv	homophone	这次新车的油耗降了很多	youxiang	油箱	4	1	邮箱	油箱
+tests/quality.tsv	homophone	把盖章后的附件寄到我的工作	youxiang	邮箱	1	1	邮箱	邮箱
+tests/quality.tsv	homophone	昨晚的细胞培养需要重做一次	shiyan	实验	1	1	实验	实验
+tests/quality.tsv	homophone	炒青菜的时候记得最后加点	shiyan	食盐	4	2	实验	实验
+tests/quality.tsv	homophone	给异步任务单开一条	xiancheng	线程	2	1	县城	线程
+tests/quality.tsv	homophone	穿过景区再坐车就能到附近的	xiancheng	县城	1	1	县城	县城
+tests/quality.tsv	homophone	在旅馆前台办一下入住	dengji	登记	2	1	等级	登记
+tests/quality.tsv	homophone	公会里刚创建的角色初始	dengji	等级	1	1	等级	等级
+tests/quality.tsv	homophone	跑完球赛才知道对手的真正	shili	实力	1	1	实力	实力
+tests/quality.tsv	homophone	电脑前坐久了要注意保护	shili	视力	5	1	实力	视力
+tests/quality.tsv	homophone	在调试器里查看这个对象的	shili	实例	2	1	实力	实例
+tests/quality.tsv	homophone	这堂数学课结束以后接着上	wuli	物理	1	1	物理	物理
+tests/quality.tsv	homophone	外面又在下大雨快回到	wuli	屋里	3	1	物理	屋里
+tests/quality.tsv	homophone	那排路灯都藏在早晨的大	wuli	雾里	0	5	物理	物理
+tests/quality.tsv	homophone	把报错的那几行发给我看看	daima	代码	1	1	代码	代码
+tests/quality.tsv	homophone	活动需要的证件得自己	daima	带吗	0	0	代码	代码
+tests/quality.tsv	homophone	刚给笔记本连上蓝牙和	shouji	手机	1	1	手机	手机
+tests/quality.tsv	homophone	下周团建需要提前把名单	shouji	收集	2	1	手机	收集
+tests/quality.tsv	homophone	从汇总表里筛选出这批	shuju	数据	1	1	数据	数据
+tests/quality.tsv	homophone	那本旧杂志在城南的老	shuju	书局	2	1	数据	书局
+tests/quality.tsv	homophone	把项目验收的整个	liucheng	流程	1	1	流程	流程
+tests/quality.tsv	homophone	财务报销已经办了大约	liucheng	六成	2	2	流程	流程
+tests/quality.tsv	homophone	这个网站的数据库正在迁移到新的	fuwuqi	服务器	1	1	服务器	服务器
+tests/quality.tsv	homophone	请帮忙核实商品的保修	fuwuqi	服务期	2	1	服务器	服务期
+tests/quality.tsv	multi	把模板发到我公司的邮件地址吧.|等一会儿.|我先看下.|我打开了.	youxiang	邮箱	1	1	邮箱	邮箱
+tests/quality.tsv	multi	这辆车需要先去加油站.|等一下.|顺路看看.|没事.	youxiang	油箱	4	1	邮箱	油箱
+tests/quality.tsv	multi	我在实验室准备毕业论文.|今天下午.|等老师回来.|再开始.	shiyan	实验	1	1	实验	实验
+tests/quality.tsv	multi	调味料都放进锅里了.|还差一样.|猜猜看.|就一点点.	shiyan	食盐	4	1	实验	食盐
+tests/quality.tsv	multi	新的游戏角色刚创建好.|没关系.|不着急.|慢慢来.|明天再说.	dengji	等级	1	1	等级	等级
+tests/quality.tsv	multi	我们到了新订的酒店.|稍等片刻.|先把行李放下.|我去办一下.	dengji	登记	2	3	等级	登机
+tests/quality.tsv	multi	编译的时候发现一个内存泄漏.|找了半天.|问题不大.|我来处理.|是另一个.	xiancheng	线程	3	1	县城	线程
+tests/quality.tsv	multi	古镇附近的景点真多.|周末再去吧.|不算远.|前面就是.	xiancheng	县城	1	1	县城	县城
+tests/quality.tsv	multi	这副眼镜戴起来总是不舒服.|先去医院复查.|周五下午.|顺便测一下.	shili	视力	5	1	实力	视力
+tests/quality.tsv	multi	这次篮球决赛打得很精彩.|下次接着看.|双方都有.	shili	实力	1	1	实力	实力
+tests/quality.tsv	multi	老师通知明天上午正常上课.|没听清.|再说一遍.|第一节.	wuli	物理	1	1	物理	物理
+tests/quality.tsv	multi	这台电脑需要更新显卡驱动.|好吧.|先等等.|我去拿一下.	shouji	手机	1	1	手机	手机
+tests/quality.tsv	prefix	麻烦把周五晨会的内容写成	hyjy	会议纪要	1	1	会议纪要	会议纪要
+tests/quality.tsv	prefix	明天的产品讨论麻烦把	hui'yilj	会议链接	0	3	会议	会议
+tests/quality.tsv	prefix	发一份关于迭代计划的	xqwd	需求文档	0	1	星期五的	需求文档
+tests/quality.tsv	prefix	排期确定以后告诉我	jfsj	交付时间	0	3	金粉世家	金粉世家
+tests/quality.tsv	prefix	我想把资料发给你的电子邮件	youxdz	邮箱地址	1	1	邮箱地址	邮箱地址
+tests/quality.tsv	prefix	月末财务报销请填写正确的	fptt	发票抬头	2	1	分配探讨	发票抬头
+tests/quality.tsv	prefix	能不能帮我查一下这个订单的快递	kddh	快递单号	2	2	考的都会	考的都会
+tests/quality.tsv	prefix	包裹一直没到麻烦看一下	wlxx	物流信息	2	2	网络信息	网络信息
+tests/quality.tsv	prefix	请把新版本的功能分支合回	zfz	主分支	0	2	在发展	在发展
+tests/quality.tsv	prefix	代码修完后麻烦补一下	danycs	单元测试	1	1	单元测试	单元测试
+tests/quality.tsv	prefix	新的大模型需要多少训练样本	xlsj	训练数据	0	1	心力衰竭	训练数据
+tests/quality.tsv	prefix	我要调整这台显示器的	fbl	分辨率	1	1	分辨率	分辨率
+tests/quality.tsv	prefix	新装的五笔键盘怎么切换	shurfa	输入法	1	1	输入法	输入法
+tests/quality.tsv	prefix	想在输入法里管理自己常用的	zdyck	自定义词库	2	1	自定义查看	自定义词库
+tests/quality.tsv	prefix	这份字体和配色方案要更新到	sjgf	设计规范	1	1	设计规范	设计规范
+tests/quality.tsv	prefix	麻烦告诉我下周笔试后的	mssj	面试时间	0	3	魔兽世界	魔兽世界
+tests/quality.tsv	prefix	高铁出站以后等我一下	czk	出站口	0	2	充值卡	充值卡
+tests/quality.tsv	prefix	飞机已经滑到跑道等候	qfsj	起飞时间	1	1	起飞时间	起飞时间
+tests/quality.tsv	prefix	我今晚订的酒店有延迟	tfsj	退房时间	0	1	突发事件	退房时间
+tests/quality.tsv	prefix	地铁最后一班几点到站	dtz	地铁站	1	1	地铁站	地铁站
+tests/quality.tsv	prefix	考试结束多久能查到	cjcx	成绩查询	2	2	初见成效	初见成效
+tests/quality.tsv	prefix	复诊时别忘记带上上次的	jcbg	检查报告	0	1	检测报告	检查报告
+tests/quality.tsv	prefix	打开窗看见下雨就查了下	tqyb	天气预报	1	1	天气预报	天气预报
+tests/quality.tsv	prefix	直播结束后记得打开	zbhf	直播回放	0	2	招标回复	招标回复
+tests/quality.tsv	prefix	排位队伍里还有没有人想	zlyb	再来一把	0	1	在另一边	再来一把
+tests/quality.tsv	prefix	公会群里发个通知准备打	tdfb	团队副本	0	1	土豆发布	团队副本
+tests/quality.tsv	prefix	进游戏后先把画面换成	wbkqp	无边框全屏	0	1	我不可欺骗	无边框全屏
+tests/quality.tsv	prefix	关掉视频播放器以后再加	zimu	字幕	2	1	字母	字幕
+tests/quality.tsv	prefix	给新来的同事发个生日祝福	srkl	生日快乐	1	1	生日快乐	生日快乐
+tests/quality.tsv	prefix	家长群里大家都在说	xxls	谢谢老师	1	2	谢谢老师	小学老师
+tests/quality.tsv	prefix	今早这批包裹已经发出了.|到了以后记得.|看一下.	wldh	物流单号	0	2	网络电话	网络电话
+tests/quality.tsv	prefix	刚刚在网上看了机票.|下周三出发.|晚点再定.	hbh	航班号	4	2	会不会	会不会
+tests/quality.tsv	control	前面那辆车准备转弯	youxiang	邮箱	1	1	邮箱	邮箱
+tests/quality.tsv	control	顺便问一下今天的天气	shijian	时间	1	1	时间	时间
+tests/quality.tsv	control	我已经把文件寄出去了	haodi	好滴	1	1	好滴	好滴
+tests/quality.tsv	control	快递刚送到楼下	aodi	奥迪	1	1	奥迪	奥迪
+tests/quality.tsv	control	这件事情真的很奇怪	nihao	你好	1	1	你好	你好
+tests/quality.tsv	control	我在办公室加班	shanghaishi	上海市	1	1	上海市	上海市
+tests/quality.tsv	control	昨晚看了场电影	jide	记得	1	1	记得	记得
+tests/quality.tsv	control	有人给我发了电子邮件.|我想去加油站给车加满油.	youxiang	油箱	4	1	邮箱	油箱
+tests/quality.tsv	control	那辆车的油耗有点高.|报销的电子邮件记得发给我.	youxiang	邮箱	1	1	邮箱	邮箱
+tests/quality.tsv	control	不太确定要怎么办	zhongguo	中国	1	1	中国	中国
+tests/quality.tsv	control	今天晚上想和你去看看	yinyue	音乐	1	1	音乐	音乐
+tests/quality.tsv	control	我把外卖放在几楼合适	qingwen	请问	1	1	请问	请问
+tests/quality.tsv	control	最近和朋友一起玩游戏	zaijian	再见	1	1	再见	再见
+tests/quality.tsv	control	你给我发一下定位	weixin	微信	1	1	微信	微信
+tests/quality.tsv	control	我已经看到了手机上的提示	shuru	输入	1	1	输入	输入
+tests/quality.tsv	control	这个文件夹在桌面上	shurufa	输入法	1	1	输入法	输入法
+tests/quality.tsv	sentence		wojintianzaoshangchilelianggejidan	我今天早上吃了两个鸡蛋	1	1	我今天早上吃了两个鸡蛋	我今天早上吃了两个鸡蛋
+tests/quality.tsv	sentence		mingtianwanshangyijingyouanpaile	明天晚上已经有安排了	1	1	明天晚上已经有安排了	明天晚上已经有安排了
+tests/quality.tsv	sentence		nijiangdezhenyouyisi	你讲得真有意思	0	1	你将的真有意思	你讲得真有意思
+tests/quality.tsv	sentence		womenxianquchidianshenme	我们先去吃点什么	1	1	我们先去吃点什么	我们先去吃点什么
+tests/quality.tsv	sentence		zhegefanganhaiyaozaixiugaiyixia	这个方案还要再修改一下	0	1	这个方案还要在修改一下	这个方案还要再修改一下
+tests/quality.tsv	sentence		nikeyibangwodakaiyixiamenma	你可以帮我打开一下门吗	0	0	你可以帮我打开一厦门吗	你可以帮我打开一厦门吗
+tests/quality.tsv	sentence		xiangquhaibianzouzou	想去海边走走	1	1	想去海边走走	想去海边走走
+tests/quality.tsv	sentence		xiawuliudianbanzaiditiezhanjian	下午六点半在地铁站见	1	1	下午六点半在地铁站见	下午六点半在地铁站见
+tests/quality.tsv	sentence		woganggangzaikaishipinhuiyi	我刚刚在开视频会议	1	2	我刚刚在开视频会议	我刚刚再开视频会议
+tests/quality.tsv	sentence		jintianwentibudawozijilainong	今天问题不大我自己来弄	1	1	今天问题不大我自己来弄	今天问题不大我自己来弄
+tests/quality.tsv	sentence		wozaijiadengni	我在家等你	1	1	我在家等你	我在家等你
+tests/quality.tsv	sentence		yundongwanleyaoheduoshaoshui	运动完了要喝多少水	0	1	运动完了要和多少税	运动完了要喝多少水
+tests/quality.tsv	sentence		zaoshangqilaifaxiantouteng	早上起来发现头疼	1	1	早上起来发现头疼	早上起来发现头疼
+tests/quality.tsv	sentence		nixianzaiyoukongma	你现在有空吗	1	2	你现在有空吗	你现在有空嘛
+tests/quality.tsv	sentence		zuotianmaideyifuguile	昨天买的衣服贵了	1	1	昨天买的衣服贵了	昨天买的衣服贵了
+tests/quality.tsv	sentence		zaiwobangongshilizhaoyixia	在我办公室里找一下	0	1	在我办公室利爪一下	在我办公室里找一下
+tests/quality.tsv	sentence		xiazhouwoyaoqushanghaichuchai	下周我要去上海出差	1	1	下周我要去上海出差	下周我要去上海出差
+tests/quality.tsv	sentence		zuotianmeiyouxiayu	昨天没有下雨	1	1	昨天没有下雨	昨天没有下雨
+tests/quality.tsv	sentence		jintiantianqizhenbucuo	今天天气真不错	1	1	今天天气真不错	今天天气真不错
+tests/quality.tsv	sentence		jinwanwomenyiqiqukanlanqiu	今晚我们一起去看篮球	1	1	今晚我们一起去看篮球	今晚我们一起去看篮球
+tests/quality.tsv	sentence		baozhuanghelimianhaixuyaofangshenme	包装盒里面还需要放什么	1	1	包装盒里面还需要放什么	包装盒里面还需要放什么
+tests/quality.tsv	sentence		wojintianhenzaojiuxingle	我今天很早就醒了	0	1	我今天很早就行了	我今天很早就醒了
+tests/quality.tsv	sentence		wohaiyouyigexiaoshijiudaole	我还有一个小时就到了	1	1	我还有一个小时就到了	我还有一个小时就到了
+tests/quality.tsv	sentence		womengongsidechanpin	我们公司的产品	1	1	我们公司的产品	我们公司的产品
+tests/quality.tsv	sentence		dengdaolegeiwofatiaoxiaoxi	等到了给我发条消息	1	1	等到了给我发条消息	等到了给我发条消息
+tests/quality.tsv	sentence		zheshiyigefeichanghaodezhuyi	这是一个非常好的主意	0	1	这是一个非常好的注意	这是一个非常好的主意
+tests/quality.tsv	sentence		guoliangtianniyaobuyaoguolai	过两天你要不要过来	1	1	过两天你要不要过来	过两天你要不要过来
+tests/quality.tsv	sentence		shoujimeidianle	手机没电了	1	1	手机没电了	手机没电了
+tests/quality.tsv	sentence		nixihuanheshenmecha	你喜欢喝什么茶	0	1	你喜欢喝什么差	你喜欢喝什么茶
+tests/quality.tsv	sentence		zuotianwanshangshuidetaiwanle	昨天晚上睡得太晚了	0	1	昨天晚上水的太晚了	昨天晚上睡得太晚了
+tests/quality.tsv	sentence		gengxinwanleyihoujidetongzhiwo	更新完了以后记得通知我	1	1	更新完了以后记得通知我	更新完了以后记得通知我
+tests/quality.tsv	sentence		zhegeyinggairuhejiejue	这个应该如何解决	1	1	这个应该如何解决	这个应该如何解决
+tests/quality.tsv	sentence		wobawenjiandoufageinile	我把文件都发给你了	1	1	我把文件都发给你了	我把文件都发给你了
+tests/quality.tsv	sentence		niyoumeiyoushoudaowodeyoujian	你有没有收到我的邮件	1	1	你有没有收到我的邮件	你有没有收到我的邮件
+tests/quality.tsv	sentence		qingjianchayixianidewangluolianjie	请检查一下你的网络连接	1	1	请检查一下你的网络连接	请检查一下你的网络连接
+tests/quality.tsv	sentence		wokeyixianyongyixianidediannaoma	我可以先用一下你的电脑吗	1	1	我可以先用一下你的电脑吗	我可以先用一下你的电脑吗
+tests/quality.tsv	sentence		keyibazhegewenjianfageiwoma	可以把这个文件发给我吗	1	1	可以把这个文件发给我吗	可以把这个文件发给我吗
+tests/quality.tsv	sentence		qingbawenjianbaocundaobendi	请把文件保存到本地	1	1	请把文件保存到本地	请把文件保存到本地
+tests/quality.tsv	sentence		xiagebanbenhuixiufuzhegewenti	下个版本会修复这个问题	1	1	下个版本会修复这个问题	下个版本会修复这个问题
+tests/quality.tsv	sentence		wojintianzhongwubuqugongsi	我今天中午不去公司	1	1	我今天中午不去公司	我今天中午不去公司
+tests/quality.tsv	sentence		nijidianxiaban	你几点下班	1	1	你几点下班	你几点下班
+tests/quality.tsv	sentence		mingtianzaoshangjiudiankaishishangke	明天早上九点开始上课	0	1	明天早上酒店开始上课	明天早上九点开始上课
+tests/quality.tsv	sentence		womenyijingdaohuochezhanle	我们已经到火车站了	1	1	我们已经到火车站了	我们已经到火车站了
+tests/quality.tsv	sentence		zhousanxiawuyouyigehuiyi	周三下午有一个会议	1	1	周三下午有一个会议	周三下午有一个会议
+tests/quality.tsv	sentence		zhidaolexiexieni	知道了谢谢你	1	1	知道了谢谢你	知道了谢谢你
+tests/quality.tsv	sentence		xiexiedajiadezhichiyubangzhu	谢谢大家的支持与帮助	0	1	谢谢大家得知吃鱼帮助	谢谢大家的支持与帮助
+tests/quality.tsv	sentence		nengbunengzaipianyiyidian	能不能再便宜一点	0	1	能不能在便宜一点	能不能再便宜一点
+tests/quality.tsv	sentence		womendouxiangqugongyuanwan	我们都想去公园玩	0	1	我们都想去公园完	我们都想去公园玩
+tests/quality.tsv	sentence		zhoumoqunaliwan	周末去哪里玩	0	1	周末去哪里完	周末去哪里玩
+tests/quality.tsv	sentence		bangwomaiyibeikafei	帮我买一杯咖啡	1	1	帮我买一杯咖啡	帮我买一杯咖啡
+tests/quality.tsv	sentence		yinggaihaichayidian	应该还差一点	1	1	应该还差一点	应该还差一点
+tests/quality.tsv	sentence		woxiangdiangewaimai	我想点个外卖	0	1	我想点歌外卖	我想点个外卖
+tests/quality.tsv	sentence		womenmashangjiuyaochufale	我们马上就要出发了	1	1	我们马上就要出发了	我们马上就要出发了
+tests/quality.tsv	sentence		kanqilaibucuoa	看起来不错啊	1	1	看起来不错啊	看起来不错啊
+tests/quality.tsv	sentence		gankuaiqushuijiaoba	赶快去睡觉吧	1	1	赶快去睡觉吧	赶快去睡觉吧
+tests/quality.tsv	sentence		zhejianshiqingwoyijingzhidaole	这件事情我已经知道了	1	1	这件事情我已经知道了	这件事情我已经知道了
+tests/quality.tsv	sentence		rangwoxiangyixia	让我想一下	1	1	让我想一下	让我想一下
+tests/quality.tsv	sentence		wozainalijianguoni	我在哪里见过你	0	1	我在那里见过你	我在哪里见过你
+tests/quality.tsv	sentence		yihuierwozaihuifuni	一会儿我再回复你	0	1	一会儿我在回复你	一会儿我再回复你
+tests/quality.tsv	sentence		zhegeshihouhaiyougongjiaochema	这个时候还有公交车吗	1	1	这个时候还有公交车吗	这个时候还有公交车吗
+tests/quality.tsv	sentence		nenggaosuwozenmequma	能告诉我怎么去吗	1	1	能告诉我怎么去吗	能告诉我怎么去吗
+tests/quality.tsv	sentence		zhegeyouxizenmewan	这个游戏怎么玩	1	1	这个游戏怎么玩	这个游戏怎么玩
+tests/quality.tsv	sentence		womenzailaiyiba	我们再来一把	1	1	我们再来一把	我们再来一把
+tests/quality.tsv	sentence		woxianzaiyoudianmang	我现在有点忙	1	1	我现在有点忙	我现在有点忙
+tests/validation.tsv	homophone	我准备去邮局寄一封	xin	信	1	1	信	信
+tests/validation.tsv	homophone	这个包装看起来很	yongxin	用心	1	1	用心	用心
+tests/validation.tsv	homophone	这次出差麻烦帮我把酒店的房间	yuding	预订	1	1	预订	预订
+tests/validation.tsv	homophone	按照这次列车原先的	yuding	预定	2	2	预订	预订
+tests/validation.tsv	homophone	他还在学校攻读硕士	xuewei	学位	1	1	学位	学位
+tests/validation.tsv	homophone	针灸的时候要找准	xuewei	穴位	2	2	学位	学位
+tests/validation.tsv	homophone	跑完步感觉有点饿先吃点	dongxi	东西	1	1	东西	东西
+tests/validation.tsv	homophone	飞机上可以用蓝牙连接无线	erji	耳机	1	1	耳机	耳机
+tests/validation.tsv	homophone	最近这支股票的价格一直在	shangzhang	上涨	1	1	上涨	上涨
+tests/validation.tsv	homophone	麻烦核对出库单上的商品	shuliang	数量	1	1	数量	数量
+tests/validation.tsv	homophone	他要对讲义里的几个错误进行	gengzheng	更正	1	1	更正	更正
+tests/validation.tsv	homophone	厨房的酱油用完了今天去超市买一瓶	cu	醋	3	3	粗	粗
+tests/validation.tsv	homophone	空调已经开了请把窗户	guanshang	关上	2	2	观赏	观赏
+tests/validation.tsv	homophone	古代绘画作品值得仔细	guanshang	观赏	1	1	观赏	观赏
+tests/validation.tsv	homophone	从机场出来需要坐一段时间的	daba	大巴	1	1	大巴	大巴
+tests/validation.tsv	homophone	车票改签到明天能不能免	shouxufei	手续费	1	1	手续费	手续费
+tests/validation.tsv	homophone	新的身份证办下来记得把资料	gengxin	更新	1	1	更新	更新
+tests/validation.tsv	homophone	我在菜市场买了一条	yu	鱼	3	2	与	与
+tests/validation.tsv	homophone	上课的时候老师讲了牛顿第二	dinglv	定律	1	1	定律	定律
+tests/validation.tsv	homophone	这个函数的参数类型必须是	zhengshu	整数	4	4	证书	证书
+tests/validation.tsv	homophone	这份材料打印好以后需要再盖一个	zhang	章	3	3	长	长
+tests/validation.tsv	homophone	你是想用相机拍照还是录	shipin	视频	1	1	视频	视频
+tests/validation.tsv	homophone	这次抽检有几批次的进口	shipin	食品	2	2	视频	视频
+tests/validation.tsv	homophone	我们打算周末去商场挑一件	waitao	外套	1	1	外套	外套
+tests/validation.tsv	multi	医生说我的近视又加深了.|过两个星期.|得再去一次.	shili	视力	5	1	实力	视力
+tests/validation.tsv	multi	今天刚从家里的车库把车开出来.|去城里.|到了再看.	youxiang	油箱	4	4	邮箱	邮箱
+tests/validation.tsv	multi	电脑里装好新的开发工具了.|等会儿.|说到那个程序.	xiancheng	线程	3	1	县城	线程
+tests/validation.tsv	multi	煲汤的排骨要提前焯水.|放了一会儿.|再加一点.	shiyan	食盐	4	4	实验	实验
+tests/validation.tsv	multi	准备在郊外参观当地的民宿.|今天先走吧.|回去还要办.	dengji	登记	2	2	等级	等级
+tests/validation.tsv	multi	期末考试还有好几门课.|周一上午.|我最担心的是.	wuli	物理	1	1	物理	物理
+tests/validation.tsv	multi	麻烦把采购单的扫描件发给我.|不急的.|下班前就行.	youxiang	邮箱	1	1	邮箱	邮箱
+tests/validation.tsv	multi	今天要做一组化学反应的对照组.|东西都备好了.|开始吧.	shiyan	实验	1	1	实验	实验
+tests/validation.tsv	multi	新开服的账号已经升级了.|你看一下.|现在的.	dengji	等级	1	1	等级	等级
+tests/validation.tsv	multi	昨晚最后一场足球踢得特别好.|有几个队员.|相当有.	shili	实力	1	1	实力	实力
+tests/validation.tsv	multi	我下个月准备去附近的小镇玩.|周六出发.|先去一趟.	xiancheng	县城	1	1	县城	县城
+tests/validation.tsv	multi	今天在研究虚拟机的镜像.|下午再装.|先建一个.	shili	实例	2	2	实力	实力
+tests/validation.tsv	prefix	需要用手机收一下短信的	yanzm	验证码	1	1	验证码	验证码
+tests/validation.tsv	prefix	请发我一下这家店的	yysj	营业时间	1	1	营业时间	营业时间
+tests/validation.tsv	prefix	在地图上看一下当前位置附近有没有	tcc	停车场	1	1	停车场	停车场
+tests/validation.tsv	prefix	能帮我查一下这趟列车的	fcsj	发车时间	1	1	发车时间	发车时间
+tests/validation.tsv	prefix	这个包裹麻烦修改一下	shdz	收货地址	0	3	水电站	水电站
+tests/validation.tsv	prefix	明天开会讨论一下这个项目的	jhshu	计划书	1	1	计划书	计划书
+tests/validation.tsv	prefix	请先把系统的缓存数据	qingl	清理	1	1	清理	清理
+tests/validation.tsv	prefix	我登录不了需要找回我的	dlmm	登录密码	1	1	登录密码	登录密码
+tests/validation.tsv	prefix	给领导发一下上周的工作	gzzj	工作总结	1	1	工作总结	工作总结
+tests/validation.tsv	prefix	这场考试还有多少剩余时间	kaossj	考试时间	1	1	考试时间	考试时间
+tests/validation.tsv	prefix	我想查一下当前快递的	psjd	配送进度	0	0	拍摄角度	拍摄角度
+tests/validation.tsv	prefix	开个语音聊天的时候记得打开	mkf	麦克风	1	1	麦克风	麦克风
+tests/validation.tsv	prefix	你们在群里发一下开黑的	yqlj	邀请链接	0	0	友情链接	友情链接
+tests/validation.tsv	prefix	想找个地方出去玩一下有什么好的	lygl	旅游攻略	0	3	旅游管理	旅游管理
+tests/validation.tsv	prefix	比赛结束后我们就看	jchf	精彩回放	0	0	继承法	继承法
+tests/validation.tsv	prefix	麻烦提供一下最新的软件版本	xiazdz	下载地址	1	1	下载地址	下载地址
+tests/validation.tsv	prefix	什么时候可以去办一张新的	sfz	身份证	1	1	身份证	身份证
+tests/validation.tsv	prefix	小区物业今天公布了车位的	sfbz	收费标准	1	1	收费标准	收费标准
+tests/validation.tsv	prefix	家里的宽带网络怎么设置	wxwl	无线网络	1	1	无线网络	无线网络
+tests/validation.tsv	prefix	这篇文章放到博客时记得附上	ckwx	参考文献	1	1	参考文献	参考文献
+tests/validation.tsv	sentence		biewangleguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户
+tests/validation.tsv	sentence		wobayaoshilazaicheshangle	我把钥匙落在车上了	0	1	我把要是落在车上了	我把钥匙落在车上了
+tests/validation.tsv	sentence		xiaoqumenkoudezaocandiankaimenlema	小区门口的早餐店开门了吗	0	0	小区门口的早餐点开门了吗	小区门口的早餐点开门了吗
+tests/validation.tsv	sentence		nichumendeshihoudaibasan	你出门的时候带把伞	0	1	你出门的是后代把伞	你出门的时候带把伞
+tests/validation.tsv	sentence		ruguolaibujijiusuanleba	如果来不及就算了吧	1	1	如果来不及就算了吧	如果来不及就算了吧
+tests/validation.tsv	sentence		mafannihuilaideshihoumaidianniunai	麻烦你回来的时候买点牛奶	0	2	麻烦你回来的时候卖点牛奶	麻烦你回来的时候卖点牛奶
+tests/validation.tsv	sentence		wozheliturantingdianle	我这里突然停电了	1	1	我这里突然停电了	我这里突然停电了
+tests/validation.tsv	sentence		jinwanchiwanfanchuqusanbuma	今晚吃完饭出去散步吗	1	0	今晚吃完饭出去散步吗	今晚吃晚饭出去散步吗
+tests/validation.tsv	sentence		bingxianglimianhaiyouyihejidan	冰箱里面还有一盒鸡蛋	1	1	冰箱里面还有一盒鸡蛋	冰箱里面还有一盒鸡蛋
+tests/validation.tsv	sentence		xiwanzaojidebatoufachuigan	洗完澡记得把头发吹干	1	1	洗完澡记得把头发吹干	洗完澡记得把头发吹干
+tests/validation.tsv	sentence		mamashuotawanshangbuhuilaichifanle	妈妈说她晚上不回来吃饭了	0	1	妈妈说他晚上不回来吃饭了	妈妈说她晚上不回来吃饭了
+tests/validation.tsv	sentence		woxialourenggelaji	我下楼扔个垃圾	1	1	我下楼扔个垃圾	我下楼扔个垃圾
+tests/validation.tsv	sentence		louxiahaoxiangyourenzaizhuangxiu	楼下好像有人在装修	1	1	楼下好像有人在装修	楼下好像有人在装修
+tests/validation.tsv	sentence		jialiyoumeiyouduoyudezhixiang	家里有没有多余的纸箱	0	3	家里有没有多余的只想	家里有没有多余的只想
+tests/validation.tsv	sentence		zaozhidaojiubuaoyele	早知道就不熬夜了	1	1	早知道就不熬夜了	早知道就不熬夜了
+tests/validation.tsv	sentence		zhongwuxiangchiyiwanretangmian	中午想吃一碗热汤面	0	1	中午想吃一万热汤面	中午想吃一碗热汤面
+tests/validation.tsv	sentence		kuaidifangzaiqiantaijiukeyile	快递放在前台就可以了	1	1	快递放在前台就可以了	快递放在前台就可以了
+tests/validation.tsv	sentence		xiacijianmianwoqingnichifan	下次见面我请你吃饭	1	1	下次见面我请你吃饭	下次见面我请你吃饭
+tests/validation.tsv	sentence		nijintianzenmeqidezhemezao	你今天怎么起得这么早	0	0	你今天怎么气的这么早	你今天怎么气的这么早
+tests/validation.tsv	sentence		loushangdeshengyinyoudianda	楼上的声音有点大	1	1	楼上的声音有点大	楼上的声音有点大
+tests/validation.tsv	sentence		zhetangcheyaozuoduojiu	这趟车要坐多久	0	0	蔗糖车要做多久	蔗糖车要做多久
+tests/validation.tsv	sentence		womengangcongjichangchulai	我们刚从机场出来	1	1	我们刚从机场出来	我们刚从机场出来
+tests/validation.tsv	sentence		chetingzaidixiaerceng	车停在地下二层	1	1	车停在地下二层	车停在地下二层
+tests/validation.tsv	sentence		qianmianhaoxiangyouduchele	前面好像又堵车了	0	3	前面好像有毒撤了	前面好像有堵车了
+tests/validation.tsv	sentence		wodaoleyihouzainalidengni	我到了以后在哪里等你	0	1	我到了以后在那里等你	我到了以后在哪里等你
+tests/validation.tsv	sentence		qingwenfujinyoumeiyoutingchechang	请问附近有没有停车场	1	1	请问附近有没有停车场	请问附近有没有停车场
+tests/validation.tsv	sentence		congnagechukouchuqubijiaojin	从哪个出口出去比较近	0	1	从那个出口出去比较近	从哪个出口出去比较近
+tests/validation.tsv	sentence		woyijingshangchelenimanmanlai	我已经上车了你慢慢来	1	1	我已经上车了你慢慢来	我已经上车了你慢慢来
+tests/validation.tsv	sentence		lushangzhuyianquandaojiashuoyisheng	路上注意安全到家说一声	1	1	路上注意安全到家说一声	路上注意安全到家说一声
+tests/validation.tsv	sentence		zhoumozhunbeiqupashan	周末准备去爬山	1	1	周末准备去爬山	周末准备去爬山
+tests/validation.tsv	sentence		nimendasuanzainabianzhujitian	你们打算在那边住几天	0	0	你们打算在那编著几天	你们打算在哪编著几天
+tests/validation.tsv	sentence		mingtianyizaojiuyaoganfeiji	明天一早就要赶飞机	0	0	明天一早就遥感飞机	明天一早就遥感飞机
+tests/validation.tsv	sentence		womenzhaogedifangzuoyihuier	我们找个地方坐一会儿	0	3	我们找个地方做一会儿	我们找个地方做一会儿
+tests/validation.tsv	sentence		zhetiaoluwanshangtebiepiaoliang	这条路晚上特别漂亮	1	1	这条路晚上特别漂亮	这条路晚上特别漂亮
+tests/validation.tsv	sentence		ganggangcuoguolezuihouyibanditie	刚刚错过了最后一班地铁	0	0	刚刚错过了最后一般地铁	刚刚错过了最后一般地铁
+tests/validation.tsv	sentence		shoujikuaimeidianlewoxianguale	手机快没电了我先挂了	1	1	手机快没电了我先挂了	手机快没电了我先挂了
+tests/validation.tsv	sentence		bangwobazhaopianfadaoqunli	帮我把照片发到群里	1	1	帮我把照片发到群里	帮我把照片发到群里
+tests/validation.tsv	sentence		zhejiadiandedongxihaochima	这家店的东西好吃吗	0	1	这家点的东西好吃吗	这家店的东西好吃吗
+tests/validation.tsv	sentence		wozaibianlidianmenkoudengzhe	我在便利店门口等着	1	2	我在便利店门口等着	我再便利店门口等着
+tests/validation.tsv	sentence		piaomaihaoledaoshihouzhijiequ	票买好了到时候直接去	0	3	飘买好了到时候直接去	飘买好了到时候直接去
+tests/validation.tsv	sentence		baobiaolideshuzihaoxiangduibushang	报表里的数字好像对不上	0	0	爆表里的数字好像对不上	爆表离得数字好像对不上
+tests/validation.tsv	sentence		zhegexuqiuhaixuyaoquerenma	这个需求还需要确认吗	1	1	这个需求还需要确认吗	这个需求还需要确认吗
+tests/validation.tsv	sentence		jintiandehuinengbunengwanghoutuibangexiaoshi	今天的会能不能往后推半个小时	0	0	今天的会能不能往后退半个小时	今天的会能不能往后退半个小时
+tests/validation.tsv	sentence		bazuixindelianjiefawoyixia	把最新的链接发我一下	0	2	把嘴新的连接发我一下	把嘴新的链接发我一下
+tests/validation.tsv	sentence		woshaoweizhengliyixiazaifageidajia	我稍微整理一下再发给大家	1	1	我稍微整理一下再发给大家	我稍微整理一下再发给大家
+tests/validation.tsv	sentence		wendangwofangzaigongxiangwenjianjialile	文档我放在共享文件夹里了	0	2	文档我放在共享文件夹离了	文档我放在共享文件夹离了
+tests/validation.tsv	sentence		xiangmushenmeshihoukeyishangxian	项目什么时候可以上线	1	1	项目什么时候可以上线	项目什么时候可以上线
+tests/validation.tsv	sentence		ceshihuanjingyoulianbushangle	测试环境又连不上了	0	0	测试环境有脸不上了	测试环境有连不上了
+tests/validation.tsv	sentence		zhegewentizhiqianyechuxianguo	这个问题之前也出现过	1	1	这个问题之前也出现过	这个问题之前也出现过
+tests/validation.tsv	sentence		gaihaolemafanzaibangwokanyixia	改好了麻烦再帮我看一下	0	2	盖好了麻烦在帮我看一下	改好了麻烦在帮我看一下
+tests/validation.tsv	sentence		zheduandaimakeyishandiaoma	这段代码可以删掉吗	1	1	这段代码可以删掉吗	这段代码可以删掉吗
+tests/validation.tsv	sentence		wozhelimeiyouquanxiandakai	我这里没有权限打开	1	1	我这里没有权限打开	我这里没有权限打开
+tests/validation.tsv	sentence		shoudaoxiaoxiqingjinkuaihuifu	收到消息请尽快回复	1	1	收到消息请尽快回复	收到消息请尽快回复
+tests/validation.tsv	sentence		diannaochongqizhihoujiuhaole	电脑重启之后就好了	1	1	电脑重启之后就好了	电脑重启之后就好了
+tests/validation.tsv	sentence		zheliangtianyizhizaichulibiedeshiqing	这两天一直在处理别的事情	1	1	这两天一直在处理别的事情	这两天一直在处理别的事情
+tests/validation.tsv	sentence		woyijinggentongshishuoguole	我已经跟同事说过了	0	1	我已经跟同时说过了	我已经跟同事说过了
+tests/validation.tsv	sentence		mafanzaifayibiangangcaidedizhi	麻烦再发一遍刚才的地址	0	1	麻烦再发一边刚才的地址	麻烦再发一遍刚才的地址
+tests/validation.tsv	sentence		mingtianshangwuhaiyoubiedeanpaima	明天上午还有别的安排吗	1	1	明天上午还有别的安排吗	明天上午还有别的安排吗
+tests/validation.tsv	sentence		xiawudekegaidaoxingqiwule	下午的课改到星期五了	1	1	下午的课改到星期五了	下午的课改到星期五了
+tests/validation.tsv	sentence		jinwanyaojiaodezuoyexiewanlema	今晚要交的作业写完了吗	1	1	今晚要交的作业写完了吗	今晚要交的作业写完了吗
+tests/validation.tsv	sentence		tingshuonabiandefengjingtebiehao	听说那边的风景特别好	1	1	听说那边的风景特别好	听说那边的风景特别好
+tests/validation.tsv	sentence		haojiubujianzuijinzenmeyang	好久不见最近怎么样	1	1	好久不见最近怎么样	好久不见最近怎么样
+tests/validation.tsv	sentence		gangcaizaixiyifumeikandaoxiaoxi	刚才在洗衣服没看到消息	1	1	刚才在洗衣服没看到消息	刚才在洗衣服没看到消息
+tests/validation.tsv	sentence		jintianxinkunilezaodianxiuxi	今天辛苦你了早点休息	1	1	今天辛苦你了早点休息	今天辛苦你了早点休息
+tests/validation.tsv	sentence		buzhaojidengnimangwanzaishuo	不着急等你忙完再说	1	1	不着急等你忙完再说	不着急等你忙完再说
+tests/validation.tsv	sentence		nishuodenagewoxiangqilaile	你说的那个我想起来了	1	0	你说的那个我想起来了	你说得那个我想起来了
+tests/validation.tsv	sentence		zhejianshikeyiwandianzailiaoma	这件事可以晚点再聊吗	0	1	这件事可以晚点在聊吗	这件事可以晚点再聊吗
+tests/validation.tsv	sentence		yuanlaishizhemehuishi	原来是这么回事	1	1	原来是这么回事	原来是这么回事
+tests/validation.tsv	sentence		wohaiyiweiniyijingzoule	我还以为你已经走了	1	1	我还以为你已经走了	我还以为你已经走了
+tests/validation.tsv	sentence		ruguoyoushijianjiuyiqiquba	如果有时间就一起去吧	1	1	如果有时间就一起去吧	如果有时间就一起去吧
+tests/validation.tsv	sentence		zhebudianyingwokanguohaojicile	这部电影我看过好几次了	1	1	这部电影我看过好几次了	这部电影我看过好几次了
+tests/validation.tsv	sentence		youkonggeiwodagedianhua	有空给我打个电话	1	1	有空给我打个电话	有空给我打个电话
+tests/validation.tsv	sentence		wozaitingnijiezheshuo	我在听你接着说	1	2	我在听你接着说	我再听你接着说
+tests/validation.tsv	sentence		ganggangcaikandaobuhaoyisi	刚刚才看到不好意思	1	1	刚刚才看到不好意思	刚刚才看到不好意思
+tests/validation.tsv	sentence		chadianwanglejintianshixingqitian	差点忘了今天是星期天	1	1	差点忘了今天是星期天	差点忘了今天是星期天
+tests/validation.tsv	sentence		dengtianqihaoyidianzaichumen	等天气好一点再出门	0	2	等天气好一点在出门	等天气好一点在出门
+tests/validation.tsv	sentence		nengtingjianwoshuohuama	能听见我说话吗	1	1	能听见我说话吗	能听见我说话吗
+tests/validation.tsv	sentence		xiaciyidingjidetiqiangaosuwo	下次一定记得提前告诉我	1	1	下次一定记得提前告诉我	下次一定记得提前告诉我
+tests/validation.tsv	sentence		womeitingqingchunizaishuoyibian	我没听清楚你再说一遍	0	2	我没听清楚你在说一边	我没挺清楚你再说一遍
+tests/validation.tsv	sentence		jintianzhendetaikaixinle	今天真的太开心了	1	1	今天真的太开心了	今天真的太开心了
+tests/validation.tsv	sentence		youxigengxinwanlejiaowoyixia	游戏更新完了叫我一下	1	1	游戏更新完了叫我一下	游戏更新完了叫我一下
+tests/validation.tsv	sentence		dengwoliangfenzhongmashanghuilai	等我两分钟马上回来	1	1	等我两分钟马上回来	等我两分钟马上回来
+tests/validation.tsv	sentence		gangcaiwangluoyoudianbuwending	刚才网络有点不稳定	1	1	刚才网络有点不稳定	刚才网络有点不稳定
+tests/validation.tsv	sentence		nixiankaiyijubuyongdengwo	你先开一局不用等我	0	3	你先开一句不用等我	你先开依据不用等我
+tests/validation.tsv	sentence		yourenyiqidapaiweima	有人一起打排位吗	0	2	有人一起打牌为嘛	有人仪器打排位吗
+tests/validation.tsv	sentence		wozhebiantingbudaonideshengyin	我这边听不到你的声音	1	1	我这边听不到你的声音	我这边听不到你的声音
+tests/validation.tsv	sentence		zhegerenwuyaozenmewancheng	这个任务要怎么完成	1	1	这个任务要怎么完成	这个任务要怎么完成
+tests/validation.tsv	sentence		zhongyukeyixiabanle	终于可以下班了	1	1	终于可以下班了	终于可以下班了
+tests/validation.tsv	sentence		zhecibisaishenmeshihoukaishi	这次比赛什么时候开始	1	1	这次比赛什么时候开始	这次比赛什么时候开始
+tests/validation.tsv	sentence		zhegejianpanyongqilaihenshufu	这个键盘用起来很舒服	1	1	这个键盘用起来很舒服	这个键盘用起来很舒服
+tests/validation.tsv	sentence		woxianghuanyitaixindeshouji	我想换一台新的手机	1	1	我想换一台新的手机	我想换一台新的手机
+tests/validation.tsv	sentence		weishenmeyizhixianshizhengzaijiazai	为什么一直显示正在加载	1	1	为什么一直显示正在加载	为什么一直显示正在加载
+tests/validation.tsv	sentence		zhegeruanjianzhichilixianshiyongma	这个软件支持离线使用吗	1	1	这个软件支持离线使用吗	这个软件支持离线使用吗
+tests/validation.tsv	sentence		dakaiyihoupingmujiuheile	打开以后屏幕就黑了	1	1	打开以后屏幕就黑了	打开以后屏幕就黑了
+tests/validation.tsv	sentence		nikeyibazititiaodayidian	你可以把字体调大一点	0	1	你可一把字体调大一点	你可以把字体调大一点
+tests/validation.tsv	sentence		xiazaisuduzenmezhememan	下载速度怎么这么慢	1	1	下载速度怎么这么慢	下载速度怎么这么慢
+tests/validation.tsv	sentence		mimashucuolezenmeban	密码输错了怎么办	0	0	密码书错了怎么办	密码书错了怎么办
+tests/validation.tsv	sentence		nengbunengbayinyueguanxiaoyidian	能不能把音乐关小一点	1	1	能不能把音乐关小一点	能不能把音乐关小一点
+tests/validation.tsv	sentence		xiageyuejiuyaobanjiale	下个月就要搬家了	1	1	下个月就要搬家了	下个月就要搬家了
+tests/validation.tsv	sentence		xiaciyoujihuiyidingzailai	下次有机会一定再来	1	1	下次有机会一定再来	下次有机会一定再来
+tests/segments.tsv	char	等集齐最后一张	ka	卡	1	1	卡	卡
+tests/segments.tsv	char	如果明天要去上	ke	课	1	1	课	课
+tests/segments.tsv	char	我们下午有一	jie	节	0	2	家	家
+tests/segments.tsv	char	去买一袋大	mi	米	2	1	密	米
+tests/segments.tsv	char	麻烦现在就把门关	shang	上	1	1	上	上
+tests/segments.tsv	char	下班以后能不能来	jie	接	1	1	接	接
+tests/segments.tsv	char	这个季节天气比较	re	热	1	1	热	热
+tests/segments.tsv	char	他跑得特别	kuai	快	1	1	快	快
+tests/segments.tsv	char	东西都已经收拾	hao	好	1	1	好	好
+tests/segments.tsv	char	只能再想个办	fa	法	1	1	法	法
+tests/segments.tsv	char	到了给我打个电	hua	话	1	1	话	话
+tests/segments.tsv	char	我准备先睡个	jiao	觉	0	0	叫	叫
+tests/segments.tsv	char	下周准备请一天	jia	假	3	4	家	家
+tests/segments.tsv	char	你会不会开	che	车	1	1	车	车
+tests/segments.tsv	char	出门前记得带钥	shi	匙	1	1	匙	匙
+tests/segments.tsv	char	牙膏和牙	shua	刷	1	1	刷	刷
+tests/segments.tsv	char	把邮件发给	ta	他	1	2	他	她
+tests/segments.tsv	char	我想买一台笔记	ben	本	1	1	本	本
+tests/segments.tsv	char	听说这部电影很	hao	好	1	1	好	好
+tests/segments.tsv	char	明天又要加	ban	班	5	1	半	班
+tests/segments.tsv	char	天气越来越	leng	冷	1	1	冷	冷
+tests/segments.tsv	char	今天有没有人一起打	qiu	球	2	1	求	球
+tests/segments.tsv	char	我再看一	yan	眼	1	1	眼	眼
+tests/segments.tsv	char	在家门口等	wo	我	1	1	我	我
+tests/segments.tsv	char	大家都到齐了	ma	吗	1	1	吗	吗
+tests/segments.tsv	char	今晚打算去吃火	guo	锅	1	1	锅	锅
+tests/segments.tsv	char	还在开会	ne	呢	1	1	呢	呢
+tests/segments.tsv	char	这一站下	che	车	1	1	车	车
+tests/segments.tsv	char	从这出发一路往	dong	东	2	1	动	东
+tests/segments.tsv	char	我觉得这个价格比较	gui	贵	2	1	鬼	贵
+tests/segments.tsv	char	电脑突然没	dian	电	2	3	点	点
+tests/segments.tsv	char	我的名字叫小	ming	明	1	1	明	明
+tests/segments.tsv	char	火车马上就要到	zhan	站	1	1	站	站
+tests/segments.tsv	char	快递麻烦放在前	tai	台	2	1	太	台
+tests/segments.tsv	char	我要回家做	fan	饭	3	1	翻	饭
+tests/segments.tsv	char	记得把照片发到群	li	里	1	1	里	里
+tests/segments.tsv	char	他可能还在睡	jiao	觉	1	1	觉	觉
+tests/segments.tsv	char	我已经到了你在	na	哪	1	1	哪	哪
+tests/segments.tsv	char	这几天温度有点	gao	高	1	1	高	高
+tests/segments.tsv	char	你好请问今天开	men	门	2	1	们	门
+tests/segments.tsv	char	真的是太感谢	le	了	1	1	了	了
+tests/segments.tsv	char	他为什么要这么	zuo	做	1	1	做	做
+tests/segments.tsv	char	我喜欢这个颜	se	色	1	1	色	色
+tests/segments.tsv	char	你走的时候关一下	deng	灯	2	1	等	灯
+tests/segments.tsv	char	前面拐弯进小	qu	区	1	1	区	区
+tests/segments.tsv	char	帮我买两瓶矿泉	shui	水	1	1	水	水
+tests/segments.tsv	char	吃完午饭我们就	zou	走	1	1	走	走
+tests/segments.tsv	char	明天我们早点	qu	去	1	1	去	去
+tests/segments.tsv	char	这本书可以借我	kan	看	1	1	看	看
+tests/segments.tsv	char	请把支付宝的二维码扫一	xia	下	1	1	下	下
+tests/segments.tsv	char	这杯咖啡忘记加	tang	糖	3	3	躺	躺
+tests/segments.tsv	char	我去趟超	shi	市	1	1	市	市
+tests/segments.tsv	char	明天有空就一起吃	fan	饭	1	1	饭	饭
+tests/segments.tsv	char	从学校走回	jia	家	1	1	家	家
+tests/segments.tsv	char	这里离火车站有点	yuan	远	2	1	原	远
+tests/segments.tsv	char	我需要一把雨	san	伞	2	2	三	三
+tests/segments.tsv	char	老师说今天不用交作	ye	业	1	1	业	业
+tests/segments.tsv	char	手机还有多少电	liang	量	2	1	两	量
+tests/segments.tsv	char	麻烦帮忙开个发	piao	票	3	1	飘	票
+tests/segments.tsv	char	这件衣服不太合	shi	适	1	1	适	适
+tests/segments.tsv	char	我想给你寄点东	xi	西	1	1	西	西
+tests/segments.tsv	char	这本书读起来很有意	si	思	1	1	思	思
+tests/segments.tsv	char	今天的风好	da	大	1	1	大	大
+tests/segments.tsv	char	我很快就	dao	到	1	1	到	到
+tests/segments.tsv	word	这周末带孩子出去	lvyou	旅游	1	1	旅游	旅游
+tests/segments.tsv	word	这里可以用微信	zhifu	支付	1	1	支付	支付
+tests/segments.tsv	word	公司通知下周开始	shangban	上班	1	1	上班	上班
+tests/segments.tsv	word	别忘了明天还要	kaihui	开会	1	1	开会	开会
+tests/segments.tsv	word	产品经理负责整理	xuqiu	需求	1	1	需求	需求
+tests/segments.tsv	word	下周的安排需要提前	queren	确认	1	1	确认	确认
+tests/segments.tsv	word	所有的资料放在一个	wenjianjia	文件夹	1	1	文件夹	文件夹
+tests/segments.tsv	word	买票的时候记得看看	shijian	时间	1	1	时间	时间
+tests/segments.tsv	word	这台电脑连接不上	wangluo	网络	1	1	网络	网络
+tests/segments.tsv	word	请在收到以后尽快	huifu	回复	2	1	恢复	回复
+tests/segments.tsv	word	提交代码之前先跑一遍	ceshi	测试	1	1	测试	测试
+tests/segments.tsv	word	开会的内容需要整理成	wendang	文档	1	1	文档	文档
+tests/segments.tsv	word	我没有收到你昨天发的	youjian	邮件	1	1	邮件	邮件
+tests/segments.tsv	word	系统下次启动以后自动	gengxin	更新	1	1	更新	更新
+tests/segments.tsv	word	把这个界面重新	sheji	设计	1	1	设计	设计
+tests/segments.tsv	word	项目还要继续	kaifa	开发	1	1	开发	开发
+tests/segments.tsv	word	有没有空跟我一起	chifan	吃饭	1	1	吃饭	吃饭
+tests/segments.tsv	word	最近我一直在等你的	xiaoxi	消息	1	1	消息	消息
+tests/segments.tsv	word	今年夏天准备出去	lvxing	旅行	1	1	旅行	旅行
+tests/segments.tsv	word	可以把刚刚拍的那张	zhaopian	照片	1	1	照片	照片
+tests/segments.tsv	word	去公园走走顺便买点	shuiguo	水果	1	1	水果	水果
+tests/segments.tsv	word	明天是我朋友的	shengri	生日	1	1	生日	生日
+tests/segments.tsv	word	现在到机场还有多少	fenzhong	分钟	1	1	分钟	分钟
+tests/segments.tsv	word	晚上一直睡不着该	zenmeban	怎么办	1	1	怎么办	怎么办
+tests/segments.tsv	word	你今天晚上想吃点	shenme	什么	1	1	什么	什么
+tests/segments.tsv	word	我终于拿到了驾照可以自己	kaiche	开车	1	1	开车	开车
+tests/segments.tsv	word	路上遇到什么问题请及时	lianxi	联系	1	1	联系	联系
+tests/segments.tsv	word	那家店的咖啡特别	haohe	好喝	1	1	好喝	好喝
+tests/segments.tsv	word	这本书里面写得非常	qingchu	清楚	1	1	清楚	清楚
+tests/segments.tsv	word	我们一起研究一下具体的	fangan	方案	1	1	方案	方案
+tests/segments.tsv	word	修改以后记得保存	wenjian	文件	1	1	文件	文件
+tests/segments.tsv	word	这款游戏可以和朋友一起	zudui	组队	1	1	组队	组队
+tests/segments.tsv	word	这次通关拿到了很多	jiangli	奖励	1	1	奖励	奖励
+tests/segments.tsv	word	周末我想在家好好	xiuxi	休息	1	1	休息	休息
+tests/segments.tsv	word	我们约个时间当面	goutong	沟通	1	1	沟通	沟通
+tests/segments.tsv	word	看到这个消息我有点	yiwai	意外	1	1	意外	意外
+tests/segments.tsv	word	产品支持多种语言的	qiehuan	切换	1	1	切换	切换
+tests/segments.tsv	word	你在附近找找有没有	bianlidian	便利店	1	1	便利店	便利店
+tests/segments.tsv	word	注册账号需要输入	mima	密码	1	1	密码	密码
+tests/segments.tsv	word	这台相机拍的视频非常	qingxi	清晰	1	1	清晰	清晰
+tests/segments.tsv	word	大家在会议室里讨论下个	banben	版本	1	1	版本	版本
+tests/segments.tsv	word	这是我第一次来这个	chengshi	城市	1	1	城市	城市
+tests/segments.tsv	word	我还没有决定要不要	canjia	参加	1	1	参加	参加
+tests/segments.tsv	word	最近需要特别注意身体	jiankang	健康	1	1	健康	健康
+tests/segments.tsv	word	我想听点比较舒缓的	yinyue	音乐	1	1	音乐	音乐
+tests/segments.tsv	word	想去电影院看一场	dianying	电影	1	1	电影	电影
+tests/segments.tsv	word	早点回家陪陪	jiaren	家人	1	1	家人	家人
+tests/segments.tsv	word	我打算自己做点	zaocan	早餐	1	1	早餐	早餐
+tests/segments.tsv	word	给新买的鞋子换个	yanse	颜色	1	1	颜色	颜色
+tests/segments.tsv	word	我这边根本听不见你的	shengyin	声音	1	1	声音	声音
+tests/segments.tsv	word	我的房间已经打扫	ganjing	干净	1	1	干净	干净
+tests/segments.tsv	word	明天下午我们公司要组织一场	huodong	活动	1	1	活动	活动
+tests/segments.tsv	word	麻烦发一下具体的	dizhi	地址	1	1	地址	地址
+tests/segments.tsv	word	快递到了可以凭取件	haoma	号码	3	1	好吗	号码
+tests/segments.tsv	word	这次的比赛我们一定能	chenggong	成功	1	1	成功	成功
+tests/segments.tsv	word	这件事情跟我没有任何	guanxi	关系	1	1	关系	关系
+tests/segments.tsv	word	这张照片里的人是我的	pengyou	朋友	1	1	朋友	朋友
+tests/segments.tsv	word	这一步操作非常	jiandan	简单	1	1	简单	简单
+tests/segments.tsv	word	有问题可以随时跟我	fankui	反馈	1	1	反馈	反馈
+tests/segments.tsv	word	打开电脑找到系统	shezhi	设置	1	1	设置	设置
+tests/segments.tsv	word	上个月的费用需要重新	jisuan	计算	1	1	计算	计算
+tests/segments.tsv	char	我刚才没听见你说的那句	hua	话	1	1	话	话
+tests/segments.tsv	word	可能还需要再等一段	shijian	时间	1	1	时间	时间
+tests/segments.tsv	word	您拨打的电话正在	tonghua	通话	1	1	通话	通话
+tests/segments.tsv	word	我现在就去处理这个	wenti	问题	1	1	问题	问题
+build/segment-validation.tsv	char	别	wang	忘	4	1	王	忘
+build/segment-validation.tsv	char	别忘	le	了	1	1	了	了
+build/segment-validation.tsv	char	别忘了	guan	关	1	1	关	关
+build/segment-validation.tsv	char	别忘了关	chuang	窗	2	2	床	床
+build/segment-validation.tsv	char	别忘了关窗	hu	户	1	1	户	户
+build/segment-validation.tsv	char	我	ba	把	1	2	把	吧
+build/segment-validation.tsv	char	我把	yao	钥	0	0	要	要
+build/segment-validation.tsv	char	我把钥	shi	匙	1	1	匙	匙
+build/segment-validation.tsv	char	我把钥匙	la	落	0	0	啦	啦
+build/segment-validation.tsv	char	我把钥匙落	zai	在	1	1	在	在
+build/segment-validation.tsv	char	我把钥匙落在	che	车	1	1	车	车
+build/segment-validation.tsv	char	我把钥匙落在车	shang	上	1	1	上	上
+build/segment-validation.tsv	char	我把钥匙落在车上	le	了	1	1	了	了
+build/segment-validation.tsv	char	小	qu	区	1	1	区	区
+build/segment-validation.tsv	char	小区	men	门	2	2	们	们
+build/segment-validation.tsv	char	小区门	kou	口	1	1	口	口
+build/segment-validation.tsv	char	小区门口	de	的	1	1	的	的
+build/segment-validation.tsv	char	小区门口的	zao	早	1	1	早	早
+build/segment-validation.tsv	char	小区门口的早	can	餐	1	1	餐	餐
+build/segment-validation.tsv	char	小区门口的早餐	dian	店	3	3	点	点
+build/segment-validation.tsv	char	小区门口的早餐店	kai	开	1	1	开	开
+build/segment-validation.tsv	char	小区门口的早餐店开	men	门	2	1	们	门
+build/segment-validation.tsv	char	小区门口的早餐店开门	le	了	1	1	了	了
+build/segment-validation.tsv	char	小区门口的早餐店开门了	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	你	chu	出	1	2	出	处
+build/segment-validation.tsv	char	你出	men	门	2	1	们	门
+build/segment-validation.tsv	char	你出门	de	的	1	1	的	的
+build/segment-validation.tsv	char	你出门的	shi	时	3	3	是	是
+build/segment-validation.tsv	char	你出门的时	hou	候	1	1	候	候
+build/segment-validation.tsv	char	你出门的时候	dai	带	1	1	带	带
+build/segment-validation.tsv	char	你出门的时候带	ba	把	1	1	把	把
+build/segment-validation.tsv	char	你出门的时候带把	san	伞	2	2	三	三
+build/segment-validation.tsv	char	如	guo	果	1	1	果	果
+build/segment-validation.tsv	char	如果	lai	来	1	1	来	来
+build/segment-validation.tsv	char	如果来	bu	不	1	1	不	不
+build/segment-validation.tsv	char	如果来不	ji	及	1	1	及	及
+build/segment-validation.tsv	char	如果来不及	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	如果来不及就	suan	算	1	1	算	算
+build/segment-validation.tsv	char	如果来不及就算	le	了	1	1	了	了
+build/segment-validation.tsv	char	如果来不及就算了	ba	吧	1	1	吧	吧
+build/segment-validation.tsv	char	麻	fan	烦	1	1	烦	烦
+build/segment-validation.tsv	char	麻烦	ni	你	1	1	你	你
+build/segment-validation.tsv	char	麻烦你	hui	回	2	3	会	会
+build/segment-validation.tsv	char	麻烦你回	lai	来	1	1	来	来
+build/segment-validation.tsv	char	麻烦你回来	de	的	1	1	的	的
+build/segment-validation.tsv	char	麻烦你回来的	shi	时	3	3	是	是
+build/segment-validation.tsv	char	麻烦你回来的时	hou	候	1	1	候	候
+build/segment-validation.tsv	char	麻烦你回来的时候	mai	买	1	1	买	买
+build/segment-validation.tsv	char	麻烦你回来的时候买	dian	点	1	1	点	点
+build/segment-validation.tsv	char	麻烦你回来的时候买点	niu	牛	1	1	牛	牛
+build/segment-validation.tsv	char	麻烦你回来的时候买点牛	nai	奶	1	1	奶	奶
+build/segment-validation.tsv	char	我	zhe	这	1	1	这	这
+build/segment-validation.tsv	char	我这	li	里	1	1	里	里
+build/segment-validation.tsv	char	我这里	tu	突	1	1	突	突
+build/segment-validation.tsv	char	我这里突	ran	然	1	1	然	然
+build/segment-validation.tsv	char	我这里突然	ting	停	2	2	听	听
+build/segment-validation.tsv	char	我这里突然停	dian	电	2	2	点	点
+build/segment-validation.tsv	char	我这里突然停电	le	了	1	1	了	了
+build/segment-validation.tsv	char	今	wan	晚	1	1	晚	晚
+build/segment-validation.tsv	char	今晚	chi	吃	1	1	吃	吃
+build/segment-validation.tsv	char	今晚吃	wan	完	1	1	完	完
+build/segment-validation.tsv	char	今晚吃完	fan	饭	1	1	饭	饭
+build/segment-validation.tsv	char	今晚吃完饭	chu	出	1	1	出	出
+build/segment-validation.tsv	char	今晚吃完饭出	qu	去	1	1	去	去
+build/segment-validation.tsv	char	今晚吃完饭出去	san	散	3	3	三	三
+build/segment-validation.tsv	char	今晚吃完饭出去散	bu	步	1	1	步	步
+build/segment-validation.tsv	char	今晚吃完饭出去散步	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	冰	xiang	箱	1	1	箱	箱
+build/segment-validation.tsv	char	冰箱	li	里	1	1	里	里
+build/segment-validation.tsv	char	冰箱里	mian	面	1	1	面	面
+build/segment-validation.tsv	char	冰箱里面	hai	还	1	1	还	还
+build/segment-validation.tsv	char	冰箱里面还	you	有	1	1	有	有
+build/segment-validation.tsv	char	冰箱里面还有	yi	一	1	1	一	一
+build/segment-validation.tsv	char	冰箱里面还有一	he	盒	0	0	和	和
+build/segment-validation.tsv	char	冰箱里面还有一盒	ji	鸡	0	0	级	级
+build/segment-validation.tsv	char	冰箱里面还有一盒鸡	dan	蛋	1	1	蛋	蛋
+build/segment-validation.tsv	char	洗	wan	完	1	1	完	完
+build/segment-validation.tsv	char	洗完	zao	澡	1	1	澡	澡
+build/segment-validation.tsv	char	洗完澡	ji	记	0	0	级	级
+build/segment-validation.tsv	char	洗完澡记	de	得	2	1	的	得
+build/segment-validation.tsv	char	洗完澡记得	ba	把	1	1	把	把
+build/segment-validation.tsv	char	洗完澡记得把	tou	头	1	1	头	头
+build/segment-validation.tsv	char	洗完澡记得把头	fa	发	1	1	发	发
+build/segment-validation.tsv	char	洗完澡记得把头发	chui	吹	1	1	吹	吹
+build/segment-validation.tsv	char	洗完澡记得把头发吹	gan	干	2	2	感	感
+build/segment-validation.tsv	char	妈	ma	妈	1	1	妈	妈
+build/segment-validation.tsv	char	妈妈	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	妈妈说	ta	她	2	2	他	他
+build/segment-validation.tsv	char	妈妈说她	wan	晚	3	3	完	玩
+build/segment-validation.tsv	char	妈妈说她晚	shang	上	1	1	上	上
+build/segment-validation.tsv	char	妈妈说她晚上	bu	不	1	1	不	不
+build/segment-validation.tsv	char	妈妈说她晚上不	hui	回	2	3	会	会
+build/segment-validation.tsv	char	妈妈说她晚上不回	lai	来	1	1	来	来
+build/segment-validation.tsv	char	妈妈说她晚上不回来	chi	吃	1	1	吃	吃
+build/segment-validation.tsv	char	妈妈说她晚上不回来吃	fan	饭	1	1	饭	饭
+build/segment-validation.tsv	char	妈妈说她晚上不回来吃饭	le	了	1	1	了	了
+build/segment-validation.tsv	char	我	xia	下	1	1	下	下
+build/segment-validation.tsv	char	我下	lou	楼	1	1	楼	楼
+build/segment-validation.tsv	char	我下楼	reng	扔	2	2	仍	仍
+build/segment-validation.tsv	char	我下楼扔	ge	个	1	1	个	个
+build/segment-validation.tsv	char	我下楼扔个	la	垃	4	4	啦	啦
+build/segment-validation.tsv	char	我下楼扔个垃	ji	圾	1	1	圾	圾
+build/segment-validation.tsv	char	楼	xia	下	1	1	下	下
+build/segment-validation.tsv	char	楼下	hao	好	1	1	好	好
+build/segment-validation.tsv	char	楼下好	xiang	像	1	1	像	像
+build/segment-validation.tsv	char	楼下好像	you	有	1	1	有	有
+build/segment-validation.tsv	char	楼下好像有	ren	人	1	1	人	人
+build/segment-validation.tsv	char	楼下好像有人	zai	在	1	1	在	在
+build/segment-validation.tsv	char	楼下好像有人在	zhuang	装	1	1	装	装
+build/segment-validation.tsv	char	楼下好像有人在装	xiu	修	1	1	修	修
+build/segment-validation.tsv	char	家	li	里	1	1	里	里
+build/segment-validation.tsv	char	家里	you	有	1	1	有	有
+build/segment-validation.tsv	char	家里有	mei	没	1	1	没	没
+build/segment-validation.tsv	char	家里有没	you	有	1	1	有	有
+build/segment-validation.tsv	char	家里有没有	duo	多	1	1	多	多
+build/segment-validation.tsv	char	家里有没有多	yu	余	0	5	与	与
+build/segment-validation.tsv	char	家里有没有多余	de	的	1	1	的	的
+build/segment-validation.tsv	char	家里有没有多余的	zhi	纸	0	0	只	知
+build/segment-validation.tsv	char	家里有没有多余的纸	xiang	箱	1	1	箱	箱
+build/segment-validation.tsv	char	早	zhi	知	2	1	只	知
+build/segment-validation.tsv	char	早知	dao	道	1	1	道	道
+build/segment-validation.tsv	char	早知道	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	早知道就	bu	不	1	1	不	不
+build/segment-validation.tsv	char	早知道就不	ao	熬	3	3	傲	傲
+build/segment-validation.tsv	char	早知道就不熬	ye	夜	1	1	夜	夜
+build/segment-validation.tsv	char	早知道就不熬夜	le	了	1	1	了	了
+build/segment-validation.tsv	char	中	wu	午	0	1	无	午
+build/segment-validation.tsv	char	中午	xiang	想	1	1	想	想
+build/segment-validation.tsv	char	中午想	chi	吃	1	1	吃	吃
+build/segment-validation.tsv	char	中午想吃	yi	一	1	1	一	一
+build/segment-validation.tsv	char	中午想吃一	wan	碗	0	1	完	碗
+build/segment-validation.tsv	char	中午想吃一碗	re	热	1	1	热	热
+build/segment-validation.tsv	char	中午想吃一碗热	tang	汤	2	2	躺	躺
+build/segment-validation.tsv	char	中午想吃一碗热汤	mian	面	1	1	面	面
+build/segment-validation.tsv	char	快	di	递	1	1	递	递
+build/segment-validation.tsv	char	快递	fang	放	1	1	放	放
+build/segment-validation.tsv	char	快递放	zai	在	1	1	在	在
+build/segment-validation.tsv	char	快递放在	qian	前	1	1	前	前
+build/segment-validation.tsv	char	快递放在前	tai	台	2	1	太	台
+build/segment-validation.tsv	char	快递放在前台	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	快递放在前台就	ke	可	1	1	可	可
+build/segment-validation.tsv	char	快递放在前台就可	yi	以	1	1	以	以
+build/segment-validation.tsv	char	快递放在前台就可以	le	了	1	1	了	了
+build/segment-validation.tsv	char	下	ci	次	2	1	此	次
+build/segment-validation.tsv	char	下次	jian	见	1	1	见	见
+build/segment-validation.tsv	char	下次见	mian	面	1	1	面	面
+build/segment-validation.tsv	char	下次见面	wo	我	1	1	我	我
+build/segment-validation.tsv	char	下次见面我	qing	请	1	1	请	请
+build/segment-validation.tsv	char	下次见面我请	ni	你	1	1	你	你
+build/segment-validation.tsv	char	下次见面我请你	chi	吃	1	1	吃	吃
+build/segment-validation.tsv	char	下次见面我请你吃	fan	饭	1	1	饭	饭
+build/segment-validation.tsv	char	你	jin	今	2	1	进	今
+build/segment-validation.tsv	char	你今	tian	天	1	1	天	天
+build/segment-validation.tsv	char	你今天	zen	怎	1	1	怎	怎
+build/segment-validation.tsv	char	你今天怎	me	么	1	1	么	么
+build/segment-validation.tsv	char	你今天怎么	qi	起	1	1	起	起
+build/segment-validation.tsv	char	你今天怎么起	de	得	3	4	的	的
+build/segment-validation.tsv	char	你今天怎么起得	zhe	这	1	1	这	这
+build/segment-validation.tsv	char	你今天怎么起得这	me	么	1	1	么	么
+build/segment-validation.tsv	char	你今天怎么起得这么	zao	早	1	1	早	早
+build/segment-validation.tsv	char	楼	shang	上	1	1	上	上
+build/segment-validation.tsv	char	楼上	de	的	1	1	的	的
+build/segment-validation.tsv	char	楼上的	sheng	声	2	2	生	生
+build/segment-validation.tsv	char	楼上的声	yin	音	1	1	音	音
+build/segment-validation.tsv	char	楼上的声音	you	有	1	1	有	有
+build/segment-validation.tsv	char	楼上的声音有	dian	点	1	1	点	点
+build/segment-validation.tsv	char	楼上的声音有点	da	大	1	1	大	大
+build/segment-validation.tsv	char	这	tang	趟	4	3	躺	躺
+build/segment-validation.tsv	char	这趟	che	车	1	1	车	车
+build/segment-validation.tsv	char	这趟车	yao	要	1	1	要	要
+build/segment-validation.tsv	char	这趟车要	zuo	坐	3	3	做	做
+build/segment-validation.tsv	char	这趟车要坐	duo	多	1	1	多	多
+build/segment-validation.tsv	char	这趟车要坐多	jiu	久	4	2	就	就
+build/segment-validation.tsv	char	我	men	们	1	1	们	们
+build/segment-validation.tsv	char	我们	gang	刚	1	1	刚	刚
+build/segment-validation.tsv	char	我们刚	cong	从	1	1	从	从
+build/segment-validation.tsv	char	我们刚从	ji	机	5	3	级	级
+build/segment-validation.tsv	char	我们刚从机	chang	场	1	1	场	场
+build/segment-validation.tsv	char	我们刚从机场	chu	出	1	1	出	出
+build/segment-validation.tsv	char	我们刚从机场出	lai	来	1	1	来	来
+build/segment-validation.tsv	char	车	ting	停	2	2	听	听
+build/segment-validation.tsv	char	车停	zai	在	1	1	在	在
+build/segment-validation.tsv	char	车停在	di	地	1	1	地	地
+build/segment-validation.tsv	char	车停在地	xia	下	1	1	下	下
+build/segment-validation.tsv	char	车停在地下	er	二	3	3	而	而
+build/segment-validation.tsv	char	车停在地下二	ceng	层	2	1	曾	层
+build/segment-validation.tsv	char	前	mian	面	1	1	面	面
+build/segment-validation.tsv	char	前面	hao	好	1	1	好	好
+build/segment-validation.tsv	char	前面好	xiang	像	1	1	像	像
+build/segment-validation.tsv	char	前面好像	you	又	3	3	有	有
+build/segment-validation.tsv	char	前面好像又	du	堵	0	0	度	度
+build/segment-validation.tsv	char	前面好像又堵	che	车	1	1	车	车
+build/segment-validation.tsv	char	前面好像又堵车	le	了	1	1	了	了
+build/segment-validation.tsv	char	我	dao	到	1	1	到	到
+build/segment-validation.tsv	char	我到	le	了	1	1	了	了
+build/segment-validation.tsv	char	我到了	yi	以	2	3	一	一
+build/segment-validation.tsv	char	我到了以	hou	后	1	1	后	后
+build/segment-validation.tsv	char	我到了以后	zai	在	2	2	再	再
+build/segment-validation.tsv	char	我到了以后在	na	哪	2	1	那	哪
+build/segment-validation.tsv	char	我到了以后在哪	li	里	1	1	里	里
+build/segment-validation.tsv	char	我到了以后在哪里	deng	等	1	1	等	等
+build/segment-validation.tsv	char	我到了以后在哪里等	ni	你	1	1	你	你
+build/segment-validation.tsv	char	请	wen	问	1	1	问	问
+build/segment-validation.tsv	char	请问	fu	附	0	0	服	服
+build/segment-validation.tsv	char	请问附	jin	近	1	1	近	近
+build/segment-validation.tsv	char	请问附近	you	有	1	1	有	有
+build/segment-validation.tsv	char	请问附近有	mei	没	1	1	没	没
+build/segment-validation.tsv	char	请问附近有没	you	有	1	1	有	有
+build/segment-validation.tsv	char	请问附近有没有	ting	停	2	2	听	听
+build/segment-validation.tsv	char	请问附近有没有停	che	车	1	1	车	车
+build/segment-validation.tsv	char	请问附近有没有停车	chang	场	1	1	场	场
+build/segment-validation.tsv	char	从	na	哪	2	2	那	那
+build/segment-validation.tsv	char	从哪	ge	个	1	1	个	个
+build/segment-validation.tsv	char	从哪个	chu	出	1	1	出	出
+build/segment-validation.tsv	char	从哪个出	kou	口	1	1	口	口
+build/segment-validation.tsv	char	从哪个出口	chu	出	1	3	出	处
+build/segment-validation.tsv	char	从哪个出口出	qu	去	1	1	去	去
+build/segment-validation.tsv	char	从哪个出口出去	bi	比	1	1	比	比
+build/segment-validation.tsv	char	从哪个出口出去比	jiao	较	1	1	较	较
+build/segment-validation.tsv	char	从哪个出口出去比较	jin	近	5	1	进	近
+build/segment-validation.tsv	char	我	yi	已	3	2	一	一
+build/segment-validation.tsv	char	我已	jing	经	1	1	经	经
+build/segment-validation.tsv	char	我已经	shang	上	1	1	上	上
+build/segment-validation.tsv	char	我已经上	che	车	1	1	车	车
+build/segment-validation.tsv	char	我已经上车	le	了	1	1	了	了
+build/segment-validation.tsv	char	我已经上车了	ni	你	1	1	你	你
+build/segment-validation.tsv	char	我已经上车了你	man	慢	2	2	满	满
+build/segment-validation.tsv	char	我已经上车了你慢	man	慢	1	1	慢	慢
+build/segment-validation.tsv	char	我已经上车了你慢慢	lai	来	1	1	来	来
+build/segment-validation.tsv	char	路	shang	上	1	1	上	上
+build/segment-validation.tsv	char	路上	zhu	注	3	3	住	住
+build/segment-validation.tsv	char	路上注	yi	意	1	1	意	意
+build/segment-validation.tsv	char	路上注意	an	安	3	1	按	安
+build/segment-validation.tsv	char	路上注意安	quan	全	1	1	全	全
+build/segment-validation.tsv	char	路上注意安全	dao	到	1	1	到	到
+build/segment-validation.tsv	char	路上注意安全到	jia	家	1	1	家	家
+build/segment-validation.tsv	char	路上注意安全到家	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	路上注意安全到家说	yi	一	1	1	一	一
+build/segment-validation.tsv	char	路上注意安全到家说一	sheng	声	1	1	声	声
+build/segment-validation.tsv	char	周	mo	末	1	1	末	末
+build/segment-validation.tsv	char	周末	zhun	准	1	1	准	准
+build/segment-validation.tsv	char	周末准	bei	备	1	1	备	备
+build/segment-validation.tsv	char	周末准备	qu	去	1	1	去	去
+build/segment-validation.tsv	char	周末准备去	pa	爬	2	2	怕	怕
+build/segment-validation.tsv	char	周末准备去爬	shan	山	1	1	山	山
+build/segment-validation.tsv	char	你	men	们	1	1	们	们
+build/segment-validation.tsv	char	你们	da	打	2	1	大	打
+build/segment-validation.tsv	char	你们打	suan	算	1	1	算	算
+build/segment-validation.tsv	char	你们打算	zai	在	1	1	在	在
+build/segment-validation.tsv	char	你们打算在	na	那	1	2	那	哪
+build/segment-validation.tsv	char	你们打算在那	bian	边	1	1	边	边
+build/segment-validation.tsv	char	你们打算在那边	zhu	住	1	1	住	住
+build/segment-validation.tsv	char	你们打算在那边住	ji	几	4	5	级	级
+build/segment-validation.tsv	char	你们打算在那边住几	tian	天	1	1	天	天
+build/segment-validation.tsv	char	明	tian	天	1	1	天	天
+build/segment-validation.tsv	char	明天	yi	一	1	1	一	一
+build/segment-validation.tsv	char	明天一	zao	早	1	1	早	早
+build/segment-validation.tsv	char	明天一早	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	明天一早就	yao	要	1	1	要	要
+build/segment-validation.tsv	char	明天一早就要	gan	赶	4	4	感	感
+build/segment-validation.tsv	char	明天一早就要赶	fei	飞	1	1	飞	飞
+build/segment-validation.tsv	char	明天一早就要赶飞	ji	机	1	1	机	机
+build/segment-validation.tsv	char	我们	zhao	找	1	1	找	找
+build/segment-validation.tsv	char	我们找	ge	个	1	1	个	个
+build/segment-validation.tsv	char	我们找个	di	地	1	1	地	地
+build/segment-validation.tsv	char	我们找个地	fang	方	1	1	方	方
+build/segment-validation.tsv	char	我们找个地方	zuo	坐	3	3	做	做
+build/segment-validation.tsv	char	我们找个地方坐	yi	一	1	1	一	一
+build/segment-validation.tsv	char	我们找个地方坐一	hui	会	1	1	会	会
+build/segment-validation.tsv	char	我们找个地方坐一会	er	儿	1	1	儿	儿
+build/segment-validation.tsv	char	这	tiao	条	1	1	条	条
+build/segment-validation.tsv	char	这条	lu	路	1	1	路	路
+build/segment-validation.tsv	char	这条路	wan	晚	3	3	完	完
+build/segment-validation.tsv	char	这条路晚	shang	上	1	1	上	上
+build/segment-validation.tsv	char	这条路晚上	te	特	1	1	特	特
+build/segment-validation.tsv	char	这条路晚上特	bie	别	1	1	别	别
+build/segment-validation.tsv	char	这条路晚上特别	piao	漂	2	2	飘	飘
+build/segment-validation.tsv	char	这条路晚上特别漂	liang	亮	1	1	亮	亮
+build/segment-validation.tsv	char	刚	gang	刚	1	1	刚	刚
+build/segment-validation.tsv	char	刚刚	cuo	错	1	1	错	错
+build/segment-validation.tsv	char	刚刚错	guo	过	1	1	过	过
+build/segment-validation.tsv	char	刚刚错过	le	了	1	1	了	了
+build/segment-validation.tsv	char	刚刚错过了	zui	最	1	1	最	最
+build/segment-validation.tsv	char	刚刚错过了最	hou	后	1	1	后	后
+build/segment-validation.tsv	char	刚刚错过了最后	yi	一	1	1	一	一
+build/segment-validation.tsv	char	刚刚错过了最后一	ban	班	5	5	般	般
+build/segment-validation.tsv	char	刚刚错过了最后一班	di	地	1	1	地	地
+build/segment-validation.tsv	char	刚刚错过了最后一班地	tie	铁	1	1	铁	铁
+build/segment-validation.tsv	char	手	ji	机	1	1	机	机
+build/segment-validation.tsv	char	手机	kuai	快	2	3	会	会
+build/segment-validation.tsv	char	手机快	mei	没	1	1	没	没
+build/segment-validation.tsv	char	手机快没	dian	电	2	1	点	电
+build/segment-validation.tsv	char	手机快没电	le	了	1	1	了	了
+build/segment-validation.tsv	char	手机快没电了	wo	我	1	1	我	我
+build/segment-validation.tsv	char	手机快没电了我	xian	先	1	1	先	先
+build/segment-validation.tsv	char	手机快没电了我先	gua	挂	1	1	挂	挂
+build/segment-validation.tsv	char	手机快没电了我先挂	le	了	1	1	了	了
+build/segment-validation.tsv	char	帮	wo	我	1	1	我	我
+build/segment-validation.tsv	char	帮我	ba	把	1	2	把	吧
+build/segment-validation.tsv	char	帮我把	zhao	照	2	1	找	照
+build/segment-validation.tsv	char	帮我把照	pian	片	1	1	片	片
+build/segment-validation.tsv	char	帮我把照片	fa	发	1	1	发	发
+build/segment-validation.tsv	char	帮我把照片发	dao	到	1	1	到	到
+build/segment-validation.tsv	char	帮我把照片发到	qun	群	1	1	群	群
+build/segment-validation.tsv	char	帮我把照片发到群	li	里	1	1	里	里
+build/segment-validation.tsv	char	这	jia	家	1	1	家	家
+build/segment-validation.tsv	char	这家	dian	店	2	2	电	电
+build/segment-validation.tsv	char	这家店	de	的	1	1	的	的
+build/segment-validation.tsv	char	这家店的	dong	东	2	1	动	东
+build/segment-validation.tsv	char	这家店的东	xi	西	1	1	西	西
+build/segment-validation.tsv	char	这家店的东西	hao	好	1	1	好	好
+build/segment-validation.tsv	char	这家店的东西好	chi	吃	1	1	吃	吃
+build/segment-validation.tsv	char	这家店的东西好吃	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	我	zai	在	1	1	在	在
+build/segment-validation.tsv	char	我在	bian	便	2	3	边	变
+build/segment-validation.tsv	char	我在便	li	利	1	1	利	利
+build/segment-validation.tsv	char	我在便利	dian	店	1	1	店	店
+build/segment-validation.tsv	char	我在便利店	men	门	1	1	门	门
+build/segment-validation.tsv	char	我在便利店门	kou	口	1	1	口	口
+build/segment-validation.tsv	char	我在便利店门口	deng	等	1	1	等	等
+build/segment-validation.tsv	char	我在便利店门口等	zhe	着	3	3	这	这
+build/segment-validation.tsv	char	票	mai	买	1	1	买	买
+build/segment-validation.tsv	char	票买	hao	好	1	1	好	好
+build/segment-validation.tsv	char	票买好	le	了	1	1	了	了
+build/segment-validation.tsv	char	票买好了	dao	到	1	1	到	到
+build/segment-validation.tsv	char	票买好了到	shi	时	3	3	是	是
+build/segment-validation.tsv	char	票买好了到时	hou	候	1	1	候	候
+build/segment-validation.tsv	char	票买好了到时候	zhi	直	3	4	只	只
+build/segment-validation.tsv	char	票买好了到时候直	jie	接	1	1	接	接
+build/segment-validation.tsv	char	票买好了到时候直接	qu	去	1	1	去	去
+build/segment-validation.tsv	char	报	biao	表	1	1	表	表
+build/segment-validation.tsv	char	报表	li	里	1	1	里	里
+build/segment-validation.tsv	char	报表里	de	的	1	1	的	的
+build/segment-validation.tsv	char	报表里的	shu	数	2	2	书	书
+build/segment-validation.tsv	char	报表里的数	zi	字	1	1	字	字
+build/segment-validation.tsv	char	报表里的数字	hao	好	1	2	好	号
+build/segment-validation.tsv	char	报表里的数字好	xiang	像	1	1	像	像
+build/segment-validation.tsv	char	报表里的数字好像	dui	对	1	1	对	对
+build/segment-validation.tsv	char	报表里的数字好像对	bu	不	1	1	不	不
+build/segment-validation.tsv	char	报表里的数字好像对不	shang	上	1	1	上	上
+build/segment-validation.tsv	char	这	ge	个	1	1	个	个
+build/segment-validation.tsv	char	这个	xu	需	3	3	许	许
+build/segment-validation.tsv	char	这个需	qiu	求	1	1	求	求
+build/segment-validation.tsv	char	这个需求	hai	还	1	1	还	还
+build/segment-validation.tsv	char	这个需求还	xu	需	3	1	许	需
+build/segment-validation.tsv	char	这个需求还需	yao	要	1	1	要	要
+build/segment-validation.tsv	char	这个需求还需要	que	确	2	3	却	却
+build/segment-validation.tsv	char	这个需求还需要确	ren	认	1	1	认	认
+build/segment-validation.tsv	char	这个需求还需要确认	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	今	tian	天	1	1	天	天
+build/segment-validation.tsv	char	今天	de	的	1	1	的	的
+build/segment-validation.tsv	char	今天的	hui	会	1	1	会	会
+build/segment-validation.tsv	char	今天的会	neng	能	1	1	能	能
+build/segment-validation.tsv	char	今天的会能	bu	不	1	1	不	不
+build/segment-validation.tsv	char	今天的会能不	neng	能	1	1	能	能
+build/segment-validation.tsv	char	今天的会能不能	wang	往	4	4	王	忘
+build/segment-validation.tsv	char	今天的会能不能往	hou	后	1	1	后	后
+build/segment-validation.tsv	char	今天的会能不能往后	tui	推	2	2	退	退
+build/segment-validation.tsv	char	今天的会能不能往后推	ban	半	1	1	半	半
+build/segment-validation.tsv	char	今天的会能不能往后推半	ge	个	1	1	个	个
+build/segment-validation.tsv	char	今天的会能不能往后推半个	xiao	小	1	1	小	小
+build/segment-validation.tsv	char	今天的会能不能往后推半个小	shi	时	1	1	时	时
+build/segment-validation.tsv	char	把	zui	最	1	1	最	最
+build/segment-validation.tsv	char	把最	xin	新	1	1	新	新
+build/segment-validation.tsv	char	把最新	de	的	1	1	的	的
+build/segment-validation.tsv	char	把最新的	lian	链	0	5	连	脸
+build/segment-validation.tsv	char	把最新的链	jie	接	1	1	接	接
+build/segment-validation.tsv	char	把最新的链接	fa	发	1	1	发	发
+build/segment-validation.tsv	char	把最新的链接发	wo	我	1	1	我	我
+build/segment-validation.tsv	char	把最新的链接发我	yi	一	1	1	一	一
+build/segment-validation.tsv	char	把最新的链接发我一	xia	下	1	1	下	下
+build/segment-validation.tsv	char	我	shao	稍	3	2	少	少
+build/segment-validation.tsv	char	我稍	wei	微	1	1	微	微
+build/segment-validation.tsv	char	我稍微	zheng	整	2	2	正	正
+build/segment-validation.tsv	char	我稍微整	li	理	1	1	理	理
+build/segment-validation.tsv	char	我稍微整理	yi	一	1	1	一	一
+build/segment-validation.tsv	char	我稍微整理一	xia	下	1	1	下	下
+build/segment-validation.tsv	char	我稍微整理一下	zai	再	2	2	在	在
+build/segment-validation.tsv	char	我稍微整理一下再	fa	发	1	1	发	发
+build/segment-validation.tsv	char	我稍微整理一下再发	gei	给	1	1	给	给
+build/segment-validation.tsv	char	我稍微整理一下再发给	da	大	1	1	大	大
+build/segment-validation.tsv	char	我稍微整理一下再发给大	jia	家	1	1	家	家
+build/segment-validation.tsv	char	文	dang	档	1	1	档	档
+build/segment-validation.tsv	char	文档	wo	我	1	1	我	我
+build/segment-validation.tsv	char	文档我	fang	放	1	1	放	放
+build/segment-validation.tsv	char	文档我放	zai	在	1	1	在	在
+build/segment-validation.tsv	char	文档我放在	gong	共	0	4	公	公
+build/segment-validation.tsv	char	文档我放在共	xiang	享	1	1	享	享
+build/segment-validation.tsv	char	文档我放在共享	wen	文	2	1	问	文
+build/segment-validation.tsv	char	文档我放在共享文	jian	件	1	1	件	件
+build/segment-validation.tsv	char	文档我放在共享文件	jia	夹	1	1	夹	夹
+build/segment-validation.tsv	char	文档我放在共享文件夹	li	里	1	1	里	里
+build/segment-validation.tsv	char	文档我放在共享文件夹里	le	了	1	1	了	了
+build/segment-validation.tsv	char	项	mu	目	1	1	目	目
+build/segment-validation.tsv	char	项目	shen	什	5	0	神	神
+build/segment-validation.tsv	char	项目什	me	么	1	1	么	么
+build/segment-validation.tsv	char	项目什么	shi	时	3	3	是	是
+build/segment-validation.tsv	char	项目什么时	hou	候	1	1	候	候
+build/segment-validation.tsv	char	项目什么时候	ke	可	1	1	可	可
+build/segment-validation.tsv	char	项目什么时候可	yi	以	1	1	以	以
+build/segment-validation.tsv	char	项目什么时候可以	shang	上	1	1	上	上
+build/segment-validation.tsv	char	项目什么时候可以上	xian	线	5	1	先	线
+build/segment-validation.tsv	char	测	shi	试	1	1	试	试
+build/segment-validation.tsv	char	测试	huan	环	4	1	换	环
+build/segment-validation.tsv	char	测试环	jing	境	1	1	境	境
+build/segment-validation.tsv	char	测试环境	you	又	3	4	有	有
+build/segment-validation.tsv	char	测试环境又	lian	连	1	1	连	连
+build/segment-validation.tsv	char	测试环境又连	bu	不	1	1	不	不
+build/segment-validation.tsv	char	测试环境又连不	shang	上	1	1	上	上
+build/segment-validation.tsv	char	测试环境又连不上	le	了	1	1	了	了
+build/segment-validation.tsv	char	这个	wen	问	1	1	问	问
+build/segment-validation.tsv	char	这个问	ti	题	1	1	题	题
+build/segment-validation.tsv	char	这个问题	zhi	之	5	1	只	之
+build/segment-validation.tsv	char	这个问题之	qian	前	1	1	前	前
+build/segment-validation.tsv	char	这个问题之前	ye	也	1	1	也	也
+build/segment-validation.tsv	char	这个问题之前也	chu	出	1	1	出	出
+build/segment-validation.tsv	char	这个问题之前也出	xian	现	1	1	现	现
+build/segment-validation.tsv	char	这个问题之前也出现	guo	过	1	1	过	过
+build/segment-validation.tsv	char	改	hao	好	1	1	好	好
+build/segment-validation.tsv	char	改好	le	了	1	1	了	了
+build/segment-validation.tsv	char	改好了	ma	麻	0	0	吗	吗
+build/segment-validation.tsv	char	改好了麻	fan	烦	1	1	烦	烦
+build/segment-validation.tsv	char	改好了麻烦	zai	再	2	2	在	在
+build/segment-validation.tsv	char	改好了麻烦再	bang	帮	1	1	帮	帮
+build/segment-validation.tsv	char	改好了麻烦再帮	wo	我	1	1	我	我
+build/segment-validation.tsv	char	改好了麻烦再帮我	kan	看	1	1	看	看
+build/segment-validation.tsv	char	改好了麻烦再帮我看	yi	一	1	1	一	一
+build/segment-validation.tsv	char	改好了麻烦再帮我看一	xia	下	1	1	下	下
+build/segment-validation.tsv	char	这	duan	段	2	1	断	段
+build/segment-validation.tsv	char	这段	dai	代	2	2	带	带
+build/segment-validation.tsv	char	这段代	ma	码	1	1	码	码
+build/segment-validation.tsv	char	这段代码	ke	可	1	1	可	可
+build/segment-validation.tsv	char	这段代码可	yi	以	1	1	以	以
+build/segment-validation.tsv	char	这段代码可以	shan	删	2	1	山	删
+build/segment-validation.tsv	char	这段代码可以删	diao	掉	1	1	掉	掉
+build/segment-validation.tsv	char	这段代码可以删掉	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	我这里	mei	没	1	1	没	没
+build/segment-validation.tsv	char	我这里没	you	有	1	1	有	有
+build/segment-validation.tsv	char	我这里没有	quan	权	1	1	权	权
+build/segment-validation.tsv	char	我这里没有权	xian	限	1	1	限	限
+build/segment-validation.tsv	char	我这里没有权限	da	打	2	2	大	大
+build/segment-validation.tsv	char	我这里没有权限打	kai	开	1	1	开	开
+build/segment-validation.tsv	char	收	dao	到	1	1	到	到
+build/segment-validation.tsv	char	收到	xiao	消	4	4	小	小
+build/segment-validation.tsv	char	收到消	xi	息	1	1	息	息
+build/segment-validation.tsv	char	收到消息	qing	请	1	1	请	请
+build/segment-validation.tsv	char	收到消息请	jin	尽	0	0	进	进
+build/segment-validation.tsv	char	收到消息请尽	kuai	快	1	1	快	快
+build/segment-validation.tsv	char	收到消息请尽快	hui	回	2	1	会	回
+build/segment-validation.tsv	char	收到消息请尽快回	fu	复	1	1	复	复
+build/segment-validation.tsv	char	电	nao	脑	1	1	脑	脑
+build/segment-validation.tsv	char	电脑	chong	重	3	4	冲	冲
+build/segment-validation.tsv	char	电脑重	qi	启	0	1	起	启
+build/segment-validation.tsv	char	电脑重启	zhi	之	5	5	只	只
+build/segment-validation.tsv	char	电脑重启之	hou	后	1	1	后	后
+build/segment-validation.tsv	char	电脑重启之后	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	电脑重启之后就	hao	好	1	1	好	好
+build/segment-validation.tsv	char	电脑重启之后就好	le	了	1	1	了	了
+build/segment-validation.tsv	char	这	liang	两	1	1	两	两
+build/segment-validation.tsv	char	这两	tian	天	1	1	天	天
+build/segment-validation.tsv	char	这两天	yi	一	1	1	一	一
+build/segment-validation.tsv	char	这两天一	zhi	直	1	1	直	直
+build/segment-validation.tsv	char	这两天一直	zai	在	1	1	在	在
+build/segment-validation.tsv	char	这两天一直在	chu	处	2	2	出	出
+build/segment-validation.tsv	char	这两天一直在处	li	理	1	1	理	理
+build/segment-validation.tsv	char	这两天一直在处理	bie	别	1	1	别	别
+build/segment-validation.tsv	char	这两天一直在处理别	de	的	1	1	的	的
+build/segment-validation.tsv	char	这两天一直在处理别的	shi	事	2	4	是	是
+build/segment-validation.tsv	char	这两天一直在处理别的事	qing	情	1	1	情	情
+build/segment-validation.tsv	char	我已经	gen	跟	1	1	跟	跟
+build/segment-validation.tsv	char	我已经跟	tong	同	1	1	同	同
+build/segment-validation.tsv	char	我已经跟同	shi	事	3	1	时	事
+build/segment-validation.tsv	char	我已经跟同事	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	我已经跟同事说	guo	过	1	1	过	过
+build/segment-validation.tsv	char	我已经跟同事说过	le	了	1	1	了	了
+build/segment-validation.tsv	char	麻烦	zai	再	2	2	在	在
+build/segment-validation.tsv	char	麻烦再	fa	发	1	1	发	发
+build/segment-validation.tsv	char	麻烦再发	yi	一	1	1	一	一
+build/segment-validation.tsv	char	麻烦再发一	bian	遍	4	2	边	边
+build/segment-validation.tsv	char	麻烦再发一遍	gang	刚	1	1	刚	刚
+build/segment-validation.tsv	char	麻烦再发一遍刚	cai	才	1	1	才	才
+build/segment-validation.tsv	char	麻烦再发一遍刚才	de	的	1	1	的	的
+build/segment-validation.tsv	char	麻烦再发一遍刚才的	di	地	1	1	地	地
+build/segment-validation.tsv	char	麻烦再发一遍刚才的地	zhi	址	1	1	址	址
+build/segment-validation.tsv	char	明天	shang	上	1	1	上	上
+build/segment-validation.tsv	char	明天上	wu	午	1	1	午	午
+build/segment-validation.tsv	char	明天上午	hai	还	1	1	还	还
+build/segment-validation.tsv	char	明天上午还	you	有	1	1	有	有
+build/segment-validation.tsv	char	明天上午还有	bie	别	1	1	别	别
+build/segment-validation.tsv	char	明天上午还有别	de	的	1	1	的	的
+build/segment-validation.tsv	char	明天上午还有别的	an	安	2	2	按	按
+build/segment-validation.tsv	char	明天上午还有别的安	pai	排	1	1	排	排
+build/segment-validation.tsv	char	明天上午还有别的安排	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	下	wu	午	1	1	午	午
+build/segment-validation.tsv	char	下午	de	的	1	1	的	的
+build/segment-validation.tsv	char	下午的	ke	课	0	5	可	可
+build/segment-validation.tsv	char	下午的课	gai	改	2	1	该	改
+build/segment-validation.tsv	char	下午的课改	dao	到	1	1	到	到
+build/segment-validation.tsv	char	下午的课改到	xing	星	3	3	行	行
+build/segment-validation.tsv	char	下午的课改到星	qi	期	1	1	期	期
+build/segment-validation.tsv	char	下午的课改到星期	wu	五	1	1	五	五
+build/segment-validation.tsv	char	下午的课改到星期五	le	了	1	1	了	了
+build/segment-validation.tsv	char	今晚	yao	要	1	1	要	要
+build/segment-validation.tsv	char	今晚要	jiao	交	3	2	叫	叫
+build/segment-validation.tsv	char	今晚要交	de	的	1	1	的	的
+build/segment-validation.tsv	char	今晚要交的	zuo	作	2	1	做	作
+build/segment-validation.tsv	char	今晚要交的作	ye	业	1	1	业	业
+build/segment-validation.tsv	char	今晚要交的作业	xie	写	5	3	些	些
+build/segment-validation.tsv	char	今晚要交的作业写	wan	完	1	1	完	完
+build/segment-validation.tsv	char	今晚要交的作业写完	le	了	1	1	了	了
+build/segment-validation.tsv	char	今晚要交的作业写完了	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	听	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	听说	na	那	1	1	那	那
+build/segment-validation.tsv	char	听说那	bian	边	1	1	边	边
+build/segment-validation.tsv	char	听说那边	de	的	1	1	的	的
+build/segment-validation.tsv	char	听说那边的	feng	风	1	1	风	风
+build/segment-validation.tsv	char	听说那边的风	jing	景	1	1	景	景
+build/segment-validation.tsv	char	听说那边的风景	te	特	1	1	特	特
+build/segment-validation.tsv	char	听说那边的风景特	bie	别	1	1	别	别
+build/segment-validation.tsv	char	听说那边的风景特别	hao	好	1	1	好	好
+build/segment-validation.tsv	char	好	jiu	久	4	2	就	就
+build/segment-validation.tsv	char	好久	bu	不	1	1	不	不
+build/segment-validation.tsv	char	好久不	jian	见	1	1	见	见
+build/segment-validation.tsv	char	好久不见	zui	最	1	1	最	最
+build/segment-validation.tsv	char	好久不见最	jin	近	1	1	近	近
+build/segment-validation.tsv	char	好久不见最近	zen	怎	1	1	怎	怎
+build/segment-validation.tsv	char	好久不见最近怎	me	么	1	1	么	么
+build/segment-validation.tsv	char	好久不见最近怎么	yang	样	1	1	样	样
+build/segment-validation.tsv	char	刚	cai	才	1	1	才	才
+build/segment-validation.tsv	char	刚才	zai	在	1	1	在	在
+build/segment-validation.tsv	char	刚才在	xi	洗	1	2	洗	西
+build/segment-validation.tsv	char	刚才在洗	yi	衣	2	2	一	一
+build/segment-validation.tsv	char	刚才在洗衣	fu	服	1	1	服	服
+build/segment-validation.tsv	char	刚才在洗衣服	mei	没	1	1	没	没
+build/segment-validation.tsv	char	刚才在洗衣服没	kan	看	1	1	看	看
+build/segment-validation.tsv	char	刚才在洗衣服没看	dao	到	1	1	到	到
+build/segment-validation.tsv	char	刚才在洗衣服没看到	xiao	消	4	4	小	小
+build/segment-validation.tsv	char	刚才在洗衣服没看到消	xi	息	1	1	息	息
+build/segment-validation.tsv	char	今天	xin	辛	0	0	新	新
+build/segment-validation.tsv	char	今天辛	ku	苦	1	1	苦	苦
+build/segment-validation.tsv	char	今天辛苦	ni	你	1	1	你	你
+build/segment-validation.tsv	char	今天辛苦你	le	了	1	1	了	了
+build/segment-validation.tsv	char	今天辛苦你了	zao	早	1	1	早	早
+build/segment-validation.tsv	char	今天辛苦你了早	dian	点	1	1	点	点
+build/segment-validation.tsv	char	今天辛苦你了早点	xiu	休	4	2	休息	休息
+build/segment-validation.tsv	char	今天辛苦你了早点休	xi	息	1	1	息	息
+build/segment-validation.tsv	char	不	zhao	着	0	5	找	找
+build/segment-validation.tsv	char	不着	ji	急	1	1	急	急
+build/segment-validation.tsv	char	不着急	deng	等	1	1	等	等
+build/segment-validation.tsv	char	不着急等	ni	你	1	1	你	你
+build/segment-validation.tsv	char	不着急等你	mang	忙	1	1	忙	忙
+build/segment-validation.tsv	char	不着急等你忙	wan	完	1	1	完	完
+build/segment-validation.tsv	char	不着急等你忙完	zai	再	2	1	在	再
+build/segment-validation.tsv	char	不着急等你忙完再	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	你	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	你说	de	的	1	1	的	的
+build/segment-validation.tsv	char	你说的	na	那	1	1	那	那
+build/segment-validation.tsv	char	你说的那	ge	个	1	1	个	个
+build/segment-validation.tsv	char	你说的那个	wo	我	1	1	我	我
+build/segment-validation.tsv	char	你说的那个我	xiang	想	1	1	想	想
+build/segment-validation.tsv	char	你说的那个我想	qi	起	1	1	起	起
+build/segment-validation.tsv	char	你说的那个我想起	lai	来	1	1	来	来
+build/segment-validation.tsv	char	你说的那个我想起来	le	了	1	1	了	了
+build/segment-validation.tsv	char	这	jian	件	4	1	见	件
+build/segment-validation.tsv	char	这件	shi	事	1	1	事	事
+build/segment-validation.tsv	char	这件事	ke	可	1	1	可	可
+build/segment-validation.tsv	char	这件事可	yi	以	1	1	以	以
+build/segment-validation.tsv	char	这件事可以	wan	晚	3	4	完	玩
+build/segment-validation.tsv	char	这件事可以晚	dian	点	1	1	点	点
+build/segment-validation.tsv	char	这件事可以晚点	zai	再	2	2	在	在
+build/segment-validation.tsv	char	这件事可以晚点再	liao	聊	1	1	聊	聊
+build/segment-validation.tsv	char	这件事可以晚点再聊	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	原	lai	来	1	1	来	来
+build/segment-validation.tsv	char	原来	shi	是	1	1	是	是
+build/segment-validation.tsv	char	原来是	zhe	这	1	1	这	这
+build/segment-validation.tsv	char	原来是这	me	么	1	1	么	么
+build/segment-validation.tsv	char	原来是这么	hui	回	2	1	会	回
+build/segment-validation.tsv	char	原来是这么回	shi	事	2	1	是	事
+build/segment-validation.tsv	char	我	hai	还	1	1	还	还
+build/segment-validation.tsv	char	我还	yi	以	2	1	一	以
+build/segment-validation.tsv	char	我还以	wei	为	1	1	为	为
+build/segment-validation.tsv	char	我还以为	ni	你	1	1	你	你
+build/segment-validation.tsv	char	我还以为你	yi	已	3	2	一	一
+build/segment-validation.tsv	char	我还以为你已	jing	经	1	1	经	经
+build/segment-validation.tsv	char	我还以为你已经	zou	走	1	1	走	走
+build/segment-validation.tsv	char	我还以为你已经走	le	了	1	1	了	了
+build/segment-validation.tsv	char	如果	you	有	1	1	有	有
+build/segment-validation.tsv	char	如果有	shi	时	2	1	是	时
+build/segment-validation.tsv	char	如果有时	jian	间	1	1	间	间
+build/segment-validation.tsv	char	如果有时间	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	如果有时间就	yi	一	1	1	一	一
+build/segment-validation.tsv	char	如果有时间就一	qi	起	1	1	起	起
+build/segment-validation.tsv	char	如果有时间就一起	qu	去	1	1	去	去
+build/segment-validation.tsv	char	如果有时间就一起去	ba	吧	1	1	吧	吧
+build/segment-validation.tsv	char	这	bu	部	2	2	不	不
+build/segment-validation.tsv	char	这部	dian	电	2	1	点	电
+build/segment-validation.tsv	char	这部电	ying	影	1	1	影	影
+build/segment-validation.tsv	char	这部电影	wo	我	1	1	我	我
+build/segment-validation.tsv	char	这部电影我	kan	看	1	1	看	看
+build/segment-validation.tsv	char	这部电影我看	guo	过	1	1	过	过
+build/segment-validation.tsv	char	这部电影我看过	hao	好	1	1	好	好
+build/segment-validation.tsv	char	这部电影我看过好	ji	几	3	1	级	几
+build/segment-validation.tsv	char	这部电影我看过好几	ci	次	1	1	次	次
+build/segment-validation.tsv	char	这部电影我看过好几次	le	了	1	1	了	了
+build/segment-validation.tsv	char	有	kong	空	1	1	空	空
+build/segment-validation.tsv	char	有空	gei	给	1	1	给	给
+build/segment-validation.tsv	char	有空给	wo	我	1	1	我	我
+build/segment-validation.tsv	char	有空给我	da	打	2	1	大	打
+build/segment-validation.tsv	char	有空给我打	ge	个	1	1	个	个
+build/segment-validation.tsv	char	有空给我打个	dian	电	2	1	点	电
+build/segment-validation.tsv	char	有空给我打个电	hua	话	1	1	话	话
+build/segment-validation.tsv	char	我在	ting	听	1	1	听	听
+build/segment-validation.tsv	char	我在听	ni	你	1	1	你	你
+build/segment-validation.tsv	char	我在听你	jie	接	1	1	接	接
+build/segment-validation.tsv	char	我在听你接	zhe	着	1	1	着	着
+build/segment-validation.tsv	char	我在听你接着	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	刚刚	cai	才	1	1	才	才
+build/segment-validation.tsv	char	刚刚才	kan	看	1	1	看	看
+build/segment-validation.tsv	char	刚刚才看	dao	到	1	1	到	到
+build/segment-validation.tsv	char	刚刚才看到	bu	不	1	1	不	不
+build/segment-validation.tsv	char	刚刚才看到不	hao	好	1	1	好	好
+build/segment-validation.tsv	char	刚刚才看到不好	yi	意	4	1	一	意
+build/segment-validation.tsv	char	刚刚才看到不好意	si	思	1	1	思	思
+build/segment-validation.tsv	char	差	dian	点	1	1	点	点
+build/segment-validation.tsv	char	差点	wang	忘	2	2	王	王
+build/segment-validation.tsv	char	差点忘	le	了	1	1	了	了
+build/segment-validation.tsv	char	差点忘了	jin	今	2	2	进	进
+build/segment-validation.tsv	char	差点忘了今	tian	天	1	1	天	天
+build/segment-validation.tsv	char	差点忘了今天	shi	是	1	1	是	是
+build/segment-validation.tsv	char	差点忘了今天是	xing	星	3	3	行	行
+build/segment-validation.tsv	char	差点忘了今天是星	qi	期	1	1	期	期
+build/segment-validation.tsv	char	差点忘了今天是星期	tian	天	1	1	天	天
+build/segment-validation.tsv	char	等	tian	天	1	1	天	天
+build/segment-validation.tsv	char	等天	qi	气	1	1	气	气
+build/segment-validation.tsv	char	等天气	hao	好	1	1	好	好
+build/segment-validation.tsv	char	等天气好	yi	一	1	1	一	一
+build/segment-validation.tsv	char	等天气好一	dian	点	1	1	点	点
+build/segment-validation.tsv	char	等天气好一点	zai	再	2	2	在	在
+build/segment-validation.tsv	char	等天气好一点再	chu	出	1	1	出	出
+build/segment-validation.tsv	char	等天气好一点再出	men	门	2	1	们	门
+build/segment-validation.tsv	char	能	ting	听	1	1	听	听
+build/segment-validation.tsv	char	能听	jian	见	1	1	见	见
+build/segment-validation.tsv	char	能听见	wo	我	1	1	我	我
+build/segment-validation.tsv	char	能听见我	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	能听见我说	hua	话	1	1	话	话
+build/segment-validation.tsv	char	能听见我说话	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	下次	yi	一	1	1	一	一
+build/segment-validation.tsv	char	下次一	ding	定	1	1	定	定
+build/segment-validation.tsv	char	下次一定	ji	记	0	0	期	期
+build/segment-validation.tsv	char	下次一定记	de	得	2	1	的	得
+build/segment-validation.tsv	char	下次一定记得	ti	提	1	1	提	提
+build/segment-validation.tsv	char	下次一定记得提	qian	前	1	1	前	前
+build/segment-validation.tsv	char	下次一定记得提前	gao	告	2	2	高	高
+build/segment-validation.tsv	char	下次一定记得提前告	su	诉	1	1	诉	诉
+build/segment-validation.tsv	char	下次一定记得提前告诉	wo	我	1	1	我	我
+build/segment-validation.tsv	char	我	mei	没	1	1	没	没
+build/segment-validation.tsv	char	我没	ting	听	1	1	听	听
+build/segment-validation.tsv	char	我没听	qing	清	3	2	请	请
+build/segment-validation.tsv	char	我没听清	chu	楚	1	1	楚	楚
+build/segment-validation.tsv	char	我没听清楚	ni	你	1	1	你	你
+build/segment-validation.tsv	char	我没听清楚你	zai	再	2	2	在	在
+build/segment-validation.tsv	char	我没听清楚你再	shuo	说	1	1	说	说
+build/segment-validation.tsv	char	我没听清楚你再说	yi	一	1	1	一	一
+build/segment-validation.tsv	char	我没听清楚你再说一	bian	遍	4	2	边	边
+build/segment-validation.tsv	char	今天	zhen	真	1	1	真	真
+build/segment-validation.tsv	char	今天真	de	的	1	1	的	的
+build/segment-validation.tsv	char	今天真的	tai	太	1	1	太	太
+build/segment-validation.tsv	char	今天真的太	kai	开	1	1	开	开
+build/segment-validation.tsv	char	今天真的太开	xin	心	1	1	心	心
+build/segment-validation.tsv	char	今天真的太开心	le	了	1	1	了	了
+build/segment-validation.tsv	char	游	xi	戏	1	1	戏	戏
+build/segment-validation.tsv	char	游戏	geng	更	1	1	更	更
+build/segment-validation.tsv	char	游戏更	xin	新	1	1	新	新
+build/segment-validation.tsv	char	游戏更新	wan	完	1	1	完	完
+build/segment-validation.tsv	char	游戏更新完	le	了	1	1	了	了
+build/segment-validation.tsv	char	游戏更新完了	jiao	叫	1	1	叫	叫
+build/segment-validation.tsv	char	游戏更新完了叫	wo	我	1	1	我	我
+build/segment-validation.tsv	char	游戏更新完了叫我	yi	一	1	1	一	一
+build/segment-validation.tsv	char	游戏更新完了叫我一	xia	下	1	1	下	下
+build/segment-validation.tsv	char	等	wo	我	1	1	我	我
+build/segment-validation.tsv	char	等我	liang	两	1	1	两	两
+build/segment-validation.tsv	char	等我两	fen	分	1	1	分	分
+build/segment-validation.tsv	char	等我两分	zhong	钟	1	1	钟	钟
+build/segment-validation.tsv	char	等我两分钟	ma	马	2	3	吗	吗
+build/segment-validation.tsv	char	等我两分钟马	shang	上	1	1	上	上
+build/segment-validation.tsv	char	等我两分钟马上	hui	回	2	1	会	回
+build/segment-validation.tsv	char	等我两分钟马上回	lai	来	1	1	来	来
+build/segment-validation.tsv	char	刚才	wang	网	5	4	王	王
+build/segment-validation.tsv	char	刚才网	luo	络	1	1	络	络
+build/segment-validation.tsv	char	刚才网络	you	有	1	1	有	有
+build/segment-validation.tsv	char	刚才网络有	dian	点	1	1	点	点
+build/segment-validation.tsv	char	刚才网络有点	bu	不	1	1	不	不
+build/segment-validation.tsv	char	刚才网络有点不	wen	稳	5	4	问	问
+build/segment-validation.tsv	char	刚才网络有点不稳	ding	定	1	1	定	定
+build/segment-validation.tsv	char	你	xian	先	1	1	先	先
+build/segment-validation.tsv	char	你先	kai	开	1	1	开	开
+build/segment-validation.tsv	char	你先开	yi	一	1	1	一	一
+build/segment-validation.tsv	char	你先开一	ju	局	5	1	巨	局
+build/segment-validation.tsv	char	你先开一局	bu	不	2	2	部	部
+build/segment-validation.tsv	char	你先开一局不	yong	用	1	1	用	用
+build/segment-validation.tsv	char	你先开一局不用	deng	等	1	1	等	等
+build/segment-validation.tsv	char	你先开一局不用等	wo	我	1	1	我	我
+build/segment-validation.tsv	char	有	ren	人	1	1	人	人
+build/segment-validation.tsv	char	有人	yi	一	1	1	一	一
+build/segment-validation.tsv	char	有人一	qi	起	1	1	起	起
+build/segment-validation.tsv	char	有人一起	da	打	2	2	大	大
+build/segment-validation.tsv	char	有人一起打	pai	排	2	1	派	排
+build/segment-validation.tsv	char	有人一起打排	wei	位	2	1	为	位
+build/segment-validation.tsv	char	有人一起打排位	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	我这	bian	边	1	1	边	边
+build/segment-validation.tsv	char	我这边	ting	听	1	1	听	听
+build/segment-validation.tsv	char	我这边听	bu	不	1	1	不	不
+build/segment-validation.tsv	char	我这边听不	dao	到	1	1	到	到
+build/segment-validation.tsv	char	我这边听不到	ni	你	1	1	你	你
+build/segment-validation.tsv	char	我这边听不到你	de	的	1	1	的	的
+build/segment-validation.tsv	char	我这边听不到你的	sheng	声	2	2	生	生
+build/segment-validation.tsv	char	我这边听不到你的声	yin	音	1	1	音	音
+build/segment-validation.tsv	char	这个	ren	任	2	2	人	人
+build/segment-validation.tsv	char	这个任	wu	务	1	1	务	务
+build/segment-validation.tsv	char	这个任务	yao	要	1	1	要	要
+build/segment-validation.tsv	char	这个任务要	zen	怎	1	1	怎	怎
+build/segment-validation.tsv	char	这个任务要怎	me	么	1	1	么	么
+build/segment-validation.tsv	char	这个任务要怎么	wan	完	1	2	完	玩
+build/segment-validation.tsv	char	这个任务要怎么完	cheng	成	1	1	成	成
+build/segment-validation.tsv	char	终	yu	于	1	1	于	于
+build/segment-validation.tsv	char	终于	ke	可	1	1	可	可
+build/segment-validation.tsv	char	终于可	yi	以	1	1	以	以
+build/segment-validation.tsv	char	终于可以	xia	下	1	1	下	下
+build/segment-validation.tsv	char	终于可以下	ban	班	5	1	半	班
+build/segment-validation.tsv	char	终于可以下班	le	了	1	1	了	了
+build/segment-validation.tsv	char	这	ci	次	1	1	次	次
+build/segment-validation.tsv	char	这次	bi	比	1	1	比	比
+build/segment-validation.tsv	char	这次比	sai	赛	1	1	赛	赛
+build/segment-validation.tsv	char	这次比赛	shen	什	5	5	神	神
+build/segment-validation.tsv	char	这次比赛什	me	么	1	1	么	么
+build/segment-validation.tsv	char	这次比赛什么	shi	时	3	2	是	是
+build/segment-validation.tsv	char	这次比赛什么时	hou	候	1	1	候	候
+build/segment-validation.tsv	char	这次比赛什么时候	kai	开	1	1	开	开
+build/segment-validation.tsv	char	这次比赛什么时候开	shi	始	1	1	始	始
+build/segment-validation.tsv	char	这个	jian	键	0	0	见	见
+build/segment-validation.tsv	char	这个键	pan	盘	1	1	盘	盘
+build/segment-validation.tsv	char	这个键盘	yong	用	1	1	用	用
+build/segment-validation.tsv	char	这个键盘用	qi	起	1	1	起	起
+build/segment-validation.tsv	char	这个键盘用起	lai	来	1	1	来	来
+build/segment-validation.tsv	char	这个键盘用起来	hen	很	1	1	很	很
+build/segment-validation.tsv	char	这个键盘用起来很	shu	舒	0	5	书	书
+build/segment-validation.tsv	char	这个键盘用起来很舒	fu	服	1	1	服	服
+build/segment-validation.tsv	char	我	xiang	想	1	1	想	想
+build/segment-validation.tsv	char	我想	huan	换	1	1	换	换
+build/segment-validation.tsv	char	我想换	yi	一	1	1	一	一
+build/segment-validation.tsv	char	我想换一	tai	台	2	1	太	台
+build/segment-validation.tsv	char	我想换一台	xin	新	1	1	新	新
+build/segment-validation.tsv	char	我想换一台新	de	的	1	1	的	的
+build/segment-validation.tsv	char	我想换一台新的	shou	手	1	1	手	手
+build/segment-validation.tsv	char	我想换一台新的手	ji	机	1	1	机	机
+build/segment-validation.tsv	char	为	shen	什	2	1	神	什
+build/segment-validation.tsv	char	为什	me	么	1	1	么	么
+build/segment-validation.tsv	char	为什么	yi	一	1	3	一	意
+build/segment-validation.tsv	char	为什么一	zhi	直	1	1	直	直
+build/segment-validation.tsv	char	为什么一直	xian	显	5	0	线	线
+build/segment-validation.tsv	char	为什么一直显	shi	示	1	1	示	示
+build/segment-validation.tsv	char	为什么一直显示	zheng	正	1	1	正	正
+build/segment-validation.tsv	char	为什么一直显示正	zai	在	1	1	在	在
+build/segment-validation.tsv	char	为什么一直显示正在	jia	加	2	2	家	家
+build/segment-validation.tsv	char	为什么一直显示正在加	zai	载	1	1	载	载
+build/segment-validation.tsv	char	这个	ruan	软	1	1	软	软
+build/segment-validation.tsv	char	这个软	jian	件	1	1	件	件
+build/segment-validation.tsv	char	这个软件	zhi	支	0	0	只	只
+build/segment-validation.tsv	char	这个软件支	chi	持	1	1	持	持
+build/segment-validation.tsv	char	这个软件支持	li	离	0	0	里	力
+build/segment-validation.tsv	char	这个软件支持离	xian	线	1	1	线	线
+build/segment-validation.tsv	char	这个软件支持离线	shi	使	0	0	是	时
+build/segment-validation.tsv	char	这个软件支持离线使	yong	用	1	1	用	用
+build/segment-validation.tsv	char	这个软件支持离线使用	ma	吗	1	1	吗	吗
+build/segment-validation.tsv	char	打	kai	开	1	1	开	开
+build/segment-validation.tsv	char	打开	yi	以	3	3	一	一
+build/segment-validation.tsv	char	打开以	hou	后	1	1	后	后
+build/segment-validation.tsv	char	打开以后	ping	屏	5	5	平	平
+build/segment-validation.tsv	char	打开以后屏	mu	幕	1	1	幕	幕
+build/segment-validation.tsv	char	打开以后屏幕	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	打开以后屏幕就	hei	黑	1	1	黑	黑
+build/segment-validation.tsv	char	打开以后屏幕就黑	le	了	1	1	了	了
+build/segment-validation.tsv	char	你	ke	可	1	1	可	可
+build/segment-validation.tsv	char	你可	yi	以	1	1	以	以
+build/segment-validation.tsv	char	你可以	ba	把	1	1	把	把
+build/segment-validation.tsv	char	你可以把	zi	字	3	4	子	自
+build/segment-validation.tsv	char	你可以把字	ti	体	1	1	体	体
+build/segment-validation.tsv	char	你可以把字体	tiao	调	2	2	条	条
+build/segment-validation.tsv	char	你可以把字体调	da	大	1	1	大	大
+build/segment-validation.tsv	char	你可以把字体调大	yi	一	1	1	一	一
+build/segment-validation.tsv	char	你可以把字体调大一	dian	点	1	1	点	点
+build/segment-validation.tsv	char	下	zai	载	1	1	载	载
+build/segment-validation.tsv	char	下载	su	速	2	1	诉	速
+build/segment-validation.tsv	char	下载速	du	度	1	1	度	度
+build/segment-validation.tsv	char	下载速度	zen	怎	1	1	怎	怎
+build/segment-validation.tsv	char	下载速度怎	me	么	1	1	么	么
+build/segment-validation.tsv	char	下载速度怎么	zhe	这	1	1	这	这
+build/segment-validation.tsv	char	下载速度怎么这	me	么	1	1	么	么
+build/segment-validation.tsv	char	下载速度怎么这么	man	慢	2	1	满	慢
+build/segment-validation.tsv	char	密	ma	码	1	1	码	码
+build/segment-validation.tsv	char	密码	shu	输	0	0	书	数
+build/segment-validation.tsv	char	密码输	cuo	错	1	1	错	错
+build/segment-validation.tsv	char	密码输错	le	了	1	1	了	了
+build/segment-validation.tsv	char	密码输错了	zen	怎	1	1	怎	怎
+build/segment-validation.tsv	char	密码输错了怎	me	么	1	1	么	么
+build/segment-validation.tsv	char	密码输错了怎么	ban	办	1	1	办	办
+build/segment-validation.tsv	char	能	bu	不	1	1	不	不
+build/segment-validation.tsv	char	能不	neng	能	1	1	能	能
+build/segment-validation.tsv	char	能不能	ba	把	1	1	把	把
+build/segment-validation.tsv	char	能不能把	yin	音	2	2	因	因
+build/segment-validation.tsv	char	能不能把音	yue	乐	1	1	乐	乐
+build/segment-validation.tsv	char	能不能把音乐	guan	关	2	2	观	观
+build/segment-validation.tsv	char	能不能把音乐关	xiao	小	1	1	小	小
+build/segment-validation.tsv	char	能不能把音乐关小	yi	一	1	1	一	一
+build/segment-validation.tsv	char	能不能把音乐关小一	dian	点	1	1	点	点
+build/segment-validation.tsv	char	下	ge	个	1	1	个	个
+build/segment-validation.tsv	char	下个	yue	月	1	1	月	月
+build/segment-validation.tsv	char	下个月	jiu	就	1	1	就	就
+build/segment-validation.tsv	char	下个月就	yao	要	1	1	要	要
+build/segment-validation.tsv	char	下个月就要	ban	搬	0	0	半	办
+build/segment-validation.tsv	char	下个月就要搬	jia	家	1	1	家	家
+build/segment-validation.tsv	char	下个月就要搬家	le	了	1	1	了	了
+build/segment-validation.tsv	char	下次	you	有	1	1	有	有
+build/segment-validation.tsv	char	下次有	ji	机	5	1	级	机
+build/segment-validation.tsv	char	下次有机	hui	会	1	1	会	会
+build/segment-validation.tsv	char	下次有机会	yi	一	1	1	一	一
+build/segment-validation.tsv	char	下次有机会一	ding	定	1	1	定	定
+build/segment-validation.tsv	char	下次有机会一定	zai	再	2	2	在	在
+build/segment-validation.tsv	char	下次有机会一定再	lai	来	1	1	来	来

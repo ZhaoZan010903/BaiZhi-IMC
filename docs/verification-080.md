@@ -1,5 +1,7 @@
 # 白纸输入法 0.8.0 · 本机验收
 
+> 这份记录对应历史版本。[0.9.0 验证与复测](verification-090.md) · [新版使用指南](guide.md)
+
 2026 年 12 月 15 日，Windows x64，Intel Core i7-1165G7。测试在本地隔离档案和 TSF 测试文档中进行。没有把键盘注册到日常系统，也没有在真机或模拟器中试打 Android 版。
 
 ## 先试四组输入
@@ -35,11 +37,7 @@
 
 TSF 首键中位数 12.52 ms，包含首次候选显示的初始化。以上数据与设备、应用和系统负载有关，不代表所有软件中从物理按键到屏幕显示的完整延迟。
 
-```powershell
-.\build\engine.exe .\release\qing.lex --bench
-.\build\test-intelligence.exe .\release\qing.lex
-.\build\smoke-x86_64.exe .\release\QingIME03.dll --bench
-```
+[查看当时版本的构建命令和旧文件名](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.8.3/docs/verification-080.md)。
 
 ## Android 验证
 

@@ -1,5 +1,7 @@
 # 白纸输入法 0.8.2 · 验收记录
 
+> 这份记录对应历史版本。[0.9.0 验证与复测](verification-090.md) · [新版使用指南](guide.md)
+
 2026 年 12 月 15 日，Windows x64，Core i9-12900K。测试使用私有输入档案、隔离桌面和测试文档，没有向系统注册输入法。旧版基线为 `1596eee`，从该版本重建的安装包与 0.8.1-preview.1 发布包的 SHA-256 一致。
 
 ## 完整拼音
@@ -50,17 +52,4 @@
 
 ## 复测
 
-```powershell
-.\Build.ps1 -FetchCompiler -Test -Installer
-node tests/spelling.js
-node tests/spelling.js --all
-.\build\corrections.exe .\release\qing.lex --bench
-.\build\engine.exe .\release\qing.lex --bench
-.\build\test-intelligence.exe .\release\qing.lex
-.\build\smoke-x86_64.exe .\release\QingIME03.dll --bench
-.\win\try\tests\preview.ps1
-.\Build.ps1 -Test -Preview
-.\tools\Bundle-Preview.ps1
-.\android\Build.ps1 -FetchTools -Test -Preview
-.\android\tests\Test-Bridge.ps1
-```
+[查看当时版本的构建命令和旧文件名](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.8.3/docs/verification-082.md)。

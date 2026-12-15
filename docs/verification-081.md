@@ -1,5 +1,7 @@
 # 白纸输入法 0.8.1 · 本机验收
 
+> 这份记录对应历史版本。[0.9.0 验证与复测](verification-090.md) · [新版使用指南](guide.md)
+
 2026 年 12 月 15 日，在 Windows x64、Intel Core i7-1165G7 上构建。Windows 使用独立档案和隔离测试文档，未注册系统输入法。Android 已构建安装包，在主机验证了共享逻辑和部分 JNI 路径，本次没有在手机或模拟器上运行。
 
 ## 做出来有多大？
@@ -44,15 +46,9 @@
 | GRU 与个人记录，3,360 个跨句前缀按键 | 7.9 µs | 20.6 µs | 25.9 µs |
 | 64 位 TSF，NIHAO 与 Esc，120 键 | 0.446 ms | 1.048 ms | 未测 |
 
-64 位 TSF 首键耗时中位数 13.41 ms，包含首次候选显示的初始化。使用安装包构建生成的文件运行下列命令可以复测。
+64 位 TSF 首键耗时中位数 13.41 ms，包含首次候选显示的初始化。
 
-```powershell
-.\Build.ps1 -FetchCompiler -Test -Installer
-.\build\test-symbols.exe .\release\qing.lex
-.\build\engine.exe .\release\qing.lex --bench
-.\build\test-intelligence.exe .\release\qing.lex
-.\build\smoke-x86_64.exe .\release\QingIME03.dll --bench
-```
+[查看当时版本的构建命令和旧文件名](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.8.3/docs/verification-081.md)。
 
 ## 安装与升级
 

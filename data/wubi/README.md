@@ -12,7 +12,7 @@
 
 ## 离线编译
 
-在仓库根目录运行 `.\Build.ps1 -Test`，构建脚本会编译码表并把生成的 `wubi.lex` 放到 `qing.lex` 同目录。已构建过时，单独复现词库可用以下命令。
+在仓库根目录运行 `.\Build.ps1 -Test`，构建脚本会编译码表并把生成的 `wubi.lex` 放到 `baizhi.lex` 同目录。已构建过时，单独复现词库可用以下命令。
 
 ```powershell
 .\build\wubi.exe data/wubi/wubi86.txt build/wubi.lex

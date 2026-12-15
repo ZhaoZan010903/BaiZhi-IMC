@@ -1,15 +1,15 @@
 # 在 Windows 游戏里使用白纸输入法
 
-0.8.3 接入 Windows 文本服务框架（TSF）的候选接口。游戏可以接管候选，也可以让白纸在光标附近显示候选。两种方式都使用同一套词库、纠错和本机排序。
+白纸通过 Windows 文本服务框架（TSF）提供候选接口。游戏可以接管候选，也可以让白纸在光标附近显示候选。两种方式都使用同一套词库、纠错和本机排序。
 
 **验证范围**　32 位和 64 位的 Windows 测试宿主已通过。三角洲行动、魔兽世界和英雄联盟已有客户端识别规则，尚未在实际对局中验证。识别到游戏程序不代表该版本的每个聊天框都支持中文输入。
 
 ## 在聊天框里输入
 
-1. [安装白纸 0.8.3](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.3/BaiZhi-IMC-0.8.3-Setup.exe)。升级后完全退出游戏，再重新打开。建议先选择窗口化或无边框模式，方便观察候选。
+1. [安装白纸 0.9.0](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-0.9.0-Setup.exe)。升级后完全退出游戏，再重新打开。建议先选择窗口化或无边框模式，方便观察候选。
 2. 进入一个可以输入文字的聊天框，按 **Win + 空格** 选择白纸输入法。如果是英文状态，轻按一次 Shift 切换到中文。
 3. 输入 `haodi`。在新档案中，空格或回车确认「好滴」。如果还有拼音未选完，继续选词。**组词结束后，下一次回车交给游戏**，可能直接发出消息。
-4. 组词时按 Esc 可以取消。退出组词后，Esc、Tab 和游戏快捷键由客户端处理。需要练习时，在免安装版打开 `QingTry.exe`，点「游戏 · 聊天」。试打窗口不会发送消息。
+4. 组词时按 Esc 可以取消。退出组词后，Esc、Tab 和游戏快捷键由客户端处理。游戏模式和应用接管候选时，白纸不占用 F2 编辑拼音。需要练习时，在免安装版打开 `BaiZhi-IMC-Try.exe`，点「游戏 · 聊天」。试打窗口不会发送消息。
 
 ![免安装版的游戏聊天示例，拼音在编辑框里，白纸用单行显示候选](game-chat-083.png)
 
@@ -25,9 +25,9 @@
 
 **其他游戏**　打开「输入设置 → 游戏聊天 → 添加游戏」，选实际运行的 `.exe` 文件。支持另外添加 4 个程序。重新打开游戏后生效。移除时只删除设置中的名称。
 
-![游戏聊天模式设置页，包括识别规则、开关和添加程序按钮](game-settings-083.png)
+![游戏聊天模式设置页，包括识别规则、开关和添加程序按钮](game-settings-090.png)
 
-程序列表仅保存在本机 `%LOCALAPPDATA%\QingIME\game-chat-v1.txt`，保存文件名，不保存安装路径。白纸只匹配当前文本服务所在进程的名称。同名程序会共用这项设置。设置页不会执行添加的程序。
+程序列表仅保存在本机 `%LOCALAPPDATA%\BaiZhi-IMC\game-chat-v1.txt`，保存文件名，不保存安装路径。白纸只匹配当前文本服务所在进程的名称。同名程序会共用这项设置。设置页不会执行添加的程序。
 
 在这里关闭「游戏聊天模式」可以恢复普通的回车输入习惯。应用明确要求自行显示候选时，白纸仍会遵守这个要求。设置开关不会改变游戏自身的发送快捷键。
 
@@ -42,4 +42,4 @@
 
 白纸遵循 [Microsoft TSF 无界面模式](https://learn.microsoft.com/en-us/windows/win32/tsf/uiless-mode-overview)。应用通过 `BeginUIElement` 决定候选由谁显示。接管期间可以通过[候选行为接口](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nn-msctf-itfcandidatelistuielementbehavior)读取候选、选词、确认或取消。焦点离开时，旧候选接口失效。文本服务只在 Windows 提供的输入上下文里工作，不使用全局键盘钩子、不模拟按键、不修改游戏文件。
 
-[接口与安装测试](verification-083.md) · [候选实现](../win/tsf/candidate_element.hpp) · [按键和焦点](../win/tsf/service.cpp) · [程序匹配](../win/game_chat.hpp) · [Windows 指南](guide.md)
+[本版验证](verification-090.md) · [0.8.3 接口与安装测试](verification-083.md) · [候选实现](../win/tsf/candidate_element.hpp) · [按键和焦点](../win/tsf/service.cpp) · [程序匹配](../win/game_chat.hpp) · [Windows 指南](guide.md)

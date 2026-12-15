@@ -10,19 +10,19 @@
 | --- | --- |
 | 中文词库及其派生数据、词库生成脚本 | [雾凇拼音](https://github.com/iDvel/rime-ice/tree/31ab2d1b4d0b12e94ec7346d9994998c4b02ff25)，Dvel 与上游贡献者。[GPL-3.0-only 全文](data/LICENSE.rime-ice.txt) |
 | 五笔 86 码表及编译数据 | [Rime 五笔](https://github.com/rime/rime-wubi/tree/152a0d3f3efe40cae216d1e3b338242446848d07)，见[上游署名](data/wubi/AUTHORS)、[LGPL 第 3 版](data/wubi/LICENSE.txt)与 [GPL 第 3 版全文](data/LICENSE.rime-ice.txt) |
-| 表情、中文注释 | Unicode Emoji 15.1 与 CLDR 45。[Unicode 许可](data/emoji/LICENSE.txt) |
+| 表情、中文注释 | Unicode Emoji 15.1 与 CLDR 45。白纸另行补充中文名称与检索词。[Unicode 许可](data/emoji/LICENSE.txt) |
 | LLVM-MinGW 运行库 | 随构建工具链提供的 [LLVM 许可文本](docs/LICENSE.llvm.txt) |
 
 ## 对应源码
 
 每个发布页均提供对应的源码和词库，下载与编译无需付费。
 
-- 0.7.1 正式版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.1)
-- 0.7.1 首个预览版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.1-preview.1.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.1-preview.1)
-- 0.7.0 正式版 · [下载源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.7.0.zip) · [浏览源文件](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.7.0)
+**0.9.0**　[下载完整源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.9.0.zip) · [浏览此版代码与数据](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.9.0) · [历史版本与对应源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)
 
 - [原始词库快照](data/source/cn_dicts/) · [可编辑拼音与词频](data/lexicon.tsv) · [修改记录、来源及生成方式](data/README.md)
 - [词库生成脚本](data/rebuild.py) · [上下文搭配](engine/predictions.tsv) · [编译器](tools/compile.cpp) · [构建脚本](Build.ps1)
+- [自编主题词和训练线索](data/topics.tsv) · [常用短语与英文表](data/terms.tsv) · [组句素材](data/phrasing.tsv) · [接句样本](data/dialogues.tsv)
+- [共享训练入口](tools/Train.ps1) · [GRU](tools/train.c) · [主题分类](tools/topics.cpp) · [汉字搭配](tools/sequence.cpp) · [使用雾凇数据的模型和词库说明](data/README.md)
 - [白纸自编的离线网络用语与短句](data/trends.tsv) · [词表维护说明](data/trends.md) · [索引生成器](tools/trends.cpp)
 - [五笔原始数据及修改说明](data/wubi/) · [五笔编译器](tools/wubi.cpp) · [双拼和五笔查询](engine/schemes.hpp)
 - [表情原始数据和生成器](data/emoji/) · [输入引擎](engine/) · [TSF 服务](win/tsf/) · [安装器](packaging/)

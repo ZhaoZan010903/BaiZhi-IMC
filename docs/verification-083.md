@@ -1,5 +1,7 @@
 # 白纸输入法 0.8.3 · Windows 游戏聊天验证
 
+> 这份记录对应历史版本。[0.9.0 验证与复测](verification-090.md) · [新版使用指南](guide.md)
+
 2026 年 12 月 15 至 16 日，Windows x64，Core i9-12900K。测试使用独立桌面和临时输入档案。两种位数的输入服务都在真实的 Windows 文本服务框架（TSF）文档中运行。测试程序扮演聊天客户端，把按键交给待测输入法，记录候选事件和文档内容。测试没有注册系统键盘，也没有启动游戏。
 
 **本次核验覆盖文本服务与应用之间的交互。** 三角洲行动、魔兽世界、英雄联盟的程序名识别规则已覆盖，三个客户端的实际输入、独占全屏显示及发送快捷键仍待实测。[使用与排查](game-chat.md)
@@ -40,16 +42,6 @@
 
 ## 本机复测
 
-使用 PowerShell 7 和 Node.js 20 或更新版本。构建脚本分别运行 32 位和 64 位的测试。为单独测量 32 位 DLL，下面将它复制到能找到词库的位置。
+复测历史版本时请先切换到 `v0.8.3` 标签。
 
-```powershell
-.\Build.ps1 -FetchCompiler -Test -Installer
-node tests/spelling.js --all
-.\build\smoke-x86_64.exe .\release\QingIME03.dll --bench
-.\build\smoke-x86_64.exe .\release\QingIME03.dll --game-bench
-Copy-Item -LiteralPath .\release\x86\QingIME03.dll -Destination .\build\release-i686.dll -Force
-.\build\smoke-i686.exe .\build\release-i686.dll --game-bench
-.\win\try\tests\preview.ps1
-.\Build.ps1 -Test -Preview
-.\tools\Bundle-Preview.ps1
-```
+[查看当时版本的构建命令和旧文件名](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.8.3/docs/verification-083.md)。
