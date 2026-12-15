@@ -133,7 +133,7 @@ public:
     }
     bool set(unsigned scheme,std::string_view code,std::wstring_view text,unsigned kind,unsigned strength=1) {
         if (!data_ || code.empty() || code.size()>=52 || text.empty() || text.size()>=28) return false;
-        Slot<Rule> *best=nullptr;
+        Slot<Rule> *best=nullptr,*matched=nullptr;
         unsigned now=brainDay(),weakest=UINT32_MAX,prior=0;
         for(auto& slot:data_->rules[group(scheme,code)]) {
             Rule old{};
@@ -145,7 +145,7 @@ public:
                         prior=aged(old.count,now-old.day);
                     }
                     if(!kind) {slot.clear();return true;}
-                    best=&slot;weakest=0;
+                    matched=&slot;
                     continue;
                 }
                 if(kind==Pin && old.kind==Pin) {slot.clear();best=&slot;weakest=0;}
@@ -154,12 +154,8 @@ public:
             unsigned score=aged(old.count,now-old.day);
             if(score<weakest) {weakest=score;best=&slot;}
         }
+        if(matched) best=matched;
         if(!best || !kind) return false;
-        // Reuse a matching row even if there was another empty slot.
-        for(auto& slot:data_->rules[group(scheme,code)]) {
-            Rule old{};
-            if(slot.get(old) && old.key()==code && old.scheme==scheme && old.text()==text) {best=&slot;break;}
-        }
         Rule r{kind,scheme,now,std::min(255u,prior+strength),{},{}};
         std::copy(code.begin(),code.end(),r.code);
         std::copy(text.begin(),text.end(),r.word);

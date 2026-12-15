@@ -108,10 +108,12 @@ try {
                 Invoke-Tool '.\build\corrections.exe' @("$dest/baizhi.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
                 Invoke-Tool '.\build\schemes.exe' @("$dest/baizhi.lex")
-                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile') {
+                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile','topics') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/baizhi.lex")
                 }
+                Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode','tests/quality.cpp','-o','build/test-quality.exe'))
+                Invoke-Tool '.\build\test-quality.exe' @("$dest/baizhi.lex",'tests/quality.tsv')
                 $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
                 $app = Start-Process -FilePath ".\$dest/BaiZhi-IMC-Try.exe" -ArgumentList '--smoke-preview' -WindowStyle Hidden -PassThru -Wait

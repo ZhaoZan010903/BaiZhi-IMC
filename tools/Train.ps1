@@ -1,19 +1,27 @@
-# Both builds invoke this host tool. The generated tensors are embedded in
-# the shared decoder, so a clean build needs no model download or Python.
+# Both targets use the same host tools and quantized tensors. There is no
+# network, Python installation or training step in an IME client process.
 param([Parameter(Mandatory=$true)][string]$ToolBin)
 $ErrorActionPreference='Stop'
-$compiler=Join-Path $ToolBin 'clang.exe'
-$inputs=@('data/dialogues.tsv','engine/predictions.tsv','data/conversation.tsv','data/lexicon.tsv')
-$output='build/language.inc'
-$stamp='build/language.sha256'
-$hashes=(@($inputs + @('engine/neural.h','tools/train.c','tools/Train.ps1') | ForEach-Object {
-    (Get-FileHash -LiteralPath $_).Hash
-}) -join '')
-if ((Test-Path -LiteralPath $stamp) -and (Test-Path -LiteralPath $output) -and
-    (Get-Content -LiteralPath $stamp -Raw).Trim() -eq ($hashes+(Get-FileHash -LiteralPath $output).Hash)) {return}
-& $compiler -std=c11 -O2 -Wall -Wextra -static -Iengine tools/train.c -o build/train.exe
-if ($LASTEXITCODE) {throw 'Could not compile C11 trainer'}
-& .\build\train.exe @inputs "$output.new"
-if ($LASTEXITCODE) {throw 'Training failed'}
-Move-Item -LiteralPath "$output.new" -Destination $output -Force
-($hashes+(Get-FileHash -LiteralPath $output).Hash) | Set-Content -LiteralPath $stamp -Encoding ascii
+function Build-BaiZhiModel([string]$Name,[string]$Source,[string[]]$Inputs,[string[]]$Headers) {
+    $cpp=$Source.EndsWith('.cpp')
+    $compiler=Join-Path $ToolBin $(if ($cpp) {'clang++.exe'} else {'clang.exe'})
+    $language=if ($cpp) {'-std=c++20'} else {'-std=c11'}
+    $output="build/$Name.inc"
+    $stamp="build/$Name.sha256"
+    $exe="build/train-$Name.exe"
+    $hashes=(@($Inputs + $Headers + @($Source,'tools/Train.ps1') | ForEach-Object {
+        (Get-FileHash -LiteralPath $_).Hash
+    }) -join '')
+    if ((Test-Path -LiteralPath $stamp) -and (Test-Path -LiteralPath $output) -and
+        (Get-Content -LiteralPath $stamp -Raw).Trim() -eq ($hashes+(Get-FileHash -LiteralPath $output).Hash)) {return}
+    & $compiler $language -O2 -Wall -Wextra -static -DNOMINMAX -Iengine $Source -o $exe
+    if ($LASTEXITCODE) {throw "Could not compile $Source"}
+    & "./$exe" @Inputs "$output.new"
+    if ($LASTEXITCODE) {throw "$Name training failed"}
+    Move-Item -LiteralPath "$output.new" -Destination $output -Force
+    ($hashes+(Get-FileHash -LiteralPath $output).Hash) | Set-Content -LiteralPath $stamp -Encoding ascii
+}
+Build-BaiZhiModel 'language' 'tools/train.c' @('data/dialogues.tsv','engine/predictions.tsv',
+    'data/conversation.tsv','data/lexicon.tsv') @('engine/neural.h')
+Build-BaiZhiModel 'topics' 'tools/topics.cpp' @('data/topics.tsv','data/dialogues.tsv',
+    'data/lexicon.tsv') @('engine/topic_features.hpp','engine/format.hpp')

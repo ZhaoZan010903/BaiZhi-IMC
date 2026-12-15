@@ -88,6 +88,7 @@ for (const name of fs.readdirSync(path.join(root,'engine')))
 port('include/baizhi/session.hpp');
 port('build/trends.inc');
 port('build/language.inc');
+port('build/topics.inc');
 port('android/native/t9.hpp','engine/t9.hpp');
 if (process.argv.includes('--tests')) {
     port('tests/engine.cpp','tests/engine.cpp');

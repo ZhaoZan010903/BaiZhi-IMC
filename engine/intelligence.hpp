@@ -1,12 +1,16 @@
 #pragma once
-#include "personal.hpp"
+#include "dialogue.hpp"
 #include "vocabulary.hpp"
 
 namespace baizhi {
 namespace language {
-struct Dialogue {std::wstring_view cue,reply;std::string_view full,abbr;};
 #include "../build/language.inc"
-static_assert(sizeof(gates)+sizeof(inputs)+sizeof(targets)+Personal::bytes+108*1024<128000000);
+// Decimal MB. This is an upper bound, not a reservation in each host.
+inline constexpr uint64_t budget=512'000'000;
+inline constexpr uint64_t tensors=sizeof(gates)+sizeof(inputs)+sizeof(targets)+
+                                  sizeof(BzInference)+sizeof(topics::weights)+sizeof(topics::features);
+inline constexpr uint64_t mutableBytes=Personal::bytes+108*1024+sizeof(Modes::Storage);
+static_assert(tensors+mutableBytes<=budget);
 inline const BzInference& model() {
     static const auto weights=[] {
         BzInference g{};
@@ -36,16 +40,16 @@ class Intelligence {
     using Clock=std::chrono::steady_clock;
     Clock::time_point last_{};
     float state_[BZ_D]{};
-    std::wstring sentence_,previous_,older_;
+    std::wstring sentence_;
+    DialogueWindow dialogue_;
     std::array<unsigned,8> ids_{};
-    unsigned used_{},epoch_{},symbols_{};
+    unsigned used_{},epoch_{};
+    bool projected_{};
     bool blocked_{};
     static unsigned wordKey(unsigned scheme,Text word) {return fingerprint(word,2166136261u^scheme);}
-    static unsigned across(Text context) {return fingerprint(context,0xb3020u);}
     static unsigned within(Text context) {
         return fingerprint(context.substr(context.size()>6?context.size()-6:0),0x8ced2u);
     }
-    static unsigned tail(Text context) {return fingerprint(context.substr(context.size()>4?context.size()-4:0),0xc32403u);}
     static unsigned phrase(Code abbr) {
         unsigned h=0x8733u;
         for(char c:abbr) h=(h^c)*16777619u;
@@ -54,61 +58,27 @@ class Intelligence {
     static bool enabled(unsigned flags) {return !(flags&(Modes::NoLearning|Modes::NoAdaptive));}
     static bool neural(unsigned flags) {return !(flags&(Modes::NoContext|Modes::NoNeural|Modes::NoAdaptive));}
     static bool dialogue(unsigned flags) {return !(flags&(Modes::NoContext|Modes::NoDialogue));}
-    // For a reply such as 记得准时参加 the user can switch between full
-    // syllables and initials at any boundary (jidezs, jdzhunshi, ...).
-    // Bit k means the previous syllables covered exactly k typed letters.
-    static bool matches(const Lexicon& lex,Code raw,Code full,Code abbreviated) {
-        if (full.starts_with(raw) || abbreviated.starts_with(raw)) return true;
-        if (raw.size()<2 || raw.size()>63 || raw.size()>full.size() || full.empty() ||
-            raw.front()!=full.front() || raw.find('\'')!=raw.npos) return false;
-        uint64_t positions=1;
-        for (size_t i=0;positions && i<abbreviated.size();++i) {
-            if (full.empty() || full.front()!=abbreviated[i]) return false;
-            unsigned lengths;
-            int n=lex.prefixes(full,lengths);
-            for (;n;--n) {
-                if (!(lengths&(1u<<n))) continue;
-                const auto rest=full.substr(n);
-                if (i+1==abbreviated.size() ? rest.empty() : rest.starts_with(abbreviated[i+1])) break;
-            }
-            if (!n) return false;
-            const auto syllable=full.substr(0,n);
-            uint64_t next=0;
-            for (;positions;positions&=positions-1) {
-                const unsigned pos=std::countr_zero(positions);
-                const auto left=raw.substr(pos);
-                if (syllable.starts_with(left)) return true;
-                if (left.front()!=syllable.front()) continue;
-                next|=uint64_t(1)<<(pos+1);
-                if (left.starts_with(syllable)) next|=uint64_t(1)<<(pos+n);
-            }
-            full.remove_prefix(n);
-            positions=next;
-        }
-        return false;
-    }
-    static bool spelling(const Lexicon& lex,unsigned rec,Text text,std::string& full,std::string& abbr) {
+    static bool topical(unsigned flags) {return neural(flags) && !(flags&Modes::NoTopics);}
+    static bool spelling(const Lexicon& lex,unsigned rec,Text text,std::string& parts,std::string& abbr) {
         auto read=lex.pronunciation(rec,text);
         if(read.empty()) return false;
+        if(!parts.empty()) parts+='\'';
         bool start=true;
         for(auto c:read) {
-            if(c==L'\'') {start=true;continue;}
+            if(c==L'\'') {parts+='\'';start=true;continue;}
             if(c<L'a' || c>L'z') return false;
             if(start) abbr+=char(c);
-            full+=char(c);
+            parts+=char(c);
             start=false;
         }
         return true;
     }
     void feed(Text text) {
-        for(auto c:text) {
-            if(symbols_>=128) {std::fill_n(state_,BZ_D,0);symbols_=0;}
-            language::advance(state_,c);
-            ++symbols_;
-        }
+        for(auto c:text) language::advance(state_,c);
+        projected_=true;
     }
     float relevance(unsigned scheme,Text text,unsigned day,bool adapt) const {
-        if(!symbols_ || text.empty()) return 0;
+        if(!projected_ || text.empty()) return 0;
         float score=bz_project(state_,language::targets[bz_symbol(text.front())])*.26f;
         if(adapt) score+=memory.score(wordKey(scheme,text),state_,day);
         return std::clamp(score,-6.f,6.f);
@@ -126,10 +96,9 @@ class Intelligence {
         if(blocked_ || used_>=ids_.size()) return;
         ids_[used_++]=selected.record;
         if(sentence_.size()+selected.text.size()>16) {blocked_=true;return;}
-        if(dialogue(flags) && !previous_.empty()) {
-            memory.associate(across(previous_),lex.size(),ids_.data(),used_);
-            memory.associate(tail(previous_),lex.size(),ids_.data(),used_);
-        }
+        if(dialogue(flags)) dialogue_.learn(topical(flags),[&](unsigned key) {
+            memory.associate(key,lex.size(),ids_.data(),used_);
+        });
         if(used_>=2 && !(flags&Modes::NoShortcuts)) {
             std::string full,abbr;
             for(unsigned i=0;i<used_;++i)
@@ -141,8 +110,8 @@ public:
     Personal memory;
     bool names{};
     void reset() {
-        sentence_.clear();previous_.clear();older_.clear();
-        used_=symbols_=0;blocked_=false;names=false;
+        sentence_.clear();dialogue_.reset();
+        used_=0;projected_=blocked_=names=false;
         std::fill_n(state_,BZ_D,0);
         epoch_=memory.epoch();last_=Clock::now();
     }
@@ -154,8 +123,7 @@ public:
         expire();
         if(!dialogue(flags)) {reset();return;}
         if(sentence_.empty()) return;
-        older_=std::move(previous_);
-        previous_=std::move(sentence_);
+        dialogue_.close(sentence_);
         sentence_.clear();used_=0;blocked_=false;
         if(neural(flags)) feed(L"。");
         last_=Clock::now();
@@ -191,7 +159,7 @@ public:
                         memory.set(0,code.substr(0,3),item.word,Personal::English,1);
                     break;
                 }
-            if(neural(flags) && symbols_ && !code.empty() && !first.transient && picked.used==first.used) {
+            if(neural(flags) && projected_ && !code.empty() && !first.transient && picked.used==first.used) {
                 unsigned day=brainDay();
                 float delta=relevance(scheme,picked.text,day,true)-relevance(scheme,first.text,day,true);
                 float rate=manual ? (replaced?1.f:.7f)*bz_sigmoid(-delta) : .045f;
@@ -206,16 +174,22 @@ public:
         names=false;
         if(!(flags&Modes::NoContext)) {
             if(neural(flags)) feed(picked.text);
+            if(topical(flags)) dialogue_.trace.append(picked.text);
             sentence_+=picked.text;
-            if(sentence_.size()>96) sentence_.erase(0,sentence_.size()-96);
+            if(sentence_.size()>topics::maxUnits) sentence_.erase(0,sentence_.size()-topics::maxUnits);
         }
     }
     bool afterLatin() const {return !sentence_.empty() && sentence_.back()<128;}
     bool hasSentence() const {return !sentence_.empty();}
-    void rank(const Lexicon& lex,unsigned flags,unsigned scheme,Code raw,Choices& pool) {
-        expire();
+    topics::Hit augment(unsigned flags,Code raw,Choices& pool,const Preferences& prefs,
+                        const Habits& habits,Text previous) {
+        if(names) return {};
+        return topics::augment(raw,topical(flags)?&dialogue_.trace:nullptr,flags,pool,prefs,habits,previous);
+    }
+    void rank(const Lexicon& lex,unsigned flags,unsigned scheme,Code raw,Choices& pool,topics::Hit topic={}) {
+        if(expire()) topic={};
         const bool personal=enabled(flags) && memory;
-        const bool network=neural(flags) && symbols_;
+        const bool network=neural(flags) && projected_;
         const bool privacy=(flags&Modes::NoLearning)!=0;
         const bool typed=!raw.empty();
         const unsigned today=memory && !privacy ? brainDay() : 0;
@@ -296,10 +270,12 @@ public:
             if(empty && best.score<10 && !pool.empty() && pinned.empty() && lower.empty()) return;
         }
         if(typed && !scheme && raw=="l" && !(flags&Modes::NoShortcuts)) offer(L"了",5);
+        if(topic && topical(flags)) offer(topic.word(),4.f+topic.affinity*.65f+
+                                         (topic.kind==phonetic::Mixed?2.f:0.f));
         // Recall a confirmed cross-sentence prefix only after repetition.
-        auto recall=[&](unsigned key,float base) {
+        auto recall=[&](unsigned key,float base,unsigned minimum=2) {
             memory.recall(key,lex.size(),[&](const Personal::Link& row,unsigned n) {
-                if(n<2) return;
+                if(n<minimum) return;
                 std::wstring word;
                 std::string full,abbr;
                 for(auto id:row.records) {
@@ -311,7 +287,7 @@ public:
                 // Prefix and full continuation share the same learned first
                 // step. Score that step once so accepting its first word in
                 // pieces never suppresses the longer, equally frequent reply.
-                if(word.size()<=16 && matches(lex,raw,full,abbr))
+                if(word.size()<=16 && phonetic::match(raw,full))
                     offer(word,base+std::min(5u,n)+word.size()*.18f,lex.recover(row.records[0]));
             });
         };
@@ -319,40 +295,34 @@ public:
             recall(phrase(raw),11);
         if(!scheme && personal && typed && !(flags&Modes::NoContext) && !sentence_.empty())
             recall(within(sentence_),12);
-        if(!scheme && dialogue(flags) && !previous_.empty() && sentence_.empty()) {
-            if(personal) {recall(across(previous_),24);recall(tail(previous_),18);}
-            for(auto& d:language::conversations) {
-                if(typed && raw.front()!=d.full.front()) continue;
-                float base=previous_.ends_with(d.cue) ? 12+.3f*d.cue.size() :
-                    previous_.find(d.cue)!=previous_.npos ? 9 :
-                    d.cue.size()>=3 && older_.ends_with(d.cue) ? 6 : 0;
-                if(base && matches(lex,raw,d.full,d.abbr)) offer(d.reply,base);
-            }
-        }
+        if(!scheme && dialogue(flags) && sentence_.empty())
+            dialogue_.suggest(raw,personal,topical(flags),recall,offer);
         // The recurrent model can nominate a normal conversion independently
         // of the phrase index. Limit scoring work and require a clear margin.
         if(typed && network && pool.size()>=2 && pool.front().used==length && !pool.front().transient) {
             const Text first=pool[0].text;
             const float baseline=relevance(scheme,first,today,personal);
-            // First-character projections tie for 开会 / 开户. Advance a
-            // private copy once for all siblings, never feed a viewed word
-            // into the committed state or the user's persistent adapter.
-            float preview[BZ_D],second=0;
-            bool projected=false;
+            // Only advance as far as the first differing character. Candidate
+            // siblings share these states, which never enter committed history.
+            constexpr size_t depth=6;
+            float preview[depth][BZ_D],reference[depth];
+            size_t computed=0;
             for(size_t i=1;i<std::min<size_t>(12,pool.size());++i) {
                 const auto& c=pool[i];
                 if(c.used!=length || c.transient || c.corrected || c.score<pool.front().score-9.f) continue;
                 auto gain=relevance(scheme,c.text,today,personal)-baseline;
-                if(first.size()>1 && c.text.size()>1 && first[0]==c.text[0] && first[1]!=c.text[1] &&
-                   vocabulary::han(first) && vocabulary::han(c.text)) {
-                    if(!projected) {
-                        std::copy_n(state_,BZ_D,preview);
-                        language::advance(preview,first[0]);
-                        second=bz_project(preview,language::targets[bz_symbol(first[1])]);
-                        projected=true;
+                size_t same=0,limit=std::min(first.size(),c.text.size());
+                while(same<limit && same<=depth && first[same]==c.text[same]) ++same;
+                if(same && same<=depth && same<limit && vocabulary::han(first) && vocabulary::han(c.text)) {
+                    while(computed<same) {
+                        auto row=preview[computed];
+                        std::copy_n(computed?preview[computed-1]:state_,BZ_D,row);
+                        language::advance(row,first[computed]);
+                        reference[computed]=bz_project(row,language::targets[bz_symbol(first[computed+1])]);
+                        ++computed;
                     }
-                    float alternative=bz_project(preview,language::targets[bz_symbol(c.text[1])]);
-                    gain+=std::clamp((alternative-second)*.26f,-2.f,2.f);
+                    float alt=bz_project(preview[same-1],language::targets[bz_symbol(c.text[same])]);
+                    gain+=std::clamp((alt-reference[same-1])*.26f,-2.f,2.f);
                 }
                 if(gain>1.15f) offer(c.text,4+gain-i*.08f);
             }

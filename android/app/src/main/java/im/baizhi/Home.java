@@ -318,8 +318,9 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
         });
         bindings.add(()->placement.setText(((flags()&(1<<24))!=0?"保守":(flags()&(1<<25))!=0?"积极":"均衡")+"  ›"));
         toggle(smart,"神经网络预测","结合当前输入的上下文打分",1<<19,true);
-        toggle(smart,"个人短码","记住单打 l 更常选的字",1<<20,true);
-        toggle(smart,"跨句预测","参考本次连续输入的上文",1<<21,true);
+        toggle(smart,"话题识别","结合已上屏的文字，区分同音词和短语",1<<30,true);
+        toggle(smart,"个人短码","记住你常用的短码和选字",1<<20,true);
+        toggle(smart,"跨句预测","参考最近六句，切换输入框时清空",1<<21,true);
         toggle(smart,"连续联想","句末有建议时展示，轻点才上屏",1<<26,false);
         toggle(smart,"人名识别","全拼时点候选栏的「人名」可手动切换",1<<22,true);
         toggle(smart,"英文补全","输入 gith 可选择 GitHub",1<<23,true);
@@ -400,7 +401,15 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
             int value=checked!=inverted ? flags()|bit : flags()&~bit;
             preferences.edit().putInt("flags",value).apply();
         });
-        bindings.add(() -> control.setChecked(((flags()&bit)!=0)!=inverted));
+        bindings.add(() -> {
+            int stop=bit==(1<<30) ? NO_CONTEXT|NO_ADAPTIVE|(1<<19)
+                    : bit==(1<<19) ? NO_CONTEXT|NO_ADAPTIVE
+                    : bit==(1<<21) ? NO_CONTEXT
+                    : bit==(1<<26) ? NO_CONTEXT|(1<<21) : 0;
+            boolean active=(flags()&stop)==0;
+            control.setEnabled(active);
+            control.setChecked(active && (((flags()&bit)!=0)!=inverted));
+        });
     }
 
     private ComponentName codeListener() {

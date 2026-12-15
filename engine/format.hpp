@@ -33,6 +33,21 @@ inline unsigned bucket(Table table, std::string_view key) {
     unsigned p = letter(0) * 27 + letter(1);
     return table == Short ? fullBuckets + p : p * 27 + letter(2);
 }
+// An optional, read-only accelerator follows the original record area.
+// Header::bytes stays the identity of the dictionary used by personal links.
+// Keys sharing a bucket are verified against the actual group before use.
+constexpr unsigned lookupSlots=1u<<20, groupMask=lookupSlots-1;
+struct Index {
+    static constexpr uint32_t signature=0x31495a42;
+    uint32_t magic,slots,modelBytes,reserved;
+};
+constexpr uint32_t indexOffset(uint32_t bytes) {return (bytes+3)&~3u;}
+inline unsigned hash(Table table,std::string_view key) {
+    auto h=2166136261u^unsigned(table);
+    for(auto c:key) h=(h^static_cast<unsigned char>(c))*16777619u;
+    h=(h^(h>>16))*0x7feb352du;
+    return h^(h>>15);
+}
 struct Group { uint16_t bytes, count; }; // key bytes, then align to 2
 struct Record {
     uint16_t weight;  // log2(frequency + 1) * 1024

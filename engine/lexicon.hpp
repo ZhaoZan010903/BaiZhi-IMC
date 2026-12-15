@@ -21,6 +21,7 @@ class Lexicon {
     const char* base_{};
     const format::Header* head_{};
     const uint32_t* offsets_{};
+    const uint32_t* index_{};
     struct Node { uint16_t next[26]{}; bool terminal{}; uint32_t letters{}; };
     std::vector<Node> nodes_;
 public:
@@ -29,11 +30,21 @@ public:
         uint32_t bytes = 0;
         base_ = static_cast<const char*>(mapping_.map(file, 0, bytes));
         head_ = nullptr;
+        index_=nullptr;
         if (!base_ || bytes < sizeof(Header) + 4) return false;
         auto h = reinterpret_cast<const Header*>(base_);
-        if (std::memcmp(h->signature, magic, sizeof magic) != 0 || h->bytes != bytes ||
-            h->groups > (bytes - sizeof(Header) - 4) / 4 || !h->syllables || h->syllables > nSyl) return false;
-        offsets_ = reinterpret_cast<const uint32_t*>(h + 1);
+        if (std::memcmp(h->signature, magic, sizeof magic) != 0 || h->bytes>bytes || h->bytes<sizeof(Header)+4 ||
+            h->groups>(h->bytes-sizeof(Header)-4)/4 || !h->syllables || h->syllables>nSyl) return false;
+        offsets_=reinterpret_cast<const uint32_t*>(h+1);
+        if(offsets_[0]!=sizeof(Header)+4*(h->groups+1) || offsets_[h->groups]!=h->bytes) return false;
+        if(h->bytes!=bytes) {
+            const auto offset=indexOffset(h->bytes);
+            if(bytes<offset+sizeof(Index)+lookupSlots*4) return false;
+            auto extra=reinterpret_cast<const Index*>(base_+offset);
+            if(extra->magic!=Index::signature || extra->slots!=lookupSlots || extra->modelBytes ||
+               bytes!=offset+sizeof(Index)+lookupSlots*4 || h->groups>groupMask) return false;
+            index_=reinterpret_cast<const uint32_t*>(extra+1);
+        }
         nodes_.clear();
         nodes_.reserve(640);
         nodes_.emplace_back();
@@ -111,7 +122,7 @@ private:
     std::string_view keyAt(uint32_t index) const {
         using namespace format;
         uint32_t begin=offsets_[index], end=offsets_[index+1];
-        if ((begin & 1) || end>head_->bytes || begin>=end || end-begin<sizeof(Group)) return {};
+        if ((begin & 1) || begin<offsets_[0] || end>head_->bytes || begin>=end || end-begin<sizeof(Group)) return {};
         auto g=reinterpret_cast<const Group*>(base_+begin);
         if (g->bytes>end-begin-sizeof(Group)) return {};
         return {reinterpret_cast<const char*>(g+1),g->bytes};
@@ -166,7 +177,28 @@ public:
         if (!head_ || key.empty()) return;
         unsigned bin=format::bucket(table,key);
         uint32_t lo=head_->start[bin], hi=head_->start[bin+1];
-        if (hi>head_->groups) return;
+        if (lo>=hi || hi>head_->groups) return;
+        if (hi-lo==1) {
+            if(keyAt(lo)==key) visitRecords(table,lo,visitor);
+            return;
+        }
+        if(index_) {
+            using namespace format;
+            auto value=format::hash(table,key);
+            unsigned slot=value&groupMask;
+            // Cap probes even for a malformed table. Fall through to the
+            // sorted records if the compiler encountered a long collision chain.
+            for(unsigned step=1;step<=32;++step) {
+                auto item=index_[slot];
+                if(!item) return;
+                auto id=(item&groupMask)-1;
+                if(!((value^item)&~groupMask) && id>=lo && id<hi && keyAt(id)==key) {
+                    visitRecords(table,id,visitor);
+                    return;
+                }
+                slot=(slot+step)&groupMask;
+            }
+        }
         while (lo<hi) {
             auto mid=lo+(hi-lo)/2;
             int cmp=keyAt(mid).compare(key);
@@ -252,6 +284,7 @@ struct Candidate {
     // All typed syllables match a dictionary entry. 'used' alone cannot
     // distinguish this from a completion, abbreviation or corrected spelling.
     bool exact = false;
+    uint16_t topicId = UINT16_MAX; // An independent, fully typed reading in the local phrase index.
 };
 std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);

@@ -291,8 +291,8 @@ void adapter(const std::wstring& path,Profile& p) {
     float h[BZ_D]{};h[0]=1.f;
     for(unsigned i=0;i<1000000;i++) ai.memory.train(0x80000000u+i,h,.05f);
     auto bytes=fs::file_size(p.file+L".intelligence");
-    auto total=bytes+108*1024+sizeof(language::gates)+sizeof(language::inputs)+sizeof(language::targets);
-    check(bytes==Personal::bytes && total<128000000,"bounded after 1M updates");
+    auto total=language::tensors+language::mutableBytes;
+    check(bytes==Personal::bytes && total<=language::budget && language::budget==512000000,"bounded after 1M updates");
     auto bad=p.file+L".broken";
     {
         std::ofstream f(fs::path(bad+L".intelligence"),std::ios::binary);f<<"wrong format";

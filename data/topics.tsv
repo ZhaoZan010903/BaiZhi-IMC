@@ -1,0 +1,1755 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# 白纸自编场景词表与话题训练短语。每组第一行为话题名和独立的提示语。
+# 词条列为逐字拼音和词语，提示语只参与训练，不会直接上屏。
+
+#@编程	代码 单元测试 报错 日志 异常堆栈 断点 排查 崩溃 内存泄漏 进程 线程池 调试器 控制台 工具链 编译器 构建脚本 编译错误 代码审查 写程序 软件开发 开发环境 运行时报错 程序闪退 定位问题 修复缺陷 函数返回值 接口调用失败
+dai ma	代码
+xian cheng	线程
+jin cheng	进程
+shi li	实例
+bian liang	变量
+shu zu	数组
+han shu	函数
+tiao shi	调试
+bian yi	编译
+dui xiang	对象
+can shu	参数
+lei xing	类型
+zhuan yi	转义
+gou zao han shu	构造函数
+xi gou han shu	析构函数
+yi bu ren wu	异步任务
+kong zhi zhen	空指针
+kong zhi zhen yi chang	空指针异常
+nei cun xie lou	内存泄漏
+bing fa an quan	并发安全
+xian cheng an quan	线程安全
+xian cheng chi	线程池
+diao yong zhan	调用栈
+dui zhan xin xi	堆栈信息
+bian yi tong guo	编译通过
+bian yi shi bai	编译失败
+zeng liang bian yi	增量编译
+yun xing huan jing	运行环境
+yi lai chong tu	依赖冲突
+chu shi hua shi bai	初始化失败
+jie kou wen dang	接口文档
+dan yuan ce shi	单元测试
+hui gui ce shi	回归测试
+xing neng ping jing	性能瓶颈
+fu xian bu zhou	复现步骤
+zui xiao fu xian	最小复现
+ben di tiao shi	本地调试
+pai cha yi xia	排查一下
+wo xian fu xian yi xia	我先复现一下
+kan yi xia ri zhi	看一下日志
+fa yi xia bao cuo xin xi	发一下报错信息
+
+#@协作开发	仓库 分支 拉取 推送 提交记录 远程仓库 合并请求 修复分支 发版 代码评审 打包发布 主干 代码冲突 版本管理 版本控制 流水线 变更记录 构建产物 测试环境 合并到主分支 部署到生产环境 新版发布 灰度上线 有个补丁
+fen zhi	分支
+he bing	合并
+hui gun	回滚
+bu shu	部署
+fa bu	发布
+ti jiao	提交
+ban ben	版本
+zhu fen zhi	主分支
+kai yuan xiang mu	开源项目
+yuan cheng cang ku	远程仓库
+ben di cang ku	本地仓库
+la qu qing qiu	拉取请求
+he bing qing qiu	合并请求
+jie jue chong tu	解决冲突
+tong bu yi xia	同步一下
+dai ma shen cha	代码审查
+dai ma ping shen	代码评审
+ti jiao ji lu	提交记录
+ban ben hao	版本号
+ban ben geng xin	版本更新
+ban ben fa bu	版本发布
+zi dong gou jian	自动构建
+chi xu ji cheng	持续集成
+chi xu jiao fu	持续交付
+gou jian chan wu	构建产物
+hui du fa bu	灰度发布
+shang xian shi jian	上线时间
+sheng chan huan jing	生产环境
+yu fa bu huan jing	预发布环境
+hui gun ban ben	回滚版本
+geng xin ri zhi	更新日志
+fa xing shuo ming	发行说明
+da bao shang chuan	打包上传
+wo lai chu li chong tu	我来处理冲突
+deng ce shi tong guo	等测试通过
+zhun bei fa ban le	准备发版了
+
+#@数据分析	数据表 行数 列名 日志表 表结构 字段 主键 索引 数据库查询 查询条件 关系型数据库 数据统计 平均值 中位数 分位数 异常值 样本量 指标 筛选条件 汇总表 同比 环比 用户增长 分组统计 处理缺失值 数据清洗
+shu ju	数据
+zi duan	字段
+cha xun	查询
+zhi biao	指标
+mo xing	模型
+wei du	维度
+suo yin	索引
+shi wu	事务
+biao ge	表格
+zhu jian	主键
+qu chong	去重
+pai xu	排序
+tiao jian	条件
+tong ji	统计
+shu ju ku	数据库
+shu ju biao	数据表
+jie gou hua shu ju	结构化数据
+shu ju fen xi	数据分析
+shu ju qing xi	数据清洗
+shu ju dao chu	数据导出
+shu ju yuan	数据源
+ke shi hua	可视化
+shu ju kan ban	数据看板
+cha xun yu ju	查询语句
+cha xun jie guo	查询结果
+cha xun xing neng	查询性能
+suo yin shi xiao	索引失效
+shu ju qian yi	数据迁移
+zeng liang geng xin	增量更新
+shu ju yi zhi xing	数据一致性
+cai yang pin lv	采样频率
+yang ben liang	样本量
+zhong wei shu	中位数
+biao zhun cha	标准差
+zhi xin qu jian	置信区间
+tong bi zeng zhang	同比增长
+tong ji kou jing	统计口径
+dao chu biao ge	导出表格
+
+#@智能模型	模型训练 训练集 机器学习 语料库 特征提取 注意力机制 人工智能 推理框架 语言模型 神经网络 参数量 微调 学习率 梯度 量化 显存占用 大模型 深度学习 损失函数 提示词 向量检索 上下文长度 验证集 样本分布 训练数据 预测准确率
+quan zhong	权重
+tui li	推理
+xun lian	训练
+ti du	梯度
+zhang liang	张量
+xiang liang	向量
+qian ru	嵌入
+sun shi	损失
+yu liao	语料
+shen jing yuan	神经元
+shen jing wang luo	神经网络
+da yu yan mo xing	大语言模型
+duo mo tai	多模态
+ji qi xue xi	机器学习
+shen du xue xi	深度学习
+qiang hua xue xi	强化学习
+jian du xue xi	监督学习
+mo xing can shu	模型参数
+xun lian shu ju	训练数据
+xun lian ji	训练集
+yan zheng ji	验证集
+ce shi ji	测试集
+xue xi lv	学习率
+guo ni he	过拟合
+zhu yi li ji zhi	注意力机制
+shang xia wen chuang kou	上下文窗口
+yu yi li jie	语义理解
+yu yi jian suo	语义检索
+te zheng ti qu	特征提取
+xiang liang shu ju ku	向量数据库
+can shu wei tiao	参数微调
+liang hua mo xing	量化模型
+duan ce tui li	端侧推理
+ben di bu shu	本地部署
+tui li su du	推理速度
+xian cun zhan yong	显存占用
+ti shi ci gong cheng	提示词工程
+
+#@中文输入	输入法 拼音 简拼 混拼 全拼 双拼 五笔 词库 键盘 输入框 联想词 打字 中文输入 语音输入 错别字 候选词 纠错引擎 切换语言 自定义短语 用户词频 拼音输入 手写输入 表情面板 中英文混输 选词错误
+shu ru	输入
+hou xuan	候选
+lian xiang	联想
+jiu cuo	纠错
+ci pin	词频
+yin jie	音节
+zi gen	字根
+ma biao	码表
+shang ping	上屏
+zu ci	组词
+jian pin	简拼
+hun pin	混拼
+shuang pin	双拼
+wu bi	五笔
+jiu gong ge	九宫格
+shu ru fa	输入法
+pin yin shu ru fa	拼音输入法
+bai zhi shu ru fa	白纸输入法
+shu ru fang an	输入方案
+shuang pin fang an	双拼方案
+zi ding yi ci ku	自定义词库
+ge ren ci ku	个人词库
+tong yin ci	同音词
+duo yin zi	多音字
+hou xuan lan	候选栏
+hou xuan chuang kou	候选窗口
+hou xuan pai xu	候选排序
+zi dong jiu cuo	自动纠错
+mo hu pin yin	模糊拼音
+zheng ju shu ru	整句输入
+shang xia wen lian xiang	上下文联想
+kua ju lian xiang	跨句联想
+zhi neng lian xiang	智能联想
+biao qing mian ban	表情面板
+yan wen zi	颜文字
+zhong ying wen qie huan	中英文切换
+zhong ying wen hun shu	中英文混输
+qing kong xue xi ji lu	清空学习记录
+qu xiao zhi ding	取消置顶
+
+#@运维网络	网络延迟 连不上网络 断开连接 无法访问 路由器 宽带 服务器机房 域名解析 访问超时 连接失败 网络波动 重新连接 网关 运维 平台监控 服务异常 负载均衡 数据中心 系统维护 带宽 机房 站点访问 客户端重连
+fu wu qi	服务器
+yu ming	域名
+wang luo	网络
+yan chi	延迟
+dai kuan	带宽
+lu you	路由
+duan kou	端口
+jie dian	节点
+ri zhi	日志
+zheng shu	证书
+liu liang	流量
+huan cun	缓存
+wang guan	网关
+ke hu duan	客户端
+fu wu duan	服务端
+wang luo lian jie	网络连接
+wang luo huan jing	网络环境
+wang luo yan chi	网络延迟
+wang luo yi chang	网络异常
+wang luo bo dong	网络波动
+wang luo chao shi	网络超时
+yu ming jie xi	域名解析
+qing qiu chao shi	请求超时
+lian jie shi bai	连接失败
+lian jie zhong duan	连接中断
+zheng zai lian jie	正在连接
+chong xin lian jie	重新连接
+shao hou chong shi	稍后重试
+fu zai jun heng	负载均衡
+zi dong bei fen	自动备份
+ding qi bei fen	定期备份
+fu wu bu ke yong	服务不可用
+fu wu yi hui fu	服务已恢复
+xi tong wei hu	系统维护
+wei hu gong gao	维护公告
+
+#@数字设备	台式机 笔记本 显示器 显卡 主板 硬盘 散热器 鼠标 充电器 内存条 处理器 电脑屏幕 电脑配置 装机 电脑开机 驱动更新 蓝牙耳机 移动电源 电池 手机屏幕 换手机 系统升级 数据线 触控板
+shou ji	手机
+zhu ji	主机
+xian ka	显卡
+nei cun	内存
+xian shi	显示
+ping mu	屏幕
+zhu ban	主板
+dian yuan	电源
+feng shan	风扇
+ying pan	硬盘
+jian pan	键盘
+qu dong	驱动
+chu li qi	处理器
+nei cun tiao	内存条
+xian shi qi	显示器
+xian shi she zhi	显示设置
+xi tong she zhi	系统设置
+xian ka qu dong	显卡驱动
+lan ya er ji	蓝牙耳机
+ji xie jian pan	机械键盘
+gu tai ying pan	固态硬盘
+shua xin lv	刷新率
+fen bian lv	分辨率
+dian chi jian kang	电池健康
+dian chi rong liang	电池容量
+cun chu kong jian	存储空间
+cun chu kong jian bu zu	存储空间不足
+wu fa kai ji	无法开机
+chong qi dian nao	重启电脑
+hui fu chu chang she zhi	恢复出厂设置
+kuai jie jian	快捷键
+ping mu liang du	屏幕亮度
+fei xing mo shi	飞行模式
+wu xian chong dian	无线充电
+chong dian bao	充电宝
+
+#@产品设计	界面 排版 图标 设计图 产品设计 网页设计 页面布局 间距 字体 配色 视觉效果 交互 动画效果 用户体验 弹窗 按钮 图层 原型图 文字对齐 组件库 设计规范 色板 透明度 浅色模式 深色模式 移动端 交互设计
+she ji	设计
+yuan xing	原型
+ye mian	页面
+jie mian	界面
+zu jian	组件
+tu ceng	图层
+zi ti	字体
+zi hao	字号
+yan se	颜色
+jian ju	间距
+yin ying	阴影
+bu ju	布局
+jiao hu	交互
+dong xiao	动效
+dui qi	对齐
+tou ming du	透明度
+yuan jiao	圆角
+tu biao ku	图标库
+she ji gao	设计稿
+jiao hu she ji	交互设计
+shi jue she ji	视觉设计
+chan pin yuan xing	产品原型
+she ji gui fan	设计规范
+yong hu ti yan	用户体验
+pei se fang an	配色方案
+zi ti da xiao	字体大小
+hang jian ju	行间距
+chui zhi ju zhong	垂直居中
+zuo you dui qi	左右对齐
+xiang ying shi bu ju	响应式布局
+shi pei ping mu	适配屏幕
+shen se mo shi	深色模式
+qian se mo shi	浅色模式
+dong hua xiao guo	动画效果
+guo du dong hua	过渡动画
+jia zai zhuang tai	加载状态
+kong bai zhuang tai	空白状态
+
+#@编辑出版	文章 文稿 审稿 写作 标题 排版校对 撰稿 修改错字 写一篇 文案 表述 段落 文字编辑 校对 编辑部 参考资料 引用格式 书稿 杂志 出版社 新书 纸质书 读者 稿件 责任编辑 标点符号
+bian ji	编辑
+wen an	文案
+jiao dui	校对
+mu lu	目录
+zhai yao	摘要
+zheng wen	正文
+biao ti	标题
+duan luo	段落
+pai ban	排版
+chu ban	出版
+chu gao	初稿
+zhong gao	终稿
+su cai	素材
+zuo zhe	作者
+du zhe	读者
+shu ju	书局
+chu ban she	出版社
+wen zi shuo ming	文字说明
+can kao wen xian	参考文献
+yin yong lai yuan	引用来源
+biao dian fu hao	标点符号
+cuo bie zi	错别字
+wen zi ban	文字版
+dian zi ban	电子版
+zhi zhi ban	纸质版
+di yi ban	第一版
+di er ban	第二版
+xiu gai yi jian	修改意见
+wen zhang biao ti	文章标题
+zhuan xie wen an	撰写文案
+xiu gai wen an	修改文案
+ding gao shi jian	定稿时间
+yuan chuang nei rong	原创内容
+nei rong shen he	内容审核
+chong xin pai ban	重新排版
+tong yi ge shi	统一格式
+gai yi xia cuo ci	改一下措辞
+
+#@会议沟通	会议 开会 参会人员 讨论议题 会议室 会议邀请 会议链接 线上会议 视频会议 周会 晨会 日程安排 会议时间 讨论一下 会议纪要 部门例会 会议记录 发言人 日历邀请 共享屏幕 麦克风静音 准时参会
+hui yi	会议
+shi jian	时间
+di dian	地点
+ji yao	纪要
+yi cheng	议程
+ri cheng	日程
+yi ti	议题
+ji lu	记录
+fa yan	发言
+can hui	参会
+hui yi shi	会议室
+kai hui shi jian	开会时间
+hui yi shi jian	会议时间
+hui yi di dian	会议地点
+hui yi lian jie	会议链接
+hui yi ji yao	会议纪要
+hui yi ji lu	会议记录
+hui yi yao qing	会议邀请
+hui yi an pai	会议安排
+can hui ren yuan	参会人员
+can hui ming dan	参会名单
+xian shang hui yi	线上会议
+xian xia hui yi	线下会议
+shi pin hui yi	视频会议
+ri cheng an pai	日程安排
+gong xiang ping mu	共享屏幕
+ping mu gong xiang	屏幕共享
+da kai mai ke feng	打开麦克风
+guan bi mai ke feng	关闭麦克风
+wo zhe bian neng ting dao	我这边能听到
+shao deng wo yi xia	稍等我一下
+wo ma shang jin lai	我马上进来
+ma fan fa yi xia lian jie	麻烦发一下链接
+hui yi jie shu hou	会议结束后
+ji de zhun shi can jia	记得准时参加
+xin ku da jia le	辛苦大家了
+
+#@项目管理	项目进度 需求文档 产品经理 项目经理 需求变更 迭代计划 项目排期 开发进度 预计完成 交付时间 任务分配 工作安排 时间节点 工作汇报 风险点 对接人 项目复盘 计划延期 待办事项 跟进情况 开始验收 检查进度 产品上线
+xiang mu	项目
+jin du	进度
+xu qiu	需求
+ji hua	计划
+ren wu	任务
+liu cheng	流程
+mu biao	目标
+pai qi	排期
+yan shou	验收
+jin zhan	进展
+fang an	方案
+fu ze ren	负责人
+you xian ji	优先级
+shi jian biao	时间表
+xiang mu jin du	项目进度
+xiang mu guan li	项目管理
+xiang mu ji hua	项目计划
+xiang mu fu ze ren	项目负责人
+xu qiu wen dang	需求文档
+xu qiu fen xi	需求分析
+xu qiu ping shen	需求评审
+kai fa ji hua	开发计划
+kai fa jin du	开发进度
+shi jian jie dian	时间节点
+jie zhi shi jian	截止时间
+jiao fu shi jian	交付时间
+yu ji wan cheng	预计完成
+gong zuo an pai	工作安排
+gong zuo jin du	工作进度
+ren wu qing dan	任务清单
+dai ban shi xiang	待办事项
+feng xian ping gu	风险评估
+tong bu jin du	同步进度
+que ren xu qiu	确认需求
+gen jin yi xia	跟进一下
+mu qian jin zhan ru he	目前进展如何
+wo lai gen jin	我来跟进
+jin tian xia ban qian	今天下班前
+
+#@邮件文档	邮件 发到邮箱 邮件发给你 附件 文件 文档 链接 文件夹 压缩包 云盘 网盘 传文件 电子邮件 邮箱地址 转发邮件 收件箱 共享文档 发份材料 签收文件 上传附件 下载链接 公司邮箱 抄送给我 发邮件 收到文件
+you xiang	邮箱
+fu jian	附件
+wen jian	文件
+wen dang	文档
+chao song	抄送
+xia zai	下载
+shang chuan	上传
+lian jie	链接
+zhuan fa	转发
+jie shou	接收
+biao dan	表单
+qian ming	签名
+cao gao	草稿
+shou jian xiang	收件箱
+fa jian ren	发件人
+shou jian ren	收件人
+you xiang di zhi	邮箱地址
+you jian di zhi	邮件地址
+dian zi you xiang	电子邮箱
+dian zi you jian	电子邮件
+you jian fu jian	邮件附件
+you jian zhu ti	邮件主题
+gong xiang wen dang	共享文档
+wen jian jia	文件夹
+ya suo bao	压缩包
+xia zai lian jie	下载链接
+wen jian da xiao	文件大小
+wen jian ge shi	文件格式
+yuan shi wen jian	原始文件
+ke bian ji ban ben	可编辑版本
+zai xian wen dang	在线文档
+hui fu you jian	回复邮件
+qing cha shou	请查收
+qing zhu yi cha shou	请注意查收
+fu jian qing cha shou	附件请查收
+yi jing fa guo qu le	已经发过去了
+wo zai fa yi bian	我再发一遍
+ma fan que ren yi xia	麻烦确认一下
+
+#@人事考勤	请假 考勤 打卡 上班 下班 加班 人事部 部门主管 休假 请假申请 年假 调休 病假 排班表 外勤 迟到 公司制度 入职手续 转正 考勤记录 在家办公 休息日 工作日 今天请假
+zhu guan	主管
+bu men	部门
+tong shi	同事
+gong si	公司
+kao qin	考勤
+qing jia	请假
+nian jia	年假
+jia ban	加班
+tiao xiu	调休
+gong shi	工时
+chu qin	出勤
+ru zhi	入职
+zhuan zheng	转正
+ban gong shi	办公室
+shang ban shi jian	上班时间
+xia ban shi jian	下班时间
+gong zuo shi jian	工作时间
+kao qin ji lu	考勤记录
+kao qin da ka	考勤打卡
+tiao xiu shen qing	调休申请
+qing jia shen qing	请假申请
+chu chai shen qing	出差申请
+qing jia yi tian	请假一天
+xiu xi yi tian	休息一天
+ming tian shang ban	明天上班
+zai jia ban gong	在家办公
+yuan cheng ban gong	远程办公
+tan xing gong zuo	弹性工作
+gong zuo ri	工作日
+xiu xi ri	休息日
+fa ding jie jia ri	法定节假日
+ren shi bu men	人事部门
+gong si di zhi	公司地址
+jin ji lian xi ren	紧急联系人
+
+#@财务报销	报销 发票 开票 税号 公司抬头 差旅费 报销单 财务部 收款 对账单 发票信息 会计凭证 收据 结算金额 财务人员 付款记录 合同金额 出差报销 费用明细 申请付款 发票抬头 电子发票
+fa piao	发票
+tai tou	抬头
+jin e	金额
+fei yong	费用
+zhi fu	支付
+fu kuan	付款
+bao xiao	报销
+shui hao	税号
+zhang hu	账户
+shou ju	收据
+jie suan	结算
+ming xi	明细
+ping zheng	凭证
+dui zhang	对账
+cai wu	财务
+dian zi fa piao	电子发票
+zhi zhi fa piao	纸质发票
+fa piao tai tou	发票抬头
+fa piao xin xi	发票信息
+kai piao xin xi	开票信息
+kai piao jin e	开票金额
+kai ju fa piao	开具发票
+fa piao hao ma	发票号码
+bao xiao liu cheng	报销流程
+bao xiao shen qing	报销申请
+chai lv fei	差旅费
+bao xiao dan	报销单
+shou kuan zhang hu	收款账户
+yin hang ka hao	银行卡号
+kai hu yin hang	开户银行
+fu kuan fang shi	付款方式
+fu kuan shi jian	付款时间
+fei yong ming xi	费用明细
+he tong jin e	合同金额
+shou dao kuan le	收到款了
+
+#@求职招聘	面试 简历 招聘 录用 薪资 职位 求职 工作岗位 面试官 投递 职位描述 候选人 笔试 招聘信息 试用期 实习生 求职意向 个人介绍 过往经验 什么时候入职 公司招聘 岗位要求 薪资待遇
+mian shi	面试
+jian li	简历
+gang wei	岗位
+xin zi	薪资
+zhao pin	招聘
+jing yan	经验
+dai yu	待遇
+shi xi	实习
+lu yong	录用
+fu li	福利
+yi xiang	意向
+qiu zhi	求职
+shi xi sheng	实习生
+mian shi guan	面试官
+mian shi shi jian	面试时间
+mian shi di dian	面试地点
+mian shi yao qing	面试邀请
+mian shi jie guo	面试结果
+gang wei yao qiu	岗位要求
+gong zuo nei rong	工作内容
+zhi wei miao shu	职位描述
+gong zuo jing yan	工作经验
+gong zuo di dian	工作地点
+xiang mu jing yan	项目经验
+ge ren jian li	个人简历
+zi wo jie shao	自我介绍
+xin zi dai yu	薪资待遇
+ru zhi shi jian	入职时间
+shi xi jing li	实习经历
+shi yong qi	试用期
+wu xian yi jin	五险一金
+qi dai hui fu	期待回复
+gan xie nin de shi jian	感谢您的时间
+fang bian mian shi ma	方便面试吗
+
+#@客户服务	客服 售后 人工客服 退货 退款 换货 订单异常 投诉 售后服务 在线客服 商品质量 退换货 商品破损 客户反馈 处理结果 联系商家 客服人员 买家 商家 退货地址 运费险 保修期 退差价 少发了
+shou hou	售后
+ke fu	客服
+tui kuan	退款
+huan huo	换货
+tui huo	退货
+ke hu	客户
+zi xun	咨询
+chu li	处理
+fan kui	反馈
+tou su	投诉
+shen qing	申请
+fu wu	服务
+ding dan hao	订单号
+ke fu ren yuan	客服人员
+ren gong ke fu	人工客服
+lian xi ke fu	联系客服
+shou hou fu wu	售后服务
+shen qing tui kuan	申请退款
+tui kuan cheng gong	退款成功
+tui kuan jin du	退款进度
+tui huo tui kuan	退货退款
+tui huo di zhi	退货地址
+tui huan huo	退换货
+zhi liang wen ti	质量问题
+shang pin wen ti	商品问题
+shou hou chu li	售后处理
+ding dan xiang qing	订单详情
+bao xiu qi	保修期
+fu wu qi	服务期
+wei nin cha xun	为您查询
+zhe bian bang nin chu li	这边帮您处理
+shao deng yi xia	稍等一下
+qing nin shao deng yi xia	请您稍等一下
+ma fan ti gong yi xia	麻烦提供一下
+shi zai bu hao yi si	实在不好意思
+gei nin dai lai bu bian	给您带来不便
+
+#@线上购物	购物 加购物车 买东西 网购 促销 优惠券 满减 直播间下单 价格便宜 商城 商品 下单 现货 预售 尺码表 购买链接 优惠活动 到手价 凑单 包邮 有货吗 想买一件 衣服尺码 新品上架
+shang pin	商品
+jia ge	价格
+you hui	优惠
+gou mai	购买
+kuan shi	款式
+chi ma	尺码
+xian huo	现货
+yan se xuan ze	颜色选择
+dai mai	代买
+xia dan	下单
+fu kuan ren	付款人
+chi cun	尺寸
+ku cun	库存
+gou wu che	购物车
+you hui quan	优惠券
+dao shou jia	到手价
+hui yuan jia	会员价
+shang pin xiang qing	商品详情
+shang pin lian jie	商品链接
+shang pin xin xi	商品信息
+gou mai ji lu	购买记录
+xia dan shi jian	下单时间
+que ren ding dan	确认订单
+ti jiao ding dan	提交订单
+zhi fu fang shi	支付方式
+li ji gou mai	立即购买
+dian pu you hui	店铺优惠
+man jian huo dong	满减活动
+bao you ma	包邮吗
+hai you huo ma	还有货吗
+shen me shi hou you huo	什么时候有货
+bang wo mai yi xia	帮我买一下
+ke yi pian yi dian ma	可以便宜点吗
+
+#@快递物流	快递 快递员 包裹 运单 快递柜 取件 寄件 发货 物流运输 物流信息 配送中 已签收 取件码 快递单号 收货人 收货地址 寄快递 查物流 上门取件 包裹派送 物流更新 快递驿站 放在门口
+wu liu	物流
+kuai di	快递
+fa huo	发货
+qu jian	取件
+pai song	派送
+qian shou	签收
+pei song	配送
+yun fei	运费
+ji jian	寄件
+di zhi	地址
+bao guo	包裹
+shou huo	收货
+kuai di yuan	快递员
+kuai di gui	快递柜
+qu jian ma	取件码
+kuai di dan hao	快递单号
+wu liu dan hao	物流单号
+yun dan hao	运单号
+wu liu xin xi	物流信息
+wu liu gong si	物流公司
+shang men qu jian	上门取件
+shang men song huo	上门送货
+shou jian di zhi	收件地址
+shou huo di zhi	收货地址
+xiang xi di zhi	详细地址
+shou huo ren	收货人
+fa huo shi jian	发货时间
+yu ji song da	预计送达
+pai song zhong	派送中
+yi jing fa huo le	已经发货了
+shen me shi hou fa huo	什么时候发货
+fang zai men kou jiu xing	放在门口就行
+fang kuai di gui ba	放快递柜吧
+dao le gei wo da dian hua	到了给我打电话
+ma fan song shang lou	麻烦送上楼
+
+#@外卖配送	外卖 骑手 配送员 送餐 取餐 送到楼下 点餐 外卖到了 给我送上来 外卖小哥 餐具 外卖柜 备注地址 店家 餐品 订单超时 送错了 多加一份 加一双筷子 不要葱 点个外卖
+wai mai	外卖
+qi shou	骑手
+song can	送餐
+qu can	取餐
+can ju	餐具
+da bao	打包
+bei zhu	备注
+can pin	餐品
+yin liao	饮料
+kuai zi	筷子
+pei song fei	配送费
+qu can ma	取餐码
+wai mai gui	外卖柜
+song da shi jian	送达时间
+bu yao can ju	不要餐具
+xu yao can ju	需要餐具
+bu yao xiang cai	不要香菜
+bu yao cong	不要葱
+bu yao la	不要辣
+shao fang dian la	少放点辣
+duo jia yi fen	多加一份
+duo fang dian cai	多放点菜
+bang mang dai yi xia	帮忙带一下
+dao lou xia le	到楼下了
+fang dao men kou	放到门口
+fang zai qian tai	放在前台
+fang men kou jiu hao	放门口就好
+wo xia lou na	我下楼拿
+xin ku le	辛苦了
+xie xie shi fu	谢谢师傅
+
+#@餐馆聚餐	吃饭 聚餐 订座 饭店 餐厅 火锅 烧烤 订个包间 菜单 点菜 几个人吃 晚饭吃什么 约饭 饭局 订桌 餐位 餐馆 吃火锅 出去吃 这家好吃 今天吃什么 晚上吃饭 吃点什么
+cai dan	菜单
+can ting	餐厅
+fan dian	饭店
+ju can	聚餐
+ding zuo	订座
+bao jian	包间
+zhuo zi	桌子
+can wei	餐位
+dian cai	点菜
+huo guo	火锅
+shao kao	烧烤
+wan can	晚餐
+wu fan	午饭
+zao can	早餐
+ye xiao	夜宵
+nai cha	奶茶
+ka fei	咖啡
+tian dian	甜点
+xiao chi	小吃
+chi fan le ma	吃饭了吗
+yi qi chi fan	一起吃饭
+jin tian chi shen me	今天吃什么
+wan shang chi shen me	晚上吃什么
+zhong wu chi shen me	中午吃什么
+xiang chi shen me	想吃什么
+he dian shen me	喝点什么
+ji dian chi fan	几点吃饭
+ding ge wei zhi	订个位置
+hai you wei zhi ma	还有位置吗
+wo lai mai dan	我来买单
+zhe dun wo qing	这顿我请
+xia ci wo qing ke	下次我请客
+chi wan zai shuo	吃完再说
+
+#@厨房烹饪	做饭 炒菜 调料 厨房 菜谱 食材 下锅 烤箱 调味 生抽 酱油 腌制 大蒜 食用油 买菜 搅拌 锅里 面粉 煮饭 炖汤 切成丁 烤蛋糕 盐和糖 准备做菜
+shi yan	食盐
+tiao wei	调味
+shi liang	适量
+qing shui	清水
+sheng chou	生抽
+jiang you	酱油
+ji dan	鸡蛋
+huo hou	火候
+mian fen	面粉
+shi cai	食材
+bai tang	白糖
+shu cai	蔬菜
+cong hua	葱花
+ji rou	鸡肉
+niu rou	牛肉
+tu dou	土豆
+fan qie	番茄
+bai sha tang	白砂糖
+shi yong you	食用油
+hu jiao fen	胡椒粉
+xi hong shi	西红柿
+qing jiao rou si	青椒肉丝
+fan qie chao dan	番茄炒蛋
+dian fan bao	电饭煲
+kong qi zha guo	空气炸锅
+xiao huo man dun	小火慢炖
+da huo shou zhi	大火收汁
+fan chao jun yun	翻炒均匀
+jiao ban jun yun	搅拌均匀
+qie cheng xiao kuai	切成小块
+shi liang de yan	适量的盐
+jia dian shui	加点水
+shao fang dian yan	少放点盐
+wan fan zuo hao le	晚饭做好了
+
+#@日常出行	出门 交通 出发 去哪里 到了没 接你 打车 等车 地铁 公交车 下班路上 导航 路线 换乘 走路 骑车 出租车 网约车 路口 堵车 现在到哪了 在路上 晚点到 马上就到
+chu fa	出发
+dao da	到达
+lu xian	路线
+dao hang	导航
+chu kou	出口
+ru kou	入口
+wei zhi	位置
+jiao tong	交通
+gong jiao	公交
+di tie	地铁
+che zhan	车站
+lu kou	路口
+lu shang	路上
+si ji	司机
+fu jin	附近
+da che	打车
+gong jiao che	公交车
+chu zu che	出租车
+wang yue che	网约车
+di tie zhan	地铁站
+gong jiao zhan	公交站
+xia che di dian	下车地点
+shang che di dian	上车地点
+xian zai chu fa	现在出发
+yi jing chu fa le	已经出发了
+wo zai lu shang	我在路上
+ma shang jiu dao	马上就到
+ni dao na le	你到哪了
+da gai ji dian dao	大概几点到
+hai you duo jiu dao	还有多久到
+wo qu jie ni	我去接你
+dao le gao su wo	到了告诉我
+dao le gei wo fa xiao xi	到了给我发消息
+lu shang zhu yi an quan	路上注意安全
+
+#@汽车服务	开车 汽车 加油 加油站 油耗 车子 停车 检车 车牌 修车 保养 轮胎 刹车 仪表盘 方向盘 充电桩 驾驶 停车场 高速公路 汽油 加满油 汽车保养 车险 行车记录仪 车辆维修
+you xiang	油箱
+jia you	加油
+che liang	车辆
+lun tai	轮胎
+you hao	油耗
+qi you	汽油
+fa dong ji	发动机
+dian che	电车
+xu hang	续航
+bao xian	保险
+bao yang	保养
+ting che	停车
+lu kuang	路况
+li cheng	里程
+hou bei xiang	后备箱
+jia shi zheng	驾驶证
+xing shi zheng	行驶证
+che pai hao	车牌号
+ting che chang	停车场
+ting che wei	停车位
+jia you zhan	加油站
+chong dian zhuang	充电桩
+gao su gong lu	高速公路
+xing che ji lu yi	行车记录仪
+xin neng yuan qi che	新能源汽车
+chong dian shi jian	充电时间
+sheng yu dian liang	剩余电量
+sheng yu li cheng	剩余里程
+tai ya jian ce	胎压监测
+zhuan xiang deng	转向灯
+che zai dao hang	车载导航
+dao che ying xiang	倒车影像
+yu yue bao yang	预约保养
+kai che man dian	开车慢点
+an quan dao jia	安全到家
+
+#@铁路出行	火车 高铁 动车 车票 买票 火车站 高铁站 车厢 站台 检票 进站 出站 列车 车次 晚点 铁路 候补票 二等座 乘车人 赶火车 高铁票 车票改签 到站时间
+gao tie	高铁
+huo che	火车
+dong che	动车
+lie che	列车
+che piao	车票
+che xiang	车厢
+che ci	车次
+zhan tai	站台
+jian piao	检票
+jin zhan	进站
+chu zhan	出站
+gai qian	改签
+tui piao	退票
+cheng che	乘车
+che zhan ming	车站名
+huo che zhan	火车站
+gao tie zhan	高铁站
+gao tie piao	高铁票
+huo che piao	火车票
+jian piao kou	检票口
+hou che shi	候车室
+chu zhan kou	出站口
+jin zhan kou	进站口
+er deng zuo	二等座
+yi deng zuo	一等座
+cheng che shi jian	乘车时间
+fa che shi jian	发车时间
+dao zhan shi jian	到站时间
+ti qian jin zhan	提前进站
+kai shi jian piao	开始检票
+gai qian che piao	改签车票
+hou bu gou piao	候补购票
+hai you piao ma	还有票吗
+wo yi jing shang che le	我已经上车了
+dao zhan le jiao wo	到站了叫我
+
+#@航空旅行	飞机 航班 机票 机场 乘机 登机牌 起飞 落地 值机 航空公司 行李箱 登机口 延误 飞行 接机 国内航班 出差坐飞机 飞机晚点 安检口 托运行李 候机楼 转机 航站楼
+hang ban	航班
+fei ji	飞机
+ji piao	机票
+ji chang	机场
+deng ji	登机
+zhi ji	值机
+tuo yun	托运
+qi fei	起飞
+luo di	落地
+xing li	行李
+hang kong gong si	航空公司
+hang zhan lou	航站楼
+deng ji kou	登机口
+deng ji pai	登机牌
+deng ji shi jian	登机时间
+qi fei shi jian	起飞时间
+dao da shi jian	到达时间
+fei xing shi jian	飞行时间
+hang ban hao	航班号
+hang ban xin xi	航班信息
+hang ban yan wu	航班延误
+xing li tuo yun	行李托运
+tuo yun xing li	托运行李
+sui shen xing li	随身行李
+xing li zhuan pan	行李转盘
+wang shang zhi ji	网上值机
+ban li deng ji	办理登机
+deng ji le	登机了
+zhun bei qi fei le	准备起飞了
+fei ji luo di le	飞机落地了
+yi lu ping an	一路平安
+luo di lian xi	落地联系
+
+#@酒店住宿	酒店 旅馆 民宿 住宿 前台 房间 房型 入住 退房 酒店预订 订酒店 大床房 订房 双人间 早餐券 住一晚 酒店地址 旅店 房卡 住宿登记 有没有空房 延迟退房
+deng ji	登记
+ru zhu	入住
+tui fang	退房
+yu ding	预订
+jiu dian	酒店
+min su	民宿
+fang jian	房间
+fang xing	房型
+qian tai	前台
+zhu su	住宿
+fang ka	房卡
+fang fei	房费
+ya jin	押金
+da chuang fang	大床房
+shuang chuang fang	双床房
+biao zhun jian	标准间
+dan ren jian	单人间
+jiu dian yu ding	酒店预订
+jiu dian di zhi	酒店地址
+ru zhu shi jian	入住时间
+tui fang shi jian	退房时间
+ban li ru zhu	办理入住
+ru zhu deng ji	入住登记
+yan chi tui fang	延迟退房
+bao han zao can	包含早餐
+xing li ji cun	行李寄存
+yu ding xin xi	预订信息
+yu ding cheng gong	预订成功
+fang jian hao ma	房间号码
+hai you kong fang ma	还有空房吗
+ke yi ti qian ru zhu ma	可以提前入住吗
+
+#@旅游休闲	旅游 景点 景区 旅行 游玩 风景 出游 周末去哪 旅游攻略 自驾游 目的地 门票 旅途 公园 旅拍 观光 参观 度假 打卡景点 古镇 爬山 导游 小镇 想出去玩 旅游路线
+xing cheng	行程
+lv xing	旅行
+lv you	旅游
+jing qu	景区
+jing dian	景点
+men piao	门票
+feng jing	风景
+gong yuan	公园
+xian cheng	县城
+lu cheng	路程
+gong lve	攻略
+hai bian	海边
+lu ying	露营
+pa shan	爬山
+ri chu	日出
+ri luo	日落
+jing dian tui jian	景点推荐
+lv you gong lve	旅游攻略
+xing cheng an pai	行程安排
+lv you jing dian	旅游景点
+zhu ming jing dian	著名景点
+zhou bian you	周边游
+zi jia you	自驾游
+mu di di	目的地
+chu xing ji hua	出行计划
+kai fang shi jian	开放时间
+men piao jia ge	门票价格
+wen lv huo dong	文旅活动
+feng jing bu cuo	风景不错
+yi qi chu qu wan	一起出去玩
+zhou mo you kong ma	周末有空吗
+you shi jian qu kan kan	有时间去看看
+wan de kai xin	玩得开心
+
+#@学校课程	学校 课程 上课 下课 老师 同学 教室 课表 学生 大学 校园 教学 选课 语文 数学 英语 物理课 班主任 上学 教材 课堂 学习资料 老师讲课 今天有课 课程安排
+xue xiao	学校
+lao shi	老师
+tong xue	同学
+xue sheng	学生
+zuo ye	作业
+jiao shi	教室
+ke cheng	课程
+wu li	物理
+yu wen	语文
+shu xue	数学
+ying yu	英语
+hua xue	化学
+li shi	历史
+sheng wu	生物
+di li	地理
+ke tang	课堂
+xiao yuan	校园
+su she	宿舍
+ban zhu ren	班主任
+ke cheng biao	课程表
+shang ke shi jian	上课时间
+xia ke shi jian	下课时间
+ke hou zuo ye	课后作业
+ke tang bi ji	课堂笔记
+xue xi ji hua	学习计划
+xue xi zi liao	学习资料
+ke cheng an pai	课程安排
+ke cheng she ji	课程设计
+jiao xue nei rong	教学内容
+zuo ye xie wan le	作业写完了
+ming tian you ke ma	明天有课吗
+bang wo kan yi xia zhe dao ti	帮我看一下这道题
+fang xue le ma	放学了吗
+
+#@科研实验	论文 研究课题 文献 课题组 研究员 科研 实验室 实验数据 对照组 仪器 学术 导师 投稿 答辩 开题报告 研究方法 课题研究 毕业论文 实验结果 研究生 结论 期刊 研究方向 研究背景
+shi yan	实验
+lun wen	论文
+yan jiu	研究
+wen xian	文献
+dao shi	导师
+ke yan	科研
+xue shu	学术
+lun zheng	论证
+jia she	假设
+jie guo	结果
+dui zhao	对照
+fen xi	分析
+jie lun	结论
+qi kan	期刊
+shi yan shi	实验室
+yan jiu sheng	研究生
+ke ti zu	课题组
+shi yan shu ju	实验数据
+shi yan jie guo	实验结果
+shi yan bao gao	实验报告
+shi yan she ji	实验设计
+yan jiu fang fa	研究方法
+yan jiu fang xiang	研究方向
+yan jiu cheng guo	研究成果
+yan jiu bei jing	研究背景
+xiang guan wen xian	相关文献
+wen xian zong shu	文献综述
+bi ye lun wen	毕业论文
+kai ti bao gao	开题报告
+lun wen da bian	论文答辩
+yan jiu ji hua	研究计划
+xue shu lun wen	学术论文
+shu ju chu li	数据处理
+yin yong ge shi	引用格式
+
+#@考试复习	考试 复习 备考 分数 成绩 考场 题目 考点 解题 试卷 考研 刷题 标准答案 高考 考试时间 成绩查询 考试报名 录取分数线 选择题 错题 知识点 准考证 考前准备 这道题
+kao shi	考试
+fu xi	复习
+cheng ji	成绩
+da an	答案
+fen shu	分数
+shi juan	试卷
+kao dian	考点
+bao ming	报名
+shi ti	试题
+ti mu	题目
+kao chang	考场
+zhong dian	重点
+xuan ze ti	选择题
+tian kong ti	填空题
+pan duan ti	判断题
+zhun kao zheng	准考证
+zhi shi dian	知识点
+jie ti si lu	解题思路
+can kao da an	参考答案
+zheng que da an	正确答案
+ping fen biao zhun	评分标准
+kao shi shi jian	考试时间
+kao shi di dian	考试地点
+cheng ji cha xun	成绩查询
+kao shi cheng ji	考试成绩
+kao shi bao ming	考试报名
+cuo ti ben	错题本
+fen shu xian	分数线
+kao shi jia you	考试加油
+zhu ni kao shi shun li	祝你考试顺利
+ren zhen fu xi	认真复习
+hao hao zhun bei	好好准备
+
+#@日常聊天	你好 早上好 最近怎么样 今天忙不忙 晚安 好久不见 你在干嘛 在家吗 说一声 回头聊 聊聊天 我在忙 问一下 等会儿 有空聊聊 收到消息 一起吗 先忙吧 好的好的 回个消息 下班了吗
+xiao xi	消息
+peng you	朋友
+lian xi	联系
+hui fu	回复
+ni hao	你好
+zao an	早安
+wan an	晚安
+ma fan	麻烦
+xie xie	谢谢
+mei shi	没事
+dang ran	当然
+que shi	确实
+hao de	好的
+hao di	好滴
+shou dao	收到
+shou dao la	收到啦
+xie xie ni	谢谢你
+bu ke qi	不客气
+mei wen ti	没问题
+mei guan xi	没关系
+mei shi de	没事的
+zhi dao la	知道啦
+mei shi mei shi	没事没事
+hao de hao de	好的好的
+hao jiu bu jian	好久不见
+deng wo yi xia	等我一下
+wo zhi dao le	我知道了
+wo ming bai le	我明白了
+wo zai mang ne	我在忙呢
+ni xian mang ba	你先忙吧
+ni mang wan le ma	你忙完了吗
+wan dian hui fu ni	晚点回复你
+wan dian zai liao	晚点再聊
+you kong zai liao	有空再聊
+hui tou jian	回头见
+xia ci zai liao	下次再聊
+dao shi hou zai shuo	到时候再说
+bu hao yi si a	不好意思啊
+xin ku ni le	辛苦你了
+ni ye shi	你也是
+
+#@家庭生活	在家 家里 客厅 卧室 房间里 回家 爸妈 妈妈 爸爸 家人 家务 洗衣服 打扫卫生 扫地 睡觉 门口 关灯 早点回来 一家人 过年回家 老家 回家吃饭 吃完饭 到家了
+wu li	屋里
+jia li	家里
+jia ren	家人
+ba ba	爸爸
+ma ma	妈妈
+fu mu	父母
+hai zi	孩子
+ke ting	客厅
+wo shi	卧室
+sha fa	沙发
+chu fang	厨房
+yang tai	阳台
+wan fan	晚饭
+bing xiang	冰箱
+xi yi ji	洗衣机
+xi yi fu	洗衣服
+mai cai	买菜
+zuo fan	做饭
+da sao wei sheng	打扫卫生
+shou shi yi xia	收拾一下
+zao dian hui lai	早点回来
+hui jia chi fan	回家吃饭
+zai jia chi fan	在家吃饭
+chi fan le mei you	吃饭了没有
+dao jia le ma	到家了吗
+wo dao jia le	我到家了
+shen me shi hou hui lai	什么时候回来
+hui lai zai shuo	回来再说
+ji de dai yao shi	记得带钥匙
+zao dian xiu xi	早点休息
+shui ge hao jiao	睡个好觉
+wan an hao meng	晚安好梦
+
+#@亲子育儿	宝宝 宝贝 小朋友 幼儿园 幼儿 孩子上学 家长会 老师家长 接孩子 小宝宝 婴儿 儿童 绘本 奶粉 儿童玩具 幼儿园老师 家长群 带娃 兴趣班 校车 小孩 放学接 报名活动
+bao bao	宝宝
+bao bei	宝贝
+nai fen	奶粉
+hui ben	绘本
+wan ju	玩具
+er tong	儿童
+jia zhang	家长
+yu er	育儿
+xiao peng you	小朋友
+xiao hai zi	小孩子
+xiao xue sheng	小学生
+you er yuan	幼儿园
+jia zhang qun	家长群
+jia zhang hui	家长会
+xiao xue lao shi	小学老师
+qin zi huo dong	亲子活动
+qin zi yue du	亲子阅读
+ke wai huo dong	课外活动
+xing qu ban	兴趣班
+jiao yu fang shi	教育方式
+cheng zhang ji lu	成长记录
+xue xi xi guan	学习习惯
+fang xue shi jian	放学时间
+jie hai zi	接孩子
+song hai zi shang xue	送孩子上学
+jie hai zi fang xue	接孩子放学
+xin ku lao shi le	辛苦老师了
+xie xie lao shi	谢谢老师
+lao shi nin hao	老师您好
+hai zi men	孩子们
+
+#@医疗就诊	医院 挂号 门诊 医生 护士 眼科 体检 视光 眼睛 眼镜 复诊 看病 就诊 预约挂号 医疗 检查报告 身体不适 身体健康 诊室 住院 健康管理 眼部检查 配眼镜 近视 体检中心
+shi li	视力
+yi yuan	医院
+yi sheng	医生
+jian cha	检查
+bao gao	报告
+ti jian	体检
+jian kang	健康
+gua hao	挂号
+men zhen	门诊
+ke shi	科室
+yu yue	预约
+jiu zhen	就诊
+fu cha	复查
+zi xun tai	咨询台
+hu shi zhan	护士站
+yi sheng jian yi	医生建议
+ti jian bao gao	体检报告
+jian cha bao gao	检查报告
+jian cha jie guo	检查结果
+jian cha shi jian	检查时间
+jiu zhen shi jian	就诊时间
+yu yue gua hao	预约挂号
+wang shang yu yue	网上预约
+fu zhen shi jian	复诊时间
+shen ti qing kuang	身体情况
+shen ti jian kang	身体健康
+yi liao bao xian	医疗保险
+she bao ka	社保卡
+yi bao ka	医保卡
+jia ting yi sheng	家庭医生
+an shi xiu xi	按时休息
+hao hao xiu xi	好好休息
+zhu yi shen ti	注意身体
+zao ri kang fu	早日康复
+
+#@天气季节	天气 气温 天气预报 下雨 下雪 大雾 雾天 雾气 刮风 晴天 阴天 太阳 温度 空气湿度 冷不冷 出太阳了 暴雨 降温 天气怎么样 最近天气 空气质量 台风 带伞 天气变化
+tian qi	天气
+qi wen	气温
+wen du	温度
+xia yu	下雨
+jiang wen	降温
+qing tian	晴天
+duo yun	多云
+yin tian	阴天
+wu li	雾里
+wu qi	雾气
+shi du	湿度
+yang guang	阳光
+kong qi	空气
+yu tian	雨天
+yu san	雨伞
+chun tian	春天
+xia tian	夏天
+qiu tian	秋天
+dong tian	冬天
+tian qi yu bao	天气预报
+tian qi qing kuang	天气情况
+zui gao qi wen	最高气温
+zui di qi wen	最低气温
+kong qi zhi liang	空气质量
+zhou ye wen cha	昼夜温差
+tian qi zhen hao	天气真好
+jin tian tian qi bu cuo	今天天气不错
+wai mian xia yu le	外面下雨了
+ming tian you yu	明天有雨
+chu men dai san	出门带伞
+ji de dai san	记得带伞
+ji de duo chuan dian	记得多穿点
+zhu yi bao nuan	注意保暖
+bie zhe liang le	别着凉了
+
+#@运动健身	健身 运动 跑步 球场 篮球 足球 跳绳 骑行 马拉松 锻炼 俱乐部 运动会 球赛 教练 体能 球队 训练计划 比赛成绩 健身房 跑完步 一起打球 瑜伽 游泳 羽毛球
+shi li	实力
+yun dong	运动
+pao bu	跑步
+jian shen	健身
+duan lian	锻炼
+ti li	体力
+bi sai	比赛
+qiu dui	球队
+qiu chang	球场
+xun lian liang	训练量
+re shen	热身
+dong zuo	动作
+la shen	拉伸
+su du	速度
+xin lv	心率
+bu shu	步数
+guan jun	冠军
+jian shen fang	健身房
+yun dong yuan	运动员
+yu mao qiu	羽毛球
+ping pang qiu	乒乓球
+ma la song	马拉松
+lan qiu chang	篮球场
+you yong chi	游泳池
+xun lian ji hua	训练计划
+jian shen ji hua	健身计划
+yun dong ji lu	运动记录
+pao bu da ka	跑步打卡
+you yang yun dong	有氧运动
+li liang xun lian	力量训练
+bi sai shi jian	比赛时间
+bi sai jie guo	比赛结果
+yi qi da qiu	一起打球
+jia you jia you	加油加油
+
+#@摄影摄像	拍照 照片 拍摄 相机 镜头 摄影师 摄影 摄像 人像 取景 对焦 光圈 曝光 快门 拍视频 单反 手机拍照 修图 原图 拍一张 焦距 构图 素材拍摄 录像 画面
+she ying	摄影
+she xiang	摄像
+zhao pian	照片
+xiang ji	相机
+jing tou	镜头
+kuai men	快门
+guang quan	光圈
+bao guang	曝光
+dui jiao	对焦
+pai zhao	拍照
+gou tu	构图
+hua zhi	画质
+hua mian	画面
+lu xiang	录像
+bei jing	背景
+ren xiang	人像
+xiu tu	修图
+yuan tu	原图
+xiang ce	相册
+she ying shi	摄影师
+bai ping heng	白平衡
+fen bian lv she zhi	分辨率设置
+guang xian bu zu	光线不足
+zi dong dui jiao	自动对焦
+xiang ji can shu	相机参数
+guang jiao jing tou	广角镜头
+pai she shi jian	拍摄时间
+pai she di dian	拍摄地点
+pai she xiao guo	拍摄效果
+gao qing tu pian	高清图片
+chu li zhao pian	处理照片
+fa yi xia yuan tu	发一下原图
+pai de zhen hao kan	拍得真好看
+
+#@影音剪辑	视频 音频 剪辑 电影 电视剧 动漫 字幕 片头 片尾 配音 渲染 导出视频 视频剪辑 视频制作 时间轴 帧率 纪录片 追剧 剧情 影评 电影院 剧本 短片 播放器 转场效果
+shi pin	视频
+dian ying	电影
+yin pin	音频
+pian duan	片段
+zi mu	字幕
+jian ji	剪辑
+dao chu	导出
+xuan ran	渲染
+pian tou	片头
+pian wei	片尾
+hua fu	画幅
+ma lv	码率
+pei yin	配音
+zhuan chang	转场
+ju qing	剧情
+dao yan	导演
+yan yuan	演员
+dian shi ju	电视剧
+dian ying yuan	电影院
+shi jian zhou	时间轴
+bo fang qi	播放器
+shi pin jian ji	视频剪辑
+shi pin su cai	视频素材
+shi pin ge shi	视频格式
+shi pin wen jian	视频文件
+xuan ran shi jian	渲染时间
+bo fang su du	播放速度
+bei su bo fang	倍速播放
+quan ping bo fang	全屏播放
+zi mu wen jian	字幕文件
+tian jia zi mu	添加字幕
+pian wei qu	片尾曲
+dian ying piao	电影票
+zhe bu dian ying	这部电影
+yi qi kan dian ying	一起看电影
+
+#@音乐演出	音乐 演唱会 听歌 歌曲 歌单 歌手 音乐会 乐队 旋律 专辑 嗓音 歌词 吉他 钢琴 演奏 舞台 表演 演出 曲子 伴奏 唱歌 音乐节 音响 现场演唱
+yin yue	音乐
+ge qu	歌曲
+ge ci	歌词
+zhuan ji	专辑
+ge shou	歌手
+wu tai	舞台
+xian chang	现场
+yan chu	演出
+yan zou	演奏
+xuan lv	旋律
+qu mu	曲目
+qu zi	曲子
+jie zou	节奏
+yin liang	音量
+ting ge	听歌
+chang ge	唱歌
+ge dan	歌单
+yan chang hui	演唱会
+yin yue hui	音乐会
+yin yue jie	音乐节
+lu yin peng	录音棚
+chun yin yue	纯音乐
+bei jing yin yue	背景音乐
+dan qu xun huan	单曲循环
+sui ji bo fang	随机播放
+bo fang lie biao	播放列表
+xia yi shou	下一首
+shang yi shou	上一首
+zhe shou ge	这首歌
+zhe shou ge jiao shen me	这首歌叫什么
+hao hao ting	好好听
+yi qi qu ting	一起去听
+
+#@团队游戏	组队 开黑 排位 匹配 队友 游戏好友 开局 开一把 开一局 选英雄 打排位 排位赛 英雄联盟 一起上分 召唤师 下路 中路 辅助 打野 段位 游戏大厅 单排 双排 开麦 五排 连胜
+dui you	队友
+pai wei	排位
+pi pei	匹配
+dui wu	队伍
+ying xiong	英雄
+kai ju	开局
+kai hei	开黑
+hao you	好友
+fu zhu	辅助
+shang fen	上分
+wei zhi xuan ze	位置选择
+xuan shou	选手
+duan wei	段位
+lian sheng	连胜
+pai wei sai	排位赛
+pi pei mo shi	匹配模式
+you xi hao you	游戏好友
+yao qing zu dui	邀请组队
+yao qing yi xia	邀请一下
+you xi da ting	游戏大厅
+yu yin liao tian	语音聊天
+yu yin pin dao	语音频道
+deng wo shang xian	等我上线
+deng wo yi hui er	等我一会儿
+wo lai fu zhu	我来辅助
+wo wan zhong lu	我玩中路
+la wo yi xia	拉我一下
+ma shang hui lai	马上回来
+yi qi wan ma	一起玩吗
+hai you wei zhi me	还有位置么
+zai lai yi ju	再来一局
+zai lai yi ba	再来一把
+zhe ba wo de	这把我的
+da de bu cuo	打得不错
+wen yi dian man man lai	稳一点慢慢来
+xian bie kai	先别开
+deng wo jin lai	等我进来
+
+#@多人副本	魔兽世界 副本 公会 团队副本 打本 角色 组团 职业选择 金币 经验值 工会活动 任务进度 坐骑 等级上限 游戏角色 世界任务 周常任务 任务奖励 团长 开团 角色名 装备等级 大秘境 地下城 团队频道
+deng ji	等级
+jue se	角色
+gong hui	公会
+fu ben	副本
+zu tuan	组团
+tuan zhang	团长
+zuo qi	坐骑
+zhi ye	职业
+jing yan zhi	经验值
+jin bi	金币
+jiang li	奖励
+huo dong	活动
+cheng yuan	成员
+xiao dui	小队
+dui zhang	队长
+zhuang bei deng ji	装备等级
+you xi jue se	游戏角色
+jue se ming cheng	角色名称
+ren wu jin du	任务进度
+ren wu jiang li	任务奖励
+you xi shi jian	游戏时间
+tuan dui fu ben	团队副本
+tuan dui pin dao	团队频道
+shi jie pin dao	世界频道
+gong hui pin dao	公会频道
+zu dui yao qing	组队邀请
+deng ji shang xian	等级上限
+ren wu wan cheng	任务完成
+ri chang ren wu	日常任务
+zhou chang ren wu	周常任务
+hai you ren ma	还有人吗
+you ren yi qi ma	有人一起吗
+deng da jia dao qi	等大家到齐
+zhun bei hao le	准备好了
+ke yi kai shi le	可以开始了
+
+#@游戏聊天	三角洲 三角洲行动 游戏聊天 游戏内 聊天框 输入不了 打不了字 游戏窗口 掉线 卡顿 游戏掉帧 游戏语音 游戏卡了 语音断了 进游戏 等我重连 语音没声音 客户端更新 无边框全屏 麦克风没声音 组队频道 切到桌面 看不到候选
+you xi	游戏
+yu yin	语音
+liao tian	聊天
+pin dao	频道
+diao xian	掉线
+ka dun	卡顿
+hao you lie biao	好友列表
+chong lian	重连
+zai xian	在线
+li xian	离线
+shang xian	上线
+xia xian	下线
+liao tian kuang	聊天框
+liao tian chuang kou	聊天窗口
+you xi nei liao tian	游戏内聊天
+you xi she zhi	游戏设置
+quan ping mo shi	全屏模式
+chuang kou mo shi	窗口模式
+wu bian kuang chuang kou	无边框窗口
+wu bian kuang quan ping	无边框全屏
+qie huan chuang kou	切换窗口
+hou tai yun xing	后台运行
+chong xin deng lu	重新登录
+you xi geng xin	游戏更新
+lian jie fu wu qi	连接服务器
+you xi jia zai	游戏加载
+jia zai zhong	加载中
+wo diao xian le	我掉线了
+deng wo chong lian	等我重连
+neng ting dao ma	能听到吗
+wo mei kai mai	我没开麦
+wo zhe bian you dian ka	我这边有点卡
+deng wo qie yi xia	等我切一下
+da bu liao zi	打不了字
+
+#@直播社交	直播 主播 弹幕 直播间 粉丝 点赞 评论区 转发 关注 分享 收藏 视频号 直播平台 连麦 直播回放 私信 动态 观众 直播预告 开播 直播时间 短视频 个人主页 网友
+zhi bo	直播
+zhu bo	主播
+guan zhong	观众
+dan mu	弹幕
+fen si	粉丝
+guan zhu	关注
+ping lun	评论
+fen xiang	分享
+dian zan	点赞
+shou cang	收藏
+dong tai	动态
+si xin	私信
+zhang hao	账号
+tou xiang	头像
+ni cheng	昵称
+zhi bo jian	直播间
+ping lun qu	评论区
+ge ren zhu ye	个人主页
+duan shi pin	短视频
+xiao xi tong zhi	消息通知
+zhi bo hui fang	直播回放
+zhi bo shi jian	直播时间
+zhi bo yu gao	直播预告
+zhi bo ping tai	直播平台
+guan zhu lie biao	关注列表
+te bie guan zhu	特别关注
+hao you shen qing	好友申请
+peng you quan	朋友圈
+nei rong chuang zuo	内容创作
+zhi bo jie shu	直播结束
+xie xie da jia	谢谢大家
+gan xie guan zhu	感谢关注
+gan xie zhi chi	感谢支持
+
+#@装修家居	装修 房子 家具 新房 设计师 施工 装修预算 建材 阳台窗户 房屋 物业 房东 租房 房租 水电 瓷砖 卫生间 户型 租房合同 房间面积 房产 押一付三 看房 家装
+zhuang xiu	装修
+fang zi	房子
+zu fang	租房
+zu jin	租金
+fang zu	房租
+jia ju	家具
+wu ye	物业
+shi gong	施工
+mian ji	面积
+hu xing	户型
+yu suan	预算
+jian cai	建材
+she ji shi	设计师
+fang dong	房东
+he tong	合同
+fang chan	房产
+ping fang mi	平方米
+shui dian fei	水电费
+wu ye fei	物业费
+ke can ting	客餐厅
+zu fang he tong	租房合同
+zu lin he tong	租赁合同
+zhuang xiu gong si	装修公司
+zhuang xiu yu suan	装修预算
+zhuang xiu feng ge	装修风格
+fang wu mian ji	房屋面积
+shi gong jin du	施工进度
+shi gong shi jian	施工时间
+quan wu ding zhi	全屋定制
+kan fang shi jian	看房时间
+shen me shi hou fang bian kan fang	什么时候方便看房
+lin bao ru zhu	拎包入住
+
+#@宠物日常	宠物 猫咪 小猫 小狗 狗狗 养猫 养狗 宠物店 宠物医院 狗粮 猫粮 遛狗 猫砂 小动物 毛孩子 猫猫 狗子 猫爬架 宠物用品 猫砂盆 给猫喂食 遛弯 宠物托管
+chong wu	宠物
+mao mi	猫咪
+xiao mao	小猫
+xiao gou	小狗
+gou gou	狗狗
+mao liang	猫粮
+gou liang	狗粮
+mao sha	猫砂
+wan ju qiu	玩具球
+ling shi	零食
+wei shi	喂食
+liu gou	遛狗
+chong wu dian	宠物店
+dong wu yuan	动物园
+chong wu yi yuan	宠物医院
+chong wu yong pin	宠物用品
+mao sha pen	猫砂盆
+mao pa jia	猫爬架
+chong wu shi pin	宠物食品
+chong wu ji yang	宠物寄养
+chong wu you hao	宠物友好
+ling yang xin xi	领养信息
+xiao dong wu	小动物
+xiao mao mi	小猫咪
+mao hai zi	毛孩子
+chu men liu gou	出门遛狗
+ji de wei mao	记得喂猫
+zhen de hao ke ai	真的好可爱
+tai ke ai le	太可爱了
+
+#@节日祝福	生日快乐 过生日 祝福 生日蛋糕 过节 节日 纪念日 新年 春节 端午 中秋 除夕 元旦 国庆 假期 恭喜 祝你 恭贺 新春 红包 祝大家 过年好 拜年 快乐每一天 毕业了
+zhu fu	祝福
+kuai le	快乐
+xing fu	幸福
+gong xi	恭喜
+jia qi	假期
+xin nian	新年
+li wu	礼物
+sheng ri	生日
+ji nian ri	纪念日
+chun jie kuai le	春节快乐
+xin nian kuai le	新年快乐
+yuan dan kuai le	元旦快乐
+zhong qiu kuai le	中秋快乐
+zhong qiu jie kuai le	中秋节快乐
+jie ri kuai le	节日快乐
+guo qing kuai le	国庆快乐
+jia qi kuai le	假期快乐
+zhou mo yu kuai	周末愉快
+sheng ri kuai le	生日快乐
+sheng ri dan gao	生日蛋糕
+zhu ni sheng ri kuai le	祝你生日快乐
+wan shi ru yi	万事如意
+xin xiang shi cheng	心想事成
+ping an xi le	平安喜乐
+gong zuo shun li	工作顺利
+xin nian xin qi xiang	新年新气象
+gong xi gong xi	恭喜恭喜
+qian cheng si jin	前程似锦
+tian tian kai xin	天天开心
+zhu ni hao yun	祝你好运
+yi qie shun li	一切顺利
+jia qi yu kuai	假期愉快
+
+#@活动组织	线下活动 报名表 活动策划 志愿者 组织者 参加活动 通知大家 参与者 集合地点 活动时间 团建 讲座 现场签到 签到表 活动报名 人数统计 活动安排 活动方案 名单收集 参展 邀请函
+shou ji	收集
+zu zhi	组织
+bao ming biao	报名表
+zhi yuan zhe	志愿者
+huo dong nei rong	活动内容
+tong zhi	通知
+ming dan	名单
+qian dao	签到
+ren shu	人数
+can jia	参加
+can yu	参与
+ce hua	策划
+an pai	安排
+zhan hui	展会
+jiang zuo	讲座
+tuan jian	团建
+ji he	集合
+yao qing han	邀请函
+can jia huo dong	参加活动
+huo dong shi jian	活动时间
+huo dong di dian	活动地点
+huo dong an pai	活动安排
+huo dong bao ming	活动报名
+can yu fang shi	参与方式
+bao ming fang shi	报名方式
+bao ming shi jian	报名时间
+bao ming cheng gong	报名成功
+bao ming jie zhi	报名截止
+can jia ren shu	参加人数
+ji he shi jian	集合时间
+ji he di dian	集合地点
+qian dao shi jian	签到时间
+zhu yi shi xiang	注意事项
+huan ying can jia	欢迎参加
+qing zhun shi can jia	请准时参加
+gan xie can yu	感谢参与
+
+#@政务办事	办理业务 提交材料 申请表 办事大厅 政务服务 户口本 证件 身份证 申请材料 材料清单 填写表格 提交申请 办证 办理手续 预约办理 现场办理 审核材料 受理 部门审批 办理地点 证件原件
+cai liao	材料
+shou xu	手续
+zheng jian	证件
+shen he	审核
+shen pi	审批
+shou li	受理
+ban li	办理
+tian xie	填写
+qi quan	齐全
+suo xu cai liao	所需材料
+shen fen zheng	身份证
+hu kou ben	户口本
+yuan jian	原件
+fu yin jian	复印件
+shen qing biao	申请表
+zheng ming cai liao	证明材料
+shen qing cai liao	申请材料
+cai liao qing dan	材料清单
+ban li liu cheng	办理流程
+ban li shi jian	办理时间
+ban li di dian	办理地点
+yu yue ban li	预约办理
+zai xian ban li	在线办理
+ban li shou xu	办理手续
+wang shang ban li	网上办理
+ye wu ban li	业务办理
+ti jiao shen qing	提交申请
+shen qing jin du	申请进度
+shen he tong guo	审核通过
+deng dai shen he	等待审核
+xie dai cai liao	携带材料
+zhun bei cai liao	准备材料
+zheng jian hao ma	证件号码
+lian xi fang shi	联系方式

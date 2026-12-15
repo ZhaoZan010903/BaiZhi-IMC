@@ -101,7 +101,9 @@ void save(const char* path) {
         if (!i || rows[i].key != rows[i-1].key || rows[i].bin != rows[i-1].bin) ++header.groups;
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     out.exceptions(std::ios::failbit | std::ios::badbit);
-    std::vector<uint32_t> offsets;
+    if(header.groups>groupMask) throw std::runtime_error("too many groups for the lookup index");
+    std::vector<uint32_t> offsets,index(lookupSlots);
+    unsigned longest=0;
     uint32_t pos = sizeof(Header) + (header.groups + 1) * 4;
     out.seekp(pos);
     auto write = [&](const void* p, uint32_t bytes) {
@@ -118,6 +120,11 @@ void save(const char* path) {
             bool next = bin >= fullBuckets + shortBuckets;
             size_t limit = next ? 12 : (bin >= fullBuckets ? 1024 : 65535);
             auto n = static_cast<uint16_t>(std::min(j-i, limit));
+            const auto hashValue=baizhi::format::hash(next?Next:bin>=fullBuckets?Short:Full,key);
+            unsigned slot=hashValue&groupMask,probes=1;
+            while(index[slot]) {slot=(slot+probes)&groupMask;++probes;}
+            longest=std::max(longest,probes);
+            index[slot]=(hashValue&~groupMask)|uint32_t(offsets.size()+1);
             offsets.push_back(pos);
             Group g{static_cast<uint16_t>(key.size()), n};
             write(&g, sizeof g);
@@ -139,12 +146,18 @@ void save(const char* path) {
     header.bytes = pos;
     header.syllables = static_cast<uint32_t>(syllables.size());
     std::memcpy(header.signature, magic, sizeof magic);
+    const auto offset=indexOffset(header.bytes);
+    out.seekp(offset);
+    Index extra{Index::signature,lookupSlots,0,0};
+    out.write(reinterpret_cast<const char*>(&extra),sizeof extra);
+    out.write(reinterpret_cast<const char*>(index.data()),index.size()*sizeof(index[0]));
     out.seekp(0);
     write(&header, sizeof header);
     write(offsets.data(), static_cast<uint32_t>(offsets.size() * 4));
     out.close();
     std::cout << header.entries << " entries, " << header.syllables << " syllables, "
-              << header.groups << " groups, " << header.bytes << " mapped bytes\n";
+              << header.groups << " groups, " << header.bytes << " record bytes, "
+              << index.size()*sizeof(index[0]) << " index bytes, max probes " << longest << "\n";
 }
 }
 int main(int argc, char** argv) try {

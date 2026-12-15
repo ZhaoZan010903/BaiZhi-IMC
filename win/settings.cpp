@@ -22,7 +22,7 @@ constexpr const wchar_t* notes[]{
     L"只在本机学习确认过的选词。翻页、取消或按 Enter 原样输入都不会训练。",
     L"中英文可以各用一套标点。输入数字时，保留小数点和时间分隔符。",
     L"切换中英文时，白纸仍然是当前输入法。",
-    L"默认保留首选。右键候选词可以固定、降权或隐藏，组词时按 Ctrl + Shift + N 选人名。",
+    L"推荐位置可调。同音词会按语境排序，右键候选词可以置顶、降权或隐藏。",
     L"只列出短码、英文和手动规则。词语关联和神经网络权重不保存为逐句记录。",
     L"在游戏聊天框中使用中文。游戏接管候选时，由游戏显示选词列表。"
 };
@@ -205,10 +205,11 @@ struct Panel {
                 text(g,captions[i],r.X+90,150,13,active?blue:muted,false,true);
             }
             auto option=[&](int index,unsigned bit,const wchar_t* name,const wchar_t* desc,bool positive=false) {
-                float x=229+284.f*(index%2),y=184+68.f*(index/2);
-                RectF r{x,y,273,60};
+                float x=229+284.f*(index%2),y=180+62.f*(index/2);
+                RectF r{x,y,273,56};
                 fill(r,10,bg);
                 bool paused=(bit==Modes::NoNeural && (flags&(Modes::NoContext|Modes::NoAdaptive))) ||
+                    (bit==Modes::NoTopics && (flags&(Modes::NoContext|Modes::NoNeural|Modes::NoAdaptive))) ||
                     (bit==Modes::NoDialogue && (flags&Modes::NoContext)) ||
                     (bit==Modes::Continuous && (flags&(Modes::NoContext|Modes::NoDialogue)));
                 bool on=!paused && (bool(flags&bit)==positive);
@@ -220,16 +221,17 @@ struct Panel {
                 g.FillEllipse(&white,x+(on?239.f:222.f),y+14,15.f,15.f);
             };
             option(0,Modes::NoNeural,L"神经网络预测",L"分析连续输入，按语境推荐");
-            option(1,Modes::NoShortcuts,L"个人短码",L"记住单打 l 时偏爱的字");
-            option(2,Modes::NoDialogue,L"跨句预测",L"句号后继续输入，参考上一句");
+            option(1,Modes::NoShortcuts,L"个人短码",L"记住你常用的短码和选字");
+            option(2,Modes::NoDialogue,L"跨句预测",L"最多参考最近六句");
             option(3,Modes::Continuous,L"连续联想",L"句末显示建议，点击才上屏",true);
-            option(4,Modes::NoNames,L"人名识别",L"在「通知」「联系」后推荐姓名");
-            option(5,Modes::NoEnglish,L"英文补全",L"全拼输入 gith 推荐 GitHub");
+            option(4,Modes::NoNames,L"人名识别",L"识别姓氏和姓名语境");
+            option(5,Modes::NoEnglish,L"英文补全",L"按输入的英文前缀补全");
             option(6,Modes::NoTypos,L"个人错键学习",L"参考你反复修正的字母组合");
             option(7,Modes::AutoSpace,L"中英文间加空格",L"连续选中中文、英文时生效",true);
-            fill({229,458,557,33},9,light);
-            cue(add({229,458,557,33},nav,0,5));
-            text(g,L"管理本机习惯与推荐记录  ›",507,474,14,blue,true,true);
+            option(8,Modes::NoTopics,L"话题识别",L"结合语境区分同音词和短语");
+            fill({513,428,273,56},10,light);
+            cue(add({513,428,273,56},nav,0,5));
+            text(g,L"管理本机习惯与推荐记录  ›",649,455,14,blue,true,true);
             break;
         }
         case 5: {

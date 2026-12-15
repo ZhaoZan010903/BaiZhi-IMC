@@ -63,7 +63,7 @@ function Build-BaiZhiNative {
 function Test-BaiZhiComponents {
     $tests=@('android/tests/t9.cpp','engine/decode.cpp','engine/session.cpp')
     $check="$out/host/check-t9.exe"
-    if (!(Test-BaiZhiCurrent $check ($headers + $tests + 'build/trends.inc' + 'build/language.inc'))) {
+    if (!(Test-BaiZhiCurrent $check ($headers + $tests + 'build/trends.inc' + 'build/language.inc' + 'build/topics.inc'))) {
         Invoke-BaiZhiTool $hostCompiler ($hostFlags + $tests + @('-municode','-luser32','-ladvapi32','-o',$check))
     }
     Invoke-BaiZhiTool "./$check" @("$assets/t9.lex","$assets/baizhi.lex")
@@ -210,7 +210,7 @@ try {
     $headers+=$hostCompiler
     Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv') "$assets/baizhi.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"
-    Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv') "$assets/t9.lex"
+    Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv','data/topics.tsv') "$assets/t9.lex"
     Build-BaiZhiIndex 'tools/trends.cpp' @('data/trends.tsv',"$assets/baizhi.lex") 'build/trends.inc'
     Invoke-BaiZhiTool node.exe @('android/ink/prepare.js')
     Invoke-BaiZhiTool node.exe @('android/port/generate.js')

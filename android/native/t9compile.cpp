@@ -52,7 +52,9 @@ void endings(std::wstring_view word,const std::string& pinyin,float weight) {
     }
 }
 
-void load(const char* path,bool supplemental) {
+enum class Source { base,trends,topics };
+void load(const char* path,Source source) {
+    const bool supplemental=source!=Source::base;
     std::ifstream in(path);
     if (!in) throw std::runtime_error("cannot read "+std::string(path));
     std::string line;
@@ -74,6 +76,14 @@ void load(const char* path,bool supplemental) {
             if (first || literal) initials+=ch;
             if (first) ++parts;
             first=false;
+        }
+        if (source==Source::topics) {
+            // Domain phrases should not hide a common two-syllable reading.
+            if (parts>=3) {
+                add(full,16.f);
+                if (parts>=4) add(initials,13.f,finalOnly);
+            }
+            continue;
         }
         if (supplemental) {
             add(full,18.0f,trend);
@@ -186,11 +196,12 @@ void save(const char* path) {
 }
 }
 int main(int argc,char** argv) try {
-    if (argc!=4) throw std::runtime_error("usage: t9compile lexicon.tsv trends.tsv t9.lex");
-    load(argv[1],false);
-    load(argv[2],true);
+    if (argc!=5) throw std::runtime_error("usage: t9compile lexicon.tsv trends.tsv topics.tsv t9.lex");
+    load(argv[1],Source::base);
+    load(argv[2],Source::trends);
+    load(argv[3],Source::topics);
     supplementalWords();
-    save(argv[3]);
+    save(argv[4]);
     return 0;
 } catch (const std::exception& e) {
     std::cerr<<"T9: "<<e.what()<<"\n";

@@ -154,7 +154,7 @@ struct Session::State {
     unsigned group{};
     std::string beforeEmoji;
     uint32_t readingRecord{};
-    uint16_t readingTrend=UINT16_MAX;
+    uint16_t readingTrend=UINT16_MAX,readingTopic=UINT16_MAX;
     bool latinReading{};
     bool initialized{}, startEnglish{};
     unsigned options{};
@@ -162,7 +162,7 @@ struct Session::State {
         const unsigned next=modes.flags();
         const bool english=(next&Modes::StartEnglish)!=0;
         if (brain.expire() || ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive|
-                                      Modes::NoNeural|Modes::NoDialogue|Modes::NoNames|Modes::NoShortcuts))) {
+                                      Modes::NoNeural|Modes::NoTopics|Modes::NoDialogue|Modes::NoNames|Modes::NoShortcuts))) {
             previous.clear();
             brain.reset();
             correction={};
@@ -210,8 +210,10 @@ struct Session::State {
         const auto record=choice && choice->used==raw.size() ? choice->record : 0;
         const bool latin=choice && !record && choice->used==raw.size() && vocabulary::latin(choice->text);
         const auto trend=choice ? choice->trendOffset : UINT16_MAX;
-        if (latin!=latinReading || record!=readingRecord || trend!=readingTrend) {
+        const auto topic=choice ? choice->topicId : UINT16_MAX;
+        if (latin!=latinReading || record!=readingRecord || trend!=readingTrend || topic!=readingTopic) {
             if (trend!=UINT16_MAX) v.reading=trend_data::reading(trend,raw);
+            else if (topic!=UINT16_MAX) v.reading=topics::reading(topic);
             else if (latin) v.reading=v.preedit;
             else {
                 auto exact=record ? candidateReading(lex,*choice,raw) : std::wstring{};
@@ -219,6 +221,7 @@ struct Session::State {
             }
             readingRecord=record;
             readingTrend=trend;
+            readingTopic=topic;
             latinReading=latin;
         }
         if (record && choice->corrected) markEdit(v);
@@ -316,7 +319,7 @@ struct Session::State {
         const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous.text);
         const auto* model=adaptive && !(options&(Modes::NoLearning|Modes::NoAdaptive)) ? &adaptive : nullptr;
         readingRecord=0;
-        readingTrend=UINT16_MAX;
+        readingTrend=readingTopic=UINT16_MAX;
         if (view.scheme==3) {
             choices=wubi.decode(raw);
             view.reading=wubi.loaded() ? view.preedit : L"五笔词库不可用";
@@ -341,6 +344,7 @@ struct Session::State {
             if (!(options&Modes::NoTrends))
                 addTrends(raw,choices,ranking,memory,prior,!(options&Modes::NoEmoji));
         }
+        auto topic=view.scheme ? topics::Hit{} : brain.augment(options,raw,choices,ranking,memory,prior);
         latinReading=false;
         if(auto icon=emoji_data::direct(raw); !(options&Modes::NoEmoji) && !icon.empty()) {
             auto where=std::min<size_t>(choices.size(),2);
@@ -349,7 +353,7 @@ struct Session::State {
         if (!(options&Modes::NoQuick)) quick::add(raw,choices);
         const auto* symbol=(!view.scheme && !brain.names) ? symbols::lookup(raw) : nullptr;
         symbols::preferName(symbol,raw,choices);
-        brain.rank(lex,options,view.scheme,raw,choices);
+        brain.rank(lex,options,view.scheme,raw,choices,topic);
         if(symbol) symbols::add(symbol,raw,choices);
         if (!view.scheme) user.add(choices,raw);
         render();

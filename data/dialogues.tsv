@@ -1,108 +1,108 @@
-# 上文片段，推荐表达，全拼，简拼。项目自编。空格分列。
-开会 记得准时参加 jidezhunshicanjia jdzscj
-开会 我稍后联系你 woshaohoulianxini wshlxn
-开会 请提前准备材料 qingtiqianzhunbeicailiao qtqzbcl
-会议 记得准时参加 jidezhunshicanjia jdzscj
-开会 我们明天再聊 womenmingtianzailiao wmmtzl
-到家了 你呢 nine nn
-到家了 早点休息 zaodianxiuxi zdxx
-到家了 放心吧 fangxinba fxb
-有点忙 晚点回复你 wandianhuifuni wdhfn
-在忙 等我一下 dengwoyixia dwyx
-忙完了 我马上过去 womashangguoqu wmsgq
-发给你了 请查收 qingchashou qcs
-已发送 请查收 qingchashou qcs
-发过去了 麻烦看一下 mafankanyixia mfkyx
-发给你了 你看一下 nikanyixia nkyx
-解决了 你再试一下 nizaishiyixia nzsyx
-修好了 你再试一下 nizaishiyixia nzsyx
-改好了 你再试一下 nizaishiyixia nzsyx
-修复了 麻烦再试一下 mafanzaishiyixia mfzsyx
-发布了 可以更新了 keyigengxinle kygxl
-已发布 欢迎体验 huanyingtiyan hyty
-更新了 你可以试试 nikeyishishi nkyss
-提交了代码 你看一下 nikanyixia nkyx
-提交了 你看一下 nikanyixia nkyx
-提交了代码 麻烦帮我看一下 mafanbangwokanyixia mfbwkyx
-出发 记得早点起床 jidezaodianqichuang jdzdqc
-出发了 到了告诉你 daolegaosuni dlgsn
-重启了 现在应该可以了 xianzaiyinggaikeyile xzygkyl
-重启了 你再试试 nizaishishi nzss
-收到 谢谢 xiexie xx
-收到了 谢谢你 xiexieni xxn
-先这样吧 明天再说 mingtianzaishuo mtzs
-先这样 晚点再聊 wandianzailiao wdzl
-下班了 一起吃饭吗 yiqichifanma yqcfm
-辛苦了 早点休息 zaodianxiuxi zdxx
-早点休息 晚安 wanan wa
-晚安 明天见 mingtianjian mtj
-明天见 晚安 wanan wa
-谢谢 不客气 bukeqi bkq
-没问题 我来处理 wolaichuli wlcl
-稍等 我看一下 wokanyixia wkyx
-等一下 我马上回来 womashanghuilai wmshl
-有问题 随时联系我 suishilianxiwo sslxw
-没关系 下次再约 xiacizaiyue xczy
-我到了 你在哪里 nizainali nznl
-在路上 马上就到 mashangjiudao msjd
-还没到 稍等一下 shaodengyixia sdyx
-吃饭了吗 一起去吃饭吧 yiqiquchifanba yqqcfb
-明天有空吗 一起吃饭 yiqichifan yqcf
-周末愉快 好好休息 haohaoxiuxi hhxx
-测试通过 可以发布了 keyifabule kyfbl
-测试失败 请把日志发给我 qingbarizhifageiwo qbrzfgw
-出错了 你把日志发给我看看 nibarizhifageiwokankan nbrzfgwkk
-还不行 我再看一下 wozaikanyixia wzkyx
-新版本 已经发布了 yijingfabule yjfbl
-今天先到这里 明天继续 mingtianjixu mtjx
-已付款 请确认 qingqueren qqr
-合同签好了 麻烦确认一下 mafanquerenyixia mfqryx
-开好了 请查收 qingchashou qcs
-快递到了 记得去拿 jidequna jdqn
-在吗 有空吗 youkongma ykm
-好的 收到 shoudao sd
-有时间吗 想请教一下 xiangqingjiaoyixia xqjyx
-今天有点累 早点休息 zaodianxiuxi zdxx
-正在处理 请稍等 qingshaodeng qsd
-发我一下 谢谢 xiexie xx
-刚到公司 等下回复你 dengxiahuifuni dxhfn
-刚下班 准备回家 zhunbeihuijia zbhj
-可以了 你再试试 nizaishishi nzss
-开完会了 现在方便吗 xianzaifangbianma xzfbm
-到了吗 我在门口 wozaimenkou wzmk
-有空吗 方便说话吗 fangbianshuohuama fbshm
-打扰了 麻烦看一下 mafankanyixia mfkyx
-不着急 有空再说 youkongzaishuo ykzs
-快下雨了 记得带伞 jidedaisan jdds
-路上小心 到了告诉我 daolegaosuwo dlgsw
-早上好 今天有什么安排 jintianyoushenmeanpai jtysmap
-没收到 麻烦再发一次 mafanzaifayici mfzfyc
-做好了 我发给你 wofageini wfgn
-麻烦你了 谢谢帮助 xiexiebangzhu xxbz
-我先走了 明天见 mingtianjian mtj
+# 自编对话提示。列为上文片段、推荐表达、逐字拼音。
+开会	记得准时参加	ji de zhun shi can jia
+开会	我稍后联系你	wo shao hou lian xi ni
+开会	请提前准备材料	qing ti qian zhun bei cai liao
+会议	记得准时参加	ji de zhun shi can jia
+开会	我们明天再聊	wo men ming tian zai liao
+到家了	你呢	ni ne
+到家了	早点休息	zao dian xiu xi
+到家了	放心吧	fang xin ba
+有点忙	晚点回复你	wan dian hui fu ni
+在忙	等我一下	deng wo yi xia
+忙完了	我马上过去	wo ma shang guo qu
+发给你了	请查收	qing cha shou
+已发送	请查收	qing cha shou
+发过去了	麻烦看一下	ma fan kan yi xia
+发给你了	你看一下	ni kan yi xia
+解决了	你再试一下	ni zai shi yi xia
+修好了	你再试一下	ni zai shi yi xia
+改好了	你再试一下	ni zai shi yi xia
+修复了	麻烦再试一下	ma fan zai shi yi xia
+发布了	可以更新了	ke yi geng xin le
+已发布	欢迎体验	huan ying ti yan
+更新了	你可以试试	ni ke yi shi shi
+提交了代码	你看一下	ni kan yi xia
+提交了	你看一下	ni kan yi xia
+提交了代码	麻烦帮我看一下	ma fan bang wo kan yi xia
+出发	记得早点起床	ji de zao dian qi chuang
+出发了	到了告诉你	dao le gao su ni
+重启了	现在应该可以了	xian zai ying gai ke yi le
+重启了	你再试试	ni zai shi shi
+收到	谢谢	xie xie
+收到了	谢谢你	xie xie ni
+先这样吧	明天再说	ming tian zai shuo
+先这样	晚点再聊	wan dian zai liao
+下班了	一起吃饭吗	yi qi chi fan ma
+辛苦了	早点休息	zao dian xiu xi
+早点休息	晚安	wan an
+晚安	明天见	ming tian jian
+明天见	晚安	wan an
+谢谢	不客气	bu ke qi
+没问题	我来处理	wo lai chu li
+稍等	我看一下	wo kan yi xia
+等一下	我马上回来	wo ma shang hui lai
+有问题	随时联系我	sui shi lian xi wo
+没关系	下次再约	xia ci zai yue
+我到了	你在哪里	ni zai na li
+在路上	马上就到	ma shang jiu dao
+还没到	稍等一下	shao deng yi xia
+吃饭了吗	一起去吃饭吧	yi qi qu chi fan ba
+明天有空吗	一起吃饭	yi qi chi fan
+周末愉快	好好休息	hao hao xiu xi
+测试通过	可以发布了	ke yi fa bu le
+测试失败	请把日志发给我	qing ba ri zhi fa gei wo
+出错了	你把日志发给我看看	ni ba ri zhi fa gei wo kan kan
+还不行	我再看一下	wo zai kan yi xia
+新版本	已经发布了	yi jing fa bu le
+今天先到这里	明天继续	ming tian ji xu
+已付款	请确认	qing que ren
+合同签好了	麻烦确认一下	ma fan que ren yi xia
+开好了	请查收	qing cha shou
+快递到了	记得去拿	ji de qu na
+在吗	有空吗	you kong ma
+好的	收到	shou dao
+有时间吗	想请教一下	xiang qing jiao yi xia
+今天有点累	早点休息	zao dian xiu xi
+正在处理	请稍等	qing shao deng
+发我一下	谢谢	xie xie
+刚到公司	等下回复你	deng xia hui fu ni
+刚下班	准备回家	zhun bei hui jia
+可以了	你再试试	ni zai shi shi
+开完会了	现在方便吗	xian zai fang bian ma
+到了吗	我在门口	wo zai men kou
+有空吗	方便说话吗	fang bian shuo hua ma
+打扰了	麻烦看一下	ma fan kan yi xia
+不着急	有空再说	you kong zai shuo
+快下雨了	记得带伞	ji de dai san
+路上小心	到了告诉我	dao le gao su wo
+早上好	今天有什么安排	jin tian you shen me an pai
+没收到	麻烦再发一次	ma fan zai fa yi ci
+做好了	我发给你	wo fa gei ni
+麻烦你了	谢谢帮助	xie xie bang zhu
+我先走了	明天见	ming tian jian
 # retrieval-only
 # 以下回复只参与搜索和排序，保持 0.8.1 的基础网络与个人向量兼容。
-好滴 收到啦 shoudaola sdl
-好滴 我知道啦 wozhidaola wzdl
-好啦 早点休息 zaodianxiuxi zdxx
-可以呀 几点见 jidianjian jdj
-可以啦 谢谢你 xiexieni xxn
-等我一下 马上就好 mashangjiuhao msjh
-稍等一下 我确认一下 woquerenyixia wqryx
-看到了 我来处理 wolaichuli wlcl
-刚看到 不好意思 buhaoyisi bhys
-不好意思 刚才在忙 gangcaizaimang gczm
-辛苦啦 回头请你喝咖啡 huitouqingnihekafei htqnhkf
-在路上 到了联系你 daolelianxini dllxn
-我出门了 一会儿见 yihuierjian yhej
-快到了 你在哪儿 nizainaer nzne
-到家了 明天见 mingtianjian mtj
-晚点聊 我先忙了 woxianmangle wxml
-没事 明天再说 mingtianzaishuo mtzs
-早点睡 明天还要上班 mingtianhaiyaoshangban mthysb
-明天开会 别忘了带电脑 biewangledaidiannao bwlddn
-文件发你了 收到请回复 shoudaoqinghuifu sdqhf
-修改好了 麻烦再看一下 mafanzaikanyixia mfzkyx
-会议结束了 我整理一下纪要 wozhengliyixiajiyao wzlyxjy
-需求确认了 可以开始了 keyikaishile kyksl
-版本更新了 记得重启 jidechongqi jdcq
+好滴	收到啦	shou dao la
+好滴	我知道啦	wo zhi dao la
+好啦	早点休息	zao dian xiu xi
+可以呀	几点见	ji dian jian
+可以啦	谢谢你	xie xie ni
+等我一下	马上就好	ma shang jiu hao
+稍等一下	我确认一下	wo que ren yi xia
+看到了	我来处理	wo lai chu li
+刚看到	不好意思	bu hao yi si
+不好意思	刚才在忙	gang cai zai mang
+辛苦啦	回头请你喝咖啡	hui tou qing ni he ka fei
+在路上	到了联系你	dao le lian xi ni
+我出门了	一会儿见	yi hui er jian
+快到了	你在哪儿	ni zai na er
+到家了	明天见	ming tian jian
+晚点聊	我先忙了	wo xian mang le
+没事	明天再说	ming tian zai shuo
+早点睡	明天还要上班	ming tian hai yao shang ban
+明天开会	别忘了带电脑	bie wang le dai dian nao
+文件发你了	收到请回复	shou dao qing hui fu
+修改好了	麻烦再看一下	ma fan zai kan yi xia
+会议结束了	我整理一下纪要	wo zheng li yi xia ji yao
+需求确认了	可以开始了	ke yi kai shi le
+版本更新了	记得重启	ji de chong qi
