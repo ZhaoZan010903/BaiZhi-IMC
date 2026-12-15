@@ -42,6 +42,19 @@ void test(Session& s, const std::wstring& lex) {
         }
     };
     first("nihao", L"你好"); first("nh", L"你好"); first("niha",L"你好");
+    first("haodi",L"好滴");
+    check(s.view().preedit==L"haodi" && s.view().reading==L"hao'di" &&
+          s.view().markedReading.empty() && s.view().items.at(1)==L"好低","full spelling before edits");
+    s.key(VK_BACK,false);
+    check(s.view().preedit==L"haod" && s.view().items.at(0)==L"好的","backspace to completion");
+    s.key('I',false);
+    check(s.key(VK_SPACE,false)==L"好滴" && !s.composing(),"space preserves complete spelling");
+    s.click(-13);
+    first("haodi",L"好滴");
+    check(s.view().inlinePreedit==L"haodi" && s.key(VK_RETURN,false)==L"haodi","no inline edits");
+    first("hao'di",L"好滴");
+    check(s.view().inlinePreedit==L"hao'di" && s.key(VK_SPACE,false)==L"好滴","manual boundary");
+    s.click(-13);
     first("duolaameng",L"哆啦A梦");first("duolameng",L"哆啦A梦");
     first("duola",L"哆啦");
     check(s.wants('A',true) && s.key('A',true)==L"哆啦A" && s.chinese() && !s.composing(),"shift letter mixed commit");
@@ -365,7 +378,8 @@ void test(Session& s, const std::wstring& lex) {
         if (i%23==0) s.reset();
         if (rng()%19 == 0) s.key(VK_OEM_7,false);
         else s.key('A'+rng()%26,false);
-        check(s.view().items.size()<=5 && s.view().preedit.size()<=96, "view bounds");
+        check(s.view().items.size()<=(s.emoji()?qing::View::emojiSlots:qing::View::columns) &&
+              s.view().preedit.size()<=96, "view bounds");
         const auto& v=s.view();
         check(v.inlinePreedit.empty(),"no duplicate inline text by default");
         if (!v.markedReading.empty()) {

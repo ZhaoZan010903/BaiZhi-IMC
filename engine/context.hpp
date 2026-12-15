@@ -94,6 +94,7 @@ public:
                     return c.used==raw.size() && !c.corrected && c.text==tail;
                 })) {
                     pool.push_back({std::wstring(tail),unsigned(raw.size()),score});
+                    pool.back().exact=!initials && !completion;
                     ++added;
                 }
                 return true;

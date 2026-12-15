@@ -7,22 +7,17 @@ namespace language {
 struct Dialogue {std::wstring_view cue,reply;std::string_view full,abbr;};
 #include "../build/language.inc"
 static_assert(sizeof(gates)+sizeof(inputs)+sizeof(targets)+Personal::bytes+108*1024<128000000);
-inline const BzGru& model() {
+inline const BzInference& model() {
     static const auto weights=[] {
-        BzGru g{};
+        BzInference g{};
         for(int k=0;k<3;k++) for(int i=0;i<BZ_D;i++) for(int j=0;j<BZ_W;j++)
-            g.w[k][i][j]=bz_value(gates[k][i][j]);
+            g.w[k][j][i]=bz_value(gates[k][i][j]);
         return g;
     }();
     return weights;
 }
 inline void advance(float *state,wchar_t ch) {
-    BzFrame frame;
-    float x[BZ_D];
-    auto& input=inputs[bz_symbol(ch)];
-    for(int i=0;i<BZ_D;i++) x[i]=bz_value(input[i]);
-    bz_forward(&model(),x,state,&frame);
-    std::copy_n(frame.h,BZ_D,state);
+    bz_step(&model(),inputs[bz_symbol(ch)],state);
 }
 inline bool sensitive(std::wstring_view word) {
     if(word.empty() || word.size()>32) return true;
@@ -59,8 +54,38 @@ class Intelligence {
     static bool enabled(unsigned flags) {return !(flags&(Modes::NoLearning|Modes::NoAdaptive));}
     static bool neural(unsigned flags) {return !(flags&(Modes::NoContext|Modes::NoNeural|Modes::NoAdaptive));}
     static bool dialogue(unsigned flags) {return !(flags&(Modes::NoContext|Modes::NoDialogue));}
-    static bool matches(Code raw,Code full,Code abbreviated) {
-        return full.starts_with(raw) || abbreviated.starts_with(raw);
+    // For a reply such as 记得准时参加 the user can switch between full
+    // syllables and initials at any boundary (jidezs, jdzhunshi, ...).
+    // Bit k means the previous syllables covered exactly k typed letters.
+    static bool matches(const Lexicon& lex,Code raw,Code full,Code abbreviated) {
+        if (full.starts_with(raw) || abbreviated.starts_with(raw)) return true;
+        if (raw.size()<2 || raw.size()>63 || raw.size()>full.size() || full.empty() ||
+            raw.front()!=full.front() || raw.find('\'')!=raw.npos) return false;
+        uint64_t positions=1;
+        for (size_t i=0;positions && i<abbreviated.size();++i) {
+            if (full.empty() || full.front()!=abbreviated[i]) return false;
+            unsigned lengths;
+            int n=lex.prefixes(full,lengths);
+            for (;n;--n) {
+                if (!(lengths&(1u<<n))) continue;
+                const auto rest=full.substr(n);
+                if (i+1==abbreviated.size() ? rest.empty() : rest.starts_with(abbreviated[i+1])) break;
+            }
+            if (!n) return false;
+            const auto syllable=full.substr(0,n);
+            uint64_t next=0;
+            for (;positions;positions&=positions-1) {
+                const unsigned pos=std::countr_zero(positions);
+                const auto left=raw.substr(pos);
+                if (syllable.starts_with(left)) return true;
+                if (left.front()!=syllable.front()) continue;
+                next|=uint64_t(1)<<(pos+1);
+                if (left.starts_with(syllable)) next|=uint64_t(1)<<(pos+n);
+            }
+            full.remove_prefix(n);
+            positions=next;
+        }
+        return false;
     }
     static bool spelling(const Lexicon& lex,unsigned rec,Text text,std::string& full,std::string& abbr) {
         auto read=lex.pronunciation(rec,text);
@@ -173,8 +198,11 @@ public:
                 memory.train(wordKey(scheme,picked.text),state_,rate);
                 if(manual && picked.text!=first.text) memory.train(wordKey(scheme,first.text),state_,-rate);
             }
-            if(!scheme && !(flags&Modes::NoContext)) link(lex,picked,flags);
         }
+        // An unconfirmed automatic repair can be used as live context, but
+        // must not create a learned phrase with a hole where that word was.
+        if(training && !scheme && !(flags&Modes::NoContext)) link(lex,picked,flags);
+        else blocked_=true;
         names=false;
         if(!(flags&Modes::NoContext)) {
             if(neural(flags)) feed(picked.text);
@@ -190,7 +218,7 @@ public:
         const bool network=neural(flags) && symbols_;
         const bool privacy=(flags&Modes::NoLearning)!=0;
         const bool typed=!raw.empty();
-        const unsigned today=brainDay();
+        const unsigned today=memory && !privacy ? brainDay() : 0;
         const unsigned length=unsigned(raw.size());
         const bool explicitName=names && !scheme && typed;
         struct Offer {std::wstring word;float score{};};
@@ -246,7 +274,10 @@ public:
         if(typed && !scheme && !(flags&Modes::NoEnglish) && (raw.size()>=3 || raw=="qq")) {
             const bool empty=pool.empty();
             unsigned added=0;
-            for(auto& e:vocabulary::english) if(e.code.starts_with(raw)) {
+            const auto& index=vocabulary::englishIndex;
+            for(auto i=index.first(raw);i;i=index.next[i]) {
+                auto& e=vocabulary::english[i-1];
+                if(!e.code.starts_with(raw)) continue;
                 if(e.code==raw) {
                     if(empty && !pool.empty() && pool.front().transient) {
                         if(added<4 && find(e.word)==pool.end()) insert(e.word,++added,true);
@@ -280,7 +311,7 @@ public:
                 // Prefix and full continuation share the same learned first
                 // step. Score that step once so accepting its first word in
                 // pieces never suppresses the longer, equally frequent reply.
-                if(word.size()<=16 && matches(raw,full,abbr))
+                if(word.size()<=16 && matches(lex,raw,full,abbr))
                     offer(word,base+std::min(5u,n)+word.size()*.18f,lex.recover(row.records[0]));
             });
         };
@@ -291,20 +322,38 @@ public:
         if(!scheme && dialogue(flags) && !previous_.empty() && sentence_.empty()) {
             if(personal) {recall(across(previous_),24);recall(tail(previous_),18);}
             for(auto& d:language::conversations) {
-                if(!matches(raw,d.full,d.abbr)) continue;
-                if(previous_.ends_with(d.cue)) offer(d.reply,12+.3f*d.cue.size());
-                else if(previous_.find(d.cue)!=previous_.npos) offer(d.reply,9);
-                else if(d.cue.size()>=3 && older_.ends_with(d.cue)) offer(d.reply,6);
+                if(typed && raw.front()!=d.full.front()) continue;
+                float base=previous_.ends_with(d.cue) ? 12+.3f*d.cue.size() :
+                    previous_.find(d.cue)!=previous_.npos ? 9 :
+                    d.cue.size()>=3 && older_.ends_with(d.cue) ? 6 : 0;
+                if(base && matches(lex,raw,d.full,d.abbr)) offer(d.reply,base);
             }
         }
         // The recurrent model can nominate a normal conversion independently
         // of the phrase index. Limit scoring work and require a clear margin.
         if(typed && network && pool.size()>=2 && pool.front().used==length && !pool.front().transient) {
-            const float baseline=relevance(scheme,pool[0].text,today,personal);
+            const Text first=pool[0].text;
+            const float baseline=relevance(scheme,first,today,personal);
+            // First-character projections tie for 开会 / 开户. Advance a
+            // private copy once for all siblings, never feed a viewed word
+            // into the committed state or the user's persistent adapter.
+            float preview[BZ_D],second=0;
+            bool projected=false;
             for(size_t i=1;i<std::min<size_t>(12,pool.size());++i) {
                 const auto& c=pool[i];
                 if(c.used!=length || c.transient || c.corrected || c.score<pool.front().score-9.f) continue;
                 auto gain=relevance(scheme,c.text,today,personal)-baseline;
+                if(first.size()>1 && c.text.size()>1 && first[0]==c.text[0] && first[1]!=c.text[1] &&
+                   vocabulary::han(first) && vocabulary::han(c.text)) {
+                    if(!projected) {
+                        std::copy_n(state_,BZ_D,preview);
+                        language::advance(preview,first[0]);
+                        second=bz_project(preview,language::targets[bz_symbol(first[1])]);
+                        projected=true;
+                    }
+                    float alternative=bz_project(preview,language::targets[bz_symbol(c.text[1])]);
+                    gain+=std::clamp((alternative-second)*.26f,-2.f,2.f);
+                }
                 if(gain>1.15f) offer(c.text,4+gain-i*.08f);
             }
         }
@@ -313,7 +362,7 @@ public:
         if(!pinned.empty()) insert(pinned,0,false);
         if(!best.word.empty() && (pool.empty() || best.word!=pool.front().text)) {
             const bool aggressive=(flags&Modes::Eager) && best.score>=10 && preferred.empty() && pinned.empty()
-                && !pool.empty() && !pool[0].transient;
+                && !pool.empty() && !pool[0].transient && !pool[0].exact;
             unsigned pos=!typed||aggressive?0:flags&Modes::Cautious?2:1;
             insert(best.word,pos,true);
         }

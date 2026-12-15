@@ -1,5 +1,6 @@
 #pragma once
 #include "lexicon.hpp"
+#include "lookup.hpp"
 #include <iterator>
 #include <string_view>
 namespace qing::emoji_data {
@@ -33,9 +34,11 @@ inline constexpr Alias aliases[]{
     {"love",L"❤️"},{"heart",L"❤️"},{"smile",L"😊"},{"cry",L"😭"},{"laugh",L"😂"},
     {"emoji",L"😀"},{"biaoqing",L"😀"}
 };
+inline constexpr LetterIndex<std::size(aliases)> aliasIndex([](size_t i){return aliases[i].word;});
 inline std::wstring_view direct(std::string_view key) {
     if (key.size()<2 || key.size()>16) return {};
-    for (auto& a:aliases) if (a.word[0]==key.front() && key==a.word) return a.glyph;
+    for (auto i=aliasIndex.first(key);i;i=aliasIndex.next[i])
+        if (key==aliases[i-1].word) return aliases[i-1].glyph;
     return {};
 }
 inline unsigned indexOf(std::wstring_view glyph) {

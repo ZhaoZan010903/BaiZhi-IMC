@@ -1,5 +1,6 @@
 #pragma once
 #include "lexicon.hpp"
+#include "lookup.hpp"
 #include <array>
 
 namespace qing::vocabulary {
@@ -57,6 +58,7 @@ inline constexpr Latin english[]{
     {"androidbanben",L"Android 版本"},{"apijiekou",L"API 接口"},{"jsonwenjian",L"JSON 文件"},
     {"githubxiangmu",L"GitHub 项目"},{"githubshang",L"GitHub 上"},{"dockerjingxiang",L"Docker 镜像"}
 };
+inline constexpr LetterIndex<std::size(english)> englishIndex([](size_t i){return english[i].code;});
 inline bool latin(Text word) {
     return !word.empty() && ((word[0]>=L'A' && word[0]<=L'Z') || (word[0]>=L'a' && word[0]<=L'z'));
 }

@@ -3,6 +3,7 @@
 #include <d2d1.h>
 #include <dwrite.h>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace qing {
@@ -59,6 +60,27 @@ public:
         auto box = D2D1::RectF(0, 0, float(r.right - r.left), float(r.bottom - r.top));
         target_->DrawText(s.data(), static_cast<UINT32>(s.size()), format_, box, ink_,
                           D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
+        return SUCCEEDED(target_->EndDraw());
+    }
+    // Bind and present once per mouse move, not once per visible cell.
+    bool grid(HDC dc,RECT area,const RECT* cells,const std::wstring* words,int count,
+              int selected,int hovered,float radius,std::uint32_t paper,std::uint32_t text,
+              std::uint32_t highlight,std::uint32_t hover) {
+        if (!format_ || IsRectEmpty(&area) || FAILED(target_->BindDC(dc,&area))) return false;
+        target_->BeginDraw();
+        target_->Clear(D2D1::ColorF(paper));
+        for (int i=0;i<count;++i) {
+            const auto& cell=cells[i];
+            auto box=D2D1::RectF(float(cell.left-area.left),float(cell.top-area.top),
+                                 float(cell.right-area.left),float(cell.bottom-area.top));
+            if (i==selected || i==hovered) {
+                ink_->SetColor(D2D1::ColorF(i==selected ? highlight : hover));
+                target_->FillRoundedRectangle(D2D1::RoundedRect(box,radius,radius),ink_);
+            }
+            ink_->SetColor(D2D1::ColorF(text));
+            target_->DrawText(words[i].data(),UINT32(words[i].size()),format_,box,ink_,
+                              D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT | D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
         return SUCCEEDED(target_->EndDraw());
     }
 };

@@ -50,7 +50,35 @@ void pick(Session& s,std::string_view code,std::wstring_view word) {
 void period(Session& s) {check(s.key(VK_OEM_PERIOD,false)==L"。","sentence boundary");}
 
 void mathCheck() {
-    auto g=language::model();
+    BzGru g{};
+    for(int k=0;k<3;++k) for(int i=0;i<BZ_D;++i) for(int j=0;j<BZ_W;++j)
+        g.w[k][i][j]=bz_value(language::gates[k][i][j]);
+    // Compare the exact deployed embeddings and recurrent steps with the
+    // reference training kernel, including punctuation and changing states.
+    float ref[BZ_D]{},fast[BZ_D]{};
+    constexpr std::wstring_view sequence=L"明天开会。请提前准备材料。收到了，谢谢。白纸输入法";
+    auto baseline=[&](wchar_t c) {
+        float input[BZ_D];
+        auto& embedding=language::inputs[bz_symbol(c)];
+        for(int i=0;i<BZ_D;++i) input[i]=bz_value(embedding[i]);
+        BzFrame frame;
+        bz_forward(&g,input,ref,&frame);
+        std::copy_n(frame.h,BZ_D,ref);
+    };
+    for (auto c:sequence) {
+        baseline(c);
+        language::advance(fast,c);
+        for(int i=0;i<BZ_D;++i) check(std::abs(ref[i]-fast[i])<1.e-5f,"inference matches training");
+    }
+    auto time=[&](auto step) {
+        auto start=Clock::now();
+        for(int n=0;n<400;++n) for(auto c:sequence) step(c);
+        return std::chrono::duration<double,std::nano>(Clock::now()-start).count()/(400*sequence.size());
+    };
+    auto original=time(baseline);
+    auto optimized=time([&](wchar_t c){language::advance(fast,c);});
+    for (int i=0;i<BZ_D;++i) check(std::abs(ref[i]-fast[i])<1.e-4f,"long recurrent state parity");
+    std::cout<<"GRU ns/symbol reference="<<original<<" inference="<<optimized<<"\n";
     BzFrame f{};
     float prev[BZ_D],x[BZ_D],derivative[BZ_D]={};
     for(int i=0;i<BZ_D;i++) {prev[i]=.01f*i;x[i]=.03f*(i-10);}
@@ -138,6 +166,16 @@ void conversation(const std::wstring& lex,Profile& p) {
     meeting();type(s,"jd");check(at(s,L"记得准时参加")==2,"conservative slot");
     p.panel.set(Modes::Known,Modes::Eager);
     meeting();type(s,"jd");check(at(s,L"记得准时参加")==0,"aggressive slot");
+    for (auto prefix:{"jidezs","jdzhunshi","jidezhunscj"}) {
+        meeting();type(s,prefix);
+        check(at(s,L"记得准时参加")>=0,"mixed initial and full reply");
+    }
+    meeting();type(s,"jidezx");
+    check(at(s,L"记得准时参加")==-1,"incompatible mixed prefix");
+    s.reset();pick(s,"haodi",L"好滴");period(s);type(s,"shoudl");
+    check(at(s,L"收到啦")>=0,"new colloquial reply");
+    meeting();type(s,"jide");
+    check(at(s,L"记得")==0 && at(s,L"记得准时参加")>0,"full pinyin protects first even in eager mode");
     p.panel.set(Modes::Known,Modes::Continuous);
     meeting();check(s.view().continuation && !s.view().items.empty() && !s.wants(VK_SPACE,false) &&
                     !s.wants(VK_TAB,false),"optional continuation does not consume space or tab");
@@ -155,9 +193,18 @@ void conversation(const std::wstring& lex,Profile& p) {
     pick(peer,"pingguo",L"苹果");period(peer);type(peer,"mt");
     check(at(peer,L"明天出发")==1,"novel learned phrase from two independent commits");
     peer.reset();type(peer,"mtcf");check(at(peer,L"明天出发")>=0,"personal abbreviation");
+    peer.reset();pick(peer,"pingguo",L"苹果");period(peer);type(peer,"mingtcf");check(at(peer,L"明天出发")>=0,"mixed personal reply");
     peer.clearLearning(true);
     peer.reset();pick(peer,"pingguo",L"苹果");period(peer);type(peer,"mt");
     check(at(peer,L"明天出发")==-1,"forget learned dialogue");
+    for (int i=0;i<3;++i) {
+        peer.reset();pick(peer,"pingguo",L"苹果");period(peer);
+        pick(peer,"mingtian",L"明天");type(peer,"nihoa");
+        check(peer.key(VK_SPACE,false)==L"你好","implicit typo acceptance");
+        pick(peer,"chufa",L"出发");
+    }
+    peer.reset();pick(peer,"pingguo",L"苹果");period(peer);type(peer,"mt");
+    check(at(peer,L"明天出发")==-1,"cannot learn across a skipped correction");
 }
 void heldOut(const std::wstring& path,Profile& p) {
     struct Word {const char* code;const wchar_t* text;};
@@ -217,6 +264,17 @@ void adapter(const std::wstring& path,Profile& p) {
     Lexicon lex;check(lex.open(path),"open for neural tests");
     Intelligence ai;check(ai.memory.open(p.file),"memory");
     ai.reset();
+    Candidate today{L"今天",7,18},week{L"下周",1,18},fallback{L"下",1,17},noon{L"下午",1,16};
+    ai.learn(lex,Modes::NoLearning,0,"jintian",today,today,false,false);
+    for (int i=0;i<3;++i) {
+        std::vector<Candidate> tied{week,fallback,noon};
+        ai.rank(lex,Modes::NoLearning,0,"x",tied);
+        check(tied[0].text==week.text && tied[1].text==noon.text && tied[1].suggested,
+              "second character breaks tie without advancing committed state");
+    }
+    std::vector<Candidate> disabled{week,fallback,noon};
+    ai.rank(lex,Modes::NoNeural,0,"x",disabled);
+    check(disabled[1].text==fallback.text,"disable second-character lookahead");
     Candidate topic{L"设计方案",4,18},first{L"想",5,20},other{L"像",5,19},target{L"项",5,18};
     auto prepare=[&] {ai.reset();ai.learn(lex,0,0,"sjfa",topic,topic,false,false);ai.boundary(0);};
     for(int i=0;i<5;i++) {

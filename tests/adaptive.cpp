@@ -90,6 +90,9 @@ void profile(const std::wstring& path) {
         auto blank=tmp.weights();
         type(s,"yi");s.key(VK_NEXT,false);s.key(VK_ESCAPE,false);
         type(s,"shouduao");s.key(VK_RETURN,false);
+        type(s,"nihoa");check(s.key(VK_SPACE,false)==L"你好","automatic typo recovery");
+        check(tmp.weights()==blank,"automatic correction cannot train itself");
+        s.reset();
         type(s,"sj");s.click(1);
         check(tmp.weights()==blank,"no training on browse, Esc, literal or clock");
         s.reset();type(s,"hf");check(first(s,L"回复"),"initial abbreviation");
@@ -143,6 +146,42 @@ void profile(const std::wstring& path) {
     std::sort(times.begin(),times.end());
     std::cout<<"context + personal weights: "<<times.size()<<" keys, us p50="<<times[times.size()/2]
              <<" p95="<<times[times.size()*95/100]<<'\n';
+}
+void protection(const std::wstring& path) {
+    Scratch tmp;
+    Modes panel;
+    panel.open(tmp.path);
+    panel.set(Modes::Known,Modes::Eager);
+    // Simulate an old profile with a strong habit for a completion, a
+    // neighbour and the dropped initial, both globally and after 今天.
+    Preferences prefs;
+    Habits habits;
+    prefs.open(tmp.path);habits.open(tmp.path);
+    for (auto word:{L"奥迪",L"高低",L"好点"}) for(int i=0;i<20;++i) {
+        prefs.learn("haodi",word,true);
+        habits.selected("haodi",word,L"今天",true);
+    }
+    Session s;
+    check(s.open(path,tmp.path),"open biased profile");
+    for (auto flags:{unsigned(Modes::Eager),0u,unsigned(Modes::NoCorrection),unsigned(Modes::NoFuzzy),
+                     unsigned(Modes::NoContext),unsigned(Modes::NoLearning)}) {
+        panel.set(Modes::Known,flags);s.reset();
+        commit(s,"jintian",L"今天");type(s,"haodi");
+        check(first(s,L"好滴") && s.view().reading==L"hao'di" && s.view().markedReading.empty(),
+              "exact word withstands learned edits and context");
+        check(s.key(VK_SPACE,false)==L"好滴","exact word commit");
+    }
+    panel.set(Modes::Known,0);s.reset();
+    commit(s,"haodi",L"好低");
+    s.reset();type(s,"haodi");
+    check(first(s,L"好低") && s.view().reading==L"hao'di","learn a true homophone");
+    s.key(VK_SPACE,false);
+    auto before=tmp.weights();
+    s.passed(VK_BACK);s.passed(VK_BACK);
+    check(before==tmp.weights(),"erasure without confirmation never trains");
+    commit(s,"haodi",L"好滴");
+    s.reset();type(s,"haodi");
+    check(first(s,L"好滴"),"confirmed multi-character replacement");
 }
 void contrast(const std::wstring& path) {
     Scratch tmp;
@@ -202,7 +241,7 @@ void model(const std::wstring& path) {
 }
 int wmain(int argc,wchar_t** argv) try {
     if (argc!=2) return 2;
-    contextual(argv[1]);profile(argv[1]);contrast(argv[1]);model(argv[1]);
+    contextual(argv[1]);profile(argv[1]);protection(argv[1]);contrast(argv[1]);model(argv[1]);
     std::cout<<"PASS cross-commit words, typos, controls, ranking, decay and legacy 108 KiB budget\n";
     return 0;
 } catch (const std::exception& error) {

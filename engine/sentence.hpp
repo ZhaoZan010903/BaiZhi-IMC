@@ -4,6 +4,13 @@
 namespace qing::sentence {
 constexpr int limit=24;
 
+// These final particles can attach to a whole expression without a
+// separate corpus entry for every combination, e.g. 可以 + 呀 / 啦.
+inline bool particle(std::wstring_view word) {
+    // A bare a/o is also a common unfinished final or doubled key.
+    return word.size()==1 && std::wstring_view(L"呀啦呢吗嘛吧哟呗哇哈哒").find(word[0])!=word.npos;
+}
+
 // A boundary stores three distinct last words. Predecessors point only into
 // finalized earlier rows. All text views refer to the dictionary or literals.
 struct Join {

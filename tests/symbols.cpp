@@ -88,11 +88,66 @@ void sessions(Session& s) {
     require(v.tools && s.key(VK_SPACE,false)==L"👍","return from emoji panel");
     for(unsigned scheme=1;scheme<=3;++scheme) {
         s.click(Session::schemeCommand-int(scheme));type(s,"vx");require(!v.tools,"protected scheme");s.reset();
+        type(s,"ve");require(!s.emoji() && !v.tools && v.preedit==L"ve","ve belongs to layout");s.reset();
         s.click(Session::mathCommand);type(s,"4/2");
         require(v.arithmetic && s.click(0)==L"2" && v.scheme==scheme,"explicit math on other layout");
     }
     s.click(Session::schemeCommand);
     s.toggle();require(!s.wants('V',false),"English passthrough");s.toggle();
+}
+void grid(Session& s) {
+    const auto& v=s.view();
+    s.reset();
+    type(s,"vE");
+    require(s.emoji() && v.emojiCommand && v.preedit==L"ve" && v.inlinePreedit.empty() &&
+            v.items.size()==View::emojiSlots && v.pageCount>1 && !s.wants(VK_TAB,false),"ve grid");
+    for (int i=0;i<View::emojiSlots;++i) {
+        auto wanted=v.items.at(i);
+        require(s.click(i)==wanted && !s.composing() && !s.emoji(),"click on a grid cell");
+        type(s,"ve");
+    }
+    size_t total=0;
+    for(int group=1;group<View::emojiGroups;++group) {
+        s.click(Session::emojiGroupCommand-group);
+        require(v.emojiGroup==unsigned(group) && v.page==0 && v.selected==0,"group reset");
+        size_t i=0;
+        for(auto& icon:emoji_data::icons) if(icon.group==unsigned(group)) {
+            if(i==v.items.size()) {
+                require(v.hasNext && v.page+1<v.pageCount,"all category pages");
+                s.key(VK_NEXT,false);i=0;
+            }
+            require(v.items.at(i++)==icon.glyph,"complete Unicode sequence");
+            ++total;
+        }
+        require(i==v.items.size() && !v.hasNext && v.page+1==v.pageCount,"last category page");
+        require(s.click(int(i)).empty() && s.emoji(),"no empty slot commits");
+    }
+    require(total==std::size(emoji_data::icons),"every emoji reachable");
+    s.click(Session::emojiGroupCommand-1);
+    s.key(VK_NEXT,false);auto word=v.items.at(7);
+    require(s.click(7)==word,"click on page two");
+    type(s,"ve");
+    word=v.items.at(6);
+    s.key(VK_DOWN,false);s.key(VK_RIGHT,false);
+    require(v.selected==6 && s.key(VK_SPACE,false)==word,"row and column navigation");
+    type(s,"ve");s.key(VK_NEXT,false);s.key(VK_LEFT,false);
+    require(v.page==0 && v.selected==View::emojiSlots-1,"cross-page reverse");
+    s.key(VK_RIGHT,false);require(v.page==1 && !v.selected,"cross-page forward");
+    type(s,"heart");
+    require(!v.page && !v.selected && v.items[0]==L"❤️" && s.click(0)==L"❤️","filter in place");
+    type(s,"vexiaoku");require(s.key('1',false)==L"😂","pinyin filter");
+    type(s,"vexxxxxxxxx");require(v.items.empty() && !v.hasNext && s.click(0).empty(),"empty grid");
+    s.click(Session::emojiGroupCommand-4);
+    require(!v.items.empty() && v.preedit==L"ve" && v.emojiGroup==4,"clear filter on category click");
+    s.key(VK_BACK,false);require(!s.emoji() && v.preedit==L"v","backspace restores v");
+    type(s,"e");s.key(VK_ESCAPE,false);require(!s.emoji() && !s.composing(),"cancel ve");
+    type(s,"veheart");require(s.key(VK_RETURN,false)==L"veheart","literal ve query");
+    s.click(-13);type(s,"ve");require(v.inlinePreedit.empty(),"grid hides inline command");
+    s.click(-8);require(!s.emoji() && !s.composing(),"close ve");
+    type(s,"nihao");s.click(-6);s.click(-7);s.click(-8);
+    require(v.preedit==L"nihao" && v.inlinePreedit==L"nihao","cancel shortcut restores composition");
+    s.reset();s.click(-13);
+    std::puts("PASS 25-cell Emoji grid, all categories and pages, search, cancel and keyboard navigation");
 }
 // A symbol, calculation or kaomoji must not become a learned phrase. Emoji
 // recency has its own small table, and obeys the learning switch.
@@ -134,8 +189,10 @@ void learning(const wchar_t* lex) {
     type(s,"vdelta");require(s.click(0)==L"Δ","symbol");
     panel.set(Modes::Known,Modes::NoLearning|Modes::NoEmoji);
     type(s,"vxheart");require(s.click(0)==L"❤️" && !panel.data->recent[0],"private Emoji search");
+    type(s,"ve");require(s.click(6)==L"🫶" && !panel.data->recent[0],"private Emoji grid");
     panel.set(Modes::Known,0);
     type(s,"vxheart");require(s.click(0)==L"❤️" && panel.data->recent[0],"emoji recency");
+    type(s,"ve");require(s.view().items[0]==L"❤️" && s.click(0)==L"❤️","shared recent icon");
     require(before==state(),"temporary commits changed learning files");
     std::puts("PASS unchanged learning files, private Emoji search and recency");
 }
@@ -175,7 +232,7 @@ void math(Session& s) {
 int wmain(int argc,wchar_t** argv) try {
     Session s;
     require(argc==2 && s.open(argv[1],L":disabled:"),"isolated profile");
-    catalogue(s);sessions(s);math(s);learning(argv[1]);
+    catalogue(s);sessions(s);grid(s);math(s);learning(argv[1]);
     std::puts("PASS symbol/Emoji ordering and commit, scheme isolation, arithmetic and invalid input");
     return 0;
 } catch(const std::exception& ex) {std::fprintf(stderr,"FAIL symbols: %s\n",ex.what());return 1;}

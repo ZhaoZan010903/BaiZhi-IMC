@@ -25,7 +25,9 @@ final class Bridge implements AutoCloseable {
         String digits(){return data[4];}
         int candidates(){return data==null?0:info[5];}
         int suggestion(){return ((info[0]>>9)&7)-1;}
-        boolean temporary(int slot){return has(1<<(14+slot));}
+        // Only the five normal candidates carry symbol flags. Shifts beyond
+        // bit 31 would wrap into the language flags on the larger Emoji page.
+        boolean temporary(int slot){return slot>=0 && slot<5 && has(1<<(14+slot));}
         String word(int i){return data[5+i];}
         String[] spellings(){return Arrays.copyOfRange(data,5+info[5],data.length);}
     }

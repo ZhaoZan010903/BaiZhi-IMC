@@ -28,9 +28,24 @@
 >
 > 之前的版本　[Windows 0.7.1 正式版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1) · [Android 0.7.1 首测版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1)
 
+## 0.8.2 · 敲完 haodi，空格就是「好滴」
+
+当前源码可以[本地构建](#自己编译-082)。上方 GitHub 下载链接仍指向已发布的 0.8.1 预览版。
+
+| 试一下 | 你会看到 |
+| --- | --- |
+| `haod` → `haodi` → 退格 | 好的 → 好滴 → 好的。输入 `aodi` 仍是“奥迪” |
+| `shouduao` | 多按的 u 带删除线，空格选“收到”，Enter 原样输入 |
+| “开会。”后输入 `jidezs` | 全拼和首字母可以混着写，候选中有“记得准时参加” |
+| 中文全拼依次按 V、E | 展开表情面板。点分类，滚动翻页，点中直接插入。继续输入 `heart` 或 `xiaoku` 可搜索 |
+
+![白纸输入法 0.8.2 的表情面板](docs/emoji-panel-082.png)
+
+[纠错回归和速度](docs/verification-082.md) · [表情操作](docs/guide.md#表情与个人词库) · [本地智能输入](docs/intelligence.md)
+
 ## 更小，更轻便，更安全，更懂你
 
-**更小。** 这次把拼音、五笔、表情和本机学习一起装进去，Windows 安装包约 18.6 MB。Android 再带上九键、手写和四种处理器架构，APK 约 22.9 MB。[看看这次怎么测的](docs/verification-081.md)
+**更小。** 0.8.1 把拼音、五笔、表情和本机学习一起装进去，Windows 安装包约 18.6 MB。Android 再带上九键、手写和四种处理器架构，APK 约 22.9 MB。[看看这次怎么测的](docs/verification-081.md)
 
 **更轻便。** Windows 上可以先试打，不用安装。平时打拼音，五笔词库就留在硬盘上。手机上第一次打开手写，白纸才去加载笔画。
 
@@ -165,7 +180,7 @@
 
 红线划掉多余或按错的字母，蓝色标出补回来的部分。猜对了按空格，猜错了换个候选。退格仍按你实际敲过的顺序删。
 
-有时白纸也会改过头。比如 0.8.1 里打 `haodi` 想选「好滴」，首选却可能是「奥迪」。可以先用 `hao'di` 分开两个音节。[问题记录和复现方法](问题记录.md)
+0.8.2 会先匹配完整拼音。就算旧档案里常选“奥迪”，敲 `haodi` 也保留 `hao'di`。同音词仍可按习惯排序，手动置顶和个人词库仍然优先。[问题记录和复现方法](问题记录.md)
 
 ## 我打的是「松竹里」，怎么成了「送助理」？
 
@@ -234,7 +249,7 @@ Windows 上右键悬浮栏或候选栏就能换方案。想盯着光标打字，
 
 Windows 安装包尚未进行代码签名。请从 [0.8.1 预览版发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1)下载，并核对 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/SHA256SUMS.txt)。Android 0.8.1 尚未在手机或模拟器上实测。
 
-## 自己编译 0.8.1
+## 自己编译 0.8.2
 
 Windows 和 Android 共用一套 C++20 引擎、C11 神经网络和符号表。桌面界面放在 [win](win/)，手机界面放在 [android](android/)，都在同一个主分支维护。
 
@@ -255,7 +270,7 @@ Windows 和 Android 共用一套 C++20 引擎、C11 神经网络和符号表。�
 
 成品在 `release`。本地新签名的 Android 包无法直接覆盖用其他证书签名的旧版，可以选择 `-Preview.apk` 并行试用。
 
-[0.8.1 验证与速度](docs/verification-081.md) · [输入和纠错](engine/session.cpp) · [符号库](engine/symbols.inc) · [算式解析](engine/arithmetic.hpp) · [本机学习](engine/intelligence.hpp) · [Windows TSF](win/tsf/) · [Android 键盘](android/app/src/main/java/im/baizhi/Keyboard.java)
+[0.8.2 验证与速度](docs/verification-082.md) · [输入和纠错](engine/session.cpp) · [符号库](engine/symbols.inc) · [算式解析](engine/arithmetic.hpp) · [本机学习](engine/intelligence.hpp) · [Windows TSF](win/tsf/) · [Android 键盘](android/app/src/main/java/im/baizhi/Keyboard.java)
 
 ## 开源许可
 

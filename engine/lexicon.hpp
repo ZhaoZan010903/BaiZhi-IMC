@@ -22,7 +22,7 @@ class Lexicon {
     const char* base_{};
     const format::Header* head_{};
     const uint32_t* offsets_{};
-    struct Node { uint16_t next[26]{}; bool terminal{}; };
+    struct Node { uint16_t next[26]{}; bool terminal{}; uint32_t letters{}; };
     std::vector<Node> nodes_;
 public:
     bool open(const std::wstring& file) {
@@ -46,6 +46,7 @@ public:
                 if (*s < 'a' || *s > 'z') return false;
                 auto index = *s - 'a';
                 if (!nodes_[p].next[index]) {
+                    nodes_[p].letters|=1u<<index;
                     nodes_[p].next[index] = static_cast<uint16_t>(nodes_.size());
                     nodes_.emplace_back();
                 }
@@ -84,9 +85,8 @@ public:
 
     // Bit i represents a complete syllable of length i. The return value
     // includes unfinished prefixes, used when the user is still typing.
-    int prefixes(std::string_view s, unsigned& complete) const {
+    int prefixes(std::string_view s, unsigned& complete, unsigned p=0) const {
         complete = 0;
-        unsigned p = 0;
         int len = 0;
         for (char c : s) {
             if (c < 'a' || c > 'z' || !(p = nodes_[p].next[c - 'a'])) break;
@@ -94,6 +94,16 @@ public:
             if (nodes_[p].terminal) complete |= 1u << len;
         }
         return len;
+    }
+    // Reuse the unchanged part of every possible syllable before an edit.
+    // The returned nodes are private to this mapping and this lookup.
+    template<class Visit> void spellingEdges(std::string_view s,Visit visit) const {
+        uint16_t node=0;
+        visit(node,nodes_[node].letters);
+        for (char ch:s) {
+            if (ch<'a' || ch>'z' || !(node=nodes_[node].next[ch-'a'])) return;
+            visit(node,nodes_[node].letters);
+        }
     }
 
 private:
@@ -243,6 +253,9 @@ struct Candidate {
     uint8_t correctedTail = 0; // Raw bytes in a learned phrase's corrected final piece.
     uint16_t trendOffset = UINT16_MAX; // Separate from learned qing.lex record IDs.
     bool suggested = false; // Never feed a supplemental suggestion back into the base ranker.
+    // All typed syllables match a dictionary entry. 'used' alone cannot
+    // distinguish this from a completion, abbreviation or corrected spelling.
+    bool exact = false;
 };
 std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);

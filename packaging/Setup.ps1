@@ -14,7 +14,7 @@ $target = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'QingIME'
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
 $product = '白纸输入法'
-$version = '0.8.1'
+$version = '0.8.2'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\QingIME'
 $hostExe = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
 $clsid = '{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}'
@@ -49,6 +49,11 @@ $patch070 = @('E98CA662D7412E8F34A47552EE19434545A8340F2FA0E4B4D90E2E16448A992F'
               '0F9A2685427D778183E6A6F752F154782A18965EF091CAE0CEC3A1BE7C819E06')
 $editor070 = 'D3AFAF16D3232A08DC46942306F8D099CE6744B540469797CB912793D7C7588E'
 $settings070 = '78C70C7E1507930E1FDAACD4915F1CB790F8BFB385513AD8A9B8FBAC66A5DEA7'
+$stamp081 = 'C265B7CA98AD0071E9D1CD54165AADCB2CBC931E7D142EB633E5B1E15EFF096A'
+$patch081 = @('ECDB59B6B9D65C4F4653C05F9D295D226F48ADDBCFFEFA32CE4CEFAC558D8D72',
+              '391290D91A1E1F0360746BA4660F232B00ED4C8B0FFFAB28D4DA3BFD06BF84A2')
+$editor081 = 'CD8AE3789761BA9C66850DE7E844FFA8F05AB19E68D3C78AAFB744B2F3F1B684'
+$settings081 = '3DCCFCF7EC5AD373F75960629B1DD2B4E7C275C08F8A719E1EA613A20F2042A5'
 $stamp080 = '8B3BA500F31906049801C53BFA3C15FC31E80E9862D6D41A1A7FA4EE05600AF9'
 $patch080 = @('F8AC54482EC32E33A116CDFE8254B8E745DBAE921147A3A5EC0DCDBF98F997FF',
               '2B25868A887B604C8E274723A527921EA2E8107F5E1494CB6F8F15FEEDB63E45')
@@ -347,7 +352,7 @@ function Invoke-Legacy([string] $Operation) {
 function Remove-OldImages {
     foreach ($i in 0,1) {
         # A process can still map 0.3.0's .prev when 0.3.1 is upgraded.
-        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev','.072.prev','.080.prev') {
+        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev','.072.prev','.080.prev','.081.prev') {
             $previous = Join-Path $target ($payload[$i] + $suffix)
             $known = if ($suffix -eq '.prev') { $initial03[$i] }
                      elseif ($suffix -eq '.031.prev') { $patch031[$i] }
@@ -357,7 +362,8 @@ function Remove-OldImages {
                      elseif ($suffix -eq '.070.prev') { $patch070[$i] }
                      elseif ($suffix -eq '.071.prev') { $patch071[$i] }
                      elseif ($suffix -eq '.072.prev') { $patch072[$i] }
-                     else { $patch080[$i] }
+                     elseif ($suffix -eq '.080.prev') { $patch080[$i] }
+                     else { $patch081[$i] }
             try {
                 if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
                     (Get-FileDigest $previous) -eq $known) { [IO.File]::Delete($previous) }
@@ -383,6 +389,8 @@ function Remove-OldImages {
         'BaiZhiSettings.exe.072.prev'=$settings072
         'QingDict.exe.080.prev'=$editor080; 'QingProfile.exe.080.prev'=$profile060
         'BaiZhiSettings.exe.080.prev'=$settings080
+        'QingDict.exe.081.prev'=$editor081; 'QingProfile.exe.081.prev'=$profile060
+        'BaiZhiSettings.exe.081.prev'=$settings081
     }
     foreach ($file in $tools.Keys) {
         $previous = Join-Path $target $file
@@ -415,9 +423,9 @@ function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict, [switch] 
 
 function Get-KnownRelease {
     $digest = Get-FileDigest $stamp
-    if ($digest -notin $stamp070,$stamp071,$stamp072,$stamp080 -or !(Test-Installation -Complete)) { return $false }
+    if ($digest -notin $stamp070,$stamp071,$stamp072,$stamp080,$stamp081 -or !(Test-Installation -Complete)) { return $false }
     foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Owned') { return $false } }
-    # Both dictionaries are unchanged in 0.8.1. Keep their live mappings and
+    # Both dictionaries are unchanged in 0.8.2. Keep their live mappings and
     # x86 hard links in place. The refreshed phrase table lives in the DLLs.
     $record = [IO.File]::ReadAllLines($stamp)
     foreach ($lex in 'qing.lex','wubi.lex') {
@@ -425,6 +433,7 @@ function Get-KnownRelease {
         $index = [array]::IndexOf($files,$lex)
         if ($index -lt 0 -or $source -ne $record[$index+1] -or $source -ne $record[$index+2]) { return $false }
     }
+    if ($digest -eq $stamp081) { return '081' }
     if ($digest -eq $stamp080) { return '080' }
     if ($digest -eq $stamp072) { return '072' }
     if ($digest -eq $stamp071) { return '071' }

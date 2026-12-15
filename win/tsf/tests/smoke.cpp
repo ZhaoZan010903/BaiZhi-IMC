@@ -519,6 +519,23 @@ static void exercise(IClassFactory* factory, bool bench) {
     shift();
     check_indicator(manager.Get(),true);
     std::puts("PASS mixed Chinese and English, Shift letter and Shift tap stay in this service");
+    type("HAODI");
+    CHECK(press(VK_BACK) && press('I') && press(VK_SPACE));
+    prefix+=L"好滴";
+    CHECK(document()==with(L"") && !visible_candidate());
+    type("VE");
+    const auto panel=visible_window(L"QingIME.Candidate.");
+    RECT grid{};
+    CHECK(panel && GetClientRect(panel,&grid) && document()==with(L""));
+    CHECK(SendMessageW(panel,WM_MOUSEACTIVATE,0,0)==MA_NOACTIVATE);
+    // Row two, column one in the scaled 416 x 302 popup. Recent picks
+    // above only reorder two faces already in the first row.
+    const auto heart=MAKELPARAM(MulDiv(58,grid.right,416),MulDiv(111,grid.bottom,302));
+    SendMessageW(panel,WM_LBUTTONDOWN,MK_LBUTTON,heart);
+    SendMessageW(panel,WM_LBUTTONUP,0,heart);
+    prefix+=L"❤️";
+    CHECK(document()==with(L"") && !visible_candidate());
+    std::puts("PASS intact haodi and non-activating second-row Emoji click in mid-document");
     type("SHOUDUAO");
     CHECK(document() == with(L"") && visible_candidate());
     CHECK(spelling(true)); // held shortcut must switch once
@@ -538,6 +555,8 @@ static void exercise(IClassFactory* factory, bool bench) {
     check_indicator(manager.Get(), false);
     shift();
     check_indicator(manager.Get(), true);
+    type("HAODI");
+    CHECK(document()==with(L"haodi") && press(VK_ESCAPE) && document()==with(L""));
     type("NIHAO");
     CHECK(document() == with(L"nihao"));
     CHECK(press(VK_BACK) && document() == with(L"niha"));

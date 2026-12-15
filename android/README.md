@@ -2,6 +2,8 @@
 
 **[下载 0.8.1 并行试用 APK · 22.9 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/BaiZhi-IMC-Android-0.8.1-Preview.apk)**　·　[发布说明与源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.1-preview.1)　·　[SHA-256](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.1-preview.1/SHA256SUMS.txt)
 
+当前源码为 **0.8.2**，上方下载仍为 0.8.1。26 键全拼输入 `haodi`，新档案首选“好滴”。输入 `ve`，在横向候选栏滑动、点选，或继续敲 `heart` 搜索。Windows 的五行面板使用鼠标，手机保留触屏布局。
+
 在手机上，最常用的键应该就在拇指下。用 26 键打拼音，习惯九键就按数字，碰到忘了读音的字，直接把它写出来。
 
 <p align="center">
@@ -12,7 +14,7 @@
 
 以上画面来自 [0.7.1 首测版](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.7.1-android.1) 在 Android 15 模拟器上的实际输入。0.8.1 支持 Android 8.0 及以上，已完成主机端测试，尚未在手机或模拟器上实测。
 
-## 0.8.1 源码与试用版
+## 0.8.2 源码与 0.8.1 试用版
 
 与 Windows 共用[智能输入引擎](../docs/intelligence.md)。选择 26 键全拼，输入 `l` 主动选“了”，下次试试直接按空格。输入“开会。”后打 `jd`，第 2 位会推荐“记得准时参加”。中文模式下输入 `gith` 可选 GitHub。组词时点击“人名”切换，长按候选管理固定与隐藏规则。设置中的“智能输入”可切换推荐位置和管理学习记录。
 
@@ -72,7 +74,7 @@ Windows x64、PowerShell 7、Node.js 20 或更新版本，在仓库根目录执�
 pwsh -NoProfile -File android/Build.ps1 -FetchTools -Test
 ~~~
 
-首次构建会下载并校验 JDK 17、Android SDK 36、NDK r29、LLVM-MinGW 和手写数据。工具位于本项目的 `.tools`，不修改系统 PATH。准备好缓存后使用 `pwsh -File android/Build.ps1 -Test` 即可离线重建。生成文件为 `release/BaiZhi-IMC-Android-0.8.1.apk`，包含 arm64-v8a、armeabi-v7a、x86_64 和 x86。脚本会检查签名和对齐。
+首次构建会下载并校验 JDK 17、Android SDK 36、NDK r29、LLVM-MinGW 和手写数据。工具位于本项目的 `.tools`，不修改系统 PATH。准备好缓存后使用 `pwsh -File android/Build.ps1 -Test` 即可离线重建。生成文件为 `release/BaiZhi-IMC-Android-0.8.2.apk`，包含 arm64-v8a、armeabi-v7a、x86_64 和 x86。脚本会检查签名和对齐。
 
 本地签名密钥位于 `.tools/android-signing/baizhi.p12`，密码由当前 Windows 用户的 DPAPI 保护。请保留签名材料，迁机前需另外安全备份可恢复的密钥和密码。换密钥签名的 APK 无法直接更新原安装。勿将签名材料放入仓库或源码包。
 

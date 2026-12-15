@@ -14,7 +14,7 @@
 
 namespace qing {
 namespace {
-constexpr int perPage = 5;
+static_assert(View::emojiSlots<=32 && View::emojiGroups==std::size(emoji_data::titles));
 std::wstring traditional(std::wstring_view text) {
     if (text.empty()) return {};
     wchar_t buffer[format::maxInput*2+2];
@@ -129,16 +129,15 @@ struct Session::State {
     std::wstring joinedText;
     std::string raw;
     History previous;
-    // One recent character in RAM. A deletion alone cannot train the model.
-    // Require a different confirmed character for the same code and layout.
+    // One short Han choice in RAM. Backspace alone never trains: require
+    // complete erasure and a different confirmation for the same spelling.
     struct Correction {
         std::string code;
-        wchar_t original{};
-        unsigned scheme{};
-        bool erased{};
+        std::wstring original;
+        unsigned scheme{},erased{};
         std::chrono::steady_clock::time_point time;
         bool recent() const {
-            return original && std::chrono::steady_clock::now()-time<std::chrono::seconds(4);
+            return !original.empty() && std::chrono::steady_clock::now()-time<std::chrono::seconds(4);
         }
     } correction;
     std::vector<Candidate> choices;
@@ -177,13 +176,15 @@ struct Session::State {
         view.chinesePunctuation=modes.cnPunct();
         view.fullWidth=modes.wide();
         view.emoji=picking;
+        view.emojiGroup=group;
         view.names=brain.names;
         view.statusBarVisible=modes.statusBarVisible();
         view.inlineMode=modes.inlineMode();
     }
 
+    int pageSize() const {return picking ? View::emojiSlots : View::columns;}
     const Candidate* selected() const {
-        const size_t index=size_t(view.page)*perPage+view.selected;
+        const size_t index=size_t(view.page)*pageSize()+view.selected;
         return index<choices.size() ? &choices[index] : nullptr;
     }
     void displayReading() {
@@ -218,6 +219,8 @@ struct Session::State {
     void render() {
         reflect();
         auto& v = view;
+        const auto perPage=pageSize();
+        v.pageCount=int((choices.size()+perPage-1)/perPage);
         size_t start = static_cast<size_t>(v.page) * perPage;
         v.items.resize(std::min<size_t>(perPage,choices.size()-std::min(start,choices.size())));
         v.suggestion=-1;
@@ -234,7 +237,7 @@ struct Session::State {
         displayReading();
         if(v.continuation) v.reading=L"接着写";
         else if(!v.scheme && !picking && !brain.names && raw=="v" && choices.empty())
-            v.reading=L"v   ·   vx 表情    vy 颜文字    vf 符号    v= 算式";
+            v.reading=L"v   ·   ve 表情面板    vx 搜索    vy 颜文字    vf 符号    v= 算式";
         else if(brain.names && !picking && !raw.empty() && !v.tools) {
             v.reading=L"人名  ·  "+v.preedit;
             v.strikeLength=v.insertLength=0;
@@ -253,7 +256,8 @@ struct Session::State {
         view.temporary=0;
         view.continuation=false;
         view.suggestion=-1;
-        view.page=view.selected=0;
+        view.page=view.selected=view.pageCount=0;
+        view.emojiCommand=false;
         view.hasNext=false;
         readingRecord=0;
         beforeEmoji.clear();
@@ -268,10 +272,11 @@ struct Session::State {
         view.page = view.selected = 0;
         view.preedit.assign(raw.begin(),raw.end());
         if(picking) {
-            view.reading=raw.empty()? std::wstring(emoji_data::titles[group])+L"  ·  输入拼音或英文"
-                                    : L"表情  ·  "+view.preedit;
-            LONG blank[15]{};
-            choices=emoji_data::choose(raw,group,(options&Modes::NoLearning) ? blank : modes.data->recent);
+            auto query=std::string_view(raw).substr(view.emojiCommand?2:0);
+            if(view.emojiCommand && (raw=="vemoji" || raw=="vemjio")) query={};
+            view.reading=query.empty()? std::wstring(emoji_data::titles[group])+L"  ·  输入拼音或英文"
+                                      : L"表情  ·  "+std::wstring(query.begin(),query.end());
+            choices=emoji_data::choose(query,group,(options&Modes::NoLearning) ? nullptr : modes.data->recent);
             if(choices.empty()) view.reading+=L"  ·  无匹配";
             render();
             return;
@@ -345,18 +350,24 @@ struct Session::State {
     }
     void step(int direction) {
         if (view.items.empty()) return;
-        int next = view.selected + direction;
-        if (next < 0 && view.page) { page(-1); view.selected = perPage-1; }
-        else if (next == static_cast<int>(view.items.size())) page(1);
-        else if (next >= 0) view.selected = next;
-        displayReading();
+        const int size=pageSize();
+        const int next=std::clamp(view.page*size+view.selected+direction,0,int(choices.size())-1);
+        const bool changed=next/size!=view.page;
+        view.page=next/size;
+        view.selected=next%size;
+        if (changed) render();
+        else displayReading();
     }
-    std::wstring take(int item) {
+    std::wstring take(int item,bool explicitPick=true) {
         if (item < 0 || item >= static_cast<int>(view.items.size())) return {};
-        unsigned index = view.page * perPage + item;
+        unsigned index = view.page * pageSize() + item;
         auto& c = choices[index];
         std::wstring result = view.items[item];
-        const auto disabled=options|modes.flags();
+        auto disabled=options|modes.flags();
+        // A space or punctuation press over an automatic edit should not
+        // teach the same mistake to future sessions. Explicit clicks,
+        // number keys and choosing another candidate still train normally.
+        if (c.corrected && !explicitPick && !index) disabled|=Modes::NoLearning;
         const bool safe=!language::sensitive(c.text);
         const bool learn=!(disabled&Modes::NoLearning) && safe;
         if (c.transient) {
@@ -379,23 +390,23 @@ struct Session::State {
            ((brain.afterLatin() && vocabulary::han(result)) || (!brain.afterLatin() && vocabulary::latin(result))))
             result.insert(result.begin(),L' ');
         const bool auxiliary=c.suggested && (brain.names || c.text.size()>1);
-        const bool replaced=learn && correction.erased && correction.recent() &&
+        const bool replaced=learn && correction.erased==correction.original.size() && correction.recent() &&
             correction.scheme==view.scheme && correction.code==code &&
-            c.text.size()==1 && c.text[0]!=correction.original && c.used==raw.size();
-        Candidate rejected{replaced?std::wstring(1,correction.original):std::wstring{},c.used,0};
+            c.text!=correction.original && c.used==raw.size() && vocabulary::han(c.text);
+        Candidate rejected{replaced?std::move(correction.original):std::wstring{},c.used,0};
         const auto& rival=replaced ? rejected:choices.front();
         correction={};
-        if(learn && !(disabled&Modes::NoAdaptive) && c.used==raw.size() && code.size()<=6 &&
-           c.text.size()==1 && vocabulary::han(c.text) && !code.empty())
-            correction={std::string(code),c.text[0],view.scheme,false,std::chrono::steady_clock::now()};
+        if(learn && !(disabled&Modes::NoAdaptive) && c.used==raw.size() && code.size()<=24 &&
+           c.text.size()<=4 && vocabulary::han(c.text) && !code.empty() && result.size()==c.text.size())
+            correction={std::string(code),c.text,view.scheme,0,std::chrono::steady_clock::now()};
         brain.learn(lex,disabled,view.scheme,code,c,rival,replaced || index!=0,view.suggestion>=0,replaced);
         if (learn && !auxiliary && !code.empty()) {
             auto scoped=scopedCode(view.scheme,code);
-            prefs.learn(scoped,c.text,index != 0);
+            prefs.learn(scoped,c.text,replaced || index != 0);
             const auto prior=(disabled&Modes::NoContext) ? std::wstring_view{} : std::wstring_view(previous.text);
             if (!(disabled&Modes::NoAdaptive) && adaptive)
                 adaptive.learn(lex,view.scheme,prior,code,c,rival);
-            habits.selected(scoped,c.text,prior,index != 0);
+            habits.selected(scoped,c.text,prior,replaced || index != 0);
             if (!view.scheme && c.record && !c.correctedTail)
                 habits.connect(prior,lex.size(),c.record,index!=0);
         }
@@ -473,8 +484,9 @@ bool Session::fullWidth() const {return p->modes.wide();}
 bool Session::emoji() const {return p->picking;}
 void Session::toggle() { p->modes.chinese=!chinese(); reset(); }
 void Session::passed(unsigned vk) {
-    if(vk==VK_BACK && !composing() && !p->correction.erased && p->correction.recent())
-        p->correction.erased=true;
+    if(vk==VK_BACK && !composing() && p->correction.erased<p->correction.original.size() &&
+       p->correction.recent())
+        ++p->correction.erased;
     else p->correction={};
     p->brain.reset();
     if(p->view.continuation) p->clear();
@@ -523,8 +535,8 @@ std::wstring Session::click(int index) {
     if(index<=pinCommand && index>=demoteCommand-4 && !emoji() && composing() &&
        !(p->modes.flags()&Modes::NoLearning)) {
         int slot=(-index)%10, action=index+slot;
-        unsigned n=p->view.page*perPage+slot;
-        if(slot>=perPage || n>=p->choices.size()) return {};
+        unsigned n=p->view.page*View::columns+slot;
+        if(slot>=View::columns || n>=p->choices.size()) return {};
         const auto& c=p->choices[n];
         if(p->view.tools || c.transient || c.used!=p->raw.size() || language::sensitive(c.text)) return {};
         if(action==rememberName && !p->view.scheme) p->brain.rememberName(p->lex,p->raw,c.text);
@@ -556,7 +568,8 @@ std::wstring Session::click(int index) {
         return {};
     }
     if(index==-3) {
-        std::wstring literal=emoji() ? std::wstring(p->beforeEmoji.begin(),p->beforeEmoji.end()) : p->view.preedit;
+        std::wstring literal=emoji() && !p->view.emojiCommand ?
+            std::wstring(p->beforeEmoji.begin(),p->beforeEmoji.end()) : p->view.preedit;
         // An unambiguous Chinese phrase can be followed by English without
         // dropping it. Preserve a lone key or an unconfirmed typo literally.
         if (auto c=p->selected(); !emoji() && c && c->used==p->raw.size() && !c->corrected &&
@@ -573,11 +586,13 @@ std::wstring Session::click(int index) {
         p->picking=true; p->group=0; p->beforeEmoji=p->raw;
         p->update(); return {};
     }
-    if(index==-7 && emoji()) {
-        p->group=(p->group+1)%std::size(emoji_data::titles);
-        p->raw.clear(); p->update(); return {};
+    if(emoji() && (index==-7 || (index<=emojiGroupCommand && index>emojiGroupCommand-View::emojiGroups))) {
+        p->group=index==-7 ? (p->group+1)%View::emojiGroups : unsigned(emojiGroupCommand-index);
+        p->raw.resize(p->view.emojiCommand ? 2 : 0);
+        p->update(); return {};
     }
     if((index==-6 || index==-8) && emoji()) {
+        if (p->view.emojiCommand) {p->clear();return {};}
         p->raw=std::move(p->beforeEmoji); p->picking=false;
         if(p->raw.empty()) p->clear(); else p->update();
         return {};
@@ -593,7 +608,18 @@ std::wstring Session::key(unsigned vk, bool shift) {
     p->lastDigit=false;
     if(emoji()) {
         if(vk==VK_ESCAPE || (vk==VK_BACK && raw.empty())) return click(-8);
-        if(vk==VK_BACK) {raw.pop_back(); p->update(); return {};}
+        if(vk==VK_BACK) {
+            raw.pop_back();
+            if(v.emojiCommand && raw.size()==1) {
+                p->picking=v.emojiCommand=false;
+                p->group=0;
+            }
+            p->update(); return {};
+        }
+        if(vk==VK_RETURN && v.emojiCommand) {
+            auto literal=v.preedit;
+            reset();return literal;
+        }
         if(vk==VK_RETURN || vk==VK_SPACE) return p->take(v.selected);
         if(vk>='1' && vk<='5') return p->take(vk-'1');
         if(vk>='A' && vk<='Z') {
@@ -602,7 +628,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
         }
         if(vk==VK_OEM_MINUS || vk==VK_PRIOR) p->page(-1);
         else if(vk==VK_OEM_PLUS || vk==VK_NEXT) p->page(1);
-        else p->step((vk==VK_LEFT || vk==VK_UP) ? -1 : 1);
+        else p->step(vk==VK_UP ? -View::columns : vk==VK_DOWN ? View::columns : vk==VK_LEFT ? -1 : 1);
         return {};
     }
     if (vk == VK_ESCAPE) { reset(); return {}; }
@@ -617,7 +643,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
             if(vk==VK_SPACE) return p->take(v.selected);
             if((vk>='A' && vk<='Z') || vk==VK_OEM_7) return {};
         }
-        if(!v.scheme && shift && (vk=='X' || vk=='Y')) shift=false;
+        if(!v.scheme && shift && (vk=='E' || vk=='X' || vk=='Y')) shift=false;
     }
     if(v.tools && shift && vk>='A' && vk<='Z') shift=false;
     if (chinese() && !shift && vk >= 'A' && vk <= 'Z') {
@@ -628,6 +654,10 @@ std::wstring Session::key(unsigned vk, bool shift) {
             reset();
         }
         raw += char(vk - 'A' + 'a');
+        if (raw=="ve" && !v.scheme && !p->brain.names) {
+            p->picking=v.emojiCommand=true;
+            p->group=0;
+        }
         p->update();
         return overflow;
     }
@@ -656,7 +686,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
         auto mark = chinesePunctuation() ? punctuation(vk,shift) : std::wstring_view{};
         std::wstring text;
         if (composing()) {
-            if (!v.items.empty()) text = p->take(v.selected);
+            if (!v.items.empty()) text = p->take(v.selected,false);
             if (composing()) text += v.preedit;
         }
         if (vk == VK_OEM_7 && chinesePunctuation()) {
@@ -679,7 +709,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
         reset();
         return literal;
     } else if (vk == VK_SPACE) {
-        return p->take(v.selected);
+        return p->take(v.selected,false);
     } else if (vk >= '1' && vk <= '5' && vk-'1' < v.items.size()) {
         return p->take(vk-'1');
     } else if (vk >= '0' && vk <= '9') {

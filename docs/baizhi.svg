@@ -64,6 +64,6 @@
       <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
       <text x="357" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE</text>
     </g>
-    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">OFFLINE  /  0.8.1</text>
+    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">OFFLINE  /  0.8.2</text>
   </g>
 </svg>

@@ -2,6 +2,7 @@
 // GDI+ is used only by the test to encode the DIB as a PNG.
 #include "../candidate_window.cpp"
 #include "../dictionary_launcher.hpp"
+#include "../../../engine/emoji.hpp"
 #include <gdiplus.h>
 #include <chrono>
 #include <cstdio>
@@ -121,6 +122,7 @@ struct CandidateWindowTest {
         click(p.back, prev);
         p.view = {L"", {L"😊", L"😂", L"😍", L"🥳", L"🤔"}, 0, 0, true, L"笑脸与心情", {}, {}};
         p.view.emoji = true;
+        p.view.pageCount=3;
         p.view.inlineMode = true;
         CHECK(p.layout(caret, 144) && !p.compact() && p.reading()==L"笑脸与心情");
         p.scheduleColor(true);
@@ -133,6 +135,52 @@ struct CandidateWindowTest {
         CHECK(p.emojiPainter);
         p.scheduleColor(true);
         CHECK(!p.deferEmoji);
+        p.view.emojiCommand=true;
+        auto populate=[&](std::string_view query) {
+            const auto icons=emoji_data::choose(query,0,nullptr);
+            p.view.preedit=L"ve"+std::wstring(query.begin(),query.end());
+            p.view.items.clear();
+            for(auto& c:icons) {
+                if(p.view.items.size()>=View::emojiSlots) break;
+                p.view.items.push_back(c.text);
+            }
+            p.view.selected=0;
+            p.view.pageCount=(int(icons.size())+View::emojiSlots-1)/View::emojiSlots;
+            p.view.hasNext=p.view.pageCount>1;
+            p.hover=none;
+        };
+        populate("");
+        for(auto dpi:{96u,120u,144u,168u,192u,240u}) {
+            CHECK(p.layout(caret,dpi) && p.count==View::emojiSlots);
+            CHECK(p.choices.front().bottom<p.choices[View::columns].top);
+            for(int i=0;i<p.count;++i) click(p.choices[i],i);
+            for(int i=0;i<View::emojiGroups;++i) click(p.tabs[i],Session::emojiGroupCommand-i);
+            CHECK(p.paint());
+            if(dpi==96) save(p,L"ve-100.png");
+            if(dpi==144) save(p,L"ve.png");
+        }
+        action=none;
+        SendMessageW(p.window,WM_MOUSEWHEEL,MAKEWPARAM(0,-60),0);
+        CHECK(action==none);
+        SendMessageW(p.window,WM_MOUSEWHEEL,MAKEWPARAM(0,-60),0);
+        CHECK(action==next);
+        p.pal=palette(true);
+        p.view.selected=17;
+        p.hover=11;
+        CHECK(p.layout(caret,144));
+        save(p,L"ve-dark.png");
+        p.pal=palette(false);
+        populate("heart");
+        CHECK(p.layout(caret,144));
+        save(p,L"ve-search.png");
+        populate("xiaoku");
+        CHECK(p.layout(caret,144) && p.count==1);
+        click(p.choices[1],none);
+        populate("xxxxx");
+        CHECK(p.layout(caret,144));
+        click(p.choices[0],none);
+        save(p,L"ve-empty.png");
+        p.hover=none;
         p.view = {L"nihao", {L"你好", L"拟好", L"你", L"尼", L"👋"}, 0, 0, true, L"ni'hao", {}, {}};
         CHECK(p.layout(caret, 144));
         CHECK(!p.glyph[0] && p.glyph[4]);
@@ -233,7 +281,8 @@ struct CandidateWindowTest {
                 if (y == b.top) CHECK(p.origin.y + p.panel.top > y + 24);
                 else CHECK(p.origin.y + p.panel.bottom < y);
                 CHECK(p.clipReading);
-                for (auto r : p.choices) {
+                for (int i=0;i<p.count;++i) {
+                    auto r=p.choices[i];
                     CHECK(r.left >= p.panel.left && r.right <= p.panel.right);
                     CHECK(!IsRectEmpty(&r));
                 }

@@ -209,7 +209,15 @@ public final class BridgeTest extends Instrumentation {
 
     private void correction() {
         phase = "correction and inline";
-        Frame f = type("shouduao");
+        Frame f = type("haodi");
+        first("好滴");
+        equal("hao'di", f.reading());
+        check(f.info[2] == 0 && f.info[4] == 0, "valid spelling was repaired");
+        engine.send(KEY, BACK);
+        first("好的");
+        type("i");
+        equal("好滴", engine.send(KEY, SPACE).commit());
+        type("shouduao");
         first("收到");
         equal("shou'duao", f.reading());
         check(f.info[1] == 6 && f.info[2] == 1, "strikethrough range " + Arrays.toString(f.info));
@@ -292,6 +300,13 @@ public final class BridgeTest extends Instrumentation {
         equal("Δ",engine.send(CLICK,1).commit());
         type("vxheart");
         check(f.has(TOOLS) && f.suggestion()==-1,"explicit Emoji");
+        picked("❤️");
+        type("ve");
+        check(f.candidates()==25,"expanded Emoji page");
+        for (int i=0;i<f.candidates();i++) check(!f.temporary(i),"unexpected symbol flag");
+        String lowerRow=f.word(17);
+        equal(lowerRow,engine.send(CLICK,17).commit());
+        type("veheart");
         picked("❤️");
         type("vyku");
         picked("(T_T)");

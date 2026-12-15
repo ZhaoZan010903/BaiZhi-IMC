@@ -1,5 +1,6 @@
 #pragma once
 #include "lexicon.hpp"
+#include "lookup.hpp"
 namespace qing {
 // Supplement the base dictionary without changing its record offsets. This
 // preserves the references to phrases learned with the previous release.
@@ -73,12 +74,16 @@ inline constexpr Term terms[]{
     {"javascript","",L"JavaScript"},{"typescript","",L"TypeScript"},{"cpp","",L"C++"},
     {"vscode","",L"VS Code"},{"wifi","",L"Wi-Fi"},{"emoji","",L"Emoji"}
 };
+inline constexpr LetterIndex<std::size(terms)*2> termIndex([](size_t i) {
+    return i%2 ? terms[i/2].initials : terms[i/2].full;
+});
 inline void supplement(std::string_view key,std::vector<Candidate>& choices,bool english=true) {
     if(key.size()<3) return;
-    for(const auto& t:terms) {
+    for(auto i=termIndex.first(key);i;i=termIndex.next[i]) {
+        const auto& t=terms[(i-1)/2];
         if(!english && t.word[0]<128) continue;
-        bool full=key[0]==t.full[0] && key==t.full;
-        if(!full && !(key[0]==t.initials[0] && key==t.initials)) continue;
+        bool full=(i%2)!=0;
+        if(key!=(full ? t.full : t.initials)) continue;
         if(std::any_of(choices.begin(),choices.end(),[&](auto& c){return c.text==t.word;})) continue;
         size_t n=(!choices.empty() && choices.front().score>21) ? 1 : 0;
         if(!full) n=std::min<size_t>(n+1,choices.size());

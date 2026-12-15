@@ -23,6 +23,7 @@ static inline unsigned bz_symbol(uint32_t unit) {
 static inline float bz_sigmoid(float x) {
     return 1.f/(1.f+expf(-fminf(16.f,fmaxf(-16.f,x))));
 }
+static inline float bz_value(int8_t w) {return (float)w*(2.f/127.f);}
 static inline void bz_forward(const BzGru *g,const float *x,const float *prev,BzFrame *v) {
     memcpy(v->a,x,BZ_D*sizeof(float));
     memcpy(v->a+BZ_D,prev,BZ_D*sizeof(float));
@@ -36,6 +37,32 @@ static inline void bz_forward(const BzGru *g,const float *x,const float *prev,Bz
     for (int i=0;i<BZ_D;i++) {
         v->n[i]=tanhf(bz_dot(g->w[2][i],v->b,BZ_W));
         v->h[i]=v->z[i]*prev[i]+(1-v->z[i])*v->n[i];
+    }
+}
+
+/* Runtime uses the same gates as the trainer, transposed once on load.
+   Adjacent output channels accumulate independently, so the compiler can
+   vectorize without changing dot-product order or enabling fast-math. */
+typedef struct { float w[3][BZ_W][BZ_D]; } BzInference;
+static inline void bz_gate(const float w[BZ_W][BZ_D],const float *in,float *out) {
+    memset(out,0,BZ_D*sizeof(float));
+    for (int j=0;j<BZ_W;j++)
+        for (int i=0;i<BZ_D;i++) out[i]+=w[j][i]*in[j];
+}
+static inline void bz_step(const BzInference *g,const int8_t *embedding,float *state) {
+    float in[BZ_W],z[BZ_D],r[BZ_D],n[BZ_D];
+    for(int i=0;i<BZ_D;i++) {
+        in[i]=bz_value(embedding[i]);
+        in[BZ_D+i]=state[i];
+    }
+    in[2*BZ_D]=1.f;
+    bz_gate(g->w[0],in,z);
+    bz_gate(g->w[1],in,r);
+    for(int i=0;i<BZ_D;i++) in[BZ_D+i]=bz_sigmoid(r[i])*state[i];
+    bz_gate(g->w[2],in,n);
+    for(int i=0;i<BZ_D;i++) {
+        z[i]=bz_sigmoid(z[i]);
+        state[i]=z[i]*state[i]+(1.f-z[i])*tanhf(n[i]);
     }
 }
 static inline float bz_clip(float x) {return fminf(1.f,fmaxf(-1.f,x));}
@@ -68,7 +95,6 @@ static inline void bz_backward(BzGru *g,const BzFrame *v,float *x,float *dh,floa
 static inline int8_t bz_quant(float x) {
     return (int8_t)lrintf(bz_clip(x*.5f)*127.f);
 }
-static inline float bz_value(int8_t w) {return (float)w*(2.f/127.f);}
 static inline float bz_project(const float *h,const int8_t *w) {
     float s=0;
     for(int i=0;i<BZ_D;i++) s+=h[i]*bz_value(w[i]);

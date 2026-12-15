@@ -510,7 +510,9 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         // edit that moves the caret. Never replace a selection on this path.
         if (context_) abandon();
         else {
-            const bool possibleCorrection=ordinary && key==VK_BACK && lastCommit_;
+            // A multi-character replacement can take several Backspaces.
+            // Session bounds the time, erased length, scheme and spelling.
+            const bool possibleCorrection=ordinary && key==VK_BACK;
             lastCommit_.Reset();
             if(!possibleCorrection) session_.reset();
         }

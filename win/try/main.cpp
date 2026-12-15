@@ -20,7 +20,7 @@
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
-constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.1 离线预览";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.2 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
@@ -29,9 +29,9 @@ struct Sample { const wchar_t *name, *keys, *caption; };
 // Examples supply keystrokes only. The visible suggestions must come from
 // the same dictionary, user profile and session as ordinary typed letters.
 constexpr Sample samples[]{
+    {L"全拼 · 好滴", L"haodi", L"haodi"},
+    {L"表情 · 点选", L"ve", L"ve → 鼠标选择"},
     {L"跨句 · 开会", L"kaihui", L"空格 → 句号 → jd"},
-    {L"短码 · 了", L"l", L"l"},
-    {L"英文 · GitHub", L"gith", L"gith"},
     {L"人名 · 张薇", L"zhangwei", L"zhangwei"}
 };
 constexpr int lastSample=firstSample+int(std::size(samples))-1;
@@ -178,7 +178,7 @@ struct App {
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
               (scheme || !session.chinese()) ? L"试填需要中文全拼" :
-                  preview ? L"0.8.1 · 离线预览" : L"0.8.1 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
+                  preview ? L"0.8.2 · 离线预览" : L"0.8.2 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -270,7 +270,7 @@ struct App {
     void reflectModes() {
         if (!window) return;
         if (sampleButtons[0]) {
-            if (previewSample>=0 && (session.emoji() || session.view().preedit!=samples[previewSample].keys)) {
+            if (previewSample>=0 && session.view().preedit!=samples[previewSample].keys) {
                 InvalidateRect(sampleButtons[previewSample],nullptr,FALSE);
                 previewSample=-1;
             }
@@ -820,7 +820,7 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = preview ? L"QingIME.Try.Preview081" : L"QingIME.Try";
+        wc.lpszClassName = preview ? L"QingIME.Try.Preview082" : L"QingIME.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};

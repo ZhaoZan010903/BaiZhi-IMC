@@ -5,6 +5,7 @@
 
 namespace qing {
 struct View {
+    static constexpr int columns=5, emojiRows=5, emojiSlots=columns*emojiRows, emojiGroups=10;
     std::wstring preedit;
     std::vector<std::wstring> items;
     int selected = 0;
@@ -28,6 +29,9 @@ struct View {
     bool names = false, continuation = false;
     int suggestion = -1;
     unsigned preferredScheme = 0; // A menu change takes effect on the next composition.
+    int pageCount=0;
+    unsigned emojiGroup=0;
+    bool emojiCommand=false; // 've' is part of preedit, never part of the search.
 };
 
 class Session {
@@ -53,6 +57,7 @@ public:
     static constexpr int schemeCommand = -20; // Subtract layout index (0..3).
     static constexpr int nameCommand = -30;
     static constexpr int mathCommand = -31;
+    static constexpr int emojiGroupCommand=-200; // Subtract the zero-based group.
     // Right-click actions encode the visible slot (0..4) in the units digit.
     static constexpr int pinCommand=-40, unpinCommand=-50, rememberName=-60,
         suppressCommand=-70, forgetCommand=-80, promoteCommand=-110, demoteCommand=-120;

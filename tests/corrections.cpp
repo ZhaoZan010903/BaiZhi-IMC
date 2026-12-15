@@ -38,6 +38,14 @@ constexpr Example preserve[]{
     {"woshizgr",L"我是中国人"}, {"woxiangqbj",L"我想去北京"},
     {"wozhengzaishiyongshurufa",L"我正在使用输入法"},
 };
+constexpr Example everyday[]{
+    {"haodi",L"好滴"},{"hao'di",L"好滴"},{"aodi",L"奥迪"},{"haod",L"好的"},
+    {"haola",L"好啦"},{"haobai",L"好白"},{"haochao",L"好吵"},{"bieshui",L"别睡"},
+    {"biexin",L"别信"},{"fakun",L"发困"},{"chicuo",L"吃错"},{"keyiya",L"可以呀"},
+    {"keyila",L"可以啦"},{"keyi'ya",L"可以呀"},{"jintianhaodi",L"今天好滴"},
+    {"nihaobieshui",L"你好别睡"},{"jintia",L"今天"},{"mingtia",L"明天"},
+    {"jintan",L"金坛"},{"piyin",L"脾阴"},{"dianmao",L"店貌"}
+};
 
 struct Runner {
     qing::Lexicon lex;
@@ -101,6 +109,15 @@ struct Runner {
                   qing::correctedReading(lex,hits[0])==(e.corrected ? e.shown : L""),source);
         }
         check(qing::spaced(lex,"shouduao")==L"shou'du'ao","original split");
+        for (auto e:everyday) {
+            std::wstring shown;
+            auto hits=qing::decode(lex,prefs,habits,e.typed,{},&shown);
+            std::erase(shown,L'\'');
+            std::string raw(e.typed);
+            std::erase(raw,'\'');
+            check(!hits.empty() && !hits.front().corrected &&
+                  shown==std::wstring(raw.begin(),raw.end()),e.typed);
+        }
         for (auto e:preserve) {
             std::wstring shown;
             auto hits=qing::decode(lex,prefs,habits,e.typed,{},&shown);
@@ -157,7 +174,7 @@ struct Runner {
 
     // Generate the same four kinds of one-edit errors at every letter position.
     // Count a collision with a strong exact spelling separately (e.g. niao = 鸟).
-    void sweep() const {
+    int sweep() const {
         constexpr Example words[]{
             {"nihao",L"你好"}, {"xiexie",L"谢谢"}, {"jintian",L"今天"}, {"zaijian",L"再见"},
             {"mingtian",L"明天"}, {"shijie",L"世界"}, {"zhongguo",L"中国"}, {"beijing",L"北京"},
@@ -166,16 +183,24 @@ struct Runner {
             {"pengyou",L"朋友"}, {"jiayou",L"加油"}, {"chifan",L"吃饭"}, {"shijian",L"时间"},
             {"tianqi",L"天气"}, {"shengrikuaile",L"生日快乐"}, {"yinhang",L"银行"}, {"yinyue",L"音乐"},
         };
-        int top=0,page=0,total=0,collisions=0;
+        int top=0,page=0,total=0,collisions=0,rare=0,overrides=0;
         for (const auto& e : words) {
             auto measure=[&](std::string error) {
-                bool strong=false;
+                // Retain the 0.8.1 benchmark population for comparison. The
+                // production decoder no longer uses this score to protect words.
+                bool strong=false,exact=false;
                 lex.visit(qing::format::Full,error,[&](qing::Hit h) {
+                    exact=true;
                     strong=h.count==1 || h.weight>=11.5f;
                     return false;
                 });
                 if (strong) { ++collisions; return; }
                 auto i=rank({error,e.expected},false);
+                if (exact) {
+                    ++rare;
+                    auto hits=lookup(error);
+                    if (hits.empty() || !hits.front().exact) ++overrides;
+                }
                 ++total;
                 top += i==1;
                 page += i<=5;
@@ -195,7 +220,9 @@ struct Runner {
             }
         }
         std::cout << "one-edit sweep top1=" << top << '/' << total << " top5=" << page
-                  << '/' << total << " exact collisions=" << collisions << '\n';
+                  << '/' << total << " strong collisions=" << collisions
+                  << " rare exact overrides=" << overrides << '/' << rare << '\n';
+        return overrides + total-page;
     }
 
     void bench() const {
@@ -252,7 +279,8 @@ int wmain(int argc,wchar_t** argv) {
     failures+=r.check("neighbor",neighbor);
     failures+=r.check("missing",missing);
     failures+=r.check("preserve",preserve,true);
+    failures+=r.check("everyday",everyday,true);
     failures+=r.readings();
-    if (argc>2 && std::wstring_view(argv[2])==L"--bench") r.sweep();
+    failures+=r.sweep();
     return failures ? 1 : 0;
 }

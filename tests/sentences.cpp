@@ -74,7 +74,8 @@ void test(Session& s) {
                 else key+=round<2?'z':char('a'+rnd()%26);
             }
             s.reset();type(s,key);
-            check(s.view().items.size()<=5 && s.view().preedit.size()==n,"bounds");
+            check(s.view().items.size()<=(s.emoji()?View::emojiSlots:View::columns) &&
+                  s.view().preedit.size()==n,"bounds");
             check(s.key(VK_RETURN,false)==std::wstring(key.begin(),key.end()),"literal long input");
         }
     }
