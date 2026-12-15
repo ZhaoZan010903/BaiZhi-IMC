@@ -17,10 +17,12 @@ inline bool previewFlag() {
 #ifdef LOCAL_PREVIEW
     return true;
 #else
-    if (GetEnvironmentVariableW(L"BAIZHI_LOCAL_PREVIEW_071",nullptr,0)) return true;
+    if (GetEnvironmentVariableW(L"BAIZHI_LOCAL_PREVIEW",nullptr,0) ||
+        GetEnvironmentVariableW(L"BAIZHI_LOCAL_PREVIEW_071",nullptr,0)) return true;
     auto path=previewDirectory();
     if (path.empty()) return false;
-    auto attr=GetFileAttributesW((path+L"preview-071.flag").c_str());
+    auto attr=GetFileAttributesW((path+L"preview.flag").c_str());
+    if (attr==INVALID_FILE_ATTRIBUTES) attr=GetFileAttributesW((path+L"preview-071.flag").c_str());
     return attr!=INVALID_FILE_ATTRIBUTES && !(attr&FILE_ATTRIBUTE_DIRECTORY);
 #endif
 }
@@ -35,6 +37,6 @@ inline bool preparePreview() {
     };
     if (dir.size()+32>=1024 || !ensure(dir) || !ensure(dir+L"\\QingIME")) return false;
     return SetEnvironmentVariableW(L"LOCALAPPDATA",dir.c_str()) &&
-           SetEnvironmentVariableW(L"BAIZHI_LOCAL_PREVIEW_071",L"1");
+           SetEnvironmentVariableW(L"BAIZHI_LOCAL_PREVIEW",L"1");
 }
 }

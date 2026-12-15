@@ -14,7 +14,7 @@ $target = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'QingIME'
 $x86 = Join-Path $target 'x86'
 $stamp = Join-Path $target '.qingime-files'
 $product = '白纸输入法'
-$version = '0.7.1'
+$version = '0.7.2'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\QingIME'
 $hostExe = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
 $clsid = '{9DA19392-EF8A-4C09-AABB-F9A3EBCF55DA}'
@@ -49,6 +49,12 @@ $patch070 = @('E98CA662D7412E8F34A47552EE19434545A8340F2FA0E4B4D90E2E16448A992F'
               '0F9A2685427D778183E6A6F752F154782A18965EF091CAE0CEC3A1BE7C819E06')
 $editor070 = 'D3AFAF16D3232A08DC46942306F8D099CE6744B540469797CB912793D7C7588E'
 $settings070 = '78C70C7E1507930E1FDAACD4915F1CB790F8BFB385513AD8A9B8FBAC66A5DEA7'
+# 0.7.1, reconstructed from the verified release bundle (1c53a4e9...b662cc14).
+$stamp071 = 'D19295C4E021C6EAF373AED86D4182319D0B5E76669EA3D67AE4174EE41FEA01'
+$patch071 = @('3147F6A1747AE8424170C71CDBF84AC1D0559A4DA12558B5C8A33B03A3483AC7',
+              '9CB22F6FB02E3B0278641040FCCF6171BCF300772CE3C97C362B41966D3586C6')
+$editor071 = '505EAF730023CF9B1BD90ACD2C5B724BA2684BD3611864E785BE774FF5D22515'
+$settings071 = 'EF3408544BF43A0341BB549EA43467E64BD5A4363BCF081043279DCF9F7AC496'
 $priorEditor = '6DCE2BE42D02C1BB46D54CA74DA3FDA47258C946DCBD592C32199531A534CDC5'
 $codes = @{
     15 = '未能清理旧键盘条目。请在 Windows 语言设置中检查已安装的键盘。'
@@ -331,14 +337,15 @@ function Invoke-Legacy([string] $Operation) {
 function Remove-OldImages {
     foreach ($i in 0,1) {
         # A process can still map 0.3.0's .prev when 0.3.1 is upgraded.
-        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev') {
+        foreach ($suffix in '.prev','.031.prev','.040.prev','.050.prev','.060.prev','.070.prev','.071.prev') {
             $previous = Join-Path $target ($payload[$i] + $suffix)
             $known = if ($suffix -eq '.prev') { $initial03[$i] }
                      elseif ($suffix -eq '.031.prev') { $patch031[$i] }
                      elseif ($suffix -eq '.040.prev') { $patch040[$i] }
                      elseif ($suffix -eq '.050.prev') { $patch050[$i] }
                      elseif ($suffix -eq '.060.prev') { $patch060[$i] }
-                     else { $patch070[$i] }
+                     elseif ($suffix -eq '.070.prev') { $patch070[$i] }
+                     else { $patch071[$i] }
             try {
                 if ((Test-Path -LiteralPath $previous) -and (Test-PlainPath $previous $false) -and
                     (Get-FileDigest $previous) -eq $known) { [IO.File]::Delete($previous) }
@@ -358,6 +365,8 @@ function Remove-OldImages {
         'QingDict.exe.060.prev'=$editor060; 'QingProfile.exe.060.prev'=$profile060
         'QingDict.exe.070.prev'=$editor070; 'QingProfile.exe.070.prev'=$profile060
         'BaiZhiSettings.exe.070.prev'=$settings070
+        'QingDict.exe.071.prev'=$editor071; 'QingProfile.exe.071.prev'=$profile060
+        'BaiZhiSettings.exe.071.prev'=$settings071
     }
     foreach ($file in $tools.Keys) {
         $previous = Join-Path $target $file
@@ -388,10 +397,11 @@ function Test-ExistingService([string[]] $KnownDlls, [bool] $WithDict, [switch] 
     return ($old[3] -eq (Get-FileDigest (Join-Path $PSScriptRoot 'qing.lex'))) -and ($old[3] -eq $old[4])
 }
 
-function Test-Release070 {
-    if ((Get-FileDigest $stamp) -ne $stamp070 -or !(Test-Installation -Complete)) { return $false }
+function Get-Release07 {
+    $digest = Get-FileDigest $stamp
+    if ($digest -notin $stamp070,$stamp071 -or !(Test-Installation -Complete)) { return $false }
     foreach ($bits in 32,64) { if ((Get-ComState $bits) -ne 'Owned') { return $false } }
-    # Both dictionaries are unchanged in 0.7.1. Keep their live mappings and
+    # Both dictionaries are unchanged in 0.7.2. Keep their live mappings and
     # x86 hard links in place. The refreshed phrase table lives in the DLLs.
     $record = [IO.File]::ReadAllLines($stamp)
     foreach ($lex in 'qing.lex','wubi.lex') {
@@ -399,16 +409,17 @@ function Test-Release070 {
         $index = [array]::IndexOf($files,$lex)
         if ($index -lt 0 -or $source -ne $record[$index+1] -or $source -ne $record[$index+2]) { return $false }
     }
-    return $true
+    if ($digest -eq $stamp071) { return '071' }
+    return '070'
 }
 
 function Update-QingIME {
     if (!(Test-Package)) { return 3 }
     if (!(Test-PlainPath $target $true) -or !(Test-Path -LiteralPath $stamp -PathType Leaf) -or
         !(Test-PlainPath $stamp $false)) { return 6 }
-    $from070 = Test-Release070
-    $from060 = !$from070 -and (Test-ExistingService $patch060 $true -WithProfile)
-    $withProfile = $from060 -or $from070
+    $from07 = Get-Release07
+    $from060 = !$from07 -and (Test-ExistingService $patch060 $true -WithProfile)
+    $withProfile = $from060 -or $from07
     if (!$withProfile -and (Get-UninstallerState) -ne 'Absent') { return 6 }
     $from050 = !$withProfile -and (Test-ExistingService $patch050 $true)
     $from040 = !$withProfile -and !$from050 -and (Test-ExistingService $patch040 $true)
@@ -417,7 +428,7 @@ function Update-QingIME {
     $patch = $hasTray -or $from031 -or (Test-ExistingService $initial03 $false)
     $add = $added070
     $replace = $scripts + @('.qingime-files')
-    if ($from070) {
+    if ($from07) {
         $add = @()
         $replace = @($added070 | Where-Object { $_ -notlike '*.lex' }) + $replace
     }
@@ -455,7 +466,7 @@ function Update-QingIME {
             $dest = Join-Path $target $file
             if ($file -ne '.qingime-files' -and
                 (Get-FileDigest $dest) -eq (Get-FileDigest (Join-Path $PSScriptRoot $file))) { continue }
-            $backup = if ($from070) { "$dest.070.prev" }
+            $backup = if ($from07) { "$dest.$from07.prev" }
                       elseif ($from060) { "$dest.060.prev" }
                       elseif ($from050 -and $file -like '*.dll') { "$dest.050.prev" }
                       elseif ($from040 -and $file -like '*.dll') { "$dest.040.prev" }

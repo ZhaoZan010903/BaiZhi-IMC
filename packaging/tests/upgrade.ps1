@@ -1,6 +1,6 @@
 #requires -Version 5.1
 # Default: simulate an older image beside a real new release. To check the
-# official 0.7.0 hashes as well, pass -PreviousInstall <copy of installed tree>.
+# official 0.7.0 or 0.7.1 hashes as well, pass -PreviousInstall <copy of installed tree>.
 # Only the private fixture is updated. No application or system tool runs.
 param([string]$PreviousInstall, [string]$PackageRoot)
 Set-StrictMode -Version Latest
@@ -19,7 +19,7 @@ $tokens = $errors = $null
 $setup = [Management.Automation.Language.Parser]::ParseFile($source, [ref]$tokens, [ref]$errors)
 if ($errors.Count) { throw $errors[0] }
 $functions = @('Test-PlainPath','Test-Package','Get-FileDigest','Test-Installation',
-    'Remove-OldImages','Test-ExistingService','Test-Release070','Update-QingIME',
+    'Remove-OldImages','Test-ExistingService','Get-Release07','Update-QingIME',
     'Test-CurrentPayload','Install-QingIME')
 foreach ($statement in $setup.EndBlock.Statements) {
     if ($statement -is [Management.Automation.Language.AssignmentStatementAst]) {
@@ -72,7 +72,8 @@ try {
         $profile060 = $hashes[6]
         $settings070 = $hashes[14]
     }
-    Assert-Upgrade (Test-Release070) 'prior release and lexicons'
+    $prior = Get-Release07
+    Assert-Upgrade ($prior -in '070','071') 'prior release and lexicons'
     $editor = Join-Path $target 'QingDict.exe'
     $saved = [IO.File]::ReadAllBytes($editor)
     [IO.File]::WriteAllText($editor,'changed')
@@ -87,23 +88,23 @@ try {
     $blocked = 32
     Assert-Upgrade ((Install-QingIME) -eq 6) 'conflicting COM registration'
     $blocked = 0
-    $marker = Join-Path $target 'BaiZhiSettings.exe.070.prev'
+    $marker = Join-Path $target "BaiZhiSettings.exe.$prior.prev"
     [IO.File]::WriteAllText($marker,'unrelated')
-    Assert-Upgrade ((Install-QingIME) -eq 11 -and (Test-Release070)) 'partial file rollback'
+    Assert-Upgrade ((Install-QingIME) -eq 11 -and (Get-Release07)) 'partial file rollback'
     Assert-Upgrade ([IO.File]::ReadAllText($marker) -eq 'unrelated') 'backup conflict'
     [IO.File]::Delete($marker)
     $mock.Fail = $true
-    Assert-Upgrade ((Install-QingIME) -eq 11 -and $mock.Restored -and (Test-Release070)) 'full rollback'
+    Assert-Upgrade ((Install-QingIME) -eq 11 -and $mock.Restored -and (Get-Release07)) 'full rollback'
     $mock.Fail = $false
     $lock = [IO.File]::OpenRead((Join-Path $target 'qing.lex'))
     try { Assert-Upgrade ((Install-QingIME) -eq 0) 'upgrade while dictionary is mapped' }
     finally { $lock.Dispose() }
-    Assert-Upgrade ($mock.Version -eq '0.7.1' -and (Test-CurrentPayload)) 'all installed hashes'
+    Assert-Upgrade ($mock.Version -eq '0.7.2' -and (Test-CurrentPayload)) 'all installed hashes'
     Assert-Upgrade ((Install-QingIME) -eq 0 -and (Test-CurrentPayload)) 'same-version repair'
     $debris = @(Get-ChildItem -LiteralPath $target -File -Force -Recurse |
         Where-Object { $_.Name -match '\.(prev|next)$' })
     Assert-Upgrade (!$debris.Count) 'leftover staging or backup files'
-    Write-Output 'PASS isolated 0.7.0 upgrade, ownership checks, rollback, cleanup and repair'
+    Write-Output "PASS isolated $prior upgrade, ownership checks, rollback, cleanup and repair"
 } finally {
     $resolved = (Resolve-Path -LiteralPath $target).Path
     if ((Split-Path -Parent $resolved) -ne $root -or (Split-Path -Leaf $resolved) -notmatch '^test-upgrade-[0-9a-f]{32}$') {

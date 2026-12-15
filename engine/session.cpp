@@ -1,5 +1,6 @@
 #include <qing/session.hpp>
 #include "lexicon.hpp"
+#include "context.hpp"
 #include "custom.hpp"
 #include "modes.hpp"
 #include "emoji.hpp"
@@ -117,13 +118,14 @@ struct Session::State {
     Wubi86 wubi;
     Preferences prefs;
     Habits habits;
+    AdaptiveRanker adaptive;
     UserLexicon user;
     Modes modes;
     std::vector<uint32_t> pieces;
     std::string joinedCode;
     std::wstring joinedText;
     std::string raw;
-    std::wstring previous;
+    History previous;
     std::vector<Candidate> choices;
     View view;
     bool singleQuote{}, doubleQuote{}, lastDigit{}, picking{};
@@ -137,7 +139,7 @@ struct Session::State {
     void refresh() {
         const unsigned next=modes.flags();
         const bool english=(next&Modes::StartEnglish)!=0;
-        if ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning)) previous.clear();
+        if ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive)) previous.clear();
         options=next;
         if (!initialized || english!=startEnglish) modes.chinese=!english;
         initialized=true;
@@ -148,6 +150,7 @@ struct Session::State {
     }
 
     void reflect() {
+        view.preferredScheme=modes.scheme();
         view.shiftEnabled=!(modes.flags()&Modes::NoShift);
         view.chinese=modes.chinese;
         view.chinesePunctuation=modes.cnPunct();
@@ -240,24 +243,27 @@ struct Session::State {
         const Habits empty;
         const auto& ranking=options&Modes::NoLearning ? neutral : prefs;
         const auto& memory=options&Modes::NoLearning ? empty : habits;
-        const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous);
+        const auto prior=options&Modes::NoContext ? std::wstring_view{} : std::wstring_view(previous.text);
+        const auto* model=adaptive && !(options&(Modes::NoLearning|Modes::NoAdaptive)) ? &adaptive : nullptr;
         readingRecord=0;
         readingTrend=UINT16_MAX;
         if (view.scheme==3) {
             choices=wubi.decode(raw);
             view.reading=wubi.loaded() ? view.preedit : L"五笔词库不可用";
+            const unsigned day=model ? Habits::today() : 0;
             for (auto& c:choices) {
                 const auto code=scopedCode(3,std::string_view(raw).substr(0,c.used));
-                c.score+=ranking.bonus(code,c.text)+memory.boost(code,c.text,prior);
+                float personal=ranking.bonus(code,c.text)+memory.boost(code,c.text,prior);
+                c.score+=model ? model->score(lex,3,prior,raw,c,day,personal) : personal;
             }
             if (choices.size()>1) std::stable_sort(choices.begin(),choices.end(),
                 [](const Candidate& a,const Candidate& b){return a.score>b.score;});
         } else if (view.scheme) {
-            choices=decodeDouble(lex,ranking,memory,raw,prior,view.scheme==1,&view.reading);
+            choices=decodeDouble(lex,ranking,memory,raw,prior,view.scheme==1,&view.reading,previous.reading,model);
         } else {
             choices=decode(lex,ranking,memory,raw,prior,&view.reading,
                            !(options&Modes::NoCorrection),!(options&Modes::NoFuzzy),
-                           !(options&Modes::NoLongSentences));
+                           !(options&Modes::NoLongSentences),previous.reading,model);
             // Track the owner of the current reading before supplementary
             // words reorder the list. A new first choice needs its own split.
             readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
@@ -294,7 +300,8 @@ struct Session::State {
         unsigned index = view.page * perPage + item;
         auto& c = choices[index];
         std::wstring result = view.items[item];
-        const bool learn=!(modes.flags()&Modes::NoLearning);
+        const auto disabled=options|modes.flags();
+        const bool learn=!(disabled&Modes::NoLearning);
         if (c.transient) {
             clear();
             previous.clear();
@@ -310,7 +317,9 @@ struct Session::State {
         if (learn) {
             auto scoped=scopedCode(view.scheme,code);
             prefs.learn(scoped,c.text,index != 0);
-            const auto prior=(modes.flags()&Modes::NoContext) ? std::wstring_view{} : std::wstring_view(previous);
+            const auto prior=(disabled&Modes::NoContext) ? std::wstring_view{} : std::wstring_view(previous.text);
+            if (!(disabled&Modes::NoAdaptive) && adaptive)
+                adaptive.learn(lex,view.scheme,prior,code,c,choices.front());
             habits.selected(scoped,c.text,prior,index != 0);
             if (!view.scheme && c.record && !c.correctedTail)
                 habits.connect(prior,lex.size(),c.record,index!=0);
@@ -327,9 +336,8 @@ struct Session::State {
             }
         }
         raw.erase(0,c.used);
-        if (!(modes.flags()&Modes::NoContext)) previous += c.text;
+        if (!(disabled&Modes::NoContext)) previous.push(lex,c);
         else previous.clear();
-        if (previous.size() > 8) previous.erase(0,previous.size()-8);
         if (!raw.empty()) update();
         else clear();
         return result;
@@ -350,6 +358,7 @@ bool Session::open(const std::wstring& path, const std::wstring& profile) {
     p->wubi.prepare(path);
     p->prefs.open(profile);
     p->habits.open(profile);
+    p->adaptive.open(profile);
     p->user.open(profile);
     p->modes.open(profile);
     p->refresh();
@@ -398,6 +407,13 @@ bool Session::wants(unsigned vk, bool shift) const {
 }
 std::wstring Session::click(int index) {
     refreshModes();
+    if (index<=schemeCommand && index>=schemeCommand-3) {
+        p->modes.set(Modes::Scheme,unsigned(schemeCommand-index)<<5);
+        // Keep the current decoding and learned key namespace until commit.
+        refreshModes();
+        p->reflect();
+        return {};
+    }
     if (index == -13) {
         p->modes.toggleInline();
         p->render();

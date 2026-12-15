@@ -14,12 +14,13 @@
 #include <qing/session.hpp>
 #include "../preview_profile.hpp"
 #include "candidate_window.hpp"
+#include "popup_menu.hpp"
 #include "dictionary_launcher.hpp"
 #include "status_bar.hpp"
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
-constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.7.1 离线预览";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.7.2 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
@@ -177,7 +178,7 @@ struct App {
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
               (scheme || !session.chinese()) ? L"试填需要中文全拼" :
-                  preview ? L"0.7.1 · 离线预览" : L"0.7.1 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
+                  preview ? L"0.7.2 · 离线预览" : L"0.7.2 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -326,7 +327,8 @@ struct App {
         if (preview || !active || !session.statusBarVisible() || !IsWindowVisible(window) || IsIconic(window))
             return status.hide();
         status.show(session.chinese(),session.chinesePunctuation(),session.fullWidth(),session.emoji(),
-            [](void* p,int index) { static_cast<App*>(p)->action(index); },this,session.shiftEnabled());
+            [](void* p,int index) { static_cast<App*>(p)->action(index); },this,session.shiftEnabled(),session.inlineMode(),
+            session.view().preferredScheme);
     }
     void refreshEmoji() {
         const bool typing = session.composing() || session.emoji();
@@ -413,6 +415,12 @@ struct App {
             return present();
         }
         apply(session.click(index));
+        if (index<=qing::Session::schemeCommand && index>=qing::Session::schemeCommand-3) {
+            const auto r=anchor();
+            if (!IsRectEmpty(&r)) popup.notify(r,session.view().scheme==session.view().preferredScheme ?
+                                                L"已切换输入方案" : L"下次输入时切换方案");
+            return;
+        }
         if (index == qing::CandidateWindow::preeditCommand) {
             const auto r = anchor();
             if (!IsRectEmpty(&r)) popup.notify(r,session.inlineMode() ? L"拼音显示在编辑框" : L"拼音显示在候选栏");
@@ -545,6 +553,9 @@ struct App {
     HMENU makeMenu() const {
         HMENU menu=CreatePopupMenu();
         if (!menu) return nullptr;
+        qing::menus::scheme(menu,session.view().preferredScheme);
+        qing::menus::position(menu,session.inlineMode());
+        AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
         AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::dictionaryCommand,L"个人词库…");
         if (!preview) AppendMenuW(menu,MF_STRING,-qing::CandidateWindow::statusCommand,
                                   session.statusBarVisible() ? L"隐藏悬浮栏" : L"显示悬浮栏");
@@ -558,10 +569,10 @@ struct App {
             pt={segment.left,segment.bottom};
             ClientToScreen(window,&pt);
         }
-        const int selected=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,
-                                         pt.x,pt.y,0,window,nullptr);
-        DestroyMenu(menu);
-        if (selected && window && active) action(-selected);
+        const auto selected=qing::menus::track(menu,window,pt,dpi,GetRValue(pal.card)<128,false);
+        if (selected && window && active) {
+            if (auto cmd=qing::menus::command(selected,session.inlineMode())) action(cmd);
+        }
     }
     // Native buttons normally take focus on mouse-down. Keep the edit and
     // caret active throughout a mode click, including a drag out to cancel.
@@ -680,6 +691,7 @@ struct App {
         }
         auto* a = reinterpret_cast<App*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (!a) return DefWindowProcW(hwnd, msg, wp, lp);
+        if (qing::menus::handle(hwnd,msg,lp)) return TRUE;
         switch (msg) {
         case WM_CREATE:
             return a->controls(reinterpret_cast<CREATESTRUCTW*>(lp)->hInstance) ? 0 : -1;
@@ -771,6 +783,7 @@ struct App {
             break;
         case WM_DRAWITEM: {
             auto& d = *reinterpret_cast<DRAWITEMSTRUCT*>(lp);
+            if (d.CtlType!=ODT_BUTTON) break;
             a->drawButton(d.hDC, d.rcItem, d.CtlID, d.itemState);
             return TRUE;
         }
@@ -802,7 +815,7 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = preview ? L"QingIME.Try.Preview071" : L"QingIME.Try";
+        wc.lpszClassName = preview ? L"QingIME.Try.Preview072" : L"QingIME.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};
@@ -946,7 +959,8 @@ struct App {
         command(clear);
         if (!GetWindowTextW(buttons[8],name,32) || std::wstring_view(name)!=L"输入设置…") return 65;
         auto menu=makeMenu();
-        const bool valid=menu && GetMenuItemID(menu,2)==-qing::CandidateWindow::settingsCommand;
+        const bool valid=menu && GetSubMenu(menu,0) &&
+            GetMenuItemID(menu,GetMenuItemCount(menu)-1)==-qing::CandidateWindow::settingsCommand;
         if (menu) DestroyMenu(menu);
         if (!valid) return 66;
         for (char c : std::string("NIHAO")) if (!press(c)) return 67;
@@ -972,10 +986,10 @@ struct App {
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     const std::wstring_view mode(args);
-    const bool previewTest=mode==L"--smoke-071";
+    const bool previewTest=mode==L"--smoke-preview" || mode==L"--smoke-071";
     const bool test=mode==L"--smoke" || previewTest;
     App app;
-    app.preview=previewTest || (!test && (mode==L"--preview-071" || qing::previewFlag()));
+    app.preview=previewTest || (!test && (mode==L"--preview" || mode==L"--preview-071" || qing::previewFlag()));
     if (app.preview && !test && !qing::preparePreview()) {
         MessageBoxW(nullptr,L"无法创建独立的试打目录，请将预览版放在可写入的文件夹中。",previewTitle,MB_ICONERROR);
         return 4;

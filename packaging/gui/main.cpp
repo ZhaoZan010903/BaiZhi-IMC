@@ -232,7 +232,7 @@ struct Window {
                           else start(false);
                           break;
             case trial: start(true); break;
-            case source: ShellExecuteW(window,L"open",L"https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.7.1/NOTICE.md",
+            case source: ShellExecuteW(window,L"open",L"https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/main/NOTICE.md",
                                        nullptr,nullptr,SW_SHOWNORMAL); break;
             case minimize: ShowWindow(window,SW_MINIMIZE); break;
             case closeBtn: SendMessageW(window,WM_CLOSE,0,0); break;

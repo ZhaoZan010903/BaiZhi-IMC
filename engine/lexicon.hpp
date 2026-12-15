@@ -236,7 +236,9 @@ struct Candidate {
 std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);
 std::wstring candidateReading(const Lexicon&, const Candidate&, std::string_view raw);
+class AdaptiveRanker;
 std::vector<Candidate> decode(const Lexicon&, const Preferences&, const Habits&, std::string_view,
                               std::wstring_view, std::wstring* reading = nullptr,
-                              bool typoCorrections = true, bool fuzzy = true, bool longSentences = true);
+                              bool typoCorrections = true, bool fuzzy = true, bool longSentences = true,
+                              std::string_view priorReading = {}, const AdaptiveRanker* model = nullptr);
 }

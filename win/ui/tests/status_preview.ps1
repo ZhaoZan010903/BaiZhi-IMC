@@ -9,7 +9,7 @@ if (-not $Compiler) {
 $out = Join-Path $root 'build\status-tests'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 & $Compiler -std=c++20 -DUNICODE -D_UNICODE -DNOMINMAX -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 `
-    -O2 -Wall -Wextra -static "$PSScriptRoot\status_preview.cpp" -o "$out\status_preview.exe" `
+    -O2 -Wall -Wextra -static "-I$root\include" "$PSScriptRoot\status_preview.cpp" -o "$out\status_preview.exe" `
     -luser32 -lgdi32 -ladvapi32 -lcomctl32 -lshcore -lgdiplus
 if ($LASTEXITCODE) { throw 'Status bar preview failed to build.' }
 Push-Location -LiteralPath $out

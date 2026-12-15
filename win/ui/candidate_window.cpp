@@ -2,6 +2,7 @@
 #define WINVER 0x0A00
 #endif
 #include "candidate_window.hpp"
+#include "popup_menu.hpp"
 #include "emoji_painter.hpp"
 
 #include <qing/session.hpp>
@@ -18,8 +19,6 @@ namespace qing {
 namespace {
 constexpr int prev = -1, next = -2, category = -7, closeEmoji = -8, more = -9, none = -10;
 constexpr UINT_PTR noticeTimer = 1, colorTimer = 2, releaseTimer = 3;
-// Keep submenu IDs separate from the positive menu IDs of host commands.
-constexpr UINT inCandidates = 101, inEditor = 102;
 using Color = std::uint32_t; // 0xRRGGBB
 
 bool emojiGlyph(std::wstring_view s) {
@@ -648,22 +647,13 @@ struct CandidateWindow::Popup {
         AppendMenuW(list, MF_STRING, -CandidateWindow::dictionaryCommand, L"个人词库…");
         AppendMenuW(list, MF_STRING, -CandidateWindow::statusCommand,
                     view.statusBarVisible ? L"隐藏悬浮栏" : L"显示悬浮栏");
-        if (HMENU position = CreatePopupMenu()) {
-            AppendMenuW(position, MF_STRING, inCandidates, L"仅在候选栏显示");
-            AppendMenuW(position, MF_STRING, inEditor, L"仅在编辑框显示");
-            CheckMenuRadioItem(position,inCandidates,inEditor,view.inlineMode ? inEditor : inCandidates,
-                               MF_BYCOMMAND);
-            if (!AppendMenuW(list, MF_POPUP, reinterpret_cast<UINT_PTR>(position),
-                             view.inlineMode ? L"拼音显示位置（编辑框）" : L"拼音显示位置（候选栏）"))
-                DestroyMenu(position);
-        }
+        menus::position(list,view.inlineMode);
+        menus::scheme(list,view.preferredScheme);
         AppendMenuW(list, MF_STRING, -CandidateWindow::settingsCommand, L"输入设置…");
         return list;
     }
     int commandFor(UINT result) const {
-        if (result == inCandidates || result == inEditor)
-            return (result == inEditor) == view.inlineMode ? 0 : CandidateWindow::preeditCommand;
-        return -static_cast<int>(result);
+        return menus::command(result,view.inlineMode);
     }
     void contextMenu(POINT screen) {
         if (notice || !callback) return;
@@ -673,9 +663,7 @@ struct CandidateWindow::Popup {
         const auto target = context;
         HMENU list = makeMenu();
         if (!list) return;
-        const int result = TrackPopupMenu(list, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
-                                          screen.x, screen.y, 0, owner, nullptr);
-        DestroyMenu(list);
+        const int result=menus::track(list,owner,screen,fonts.dpi,pal.dark);
         // TrackPopupMenu runs a nested message loop. The host may have released its text service.
         if (result && reinterpret_cast<Popup*>(GetWindowLongPtrW(owner, GWLP_USERDATA)) == this &&
             generation == hideCount && receiver == callback && target == context &&
@@ -704,6 +692,7 @@ struct CandidateWindow::Popup {
         }
         auto* self = reinterpret_cast<Popup*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (!self) return DefWindowProcW(hwnd, msg, wp, lp);
+        if (menus::handle(hwnd,msg,lp)) return TRUE;
         switch (msg) {
         case WM_MOUSEACTIVATE:
             return MA_NOACTIVATE;
@@ -800,6 +789,7 @@ void CandidateWindow::show(RECT caret, const View& view, void (*callback)(void*,
         // do not cancel an in-flight candidate click on a TSF layout callback.
         p.view.chinese = view.chinese;
         p.view.shiftEnabled = view.shiftEnabled;
+        p.view.preferredScheme = view.preferredScheme;
         p.view.chinesePunctuation = view.chinesePunctuation;
         p.view.fullWidth = view.fullWidth;
         p.view.statusBarVisible = view.statusBarVisible;

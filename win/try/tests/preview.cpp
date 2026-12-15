@@ -136,6 +136,17 @@ struct CandidateWindowTest {
         app.action(CandidateWindow::preeditCommand);
         if (app.text()!=samples[0].keys || !app.key(VK_ESCAPE,false,false,false,false,false) ||
             !app.text().empty()) return 106;
+        app.action(CandidateWindow::preeditCommand);
+        for (auto code:{"YI4WAI","YI4WSI"}) {
+            app.command(clear);
+            for (auto key:std::string_view(code))
+                if (!app.key(key,false,false,false,false,false)) return 107;
+            const auto& v=app.session.view();
+            if (app.text()!=L"意" || v.items.empty() || v.items.front()!=L"外" ||
+                v.reading!=L"wai" || v.strikeLength!=(code[4]=='S')) return 108;
+            if (!save(app,code[4]=='S' ? L"context-typo.png" : L"context.png")) return 109;
+            if (!app.key(VK_SPACE,false,false,false,false,false) || app.text()!=L"意外") return 110;
+        }
         return 0;
     }
     static int run() {

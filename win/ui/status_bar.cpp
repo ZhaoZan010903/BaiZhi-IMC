@@ -6,6 +6,7 @@
 #endif
 #include "status_bar.hpp"
 #include "candidate_window.hpp"
+#include "popup_menu.hpp"
 #include "brand.hpp"
 #include <windows.h>
 #include <windowsx.h>
@@ -61,6 +62,8 @@ Style currentStyle() {
 struct Modes {
     bool chinese, punctuation, full, emoji;
     bool shiftEnabled = true;
+    bool inlineMode = false;
+    unsigned scheme = 0;
     bool operator==(const Modes&) const = default;
 };
 
@@ -379,30 +382,35 @@ struct StatusBar::Bar {
         if (tips) SendMessageW(tips,TTM_POP,0,0);
         if (IsWindowVisible(window)) ShowWindow(window,SW_HIDE);
     }
+    HMENU makeMenu() const {
+        HMENU list = CreatePopupMenu();
+        if (!list) return nullptr;
+        AppendMenuW(list,MF_STRING,menus::restore,L"恢复默认位置");
+        AppendMenuW(list,MF_STRING,menus::hide,L"隐藏悬浮栏");
+        AppendMenuW(list,MF_SEPARATOR,0,nullptr);
+        menus::scheme(list,modes.scheme);
+        menus::position(list,modes.inlineMode);
+        AppendMenuW(list,MF_SEPARATOR,0,nullptr);
+        AppendMenuW(list,MF_STRING,-CandidateWindow::dictionaryCommand,L"个人词库…");
+        AppendMenuW(list,MF_STRING,-CandidateWindow::settingsCommand,L"输入设置…");
+        return list;
+    }
     void menu(POINT p) {
         if (tips) SendMessageW(tips,TTM_POP,0,0);
         const HWND owner = window;
         const auto generation = hidden;
-        HMENU list = CreatePopupMenu();
-        if (!list) return;
-        AppendMenuW(list,MF_STRING,1,L"恢复默认位置");
-        AppendMenuW(list,MF_STRING,2,L"隐藏悬浮栏");
-        AppendMenuW(list,MF_STRING,3,L"切换拼音显示位置");
-        AppendMenuW(list,MF_STRING,4,L"输入设置…");
-        const int action = TrackPopupMenu(list, TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,
-                                          p.x,p.y,0,owner,nullptr);
-        DestroyMenu(list);
+        const auto action=menus::track(makeMenu(),owner,p,dpi,style.dark);
         if (reinterpret_cast<Bar*>(GetWindowLongPtrW(owner,GWLP_USERDATA)) != this ||
             hidden != generation || !IsWindowVisible(owner)) return;
-        if (action == 1) reset();
-        if (action == 4 && callback) return callback(context,CandidateWindow::settingsCommand);
-        if (action == 3 && callback) return callback(context,CandidateWindow::preeditCommand);
-        if (action == 2) {
+        if (action==menus::restore) return reset();
+        if (action==menus::hide) {
             auto send = callback;
             auto data = context;
             hide();
             if (send) send(data,CandidateWindow::statusCommand);
+            return;
         }
+        if (auto cmd=menus::command(action,modes.inlineMode);cmd && callback) callback(context,cmd);
     }
     static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         if (msg == WM_NCCREATE) {
@@ -411,6 +419,7 @@ struct StatusBar::Bar {
         }
         auto a = reinterpret_cast<Bar*>(GetWindowLongPtrW(hwnd,GWLP_USERDATA));
         if (!a) return DefWindowProcW(hwnd,msg,wp,lp);
+        if (menus::handle(hwnd,msg,lp)) return TRUE;
         const POINT p{GET_X_LPARAM(lp),GET_Y_LPARAM(lp)};
         switch (msg) {
         case WM_MOUSEACTIVATE: return MA_NOACTIVATE;
@@ -514,8 +523,8 @@ StatusBar::StatusBar() = default;
 StatusBar::~StatusBar() = default;
 
 void StatusBar::show(bool chinese, bool chinesePunctuation, bool fullWidth, bool emoji,
-                     void (*callback)(void*,int), void* context, bool shiftEnabled) {
-    Modes modes{chinese,chinesePunctuation,fullWidth,emoji,shiftEnabled};
+                     void (*callback)(void*,int), void* context, bool shiftEnabled, bool inlineMode,unsigned scheme) {
+    Modes modes{chinese,chinesePunctuation,fullWidth,emoji,shiftEnabled,inlineMode,scheme};
     if (!bar_) bar_ = std::make_unique<Bar>();
     auto& b = *bar_;
     b.callback = callback;

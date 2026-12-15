@@ -2,6 +2,125 @@
 #include "lexicon.hpp"
 
 namespace qing {
+// This lives only in the composing session. Keep a pronunciation only where
+// the dictionary gave us exactly one syllable per UTF-16 character.
+struct History {
+    std::wstring text;
+    std::string reading;
+    void clear() {text.clear(); reading.clear();}
+    void push(const Lexicon& lex,const Candidate& item) {
+        text+=item.text;
+        if (text.size()>8) text.erase(0,text.size()-8);
+        auto sounds=lex.pronunciation(item.record,item.text);
+        if (sounds.empty() || size_t(std::count(sounds.begin(),sounds.end(),L'\''))+1!=item.text.size()) {
+            reading.clear();
+            return;
+        }
+        if (!reading.empty()) reading+='\'';
+        reading.append(sounds.begin(),sounds.end());
+        unsigned count=0;
+        for (size_t i=reading.size();i>0;--i) {
+            if (reading[i-1]=='\'' && ++count==4) {reading.erase(0,i);break;}
+        }
+    }
+};
+
+// Next contains at most twelve common tails per prefix. Also query the full
+// spelling index across the commit boundary: even an uncommon compound can
+// disambiguate a very common syllable, without building a second dictionary.
+class Context {
+    struct Entry {std::wstring_view word; float floor;};
+    std::vector<Entry> entries_;
+    void add(std::wstring_view word,float floor) {
+        for (auto& e:entries_) if (e.word==word) {
+            e.floor=std::max(e.floor,floor);
+            return;
+        }
+        entries_.push_back({word,floor});
+    }
+public:
+    Context(const Lexicon& lex,std::wstring_view previous) {
+        if (previous.empty()) return;
+        for (size_t n=std::min<size_t>(4,previous.size());n;--n) {
+            auto head=previous.substr(previous.size()-n);
+            lex.visit(format::Next,format::asBytes(head),[&](Hit h) {
+                add(h.text, std::clamp(6.f+.70f*h.weight,14.f,21.f)+.55f*(n-1));
+                return true;
+            });
+        }
+    }
+    void expand(const Lexicon& lex,std::wstring_view previous,std::string_view reading,
+                std::string_view raw,bool initials,std::vector<Candidate>& pool) {
+        if (reading.empty() || raw.empty() || raw.size()>(initials ? 8u : 30u) ||
+            raw.find('\'')!=raw.npos) return;
+        size_t n=1+std::count(reading.begin(),reading.end(),'\'');
+        if (n>4 || n>previous.size()) return;
+        unsigned added=0;
+        for (;n;--n) {
+            auto head=previous.substr(previous.size()-n);
+            std::string key;
+            for (size_t i=0;i<reading.size();++i) {
+                if (reading[i]!='\'' && (!initials || !i || reading[i-1]=='\'')) key+=reading[i];
+            }
+            key+=raw;
+            unsigned visits=0;
+            bool exact=false;
+            auto match=[&](Hit h,bool completion) {
+                if (++visits>64 || h.weight<6.f) return false;
+                if (h.text.size()<=n || h.text.size()!=size_t(h.count) || !h.text.starts_with(head)) return true;
+                // A spelling match alone can cross the wrong boundary or
+                // select another reading of a polyphonic character.
+                auto prefix=reading;
+                for (size_t i=0;i<n;++i) {
+                    std::string_view part=lex.syllable(h.ids[i]);
+                    if (!prefix.starts_with(part)) return true;
+                    prefix.remove_prefix(part.size());
+                    if (i+1<n) {
+                        if (!prefix.starts_with('\'')) return true;
+                        prefix.remove_prefix(1);
+                    }
+                }
+                if (!prefix.empty()) return true;
+                auto tail=h.text.substr(n);
+                if (completion && (tail.size()!=1 || h.weight<15.f)) return true;
+                float score=std::clamp(1.4f*h.weight-1.f,10.f,24.f)+.8f*(n-1);
+                if (initials) score-=raw.size()==1 ? 7.f : 3.f;
+                if (completion) score-=5.f;
+                else if (score>=16.f) exact=true;
+                add(tail,score);
+                // A fragment such as 算机 in 计 + suanji may have no record
+                // of its own. Never attach the compound's offset to the tail.
+                if (added<6 && score>=14.f && std::none_of(pool.begin(),pool.end(),[&](const Candidate& c) {
+                    return c.used==raw.size() && !c.corrected && c.text==tail;
+                })) {
+                    pool.push_back({std::wstring(tail),unsigned(raw.size()),score});
+                    ++added;
+                }
+                return true;
+            };
+            lex.visit(initials ? format::Short : format::Full,key,[&](Hit h) {
+                return match(h,false);
+            });
+            // Let 意 + wa offer 外 before the last key. This is a compatible
+            // prefix, so it has no struck letters and cannot steal an exact
+            // compound. Limit completions to a single trailing letter.
+            if (!initials && !exact && raw.size()>=2 && raw.size()<=6)
+                lex.completions(key,[&](Hit h,size_t missing) {if (missing==1) match(h,true);});
+            if (n>1) reading.remove_prefix(reading.find('\'')+1);
+        }
+    }
+    float floor(std::wstring_view word) const {
+        for (auto& entry:entries_) if (entry.word==word) return entry.floor;
+        return 0;
+    }
+    float bonus(std::wstring_view word) const {
+        for (size_t k=0;k<entries_.size() && k<5;++k)
+            if (word==entries_[k].word) return 2.4f-.3f*k;
+        return 0;
+    }
+    bool empty() const {return entries_.empty();}
+};
+
 // Suggestions enter the same pool as ordinary conversions, only while the
 // user is typing a compatible prefix. Never read the host's document text.
 inline void continuations(const Lexicon& lex,const Habits& habits,std::wstring_view prior,

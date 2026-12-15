@@ -25,6 +25,27 @@
 
 所以在白纸里，**选完词，候选栏就收起来**。Tab 留给你切输入框、缩进代码。广告、皮肤商店、AI 助手和语音输入也都省了。
 
+## 0.7.2 开发版 · 「邮」后面是「箱」，「照」后面是「相」
+
+先用 `yi` 选「意」，接着敲 `w` 就能看到「外」。继续打到 `wai`，首选仍是「外」。如果你平时单打 `wai` 更常选「歪」，也可以试试这组对照。
+
+<p><img src="docs/context-072.png" width="48%" alt="先选意，再打 wai，首选外">　<img src="docs/context-typo-072.png" width="48%" alt="把 wai 打成 wsi，候选栏标出错键，首选仍是外"></p>
+
+| 已经上屏 | 接着输入 | 新档案的首选 |
+| --- | --- | --- |
+| 邮 | `xiang` 或错按成 `xiamg` | 箱 |
+| 照 | `xiang` | 相 |
+| 计 | `suanji` 或 `sj` | 算机，合起来就是「计算机」 |
+| 中华 | `rmghg` | 人民共和国 |
+
+**边打边学**会把全拼和简拼的选择联系起来。比如用 `huifu` 改选「恢复」，再打 `hf` 也能受益。还可以分开选「系统」「需要」「恢复」和「消息」「需要」「回复」，下次打到「需要」时，白纸会参考前面说的是系统还是消息。
+
+右键悬浮栏、候选栏或试打窗口，可以直接选输入方案和拼音位置。菜单会标出当前选项，方案旁边的例子都是「你好」的打法。
+
+<p><img src="docs/menu-072.png" width="240" alt="悬浮栏右键菜单，当前使用全拼，拼音在候选栏显示">　<img src="docs/scheme-072.png" width="240" alt="输入方案子菜单，四种输入方案及你好示例"></p>
+
+本节介绍当前源码里的功能。页首 Windows 下载仍指向 0.7.1 正式版。[用独立档案试打 0.7.2](docs/preview.md) · [学习设置和本机数据](docs/guide.md#自动记住打字习惯)
+
 ## 同样是 `kh`，去银行「开会」？
 
 先敲 `yinhang`，按空格选「银行」。等你接着敲 `kh`，排第一的是「开户」。换成「线上」再敲 `kh`，这回才是「开会」。
@@ -96,7 +117,7 @@
 <details>
 <summary>它在电脑里记了些什么？</summary>
 
-词频、习惯和联想记录合计 44 KiB，放在本机 `%LOCALAPPDATA%\QingIME`。里面有词条指纹、计数和词库位置，没有整段聊天记录。手工短语单独保存。文件没有加密，卸载时会保留，请别把密码和验证码存进个人词库。
+0.7.2 在原有 44 KiB 词频、习惯和联想记录之外，增加固定 64 KiB 排序权重，合计 **108 KiB**。文件放在本机 `%LOCALAPPDATA%\QingIME`，保存指纹、计数、衰减时间和词库位置。手工短语单独保存。文件没有加密，卸载时会保留，请别把密码和验证码存进个人词库。
 
 目录名沿用了旧版清简拼音，方便升级时接着用原来的数据。[查看详细说明](docs/guide.md#自动记住打字习惯)
 
@@ -158,17 +179,15 @@
 <details>
 <summary>自己编译一份</summary>
 
-在 Windows PowerShell 中运行以下命令，构建 0.7.1 正式版。脚本会下载并校验指定版本的 LLVM-MinGW，构建和测试不会自动安装输入法。
+在当前源码目录打开 Windows PowerShell，运行以下命令构建 0.7.2。脚本会下载并校验指定版本的 LLVM-MinGW，构建和测试不会自动安装输入法。
 
 ```powershell
-git clone --branch v0.7.1 --depth 1 https://github.com/ZhaoZan010903/BaiZhi-IMC.git
-cd BaiZhi-IMC
 .\Build.ps1 -FetchCompiler -Test -Installer
 ```
 
-安装包位于 `release\BaiZhi-IMC-0.7.1-Setup.exe`。只想在独立档案中试打，可改用 `.\Build.ps1 -FetchCompiler -Test -Preview`。[本地试打说明](docs/preview-071.md)
+安装包位于 `release\BaiZhi-IMC-0.7.2-Setup.exe`。只想在独立档案中试打，可改用 `.\Build.ps1 -FetchCompiler -Test -Preview`。[本地试打说明](docs/preview.md)
 
-[拼音解码](engine/decode.cpp) · [组字与纠错](engine/session.cpp) · [本机学习](engine/habits.hpp) · [Windows TSF](win/tsf/) · [安装器](packaging/gui/)
+[拼音解码](engine/decode.cpp) · [组字与纠错](engine/session.cpp) · [在线排序](engine/adaptive.hpp) · [前文匹配](engine/context.hpp) · [本机学习](engine/habits.hpp) · [Windows TSF](win/tsf/) · [安装器](packaging/gui/)
 
 </details>
 

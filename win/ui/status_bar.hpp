@@ -13,7 +13,8 @@ public:
 
     // -3 language, -4 punctuation, -5 width, -6 emoji, plus CandidateWindow menu commands.
     void show(bool chinese, bool chinesePunctuation, bool fullWidth, bool emoji,
-              void (*callback)(void*, int), void* context, bool shiftEnabled = true);
+              void (*callback)(void*, int), void* context, bool shiftEnabled = true, bool inlineMode = false,
+              unsigned scheme = 0);
     void hide();
     void resetPosition();
 

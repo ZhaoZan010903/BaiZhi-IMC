@@ -65,7 +65,7 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
     private static final int EN_MARKS=1, ZH_MARKS=2, WIDE=4, INLINE=16, SCHEME=3<<5,
             NO_CORRECTION=1<<7, NO_FUZZY=1<<8, NO_LEARNING=1<<9, NO_CONTEXT=1<<10,
             NO_QUICK=1<<11, NO_EMOJI=1<<12, START_ENGLISH=1<<13, TRADITIONAL=1<<14,
-            NO_SENTENCES=1<<16, NO_TRENDS=1<<17;
+            NO_SENTENCES=1<<16, NO_TRENDS=1<<17, NO_ADAPTIVE=1<<18;
     private static final int IMPORT=21, EXPORT=22, WORD_LIMIT=500000;
     private static final String[] SCHEMES={"全拼","小鹤双拼","自然码双拼","五笔 86"};
     private static final String[] EXAMPLES={"nihao","nihc","nihk","wqvb"};
@@ -298,7 +298,8 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
 
         LinearLayout prediction=card("选词与联想");
         toggle(prediction,"记住选词习惯","常选的词排在前面，记录保存在本机",NO_LEARNING,true);
-        toggle(prediction,"根据上文联想","选完「生日」，再敲 k 试试",NO_CONTEXT,true);
+        toggle(prediction,"边打边学","记住选词习惯开启时，根据改选和错键调序，权重固定 64 KiB",NO_ADAPTIVE,true);
+        toggle(prediction,"根据上文联想","选完「世」，再敲 jie 试试",NO_CONTEXT,true);
         toggle(prediction,"长句联想","全拼、简拼混着打，补全后半句",NO_SENTENCES,true);
         toggle(prediction,"拼音纠错","试试把 shoudao 打成 shouduao",NO_CORRECTION,true);
         toggle(prediction,"模糊音","兼顾 z / zh、an / ang、n / l 等读音",NO_FUZZY,true);

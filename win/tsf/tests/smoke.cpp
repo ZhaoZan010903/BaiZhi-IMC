@@ -615,6 +615,20 @@ static void exercise(IClassFactory* factory, bool bench) {
     settings.set(qing::Modes::Known,0);
     std::puts("PASS adjacent context, caret reset, shared settings, four schemes and disabled Shift");
     select_first(0);
+    type("WAI");
+    CHECK(press('2') && document().starts_with(L"歪"));
+    select_first(0);
+    type("YI");
+    CHECK(press('4') && document().starts_with(L"意歪") && !visible_candidate());
+    type("WAI");
+    CHECK(press(VK_SPACE) && document().starts_with(L"意外歪") && !visible_candidate());
+    select_first(0);
+    type("YI");
+    CHECK(press(VK_SPACE) && document().starts_with(L"意意外歪"));
+    type("WSI");
+    CHECK(press(VK_SPACE) && document().starts_with(L"意外意外歪"));
+    std::puts("PASS personal homophones, cross-commit context and short typo via TSF");
+    select_first(0);
     type("HANGBAOLE");
     CHECK(visible_candidate() && press(VK_SPACE) && document().starts_with(L"夯爆了"));
     CHECK(!visible_candidate() && !press(VK_TAB));
@@ -656,6 +670,7 @@ int wmain(int argc, wchar_t** argv) {
     fs::remove(profile / "QingIME" / "ranking-v1.bin");
     fs::remove(profile / "QingIME" / "habits-v1.bin");
     fs::remove(profile / "QingIME" / "links-v1.bin");
+    fs::remove(profile / "QingIME" / "adaptive-v1.bin");
     fs::remove(profile / "QingIME" / "modes-v1.bin");
     fs::remove(profile / "QingIME");
     fs::remove(profile);

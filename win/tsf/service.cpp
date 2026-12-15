@@ -103,11 +103,13 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             return hide_status();
         const int state = int(session_.chinese()) | (int(session_.chinesePunctuation()) << 1) |
                           (int(session_.fullWidth()) << 2) | (int(session_.emoji()) << 3) |
-                          (int(session_.shiftEnabled()) << 4);
+                          (int(session_.shiftEnabled()) << 4) | (int(session_.inlineMode()) << 5) |
+                          (int(session_.view().preferredScheme)<<6);
         if (state == shownModes_) return;
         shownModes_ = state;
         statusBar_.show(session_.chinese(), session_.chinesePunctuation(), session_.fullWidth(),
-                        session_.emoji(), &Service::status_click, this, session_.shiftEnabled());
+                        session_.emoji(), &Service::status_click, this, session_.shiftEnabled(),session_.inlineMode(),
+                        session_.view().preferredScheme);
     }
 
     // A TIP may be active in many background processes. Only the focused TSF
@@ -406,6 +408,10 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         if (action.kind == Action::click) {
             std::wstring_view message;
             switch (action.code) {
+            case Session::schemeCommand: case Session::schemeCommand-1:
+            case Session::schemeCommand-2: case Session::schemeCommand-3:
+                message=view.preferredScheme==view.scheme ? L"已切换输入方案" : L"下次输入时切换方案";
+                break;
             case language_mode: message = session_.chinese() ? L"中文输入" : L"英文输入"; break;
             case punctuation_mode: message = session_.chinesePunctuation() ? L"中文标点" : L"英文标点"; break;
             case width_mode: message = session_.fullWidth() ? L"全角" : L"半角"; break;

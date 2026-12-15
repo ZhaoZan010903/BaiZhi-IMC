@@ -1,5 +1,6 @@
 #pragma once
 #include "lexicon.hpp"
+#include "adaptive.hpp"
 #include "modes.hpp"
 #include "terms.hpp"
 #include <memory>
@@ -120,7 +121,8 @@ inline void initials(const Lexicon& lex,std::string_view raw,std::vector<Candida
 inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences& prefs,
                                           const Habits& habits,std::string_view raw,
                                           std::wstring_view previous,bool fly,
-                                          std::wstring* reading=nullptr) {
+                                          std::wstring* reading=nullptr,std::string_view priorReading={},
+                                          const AdaptiveRanker* model=nullptr) {
     using namespace double_pinyin;
     if (reading) reading->clear();
     if (!lex || raw.empty() || raw.size()>format::maxInput || raw.front()=='\'' ||
@@ -130,7 +132,7 @@ inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences&
     // Do not inherit full Pinyin corrections or frequency overrides. Learning
     // is keyed by the original keystrokes and the selected double layout.
     auto out=decode(lex,Preferences{},Habits{},std::string_view(spelling.expanded).substr(0,spelling.limit),
-                    previous,nullptr,false,false,false);
+                    previous,nullptr,false,false,false,priorReading);
     std::erase_if(out,[&](const Candidate& c) {
         return c.used>spelling.limit || !spelling.consumed[c.used] ||
                characters(c.text)!=spelling.sounds[c.used];
@@ -154,9 +156,11 @@ inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences&
     if (auto remembered=habits.recall(scoped,lex); !remembered.empty() &&
         std::none_of(out.begin(),out.end(),[&](const auto& c){return c.text==remembered;}))
         out.push_back({std::move(remembered),unsigned(raw.size()),18.5f});
+    unsigned day=model ? Habits::today() : 0;
     for (auto& c:out) {
-        c.score+=prefs.bonus(std::string_view(scoped).substr(0,1+c.used),c.text);
-        if (c.used==raw.size()) c.score+=habits.boost(scoped,c.text,previous);
+        float personal=prefs.bonus(std::string_view(scoped).substr(0,1+c.used),c.text);
+        if (c.used==raw.size()) personal+=habits.boost(scoped,c.text,previous);
+        c.score+=model ? model->score(lex,fly ? 1u : 2u,previous,raw,c,day,personal) : personal;
     }
     auto better=[&](const Candidate& a,const Candidate& b) {
         if ((a.used==raw.size())!=(b.used==raw.size())) return a.used==raw.size();

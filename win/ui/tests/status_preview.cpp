@@ -63,20 +63,46 @@ struct StatusBarTest {
     }
     static inline HWND menuOwner{};
     static inline int desired{}, ticks{};
+    static inline bool expanded{},darkMenu{};
+    static void capture(HWND popup,const wchar_t* path) {
+        RECT r{};
+        CHECK(GetClientRect(popup,&r));
+        Gdiplus::Bitmap image(r.right,r.bottom,PixelFormat32bppRGB);
+        {
+            Gdiplus::Graphics g(&image);
+            auto dc=g.GetHDC();
+            PrintWindow(popup,dc,PW_CLIENTONLY);
+            g.ReleaseHDC(dc);
+        }
+        CLSID png{0x557cf406,0x1a04,0x11d3,{0x9a,0x73,0,0,0xf8,0x1e,0xf3,0x2e}};
+        CHECK(image.Save(path,&png,nullptr)==Gdiplus::Ok);
+    }
     static BOOL CALLBACK choose(HWND w, LPARAM) {
         wchar_t cls[32]{};
         if (!IsWindowVisible(w) || !GetClassNameW(w, cls, 32) || std::wcscmp(cls,L"#32768")) return TRUE;
         MENUBARINFO info{};
         info.cbSize = sizeof info;
         if (!GetMenuBarInfo(w,OBJID_CLIENT,0,&info) || !info.hMenu) return TRUE;
-        CHECK(GetMenuItemCount(info.hMenu)==4 && GetMenuItemID(info.hMenu,desired)==UINT(desired+1));
-        wchar_t caption[40]{};
-        CHECK(GetMenuStringW(info.hMenu,desired,caption,40,MF_BYPOSITION)>0);
-        constexpr const wchar_t* items[]{L"恢复默认位置",L"隐藏悬浮栏",L"切换拼音显示位置",L"输入设置…"};
-        CHECK(!std::wcscmp(caption,items[desired]));
+        bool sub=GetMenuItemCount(info.hMenu)!=8;
+        if (expanded!=sub) return TRUE;
+        if (sub) {
+            CHECK(GetMenuItemID(info.hMenu,1)==(desired==3 ? menus::firstScheme+1 : menus::inEditor));
+            CHECK(GetMenuState(info.hMenu,0,MF_BYPOSITION)&MF_CHECKED);
+        } else {
+            CHECK(GetMenuItemCount(info.hMenu)==8 && GetSubMenu(info.hMenu,3) && GetSubMenu(info.hMenu,4));
+            CHECK(GetMenuItemID(info.hMenu,0)==menus::restore && GetMenuItemID(info.hMenu,1)==menus::hide);
+            CHECK(GetMenuItemID(info.hMenu,6)==-CandidateWindow::dictionaryCommand);
+            CHECK(GetMenuItemID(info.hMenu,7)==-CandidateWindow::settingsCommand);
+        }
         // Directed only to the private test thread. No input enters the shared keyboard queue.
-        const bool hot = GetMenuState(info.hMenu,desired,MF_BYPOSITION) & MF_HILITE;
-        PostMessageW(menuOwner,WM_KEYDOWN,hot ? VK_RETURN : VK_DOWN,1);
+        const bool hot = GetMenuState(info.hMenu,sub ? 1 : desired,MF_BYPOSITION) & MF_HILITE;
+        if (hot && (desired==3 || desired==4)) {
+            if (desired==4) capture(w,darkMenu ? (sub ? L"menu-position-dark.png" : L"menu-dark.png")
+                                                : (sub ? L"menu-position.png" : L"menu.png"));
+            else if (sub) capture(w,darkMenu ? L"menu-scheme-dark.png" : L"menu-scheme.png");
+            if (!sub) expanded=true;
+        }
+        PostMessageW(menuOwner,WM_KEYDOWN,hot ? (expanded && !sub ? VK_RIGHT : VK_RETURN) : VK_DOWN,1);
         return FALSE;
     }
     static void CALLBACK advance(HWND,UINT,UINT_PTR,DWORD) {
@@ -85,6 +111,7 @@ struct StatusBarTest {
     }
     static void contextMenu(Bar& bar, int item) {
         ticks = 0;
+        expanded=false;
         desired = item;
         menuOwner = bar.window;
         auto timer = SetTimer(nullptr,0,30,advance);
@@ -151,9 +178,21 @@ struct StatusBarTest {
         CHECK(GetForegroundWindow()!=bar.window);
         const auto clamped=Bar::constrained({-2500,1079},{-1920,-250,0,1020},{221,50});
         CHECK(clamped.x==-1920 && clamped.y==970);
-        contextMenu(bar,2);
-        CHECK(action==-13 && IsWindowVisible(bar.window));
+        auto originalDpi=bar.dpi;
+        bar.style=styleFor(false);bar.dpi=144;
         contextMenu(bar,3);
+        CHECK(action==Session::schemeCommand-1 && IsWindowVisible(bar.window));
+        contextMenu(bar,4);
+        CHECK(action==-13 && IsWindowVisible(bar.window));
+        darkMenu=true;bar.style=styleFor(true);bar.dpi=192;
+        contextMenu(bar,3);
+        CHECK(action==Session::schemeCommand-1 && IsWindowVisible(bar.window));
+        contextMenu(bar,4);
+        CHECK(action==-13 && IsWindowVisible(bar.window));
+        bar.dpi=originalDpi;
+        contextMenu(bar,6);
+        CHECK(action==CandidateWindow::dictionaryCommand && IsWindowVisible(bar.window));
+        contextMenu(bar,7);
         CHECK(action==CandidateWindow::settingsCommand && IsWindowVisible(bar.window));
         contextMenu(bar,1);
         CHECK(action==-12 && !IsWindowVisible(bar.window));

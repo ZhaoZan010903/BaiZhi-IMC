@@ -1,5 +1,6 @@
 #include "lexicon.hpp"
 #include "context.hpp"
+#include "adaptive.hpp"
 #include "sentence.hpp"
 #include <bit>
 
@@ -37,12 +38,6 @@ struct Code {
         return p == end;
     }
 };
-
-float context_bonus(const std::vector<Candidate>& prev, std::wstring_view word) {
-    for (unsigned k=0; k<prev.size() && k<5; ++k)
-        if (word == prev[k].text) return 2.4f - 0.3f * k;
-    return 0;
-}
 
 // One token per syllable, with an optional incomplete spelling. Keep the
 // search small on ambiguous streams like "xian" and long runs of initials.
@@ -233,7 +228,7 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
 // Only touch the mapped word index for edits which can still be split into
 // whole syllables. The spelling trie is already resident in the Lexicon.
 void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
-                 std::vector<Candidate>& out, bool typos, bool fuzzy) {
+                 std::vector<Candidate>& out, bool typos, bool fuzzy,const Context* prior=nullptr) {
     if (c.n < 3 || c.n > 22 || c.split[0] || c.split[c.n] ||
         c.key.find_first_of("aeiouv") == std::string::npos) return;
 
@@ -287,12 +282,19 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         if (!valid) return;
         --budget;
         unsigned seen=0;
+        const bool contextual=prior && !prior->empty() && guess.size()<=7;
         lex.visit(Full, guess, [&](Hit h) {
             if (separated && !respectsBreaks(h,at,remove,added)) return true;
+            // Look past the top three homophones only to recover a known
+            // continuation such as 邮 + xiamg -> 箱. Three-letter neighbours
+            // require the same evidence; they are too noisy in isolation.
             float score=h.weight - (h.count==1 ? 5.f : 0.f) - penalty - seen*0.8f;
-            if (score<8.f) return false;
+            ++seen;
+            bool extra=seen>3 || score<8.f || (c.n==3 && remove==1 && added==1);
+            if (extra && (!contextual || h.count!=1 || prior->floor(h.text)<16.f))
+                return contextual && seen<32;
             out.push_back({std::wstring(h.text),c.raw[c.n],score,h.record,!guess.starts_with(c.key)});
-            return ++seen<3;
+            return seen<(contextual ? 32u : 3u);
         });
     };
     for (unsigned i=0; i<c.n; ++i) {
@@ -329,7 +331,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         probe(c.n,0,1,4.8f);
         guess.pop_back();
     }
-    if (c.n<4) return;
+    if (c.n<4 && (!prior || prior->empty() || separated || reachable[c.n])) return;
 
     // Direct QWERTY neighbours only. Do not recursively correct a correction.
     static constexpr std::string_view nearby[] = {
@@ -348,6 +350,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         guess[i]=typed;
     }
 
+    if (c.n<4) return;
     // Prefer missing vowels and common finals before considering initials.
     constexpr std::string_view inside="aeiouvnghr", initials="bcdfjklmpqstwxyz";
     for (auto letters : {inside,initials}) {
@@ -369,22 +372,6 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         }
     }
 }
-}
-
-static std::vector<Candidate> contextWords(const Lexicon& lex, std::wstring_view previous) {
-    std::vector<Candidate> result;
-    // Back off from the longest matching suffix. A match on the whole word
-    // takes precedence over associations with its last character.
-    for (size_t n = std::min<size_t>(4, previous.size()); n; --n) {
-        auto key = previous.substr(previous.size()-n);
-        lex.visit(Next, asBytes(key), [&](Hit h) {
-            for (auto& e : result) if (e.text == h.text) return true;
-            result.push_back({std::wstring(h.text), 0, h.weight});
-            return result.size() < 10;
-        });
-        if (!result.empty()) break;
-    }
-    return result;
 }
 
 static std::wstring spaced(const Code&);
@@ -427,7 +414,8 @@ std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, st
 
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
                               std::string_view input, std::wstring_view previous, std::wstring* reading,
-                              bool typoCorrections, bool fuzzy, bool longSentences) {
+                              bool typoCorrections, bool fuzzy, bool longSentences,
+                              std::string_view priorReading,const AdaptiveRanker* model) {
     if (!lex || input.empty() || input.size() > maxInput) {
         if (reading) reading->clear();
         return {};
@@ -438,7 +426,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         return {};
     }
     auto key = std::string_view(c.key);
-    auto prior = contextWords(lex, previous);
+    Context prior(lex,previous);
     constexpr unsigned maxChoices=180;
     std::vector<Candidate> pool;
     pool.reserve(c.n<=7 && (c.exact[0] & (1u<<c.n)) ? maxChoices+18 : 64);
@@ -483,7 +471,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
                 if (best[j].score != invalid && seen <= 3) {
                     float tail = value - 26.3f + best[j].score;
                     if (i || !whole) tail += prefs.bonus(key.substr(i, j-i), h.text);
-                    if (!i) tail += context_bonus(prior,h.text);
+                    if (!i) tail += prior.bonus(h.text);
                     if (longSentences && j<c.n && c.n>=10)
                         tail+=sentence::relation(h.text,best[j].text);
                     if (tail > best[i].score) best[i]={h.text,j,tail};
@@ -530,7 +518,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
                             const auto& fix=*bestFix;
                             std::wstring text(prefix);
                             text+=fix.text;
-                            const float score=fix.score-1.f+context_bonus(contextWords(lex,prefix),fix.text);
+                            const float score=fix.score-1.f+Context(lex,prefix).bonus(fix.text);
                             // Retain the whole dictionary record when it exists.
                             // A full record also remains eligible for phrase learning.
                             std::string corrected(key.substr(0,split));
@@ -547,7 +535,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
                     }
                 }
             }
-            if (!searched) corrections(lex,c,reachable,pool,typoCorrections,fuzzy);
+            if (!searched) corrections(lex,c,reachable,pool,typoCorrections,fuzzy,&prior);
         }
         if (c.n == input.size()) {
             lex.completions(key,[&](Hit h, size_t missing) {
@@ -559,6 +547,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         }
     }
     continuations(lex,habits,previous,input,pool);
+    prior.expand(lex,previous,priorReading,input,!reachable[c.n],pool);
     if (longSentences && !previous.empty() && !explicitBreaks && !strong && input.size()>=2) {
         auto next=sentence::complete(previous,input);
         if (!next.empty()) pool.push_back({std::wstring(next),c.n,19.5f});
@@ -571,10 +560,18 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         pool.push_back({std::move(word),unsigned(input.size()),18.5f,
                         learnedTail ? lastRecord : 0,learnedTail!=0,false,static_cast<uint8_t>(learnedTail)});
     }
+    unsigned day=model ? Habits::today() : 0;
     for (auto& choice : pool) {
-        choice.score += prefs.bonus(input.substr(0, choice.used), choice.text);
+        if (choice.used==input.size() && !prior.empty()) {
+            float floor=prior.floor(choice.text);
+            if (floor && !explicitBreaks)
+                choice.score=std::max(choice.score,floor-(choice.corrected ? 1.5f : 0.f));
+            choice.score+=prior.bonus(choice.text);
+        }
+        float personal=prefs.bonus(input.substr(0, choice.used), choice.text);
         if (choice.used == input.size())
-            choice.score += context_bonus(prior, choice.text) + habits.boost(input,choice.text,previous);
+            personal+=habits.boost(input,choice.text,previous);
+        choice.score+=model ? model->score(lex,0,previous,input,choice,day,personal) : personal;
     }
     // If only a prefix is valid, still offer its characters for manual input.
     // A complete conversion must outrank a prefix even on very long sentences.

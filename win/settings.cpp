@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <windowsx.h>
 #include "modes.hpp"
+#include "adaptive.hpp"
 #include "dictionary_launcher.hpp"
 #include "paper.hpp"
 #include "preview_profile.hpp"
@@ -13,11 +14,11 @@ constexpr int width=818,height=556;
 constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键"};
 constexpr const wchar_t* notes[]{
     L"选择熟悉的打字方式。切换方案会保留各自的选词习惯。",
-    L"所有学习都在本机完成。选完词就收起候选栏，Tab 始终留给应用。",
+    L"只在本机学习确认过的选词。翻页、取消或按 Enter 原样输入都不会训练。",
     L"中英文可以各用一套标点。输入数字时，保留小数点和时间分隔符。",
     L"切换中英文时，白纸仍然是当前输入法。"
 };
-enum Action { nav, choose, flip, editor, reset };
+enum Action { nav, choose, flip, editor, reset, clearWeights };
 struct Control { RectF area; Action action; unsigned mask,value; };
 struct Panel {
     HWND window{};
@@ -77,13 +78,13 @@ struct Panel {
         int clear=add({18,height-94,159,38},reset);
         cue(clear);
         text(g,L"恢复默认设置",31,height-76,14,gray);
-        text(g,preview?L"离线试打   /   0.7.1":L"白纸   /   0.7.1",31,height-34,13,muted);
+        text(g,preview?L"离线试打   /   0.7.2":L"白纸   /   0.7.2",31,height-34,13,muted);
         text(g,titles[page],230,43,24,ink,true);
         text(g,notes[page],231,79,13,muted);
         auto row=[&](float y,const wchar_t* name,const wchar_t* desc) {
-            fill({229,y,557,page==1 ? 51.f : 66.f},12,bg);
-            text(g,name,248,y+(page==1 ? 14 : 21),15,ink,true);
-            text(g,desc,248,y+(page==1 ? 35 : 45),13,muted);
+            fill({229,y,557,page==1 ? 46.f : 66.f},11,bg);
+            text(g,name,248,y+(page==1 ? 13 : 21),15,ink,true);
+            text(g,desc,248,y+(page==1 ? 32 : 45),13,muted);
         };
         auto options=[&](float y,unsigned mask,const wchar_t* a,const wchar_t* b) {
             fill({585,y+13,184,40},10,Color(231,237,247));
@@ -98,11 +99,13 @@ struct Panel {
         };
         auto toggle=[&](float y,const wchar_t* name,const wchar_t* desc,unsigned inverted) {
             row(y,name,desc);
-            int id=add({229,y,557,page==1 ? 51.f : 66.f},flip,inverted);
-            cue(id);
-            if(page==1) y-=8;
-            bool on=!(flags&inverted);
-            fill({710,y+21,46,25},12.5f,on?blue:Color(180,193,214));
+            bool model=inverted==Modes::NoAdaptive;
+            bool paused=model && (flags&Modes::NoLearning);
+            RectF rect=model ? RectF{694,y,92,46} : RectF{229,y,557,page==1 ? 46.f : 66.f};
+            if (!paused) cue(add(rect,flip,inverted));
+            if(page==1) y-=10;
+            bool on=!paused && !(flags&inverted);
+            fill({710,y+21,46,25},12.5f,on?blue:paused?Color(215,222,235):Color(166,181,204));
             SolidBrush white(Color::White);
             g.FillEllipse(&white,on?733.f:713.f,y+24,19.f,19.f);
         };
@@ -134,18 +137,24 @@ struct Panel {
             break;
         }
         case 1: {
-            toggle(101,L"长句联想",L"全拼和简拼混着打，结合句子里的词推测后半句。",Modes::NoLongSentences);
+            toggle(96,L"记住选词习惯",L"常选的词往前排。关闭后暂停所有个性化排序，保留已有记录。",Modes::NoLearning);
+            toggle(146,L"边打边学",flags&Modes::NoLearning ? L"已暂停。开启「记住选词习惯」后可用。" :
+                   L"根据改选和常见错键调整排序，权重固定为 64 KiB。",Modes::NoAdaptive);
+            int clearModel=add({580,153,107,32},clearWeights);
+            fill(controls[clearModel].area,8,light);
+            cue(clearModel);
+            text(g,L"重置权重",634,168,13,blue,true,true);
+            toggle(196,L"根据上文联想",L"选完「邮」或「照」，再打 xiang，优先显示「箱」或「相」。",Modes::NoContext);
+            toggle(246,L"长句联想",L"全拼和简拼混着打，结合句子里的词推测后半句。",Modes::NoLongSentences);
+            toggle(296,L"全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
+            toggle(346,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
             const auto info=std::wstring(L"全拼可用，随版本离线更新。词表日期  ")+trendsReviewed;
-            toggle(157,L"本地热梗词库",info.c_str(),Modes::NoTrends);
-            toggle(213,L"全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
-            toggle(269,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
-            toggle(325,L"记住选词习惯",L"常选的词往前排。关闭后暂停学习，保留原有记录。",Modes::NoLearning);
-            toggle(381,L"根据上文联想",L"选完「生日」，再敲 k 提示「快乐」。",Modes::NoContext);
-            row(437,L"个人词库",L"编辑全拼短语、缩写，或导入常用词。");
-            int id=add({640,444,124,38},editor);
+            toggle(396,L"本地热梗词库",info.c_str(),Modes::NoTrends);
+            row(446,L"个人词库",L"编辑全拼短语、缩写，或导入常用词。");
+            int id=add({640,452,124,34},editor);
             fill(controls[id].area,9,light);
             cue(id);
-            text(g,L"管理词库  ›",702,462,14,blue,true,true);
+            text(g,L"管理词库  ›",702,468,14,blue,true,true);
             break;
         }
         case 2:
@@ -190,6 +199,15 @@ struct Panel {
             case editor:
                 if (!testing && !qing::launchDictionary(nullptr))
                     MessageBoxW(window,L"无法打开个人词库，请检查安装文件。",L"白纸输入法",MB_ICONERROR);
+                break;
+            case clearWeights:
+                if (!testing && MessageBoxW(window,L"重置「边打边学」的排序权重？\n\n"
+                    L"这会清除新模型的学习结果，无法撤销。个人词库、词频和原有搭配记录会保留。",
+                    L"白纸输入法",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)==IDYES) {
+                    qing::AdaptiveRanker model;
+                    if (model.open({})) model.clear();
+                    else MessageBoxW(window,L"无法访问学习文件，未重置权重。",L"白纸输入法",MB_ICONERROR);
+                }
                 break;
             case reset:
                 if (testing || MessageBoxW(window,L"恢复默认输入设置？个人词库和选词记录会保留。",
@@ -295,7 +313,7 @@ struct Panel {
 int run(HINSTANCE app,int show,std::wstring_view arg) {
     Panel panel;
     panel.preview=qing::previewFlag();
-    const auto className=panel.preview ? L"BaiZhi.Input.Preview.071" : L"BaiZhi.Input.Settings.07";
+    const auto className=panel.preview ? L"BaiZhi.Input.Preview.072" : L"BaiZhi.Input.Settings.07";
     panel.testing=arg==L"--smoke" || arg==L"--preview";
     if (!panel.testing) {
         if (panel.preview && !qing::preparePreview()) return 1;
@@ -321,7 +339,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
     RECT r{0,0,LONG(width*scale),LONG(height*scale)};
     AdjustWindowRectExForDpi(&r,style,FALSE,0,dpi);
     int cx=r.right-r.left,cy=r.bottom-r.top;
-    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.7.1 · 试打设置" : L"白纸输入法 · 设置",style,
+    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.7.2 · 试打设置" : L"白纸输入法 · 设置",style,
         (work.left+work.right-cx)/2,(work.top+work.bottom-cy)/2,cx,cy,nullptr,nullptr,app,&panel);
     if (!win) return 3;
     if (panel.testing) {

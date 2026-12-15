@@ -55,8 +55,8 @@ try {
     New-Item -ItemType Directory -Force -Path 'build',$dest | Out-Null
     if ($Preview) {
         $common += '-DLOCAL_PREVIEW=1'
-        'Isolated offline trial' | Set-Content -LiteralPath "$dest/preview-071.flag" -Encoding ascii
-        Copy-Item -LiteralPath 'docs/preview-071.md' -Destination "$dest/preview-071.md" -Force
+        'Isolated offline trial' | Set-Content -LiteralPath "$dest/preview.flag" -Encoding ascii
+        Copy-Item -LiteralPath 'docs/preview.md' -Destination "$dest/preview.md" -Force
     } else {
         New-Item -ItemType Directory -Force -Path "$dest/x86" | Out-Null
     }
@@ -112,13 +112,13 @@ try {
                 Invoke-Tool '.\build\corrections.exe' @("$dest/qing.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
                 Invoke-Tool '.\build\schemes.exe' @("$dest/qing.lex")
-                foreach ($suite in 'sentences','trends') {
+                foreach ($suite in 'sentences','trends','adaptive') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/qing.lex")
                 }
                 $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Trial test failed with exit code $($app.ExitCode)" }
-                $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke-071' -WindowStyle Hidden -PassThru -Wait
+                $app = Start-Process -FilePath ".\$dest/QingTry.exe" -ArgumentList '--smoke-preview' -WindowStyle Hidden -PassThru -Wait
                 if ($app.ExitCode -ne 0) { throw "Offline preview test failed with exit code $($app.ExitCode)" }
                 Write-Output 'PASS offline example buttons and isolated trial input'
                 Write-Output 'PASS trial'

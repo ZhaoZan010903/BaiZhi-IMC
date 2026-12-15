@@ -72,11 +72,13 @@ class Habits {
         for (wchar_t c : text) h=(h ^ c)*16777619u;
         return (h ^ (h>>16)) | 0x80000000u;
     }
+public:
     static uint32_t today() {
         FILETIME f{};
         GetSystemTimeAsFileTime(&f);
         return static_cast<uint32_t>(((uint64_t(f.dwHighDateTime)<<32) + f.dwLowDateTime) / 864000000000ull) & 4095;
     }
+private:
     static uint32_t pairKey(std::string_view code, std::wstring_view previous) {
         if (previous.size()>2) previous.remove_prefix(previous.size()-2);
         return hash(code,previous);

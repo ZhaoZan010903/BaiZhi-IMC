@@ -23,6 +23,7 @@ struct View {
     bool statusBarVisible = true;
     unsigned scheme = 0;
     bool shiftEnabled = true;
+    unsigned preferredScheme = 0; // A menu change takes effect on the next composition.
 };
 
 class Session {
@@ -45,6 +46,7 @@ public:
     bool wants(unsigned vk, bool shift) const;
     void passed(unsigned vk);
     std::wstring key(unsigned vk, bool shift);
+    static constexpr int schemeCommand = -20; // Subtract layout index (0..3).
     std::wstring click(int index);
     const View& view() const;
     bool composing() const;

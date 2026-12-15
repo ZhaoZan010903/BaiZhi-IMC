@@ -57,6 +57,9 @@ function port(file, target=file) {
     if (file==='engine/habits.hpp' || file==='engine/lexicon.hpp')
         edit('#include <windows.h>', '#include "platform.hpp"');
     switch (file) {
+    case 'engine/adaptive.hpp':
+        edit('*static_cast<const volatile LONG*>(p)', '__atomic_load_n(p,__ATOMIC_ACQUIRE)');
+        break;
     case 'engine/habits.hpp':
         edit('// A mapping is owned', '', '// No sentence or keystroke log');
         edit('        FILETIME f{};', '        return uint32_t(std::time(nullptr)/86400 + 134774) & 4095;\n', '    }\n');
