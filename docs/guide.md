@@ -2,18 +2,18 @@
 
 白纸适用于 **Windows 10 / 11 x64**，支持全拼、简拼、双拼和五笔 86。输入和学习都在本机完成，无需联网、登录或启动独立后台程序。
 
-[下载 0.8.2 免安装试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/BaiZhi-IMC-0.8.2-Preview.zip)，解压后运行 `QingTry.exe`。试打只在当前窗口生效，个人数据与系统版分开。[试打指南](preview.md)
+[下载 0.8.3 免安装试打 ZIP](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.3/BaiZhi-IMC-0.8.3-Preview.zip)，解压后运行 `QingTry.exe`。试打只在当前窗口生效，个人数据与系统版分开。[试打指南](preview.md)
 
 ## 下载与安装
 
-1. [下载 0.8.2 安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/BaiZhi-IMC-0.8.2-Setup.exe)。安装包尚未进行代码签名，请先核对[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.2)中的 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/SHA256SUMS.txt)。
-2. 打开 `BaiZhi-IMC-0.8.2-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
+1. [下载 0.8.3 安装包](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.3/BaiZhi-IMC-0.8.3-Setup.exe)。安装包尚未进行代码签名，请先核对[发布页](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.8.3)中的 [SHA-256 校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.3/SHA256SUMS.txt)。
+2. 打开 `BaiZhi-IMC-0.8.3-Setup.exe`。点 **先试打** 可在独立窗口里输入、复制文字，无需管理员权限，也不会添加系统键盘。要在其他应用中使用，点 **立即安装** 或 **立即升级**，按 Windows 提示确认一次管理员授权。
 3. 安装后在记事本等应用中按 **Win + 空格** 选择 **白纸输入法**。默认使用全拼。输入 `nihao` 再按空格即可得到“你好”。安装会保留原来的默认键盘。
 
 要校验下载文件，在安装包所在文件夹打开 PowerShell，运行下列命令并与同一版本发布页的校验值比对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.2-Setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.3-Setup.exe
 ```
 
 ## 设置与输入方案
@@ -146,6 +146,12 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.2-Setup.exe
 
 连续组字上限为 96 个 ASCII 字符，继续输入会先将已有拼音按原文提交。已选中一段文字时，系统版只在候选窗展示拼音，确认选词才替换原文。候选窗随系统深浅色和缩放调整，每页最多五项。Tab 和 Shift + Tab 始终留给当前应用。
 
+## 游戏聊天
+
+在聊天框获得焦点后按 Win + 空格选择白纸。进入游戏聊天模式时，回车确认当前候选，组词结束后的下一次回车交给游戏。Esc 取消组词。需要普通的 Enter 原样输入时，可在「输入设置 → 游戏聊天」关闭此模式。
+
+0.8.3 支持应用通过 TSF 接管候选列表。内置识别三角洲行动、魔兽世界和英雄联盟的对局客户端，也可按主程序文件名添加其他游戏。游戏内实际显示方式取决于客户端，三款游戏仍待实机验证。[程序列表、操作演示和排查方法](game-chat.md)
+
 ## 符号和算式
 
 中文全拼下，敲一次 `v` 可以看到入口提示。输入 `yi` 按 5 选 ①，`jiahao` 按 2 选 +，`deerta` 按 2 或 3 选 Δ 或 δ。只想要符号也可以直接打 `v1`、`vjiahao`、`vdelta`，按空格确认。
@@ -156,7 +162,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\BaiZhi-IMC-0.8.2-Setup.exe
 
 ## 表情与个人词库
 
-输入 `dianzan` 或 `xiaoku` 时，可以直接选 👍 或 😂。在 0.8.2 中文全拼中依次敲 `v` 和 `e`，展开 5 行 5 列的表情面板。双拼、五笔保留 v 键的原有用途。
+输入 `dianzan` 或 `xiaoku` 时，可以直接选 👍 或 😂。在中文全拼中依次敲 `v` 和 `e`，展开 5 行 5 列的表情面板。双拼、五笔保留 v 键的原有用途。
 
 ![常用表情和底部分类](emoji-panel-082.png)
 
@@ -206,6 +212,7 @@ long cheng	龙城
 | `intelligence-v1.bin` | 27,263,040 字节 | 个人模型、词库关联索引、短码、姓名及其他手动规则 |
 | `modes-v1.bin` | 64 字节 | 输入方案、偏好设置、最近使用的 15 个表情编号 |
 | `phrases-v1.bin` | 随内容变化 | 手工保存的短语及索引 |
+| `game-chat-v1.txt` | 随内容变化 | 手动添加的游戏程序文件名，最多 4 个 |
 
 五份学习文件合计 **27,373,632 字节**，加上基础模型参数约 **27.64 MB**，不含设置和手工词库。容量用满时会替换权重较低的记录。不同特征可能共享指纹，排序也可能猜错。可手动改选或固定常用短语。悬浮栏位置另存于注册表 `HKCU\Software\QingIME\StatusPosition`。
 
@@ -215,7 +222,7 @@ long cheng	龙城
 
 免安装试打版的 `PreviewData` 与系统输入法分开保存，试打时的学习记录不会自动转入日常输入。需要转移手工短语时，在试打版个人词库里导出，再到安装版导入。
 
-- **升级**　0.8.2 安装器可识别原版 0.8.1、本地原始构建的 0.8.0、0.7.2 和已发布的 0.7.1、0.7.0 及更早的受支持版本。直接运行新安装包并选择“立即升级”，个人设置与词库会保留。已打开的应用可能仍在使用旧版，保存工作后完全退出并重新打开。安装器遇到无法识别的已有目录时会停止，避免覆盖文件。
+- **升级**　0.8.3 安装器可识别原版 0.8.2、0.8.1、本地原始构建的 0.8.0、0.7.2 和已发布的 0.7.1、0.7.0 及更早的受支持版本。直接运行新安装包并选择“立即升级”，个人设置与词库会保留。已打开的应用可能仍在使用旧版，保存工作后完全退出并重新打开。安装器遇到无法识别的已有目录时会停止，避免覆盖文件。
 - **键盘未显示**　若 Win + 空格没有列出白纸输入法，可重新运行同版安装包。校验通过后可修复当前用户的键盘列表。也可按 Win + R，运行 `"%ProgramFiles%\QingIME\QingProfile.exe" --enable`，再重新打开应用。
 - **卸载**　先切到其他输入法，退出正在使用白纸的程序、输入设置和个人词库。进入 Windows 设置 → 应用 → 已安装的应用（Windows 10 为“应用和功能”），选择白纸输入法并卸载。也可以运行 `%ProgramFiles%\QingIME\Uninstall.cmd`。若提示文件占用，注销并重新登录后重试。卸载会保留个人数据。
 
@@ -223,7 +230,7 @@ long cheng	龙城
 
 - 拼音词库 `qing.lex` 约 29 MiB，有 589,387 条读音记录，涵盖 40,596 个不同的单字和 542,032 个不同的多字词。Windows 按需载入映射页，不同应用可共享只读页。
 - 五笔词库 `wubi.lex` 约 1.91 MiB，有 136,916 条记录。第一次输入五笔时才映射，切换到其他方案后释放映射。
-- 系统版通过 Windows 文本服务框架（TSF）接入 32 位和 64 位应用。会跳过标记为密码、禁止输入、受保护或仅允许无界面输入的上下文。游戏、远程桌面和特殊编辑器尚未全面验证。
+- 系统版通过 Windows 文本服务框架（TSF）接入 32 位和 64 位应用。支持无界面模式，跳过标记为密码、禁止输入或受保护的上下文。游戏、远程桌面和特殊编辑器的兼容性取决于宿主实现。
 
 ## 自行构建和测试
 
@@ -244,6 +251,10 @@ long cheng	龙城
 .\build\test-intelligence.exe .\release\qing.lex
 .\build\test-symbols.exe .\release\qing.lex
 ```
+
+### 0.8.3 验证
+
+[游戏聊天接口、性能、安装与升级](verification-083.md)
 
 ### 0.8.2 验证
 
