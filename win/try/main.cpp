@@ -174,6 +174,7 @@ struct App {
         InvalidateRect(window, nullptr, FALSE);
         present();
     }
+    bool canEdit() const {return !chatDraft && session.view().editable();}
     void paint(HDC dc) {
         RECT client{};
         GetClientRect(window, &client);
@@ -192,12 +193,15 @@ struct App {
 
         struct Hint { const wchar_t* key; const wchar_t* name; int width; };
         const bool math=session.view().arithmetic;
-        const Hint hints[]{{chatDraft?L"Enter":L"Space", L"确认", 52}, {math?L"← →":L"1–5", L"选词", 39},
-                           {math?L"=":L"− / =", math?L"上屏":L"翻页", 43},
-                           {L"Esc", L"取消", 38}, {L"Shift", L"切换中英文", 44}};
+        const bool editing=session.view().editCaret>=0;
+        const Hint hints[]{{chatDraft?L"Enter":L"Space", L"确认", 52},
+                           {math||editing?L"← →":L"1–5", editing?L"移动":L"选词", 39},
+                           {editing?L"Del":math?L"=":L"− / =", editing?L"删除":math?L"上屏":L"翻页", 43},
+                           {L"Esc", L"取消", 38},
+                           {canEdit()?L"F2":L"Shift", editing?L"退出编辑":canEdit()?L"编辑拼音":L"切换中英文",44}};
         const int gap = std::clamp<int>((card.right - card.left - px(441)) / 4, px(8), px(30));
         int x = card.left + px(2), y = card.bottom + px(18);
-        const size_t hintCount=std::size(hints)-(session.shiftEnabled() ? 0 : 1);
+        const size_t hintCount=std::size(hints)-(canEdit() || session.shiftEnabled() ? 0 : 1);
         for (size_t i=0;i<hintCount;++i) {
             const auto& h=hints[i];
             RECT cap{x, y, x + px(h.width), y + px(25)};
@@ -303,7 +307,8 @@ struct App {
         }
         const int modes = session.chinese() | (session.chinesePunctuation()<<1) |
                           (session.fullWidth()<<2) | (session.shiftEnabled()<<3) |
-                          (session.view().arithmetic<<4) | (chatDraft<<5);
+                          (session.view().arithmetic<<4) | (chatDraft<<5) | (canEdit()<<6) |
+                          ((session.view().editCaret>=0)<<7);
         if (modes!=shownModes || scheme!=session.view().scheme) {
             const int delta=modes^shownModes;
             if (delta&1) for (int i:{0,1}) InvalidateRect(buttons[i],nullptr,FALSE);
@@ -324,6 +329,10 @@ struct App {
             }
             if (((delta&1) || scheme!=session.view().scheme) && !GetWindowTextLengthW(edit))
                 InvalidateRect(edit,nullptr,FALSE);
+            if (delta&192) {
+                RECT hints{card.left,card.bottom,card.right,card.bottom+px(46)};
+                InvalidateRect(window,&hints,FALSE);
+            }
             if ((delta&56) || scheme!=session.view().scheme) InvalidateRect(window,nullptr,FALSE);
             else if (delta&1) {
                 RECT hint{card.left+px(112),segment.top,segment.left-px(108),segment.bottom};
@@ -483,7 +492,7 @@ struct App {
         shiftTime = 0;
         // Preserve the current spelling while Ctrl is down, e.g. to look up an emoji.
         if (vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL) return false;
-        const int mode = !shortcut && !shift && !chatDraft && vk==VK_F2 && session.view().editable()
+        const int mode = !shortcut && !shift && vk==VK_F2 && canEdit()
                              ? baizhi::Session::editCommand :
                          ctrlOnly && !shift && vk == VK_OEM_PERIOD ? -4 :
                          !shortcut && shift && vk == VK_SPACE ? -5 :

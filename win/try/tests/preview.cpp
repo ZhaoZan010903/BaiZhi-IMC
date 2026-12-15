@@ -154,6 +154,12 @@ struct CandidateWindowTest {
             return true;
         };
         app.command(clear);
+        if(!enter("NIHOSHIJIE") || !app.canEdit() || !app.key(VK_F2,false,false,false,false,false) ||
+           !app.key(VK_HOME,false,false,false,false,false)) return 118;
+        for(int i=0;i<3;++i) if(!app.key(VK_RIGHT,false,false,false,false,false)) return 119;
+        if(!enter("A") || app.session.view().editCaret!=4 || !save(app,L"edit-090.png") ||
+           !enter(" ") || app.text()!=L"你好世界" || app.canEdit()) return 120;
+        app.command(clear);
         if(!enter("KAIHUI ") || !app.key(VK_OEM_PERIOD,false,false,false,false,false) ||
            !enter("JD") || app.session.view().items.size()<2 ||
            app.session.view().items[1]!=L"记得准时参加" || !save(app,L"dialogue-080.png")) return 111;

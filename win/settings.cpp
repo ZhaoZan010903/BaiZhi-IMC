@@ -307,13 +307,23 @@ struct Panel {
         default: {
             toggle(107,L"轻按 Shift 切换中英文",L"关闭后仍可点击悬浮栏的「中 / A」。",Modes::NoShift);
             toggle(182,L"时间和日期快捷输入",L"sj 时间、rq 日期、xq 星期、dt 日期时间、ts 时间戳。",Modes::NoQuick);
-            constexpr const wchar_t* labels[]{L"夹入大写字母",L"中英文标点",L"全角与半角",L"打开表情",L"换个位置显示拼音（组词中）",L"按原样输入字母"};
-            constexpr const wchar_t* keys[]{L"Shift + A … Z",L"Ctrl + .",L"Shift + 空格",L"Ctrl + Shift + E",L"Ctrl + Shift + P",L"Enter"};
-            for (int i=0;i<6;++i) {
-                float y=281+i*36.f;
-                text(g,labels[i],233,y,14,ink);
-                fill({609,y-14,172,29},7,bg);
-                text(g,keys[i],695,y,14,gray,true,true);
+            struct Shortcut {const wchar_t *name,*keys;};
+            constexpr Shortcut shortcuts[]{
+                {L"编辑拼音（普通全拼，可直接点拼音行）",L"F2"},
+                {L"人名候选（全拼组词中）",L"Ctrl + Shift + N"},
+                {L"切换拼音显示位置（组词中）",L"Ctrl + Shift + P"},
+                {L"打开表情",L"Ctrl + Shift + E"},
+                {L"中英文标点",L"Ctrl + ."},
+                {L"全角与半角",L"Shift + 空格"},
+                {L"夹入大写字母",L"Shift + A … Z"},
+                {L"按原样输入字母（游戏聊天中确认候选）",L"Enter"}
+            };
+            float y=270;
+            for(const auto& shortcut:shortcuts) {
+                text(g,shortcut.name,233,y,14,ink);
+                fill({609,y-12,172,25},7,bg);
+                text(g,shortcut.keys,695,y,14,gray,true,true);
+                y+=29;
             }
         }}
         Pen line(hair,1);
