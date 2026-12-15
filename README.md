@@ -8,9 +8,9 @@
   　·　<a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.8.2/BaiZhi-IMC-Android-0.8.2-Preview.apk">Android 0.8.2 试用版</a>
 </p>
 
-**白纸是一款离线中文输入法。** 从拼音到候选，从纠错到个人习惯的学习，每一步都在本机完成。Windows 支持全拼、简拼、小鹤双拼、自然码双拼与五笔 86。Android 共用同一套引擎，另有九键和离线手写。
+**白纸是一款离线中文输入法。** 查词、纠错和个人习惯学习都在本机完成。Windows 支持全拼、简拼、小鹤双拼、自然码双拼与五笔 86。Android 共用同一套引擎，另有九键和离线手写。
 
-[Windows 指南](docs/guide.md)　·　[游戏聊天](docs/game-chat.md)　·　[AI 选词动图](#白纸的-ai-怎样选词)　·　[Android 指南](android/README.md)　·　[模型与训练](docs/neural-network.md)　·　[更新记录和校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)
+[Windows 指南](docs/guide.md)　·　[游戏聊天](docs/game-chat.md)　·　[AI 选词动图](#白纸的-ai-怎样选词)　·　[Android 指南](android/README.md)　·　[模型与训练](docs/neural-network.md)　·　[所有版本](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)
 
 ## 「好滴」里的 h
 
@@ -30,7 +30,7 @@
 
 ## 表情既可以点选，也可以搜
 
-Windows 中文全拼下依次按 <kbd>V</kbd> <kbd>E</kbd>，无需按住 Shift。每页最多 25 个表情，底部切换分类，滚轮翻页，单击即可插入。选词后焦点留在原输入框。
+在 Windows 中文全拼下依次按 <kbd>V</kbd> <kbd>E</kbd>，无需按住 Shift。每页最多 25 个表情，底部切换分类，滚轮翻页，单击即可插入。选词后焦点留在原输入框。
 
 <p align="center">
   <picture>
