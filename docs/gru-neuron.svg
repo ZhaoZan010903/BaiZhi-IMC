@@ -1,161 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">白纸输入法如何给「记得准时参加」打分</title>
-  <desc id="desc">按默认全拼确认「开会。」后，句号使第 0 维由负 0.5760 更新为负 0.9698。32 维状态与「记」的输出向量点积为 6.8218。相关分 1.7737 乘 0.55 加到来源分，接句得 13.58 分。输入 jd，均衡档将这条推荐放在第二位。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="476" viewBox="0 0 1200 476" role="img" aria-labelledby="title desc">
+  <title id="title">本地 GRU · 从门控更新到候选相关分</title>
+  <desc id="desc">更新门 z 逐维分配旧状态和新信息的权重。32 个圆点表示真实隐状态，青色为正，蓝色为负。与候选首字输出向量做点积，乘 0.26，再加个人相关分，最后限幅。</desc>
   <defs>
-    <linearGradient id="paper" x1="0" y1="0" x2=".92" y2=".9">
-      <stop stop-color="#102645"/><stop offset=".68" stop-color="#0c1c38"/><stop offset="1" stop-color="#101d34"/>
-    </linearGradient>
-    <radialGradient id="halo">
-      <stop stop-color="#3455a8" stop-opacity=".34"/><stop offset="1" stop-color="#3455a8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="tint" x2=".98" y2=".12">
-      <stop stop-color="#1e3c64"/><stop offset="1" stop-color="#162d51"/>
-    </linearGradient>
-    <path id="mix" d="M196 258 H308 C347 258 345 325 380 325 M196 398 H308 C347 398 345 325 380 325" fill="none"/>
-    <path id="signal" d="M411 325 C470 325 451 209 516 209" fill="none"/>
-    <path id="out" d="M738 209 Q785 209 845 325 M738 243 Q785 243 845 325 M738 277 Q785 277 845 325 M738 311 Q785 311 845 325 M738 345 Q785 345 845 325 M738 379 Q785 379 845 325 M738 413 Q785 413 845 325 M738 447 Q785 447 845 325" fill="none"/>
-    <g id="cells"><circle cx="536" r="13"/><circle cx="598" r="13"/><circle cx="660" r="13"/><circle cx="722" r="13"/></g>
+    <clipPath id="trim"><rect width="1200" height="476" rx="28"/></clipPath>
+    <linearGradient id="ink" x2="1" y2=".55"><stop stop-color="#0c1934"/><stop offset=".52" stop-color="#11284d"/><stop offset="1" stop-color="#0c1934"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#2365ba" stop-opacity=".34"/><stop offset="1" stop-color="#1c59b4" stop-opacity="0"/></radialGradient>
+    <path id="prev" d="M48 185H202C274 185 241 247 317 247" pathLength="1"/>
+    <path id="next" d="M48 311H202C274 311 241 247 317 247" pathLength="1"/>
+    <g id="fan" fill="none">
+      <path d="M351 247C409 247 394 111 464 111M706 111C775 111 743 247 811 247"/>
+      <path d="M351 247C409 247 394 150 464 150M706 150C775 150 743 247 811 247"/>
+      <path d="M351 247C409 247 394 189 464 189M706 189C775 189 743 247 811 247"/>
+      <path d="M351 247C409 247 394 228 464 228M706 228C775 228 743 247 811 247"/>
+      <path d="M351 247C409 247 394 267 464 267M706 267C775 267 743 247 811 247"/>
+      <path d="M351 247C409 247 394 306 464 306M706 306C775 306 743 247 811 247"/>
+      <path d="M351 247C409 247 394 345 464 345M706 345C775 345 743 247 811 247"/>
+      <path d="M351 247C409 247 394 384 464 384M706 384C775 384 743 247 811 247"/>
+    </g>
     <style>
-      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#f5f8ff;font-weight:500}
-      .label{font-size:23px;fill:#bbcee8}
-      .code{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace;font-variant-numeric:tabular-nums}
-      .head{font-size:26px;font-weight:600}
-      .num{font-size:32px;font-weight:600}
-      .blue{fill:#9abaff}.mint{fill:#68ead3}
-      .packet,.glow,.row,.mark,.result,.picked{opacity:0}
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      text{fill:#f4f7ff;font-size:28px;font-weight:600}
+      .muted{fill:#b4c5e4;font-weight:500;font-size:23px}
+      .teal{fill:#63f4d5}.periwinkle{fill:#9ebaff}
+      .particle,.split,.ring{opacity:0}
+      .wire{stroke-width:3;fill:none;stroke-linecap:round}
       @media (prefers-reduced-motion:no-preference){
-        .glow{animation:gate 8s ease-in-out infinite}
-        .mark{animation:link 8s ease-in-out infinite}
-        .row{animation:scan 8s ease-in-out infinite}
-        .result{animation:sum 8s ease-in-out infinite}
-        .picked{animation:pick 8s ease-in-out infinite}
-        .pulse{animation:step 8s cubic-bezier(0.77,0,0.175,1) infinite}
-        .packet{animation:8s linear infinite}
-        #old{animation-name:retain}
-        #new{animation-name:receive}
-        #state{animation-name:store}
-        #match{animation-name:score}
+        .particle{animation:synapse 8s ease-in-out infinite;stroke-dasharray:.065 .935}
+        .new{animation:state 8s ease-in-out infinite}
+        .c1{animation-delay:.18s}.c2{animation-delay:.36s}.c3{animation-delay:.54s}
+        .split{animation:flow 8s ease-in-out infinite}
+        .ring{animation:activate 8s ease-in-out infinite}
+        #limit{animation:limit 8s ease-in-out infinite}
+        @keyframes synapse{0%,3%{opacity:0;stroke-dashoffset:0}7%,31%{opacity:1}35%,100%{stroke-dashoffset:-.94;opacity:0}}
+        @keyframes state{0%,33%,94%,100%{opacity:0}45%,84%{opacity:1}}
+        @keyframes flow{0%,31%,66%,100%{opacity:0}39%,56%{opacity:.67}}
+        @keyframes activate{0%,54%,78%,100%{opacity:0}60%,73%{opacity:.9}}
+        @keyframes limit{0%,63%,94%,100%{opacity:.28}71%,86%{opacity:.85}}
       }
-      @media (prefers-reduced-motion:reduce){.picked{animation:quiet 8s ease-in-out infinite}}
-      @keyframes gate{0%,5%,31%,100%{opacity:0}12%,23%{opacity:1}}
-      @keyframes link{0%,18%,43%,100%{opacity:0}26%,34%{opacity:1}}
-      @keyframes scan{0%,29%,49%,100%{opacity:0}35%,40%{opacity:.95}}
-      @keyframes sum{0%,45%,73%,100%{opacity:0}54%,65%{opacity:1}}
-      @keyframes pick{0%,66%,99%,100%{opacity:0}74%,91%{opacity:1}}
-      @keyframes step{0%,100%{opacity:0}6%,92%{opacity:1}0%,18%{transform:translateX(0)}32%,45%{transform:translateX(459px)}61%,84%{transform:translateX(824px)}100%{transform:translateX(935px)}}
-      @keyframes retain{0%{opacity:0;transform:translate(196px,258px)}4%{opacity:0;transform:translate(196px,258px)}5%{opacity:0.95;transform:translate(196px,258px)}7%{opacity:1;transform:translate(238px,258px)}9%{opacity:1;transform:translate(275px,258px)}11%{opacity:1;transform:translate(308px,258px)}13%{opacity:1;transform:translate(326px,265px)}15%{opacity:1;transform:translate(338px,281px)}17%{opacity:1;transform:translate(350px,304px)}19%{opacity:1;transform:translate(365px,320px)}21%{opacity:1;transform:translate(386px,325px)}22%{opacity:0;transform:translate(386px,325px)}100%{opacity:0;transform:translate(386px,325px)}}
-      @keyframes receive{0%{opacity:0;transform:translate(196px,398px)}4%{opacity:0;transform:translate(196px,398px)}5%{opacity:0.95;transform:translate(196px,398px)}7%{opacity:1;transform:translate(238px,398px)}9%{opacity:1;transform:translate(275px,398px)}11%{opacity:1;transform:translate(308px,398px)}13%{opacity:1;transform:translate(326px,390px)}15%{opacity:1;transform:translate(338px,372px)}17%{opacity:1;transform:translate(350px,348px)}19%{opacity:1;transform:translate(365px,331px)}21%{opacity:1;transform:translate(386px,325px)}22%{opacity:0;transform:translate(386px,325px)}100%{opacity:0;transform:translate(386px,325px)}}
-      @keyframes store{0%{opacity:0;transform:translate(412px,325px)}21%{opacity:0;transform:translate(412px,325px)}22%{opacity:0.95;transform:translate(412px,325px)}23.38%{opacity:1;transform:translate(431px,320px)}24.75%{opacity:1;transform:translate(447px,305px)}26.13%{opacity:1;transform:translate(456px,280px)}27.5%{opacity:1;transform:translate(466px,251px)}28.88%{opacity:1;transform:translate(481px,224px)}30.25%{opacity:1;transform:translate(495px,213px)}31.63%{opacity:1;transform:translate(513px,209px)}33%{opacity:1;transform:translate(536px,209px)}34%{opacity:0;transform:translate(536px,209px)}100%{opacity:0;transform:translate(536px,209px)}}
-      @keyframes score{0%{opacity:0;transform:translate(738px,209px)}45%{opacity:0;transform:translate(738px,209px)}46%{opacity:0.95;transform:translate(738px,209px)}47.88%{opacity:1;transform:translate(753px,212px)}49.75%{opacity:1;transform:translate(767px,218px)}51.63%{opacity:1;transform:translate(778px,227px)}53.5%{opacity:1;transform:translate(790px,240px)}55.38%{opacity:1;transform:translate(802px,255px)}57.25%{opacity:1;transform:translate(817px,276px)}59.13%{opacity:1;transform:translate(832px,302px)}61%{opacity:1;transform:translate(845px,325px)}62%{opacity:0;transform:translate(845px,325px)}100%{opacity:0;transform:translate(845px,325px)}}
-      @keyframes quiet{0%,100%{opacity:.2}50%{opacity:.6}}
     </style>
   </defs>
-  <rect width="1200" height="630" rx="26" fill="url(#paper)"/>
-  <ellipse cx="631" cy="300" rx="340" ry="295" fill="url(#halo)"/>
-  <text x="50" y="63" font-size="35" font-weight="700">从「开会。」到「记得准时参加」</text>
-  <text x="1147" y="60" class="code blue" font-size="20" text-anchor="end" letter-spacing="2">GRU  /  32</text>
-  <path d="M52 97 H1148" stroke="#324b70" stroke-width="2"/>
-  <g opacity=".87"><path class="pulse" d="M52 97h160" stroke="#7eaaff" stroke-width="3" stroke-linecap="round"/></g>
-  <g class="head">
-    <text x="52" y="154"><tspan class="mint code">01</tspan>　句号更新第 0 维</text>
-    <text x="495" y="154"><tspan class="mint code">02</tspan>　32 维状态</text>
-    <text x="873" y="154"><tspan class="mint code">03</tspan>　匹配「记」</text>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="476" fill="url(#ink)"/>
+    <ellipse cx="585" cy="238" rx="374" ry="270" fill="url(#light)"/>
+    <text x="47" y="60">更新门 <tspan class="mono teal">z</tspan></text>
+    <text x="585" y="60" text-anchor="middle">32 维隐状态 <tspan class="mono teal">h</tspan></text>
+    <text x="866" y="60">候选相关分</text>
+    <text x="1153" y="58" text-anchor="end" class="mono muted">GRU</text>
+    <g class="wire">
+      <use href="#prev" stroke="#637ebc"/><use href="#next" stroke="#38988c"/>
+      <use class="particle" href="#prev" stroke="#b9d5ff" stroke-width="6"/>
+      <use class="particle" href="#next" stroke="#85ffe7" stroke-width="6"/>
+    </g>
+    <use href="#fan" stroke="#486a98" stroke-width="2"/>
+    <use href="#fan" class="split" stroke="#6be1dc" stroke-width="2.5"/>
+    <circle cx="325" cy="247" r="30" fill="#203e71" stroke="#85adfa" stroke-width="2"/>
+    <path d="M312 247h26m-13-13v26" stroke="white" stroke-linecap="round" stroke-width="3.8"/>
+    <text x="48" y="161" class="periwinkle">旧状态 <tspan class="mono">p × z</tspan></text>
+    <text x="48" y="356" class="teal">新信息 <tspan class="mono">n × (1−z)</tspan></text>
+    <text x="47" y="437" class="muted">每一维分别加权求和</text>
+    <!-- Trace from tools/neural-trace.cpp, row major. Brightness tracks the magnitude. -->
+    <g>
+      <g transform="translate(493 111)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.65"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.98"/></g></g>
+      <g transform="translate(554 111)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.93"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.36"/></g></g>
+      <g transform="translate(615 111)"><circle r="12.7" fill="#53edcf" fill-opacity="0.94"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.99"/></g></g>
+      <g transform="translate(676 111)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.99"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.70"/></g></g>
+      <g transform="translate(493 150)"><circle r="12.7" fill="#53edcf" fill-opacity="0.96"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.95"/></g></g>
+      <g transform="translate(554 150)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.98"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.98"/></g></g>
+      <g transform="translate(615 150)"><circle r="12.7" fill="#53edcf" fill-opacity="0.80"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.99"/></g></g>
+      <g transform="translate(676 150)"><circle r="12.7" fill="#53edcf" fill-opacity="0.34"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.98"/></g></g>
+      <g transform="translate(493 189)"><circle r="12.7" fill="#53edcf" fill-opacity="0.28"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="1.00"/></g></g>
+      <g transform="translate(554 189)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.90"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.89"/></g></g>
+      <g transform="translate(615 189)"><circle r="12.7" fill="#86a7ff" fill-opacity="1.00"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.69"/></g></g>
+      <g transform="translate(676 189)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.71"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.95"/></g></g>
+      <g transform="translate(493 228)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.43"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.98"/></g></g>
+      <g transform="translate(554 228)"><circle r="12.7" fill="#86a7ff" fill-opacity="1.00"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="1.00"/></g></g>
+      <g transform="translate(615 228)"><circle r="12.7" fill="#53edcf" fill-opacity="0.98"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.88"/></g></g>
+      <g transform="translate(676 228)"><circle r="12.7" fill="#53edcf" fill-opacity="0.61"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.99"/></g></g>
+      <g transform="translate(493 267)"><circle r="12.7" fill="#53edcf" fill-opacity="0.92"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.82"/></g></g>
+      <g transform="translate(554 267)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.98"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.99"/></g></g>
+      <g transform="translate(615 267)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.99"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.86"/></g></g>
+      <g transform="translate(676 267)"><circle r="12.7" fill="#53edcf" fill-opacity="0.96"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.99"/></g></g>
+      <g transform="translate(493 306)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.97"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.99"/></g></g>
+      <g transform="translate(554 306)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.98"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.95"/></g></g>
+      <g transform="translate(615 306)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.91"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.96"/></g></g>
+      <g transform="translate(676 306)"><circle r="12.7" fill="#86a7ff" fill-opacity="1.00"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="1.00"/></g></g>
+      <g transform="translate(493 345)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.95"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.97"/></g></g>
+      <g transform="translate(554 345)"><circle r="12.7" fill="#53edcf" fill-opacity="0.71"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.95"/></g></g>
+      <g transform="translate(615 345)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.95"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="1.00"/></g></g>
+      <g transform="translate(676 345)"><circle r="12.7" fill="#53edcf" fill-opacity="0.90"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="1.00"/></g></g>
+      <g transform="translate(493 384)"><circle r="12.7" fill="#86a7ff" fill-opacity="0.96"/><g class="new c0"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.92"/></g></g>
+      <g transform="translate(554 384)"><circle r="12.7" fill="#53edcf" fill-opacity="0.96"/><g class="new c1"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.97"/></g></g>
+      <g transform="translate(615 384)"><circle r="12.7" fill="#53edcf" fill-opacity="0.99"/><g class="new c2"><circle r="14" fill="#13284b"/><circle r="13" fill="#53edcf" fill-opacity="0.85"/></g></g>
+      <g transform="translate(676 384)"><circle r="12.7" fill="#53edcf" fill-opacity="0.99"/><g class="new c3"><circle r="14" fill="#13284b"/><circle r="13" fill="#86a7ff" fill-opacity="0.89"/></g></g>
+    </g>
+    <circle cx="483" cy="429" r="8" fill="#53edcf"/><text x="501" y="437" class="muted">正值</text>
+    <circle cx="612" cy="429" r="8" fill="#86a7ff"/><text x="630" y="437" class="muted">负值</text>
+    <path d="M837 167V247H1131" stroke="#7c9ed2" stroke-width="2.5" fill="none"/>
+    <path d="M830 201l7 8 7-8" stroke="#7c9ed2" stroke-width="2.5" fill="none"/>
+    <rect x="801" y="101" width="348" height="65" rx="15" fill="#1c365f" stroke="#425f8e"/>
+    <text x="975" y="143" text-anchor="middle">候选首字输出向量</text>
+    <circle cx="837" cy="247" r="31" fill="#174f62" stroke="#6aedd6" stroke-width="2"/>
+    <circle class="ring" cx="837" cy="247" r="37" fill="none" stroke="#61e9de" stroke-width="2"/>
+    <text class="mono teal" x="837" y="258" text-anchor="middle" style="font-size:34px">Σ</text>
+    <text x="888" y="227">点积 <tspan class="mono">× 0.26</tspan></text>
+    <text x="887" y="297" class="periwinkle">＋ 个人相关分</text>
+    <path d="M979 324v34m-9-10 9 10 9-10" fill="none" stroke="#62d9ce" stroke-width="3" stroke-linecap="round"/>
+    <rect x="806" y="376" width="348" height="72" rx="16" fill="#135365"/>
+    <rect id="limit" x="806" y="376" width="348" height="72" rx="16" stroke="#53eed8" stroke-width="2" fill="none"/>
+    <text x="980" y="422" class="teal" text-anchor="middle">限制在 −6 到 6</text>
   </g>
-  <g stroke="#506d9d" stroke-width="2">
-    <use href="#mix"/><use href="#signal"/><use href="#out" opacity=".75"/>
-  </g>
-  <g stroke="#68ead3" stroke-width="3" stroke-linecap="round">
-    <use class="glow" href="#mix"/><use class="mark" href="#signal"/>
-    <use class="result" href="#out" stroke-width="2"/>
-  </g>
-  <g fill="#e6fffb" stroke="#60eed0" stroke-width="2">
-    <circle class="packet" id="old" r="5"/>
-    <circle class="packet" id="new" r="5"/>
-    <circle class="packet" id="state" r="5"/>
-    <circle class="packet" id="match" r="5"/>
-  </g>
-  <text x="53" y="228" class="label">旧状态</text>
-  <text x="52" y="271" class="code num">−0.5760</text>
-  <text x="52" y="368" class="label">新信息</text>
-  <text x="52" y="411" class="code num">−0.9988</text>
-  <g class="code mint" font-size="23">
-    <text x="205" y="239" class="mint code">× 6.865%</text>
-    <text x="205" y="379" class="mint code">× 93.135%</text>
-  </g>
-  <circle cx="390" cy="325" r="24" stroke="#83abfd" stroke-width="2" fill="#243f68"/>
-  <path d="M379 325h22M390 314v22" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
-  <circle cx="390" cy="325" r="32" class="mark" fill="none" stroke="#68ead3" stroke-width="2"/>
-  <text x="388" y="267" text-anchor="middle" class="code blue" font-size="26">−0.9698</text>
-  <text x="52" y="467" class="label">更新门决定两项的权重</text>
-  <!-- From tools/neural-trace.cpp, row-major state after U+3002. -->
-  <g fill="none" stroke="#ccdcff" stroke-width="1.7">
-    <g class="row" style="animation-delay:0.000s" transform="translate(0,209)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.075s" transform="translate(0,243)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.150s" transform="translate(0,277)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.225s" transform="translate(0,311)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.300s" transform="translate(0,345)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.375s" transform="translate(0,379)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.450s" transform="translate(0,413)"><use href="#cells"/></g>
-    <g class="row" style="animation-delay:0.525s" transform="translate(0,447)"><use href="#cells"/></g>
-  </g>
-  <g>
-    <circle cx="536" cy="209" r="9.5" fill="#8ca9ff" fill-opacity="0.975"/>
-    <circle cx="598" cy="209" r="9.5" fill="#54ddc8" fill-opacity="0.361"/>
-    <circle cx="660" cy="209" r="9.5" fill="#8ca9ff" fill-opacity="0.987"/>
-    <circle cx="722" cy="209" r="9.5" fill="#54ddc8" fill-opacity="0.701"/>
-    <circle cx="536" cy="243" r="9.5" fill="#54ddc8" fill-opacity="0.948"/>
-    <circle cx="598" cy="243" r="9.5" fill="#54ddc8" fill-opacity="0.982"/>
-    <circle cx="660" cy="243" r="9.5" fill="#8ca9ff" fill-opacity="0.994"/>
-    <circle cx="722" cy="243" r="9.5" fill="#54ddc8" fill-opacity="0.978"/>
-    <circle cx="536" cy="277" r="9.5" fill="#8ca9ff" fill-opacity="0.997"/>
-    <circle cx="598" cy="277" r="9.5" fill="#8ca9ff" fill-opacity="0.890"/>
-    <circle cx="660" cy="277" r="9.5" fill="#8ca9ff" fill-opacity="0.695"/>
-    <circle cx="722" cy="277" r="9.5" fill="#54ddc8" fill-opacity="0.952"/>
-    <circle cx="536" cy="311" r="9.5" fill="#54ddc8" fill-opacity="0.983"/>
-    <circle cx="598" cy="311" r="9.5" fill="#8ca9ff" fill-opacity="1.000"/>
-    <circle cx="660" cy="311" r="9.5" fill="#8ca9ff" fill-opacity="0.877"/>
-    <circle cx="722" cy="311" r="9.5" fill="#8ca9ff" fill-opacity="0.989"/>
-    <circle cx="536" cy="345" r="9.5" fill="#54ddc8" fill-opacity="0.819"/>
-    <circle cx="598" cy="345" r="9.5" fill="#54ddc8" fill-opacity="0.995"/>
-    <circle cx="660" cy="345" r="9.5" fill="#54ddc8" fill-opacity="0.862"/>
-    <circle cx="722" cy="345" r="9.5" fill="#8ca9ff" fill-opacity="0.987"/>
-    <circle cx="536" cy="379" r="9.5" fill="#8ca9ff" fill-opacity="0.991"/>
-    <circle cx="598" cy="379" r="9.5" fill="#8ca9ff" fill-opacity="0.945"/>
-    <circle cx="660" cy="379" r="9.5" fill="#8ca9ff" fill-opacity="0.959"/>
-    <circle cx="722" cy="379" r="9.5" fill="#8ca9ff" fill-opacity="0.999"/>
-    <circle cx="536" cy="413" r="9.5" fill="#54ddc8" fill-opacity="0.971"/>
-    <circle cx="598" cy="413" r="9.5" fill="#54ddc8" fill-opacity="0.954"/>
-    <circle cx="660" cy="413" r="9.5" fill="#8ca9ff" fill-opacity="1.000"/>
-    <circle cx="722" cy="413" r="9.5" fill="#54ddc8" fill-opacity="0.999"/>
-    <circle cx="536" cy="447" r="9.5" fill="#54ddc8" fill-opacity="0.920"/>
-    <circle cx="598" cy="447" r="9.5" fill="#8ca9ff" fill-opacity="0.969"/>
-    <circle cx="660" cy="447" r="9.5" fill="#54ddc8" fill-opacity="0.849"/>
-    <circle cx="722" cy="447" r="9.5" fill="#8ca9ff" fill-opacity="0.888"/>
-    <circle cx="536" cy="209" r="17" stroke="#e6eeff" stroke-width="2.5" fill="none"/>
-    <circle cx="536" cy="209" r="22" class="mark" stroke="#68ead3" stroke-width="2" fill="none"/>
-    <path d="M847 325l-10 -6v12z" fill="#bcd5ff"/>
-  </g>
-  <g font-size="20">
-    <circle cx="519" cy="483" r="6" fill="#8ca9ff"/><text x="533" y="490" class="label">负值</text>
-    <circle cx="648" cy="483" r="6" fill="#54ddc8"/><text x="662" y="490" class="label">正值</text>
-  </g>
-  <text x="875" y="213" class="label">第 0 项乘积</text>
-  <text x="874" y="250" font-size="22" class="code blue">−0.9698 × −0.8189</text>
-  <text x="874" y="287" font-size="29" class="code">= +0.7941</text>
-  <text x="875" y="345" class="label">32 项求和</text>
-  <text x="874" y="385" class="num code">6.8218</text>
-  <text x="1025" y="384" class="code label">× 0.26</text>
-  <rect x="870" y="410" width="278" height="65" rx="14" fill="#163e4d"/>
-  <rect x="871" y="411" width="276" height="63" rx="13" fill="none" stroke="#62ecd5" stroke-width="2" class="result"/>
-  <text x="888" y="451" class="label mint">相关分</text>
-  <text x="1128" y="454" class="num code mint" text-anchor="end">1.7737</text>
-  <rect x="37" y="522" width="1126" height="80" rx="17" fill="url(#tint)"/>
-  <text x="61" y="571" class="label">接句分</text>
-  <text x="158" y="571" class="code" font-size="25">12.60 + 0.55 × 1.7737 ≈ 13.58</text>
-  <path d="M631 543v39" stroke="#567098"/>
-  <text x="671" y="571" class="code mint" font-size="27">jd</text>
-  <text x="736" y="571" font-size="24">1 监督</text>
-  <rect x="844" y="535" width="295" height="54" rx="12" fill="#2a5182"/>
-  <rect class="picked" x="844" y="535" width="295" height="54" rx="12" fill="#245db5" stroke="#90bcff" stroke-width="2"/>
-  <text x="992" y="571" font-size="24" text-anchor="middle" font-weight="600">2　记得准时参加</text>
 </svg>

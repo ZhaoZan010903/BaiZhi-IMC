@@ -1,89 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="428" viewBox="0 0 1200 428" role="img" aria-labelledby="title desc">
-  <title id="title">白纸输入法 · Windows 与 Android 离线中文输入法</title>
-  <desc id="desc">输入 haodi，白纸保留完整拼音并给出「好滴」。输入 shouduao，多按的 u 被划掉，空格确认「收到」。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="402" viewBox="0 0 1200 402" role="img" aria-labelledby="title desc">
+  <title id="title">白纸输入法 · BAIZHI</title>
+  <desc id="desc">纸飞机沿着按键的轨迹起飞。白纸在本机完成中文查词、纠错与预测，支持 Windows 和 Android。</desc>
   <defs>
-    <linearGradient id="paper" x2="1" y2=".3"><stop stop-color="#fcfcfa"/><stop offset="1" stop-color="#e4efff"/></linearGradient>
-    <linearGradient id="wing" x2="1" y2=".5"><stop stop-color="#7cbeff"/><stop offset="1" stop-color="#185aff"/></linearGradient>
-    <linearGradient id="flap" x2="1" y2=".6"><stop stop-color="#388dff"/><stop offset="1" stop-color="#183fdb"/></linearGradient>
-    <linearGradient id="fold" x1=".1" y1=".3" x2=".4" y2=".7"><stop stop-color="#4a8cfe"/><stop offset=".66" stop-color="#e1f4ff"/><stop offset="1" stop-color="#94c4ff"/></linearGradient>
-    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#8fb2ee" opacity=".55"/></pattern>
-    <clipPath id="page"><rect width="1200" height="428" rx="26"/></clipPath>
+    <clipPath id="trim"><rect width="1200" height="402" rx="28"/></clipPath>
+    <linearGradient id="blue" x2="1" y2=".36">
+      <stop stop-color="#112f9c"/><stop offset=".53" stop-color="#1b51e9"/><stop offset="1" stop-color="#2879fa"/>
+    </linearGradient>
+    <linearGradient id="lit" x2="1" y2=".7">
+      <stop stop-color="#f5fcff"/><stop offset=".56" stop-color="white"/><stop offset="1" stop-color="#b6ddff"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".9" y2=".4">
+      <stop stop-color="#2758d0"/><stop offset=".58" stop-color="#89baff"/><stop offset="1" stop-color="#eef8ff"/>
+    </linearGradient>
+    <pattern id="mesh" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#cdeaff" opacity=".38"/></pattern>
+    <path id="star" d="M0-13Q1-1 13 0 1 1 0 13-1 1-13 0-1-1 0-13Z"/>
+    <g id="wing">
+      <path d="M0 115 388 0 119 175Z" fill="#fff"/>
+      <path d="M119 175 388 0 164 196 139 285Z" fill="url(#fold)"/>
+      <path d="M119 175 388 0 110 171Z" fill="#d4e7ff"/>
+      <path d="M139 285 164 196 228 230Z" fill="#a0cbff"/>
+      <path d="M164 196 388 0 302 270Z" fill="url(#lit)"/>
+      <path d="M164 196 388 0" stroke="white" stroke-width="2.3"/>
+    </g>
     <style>
-      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#162747}
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
       .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
-      .blue{fill:#1556ed}
-      .wrong{fill:#e4514e}
-      .letter{letter-spacing:3px;font-size:15px;font-weight:600}
-      #spell,#commit,#done{opacity:0}
+      text{fill:white}
+      .ui{letter-spacing:3.2px;font-size:20px;font-weight:600;fill:#c2e5ff}
+      .fast{opacity:0}
       @media (prefers-reduced-motion:no-preference){
-        #plane{animation:fly 6s cubic-bezier(.77,0,.175,1) infinite}
-        #full{animation:full 12s ease-in-out infinite}
-        #done{animation:done 12s ease-in-out infinite}
-        #spell{animation:spell 12s ease-in-out infinite}
-        #cross{animation:strike 12s ease-in-out infinite}
-        #commit{animation:commit 12s ease-in-out infinite}
-        #cursor{animation:caret 1.2s ease-in-out infinite}
+        #flight{animation:lift 7s cubic-bezier(.48,0,.3,1) infinite;transform-origin:930px 194px}
+        #pen{animation:type 2.2s ease-in-out infinite}
+        .fast{animation:wind 7s ease-in-out infinite}
+        #flare{animation:shimmer 3.5s ease-in-out infinite;transform-origin:700px 96px}
+        #loop{animation:stream 15s linear infinite}
+        @keyframes lift{0%,100%{transform:translate(-4px,5px) rotate(1.5deg)}42%{transform:translate(11px,-12px) rotate(-2deg)}72%{transform:translate(3px,-3px)}}
+        @keyframes type{0%,25%,100%{opacity:1}50%,75%{opacity:.25}}
+        @keyframes wind{0%,9%{opacity:0;transform:translate(26px,-12px)}24%{opacity:.85}43%,100%{opacity:0;transform:translate(-55px,30px)}}
+        @keyframes shimmer{0%,100%{transform:scale(.8);opacity:.5}52%{transform:scale(1.18);opacity:1}}
+        @keyframes stream{from{stroke-dashoffset:0}to{stroke-dashoffset:-190}}
       }
-      @media (prefers-reduced-motion:reduce){#cursor{animation:caret 6s ease-in-out infinite}}
-      @keyframes fly{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-9px)}}
-      @keyframes caret{0%,100%{opacity:1}50%{opacity:.35}}
-      @keyframes full{0%,24%,100%{opacity:1}27%,97%{opacity:0}}
-      @keyframes done{0%,26%,50%,100%{opacity:0}29%,47%{opacity:1}}
-      @keyframes spell{0%,49%,77%,100%{opacity:0}52%,74%{opacity:1}}
-      @keyframes strike{0%,56%,78%,100%{opacity:0}59%,75%{opacity:1}}
-      @keyframes commit{0%,76%,98%,100%{opacity:0}79%,95%{opacity:1}}
     </style>
   </defs>
-  <g clip-path="url(#page)">
-    <rect width="1200" height="428" fill="url(#paper)"/>
-    <path d="M655 0H1200V428H655Z" fill="url(#dots)"/>
-    <g fill="none" stroke="#b2cffb" opacity=".65"><circle cx="934" cy="214" r="187"/><circle cx="934" cy="214" r="242" stroke-dasharray="171 235 53 292"/></g>
-    <circle cx="773" cy="119" r="5" fill="#6ca6ff"/><circle cx="1077" cy="334" r="4" fill="#6ca6ff"/>
-    <path id="line" d="M538 346 C650 392 798 395 785 312 C769 221 664 323 753 354 Q822 373 872 307" fill="none" stroke="#70a4ff" stroke-width="3" stroke-dasharray="5 11" stroke-linecap="round"/>
-    <g id="plane">
-      <path d="M735 183 1118 58 852 235Z" fill="url(#wing)"/>
-      <path d="M852 235 1118 58 895 260 874 347Z" fill="url(#fold)"/>
-      <path d="M852 235 1118 58 843 231Z" fill="#edf7ff"/>
-      <path d="M874 347 895 260 949 295Z" fill="#183aa8"/>
-      <path d="M894 259 1118 58 1029 327Z" fill="url(#flap)"/>
-      <path d="M894 259 1118 58" stroke="#c4e7ff" stroke-width="2"/>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="402" fill="url(#blue)"/>
+    <path d="M610 0h590v402H537Z" fill="url(#mesh)"/>
+    <g fill="none" stroke="#b5e3ff">
+      <circle cx="946" cy="208" r="175" opacity=".34"/><circle cx="946" cy="208" r="241" opacity=".29"/>
+      <path d="M943 1v400M697 208h550" opacity=".22" stroke-dasharray="5 9"/>
+      <path d="M710 256a241 241 0 0 1 56-208M1043 354a175 175 0 0 0 39-38" opacity=".65" stroke-width="2.5"/>
     </g>
-    <text x="68" y="66" class="mono blue letter">BAIZHI  /  WINDOWS + ANDROID</text>
-    <text x="62" y="171" font-size="78" font-weight="800" letter-spacing="2">白纸输入法</text>
-    <text x="67" y="233" font-size="29" font-weight="500">离线中文输入，词库和模型都在本机。</text>
-    <rect x="66" y="287" width="415" height="80" rx="18" fill="#fff" stroke="#d1e0fa" stroke-width="2"/>
-    <g id="full">
-      <text x="94" y="337" class="mono" font-size="28">hao'di</text>
-      <path id="cursor" d="M197 312v30" stroke="#1556ed" stroke-width="2.5"/>
-      <path d="M268 307v40" stroke="#d9e3f2"/>
-      <rect x="287" y="301" width="109" height="52" rx="12" fill="#e4f0ff"/>
-      <text x="300" y="335" class="mono blue" font-size="21">1</text>
-      <text x="323" y="336" class="blue" font-size="26" font-weight="600">好滴</text>
-      <path d="M420 325v8h35v-8" stroke="#7897bc" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="#b3fded"><use href="#star" x="700" y="96" id="flare"/><use href="#star" transform="translate(1114 296) scale(.7)"/><circle cx="791" cy="126" r="4.5"/><circle cx="1155" cy="88" r="4"/></g>
+    <path id="loop" d="M437 336C594 390 727 328 701 260C671 184 564 319 704 320Q772 321 845 262" fill="none" stroke="#a8dfff" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 12"/>
+    <path class="fast" d="M790 202l-56 32m77-28-30 18m38 3-50 33" fill="none" stroke="#c5e9ff" stroke-linecap="round" stroke-width="4"/>
+    <g id="flight"><use href="#wing" transform="translate(737 64) rotate(-3 194 142)"/></g>
+    <text class="mono ui" x="67" y="70">BAIZHI  /  OFFLINE IME</text>
+    <text x="58" y="194" font-size="99" font-weight="800" letter-spacing="4">白纸输入法</text>
+    <rect id="pen" x="592" y="110" width="6" height="91" rx="3" fill="#99ffe7"/>
+    <text x="66" y="264" font-size="36" font-weight="500" letter-spacing="2">你定读音，白纸排词。</text>
+    <g class="mono ui">
+      <rect x="67" y="321" width="16" height="16" rx="3" fill="#96ffe7"/>
+      <text class="mono ui" x="100" y="337">WINDOWS + ANDROID</text>
     </g>
-    <g id="done">
-      <text x="93" y="337" font-size="30" font-weight="600">好滴</text>
-      <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
-      <text x="357" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE</text>
-    </g>
-    <g id="spell">
-      <g font-size="27" class="mono">
-        <text x="94" y="337" class="mono" textLength="96" lengthAdjust="spacingAndGlyphs">shou'd</text>
-        <text x="193" y="337" class="mono wrong" textLength="16" lengthAdjust="spacingAndGlyphs">u</text>
-        <text x="212" y="337" class="mono">ao</text>
-        <path id="cross" stroke="#e4514e" d="M193 329h16" stroke-linecap="round" stroke-dasharray="23" stroke-width="2.6"/>
-      </g>
-      <path d="M268 307v40" stroke="#d9e3f2"/>
-      <rect x="287" y="301" width="109" height="52" rx="12" fill="#e4f0ff"/>
-      <text x="300" y="335" class="mono blue" font-size="21">1</text>
-      <text x="323" y="336" class="blue" font-size="26" font-weight="600">收到</text>
-      <path d="M420 325v8h35v-8" stroke="#7897bc" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
-    </g>
-    <g id="commit" opacity="0">
-      <text x="93" y="337" font-size="30" font-weight="600">收到</text>
-      <path d="M162 307v39" stroke="#1556ed" stroke-width="3"/>
-      <text x="357" y="333" class="mono blue" font-size="16" letter-spacing="2">SPACE</text>
-    </g>
-    <text x="1127" y="393" class="mono blue" text-anchor="end" font-size="14" letter-spacing="3">LOCAL  /  OFFLINE</text>
   </g>
 </svg>

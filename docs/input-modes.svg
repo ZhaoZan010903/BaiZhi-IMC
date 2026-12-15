@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">白纸的三种输入方式</title>
+  <desc id="desc">全键盘和九键的按键标出相同的字母位置，手写区依次出现横、竖、撇、捺。九键与手写在 Android 提供。</desc>
+  <defs>
+    <clipPath id="trim"><rect width="1200" height="300" rx="28"/></clipPath>
+    <g id="cap"><rect y="4" width="40" height="48" rx="9" fill="#c1cfe6"/><rect width="40" height="48" rx="9" fill="#fff"/></g>
+    <g id="wide"><rect y="4" width="76" height="48" rx="9" fill="#c1cfe6"/><rect width="76" height="48" rx="9" fill="#fff"/></g>
+    <rect id="capOn" width="40" height="49" rx="9" fill="#60e8cd"/><rect id="wideOn" width="76" height="49" rx="9" fill="#60e8cd"/>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      text{text-anchor:middle;font-size:27px;font-weight:650}
+      .letter{font-size:21px;fill:#203664;font-family:Consolas,monospace;font-weight:600}
+      .press{opacity:.88}
+      .stroke{stroke-dasharray:1;stroke-linecap:round;fill:none}
+      @media (prefers-reduced-motion:no-preference){
+        .press{opacity:0;animation:key 6s ease-in-out infinite}
+        .k1{animation-delay:.7s}.k2{animation-delay:1.4s}
+        .stroke{stroke-dashoffset:1;animation:write 6s ease-in-out infinite}
+        #s2{animation-name:vertical}#s3{animation-name:left}#s4{animation-name:right}
+        @keyframes key{0%,5%,27%,100%{opacity:0;transform:translateY(0)}8%,19%{opacity:1;transform:translateY(3px)}}
+        @keyframes write{0%,5%{stroke-dashoffset:1}16%,88%{stroke-dashoffset:0;opacity:1}96%,100%{opacity:0;stroke-dashoffset:0}}
+        @keyframes vertical{0%,17%{stroke-dashoffset:1}31%,88%{stroke-dashoffset:0;opacity:1}96%,100%{opacity:0;stroke-dashoffset:0}}
+        @keyframes left{0%,32%{stroke-dashoffset:1}46%,88%{stroke-dashoffset:0;opacity:1}96%,100%{opacity:0;stroke-dashoffset:0}}
+        @keyframes right{0%,47%{stroke-dashoffset:1}62%,88%{stroke-dashoffset:0;opacity:1}96%,100%{opacity:0;stroke-dashoffset:0}}
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="300" fill="#edf2fc"/>
+    <path d="M539 44v216m322 0V44" stroke="#cedaf0" stroke-width="2"/>
+    <g>
+      <g transform="translate(42 34)"><use href="#cap"/><text x="20" y="32" class="letter">Q</text></g>
+      <g transform="translate(88 34)"><use href="#cap"/><text x="20" y="32" class="letter">W</text></g>
+      <g transform="translate(134 34)"><use href="#cap"/><text x="20" y="32" class="letter">E</text></g>
+      <g transform="translate(180 34)"><use href="#cap"/><text x="20" y="32" class="letter">R</text></g>
+      <g transform="translate(226 34)"><use href="#cap"/><text x="20" y="32" class="letter">T</text></g>
+      <g transform="translate(272 34)"><use href="#cap"/><text x="20" y="32" class="letter">Y</text></g>
+      <g transform="translate(318 34)"><use href="#cap"/><text x="20" y="32" class="letter">U</text></g>
+      <g transform="translate(364 34)"><use href="#cap"/><use class="press k2" href="#capOn"/><text x="20" y="32" class="letter">I</text></g>
+      <g transform="translate(410 34)"><use href="#cap"/><text x="20" y="32" class="letter">O</text></g>
+      <g transform="translate(456 34)"><use href="#cap"/><text x="20" y="32" class="letter">P</text></g>
+      <g transform="translate(65 93)"><use href="#cap"/><use class="press k1" href="#capOn"/><text x="20" y="32" class="letter">A</text></g>
+      <g transform="translate(111 93)"><use href="#cap"/><text x="20" y="32" class="letter">S</text></g>
+      <g transform="translate(157 93)"><use href="#cap"/><text x="20" y="32" class="letter">D</text></g>
+      <g transform="translate(203 93)"><use href="#cap"/><text x="20" y="32" class="letter">F</text></g>
+      <g transform="translate(249 93)"><use href="#cap"/><text x="20" y="32" class="letter">G</text></g>
+      <g transform="translate(295 93)"><use href="#cap"/><text x="20" y="32" class="letter">H</text></g>
+      <g transform="translate(341 93)"><use href="#cap"/><text x="20" y="32" class="letter">J</text></g>
+      <g transform="translate(387 93)"><use href="#cap"/><use class="press k0" href="#capOn"/><text x="20" y="32" class="letter">K</text></g>
+      <g transform="translate(433 93)"><use href="#cap"/><text x="20" y="32" class="letter">L</text></g>
+      <g transform="translate(111 152)"><use href="#cap"/><text x="20" y="32" class="letter">Z</text></g>
+      <g transform="translate(157 152)"><use href="#cap"/><text x="20" y="32" class="letter">X</text></g>
+      <g transform="translate(203 152)"><use href="#cap"/><text x="20" y="32" class="letter">C</text></g>
+      <g transform="translate(249 152)"><use href="#cap"/><text x="20" y="32" class="letter">V</text></g>
+      <g transform="translate(295 152)"><use href="#cap"/><text x="20" y="32" class="letter">B</text></g>
+      <g transform="translate(341 152)"><use href="#cap"/><text x="20" y="32" class="letter">N</text></g>
+      <g transform="translate(387 152)"><use href="#cap"/><text x="20" y="32" class="letter">M</text></g>
+    </g>
+    <g>
+      <g transform="translate(582 34)"><use href="#wide"/><text x="38" y="32" class="letter">’</text></g>
+      <g transform="translate(664 34)"><use href="#wide"/><use href="#wideOn" class="press k1"/><text x="38" y="32" class="letter">ABC</text></g>
+      <g transform="translate(746 34)"><use href="#wide"/><text x="38" y="32" class="letter">DEF</text></g>
+      <g transform="translate(582 93)"><use href="#wide"/><use href="#wideOn" class="press k2"/><text x="38" y="32" class="letter">GHI</text></g>
+      <g transform="translate(664 93)"><use href="#wide"/><use href="#wideOn" class="press k0"/><text x="38" y="32" class="letter">JKL</text></g>
+      <g transform="translate(746 93)"><use href="#wide"/><text x="38" y="32" class="letter">MNO</text></g>
+      <g transform="translate(582 152)"><use href="#wide"/><text x="38" y="32" class="letter">PQRS</text></g>
+      <g transform="translate(664 152)"><use href="#wide"/><text x="38" y="32" class="letter">TUV</text></g>
+      <g transform="translate(746 152)"><use href="#wide"/><text x="38" y="32" class="letter">WXYZ</text></g>
+    </g>
+    <g transform="translate(938 27)">
+      <rect width="180" height="180" rx="15" fill="#fff" stroke="#a9bfe9" stroke-width="2"/>
+      <path d="M90 0v180M0 90h180M7 7l166 166M173 7 7 173" fill="none" stroke="#bad0f4" stroke-width="2" stroke-dasharray="6 6"/>
+      <g stroke="#1a59e3" stroke-width="11">
+        <path class="stroke" pathLength="1" d="M31 68Q94 63 147 61"/>
+        <path class="stroke" id="s2" pathLength="1" d="M88 23Q91 49 90 156"/>
+        <path class="stroke" id="s3" pathLength="1" d="M82 68Q65 108 24 139"/>
+        <path class="stroke" id="s4" pathLength="1" d="M98 67Q129 117 156 134"/>
+      </g>
+    </g>
+    <text x="269" y="261">全键盘</text>
+    <text x="702" y="261">拼音九键</text>
+    <text x="1028" y="261">离线手写</text>
+  </g>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+  <title id="title">同一套候选，两种显示方式</title>
+  <desc id="desc">左侧由白纸在聊天框旁显示单行白色候选栏。右侧由游戏通过 TSF 接管并自行分页，白纸收起外部窗口。场景为示意图。</desc>
+  <defs>
+    <clipPath id="trim"><rect width="1200" height="410" rx="28"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#233477"/><stop offset=".32" stop-color="#795cb7"/><stop offset=".53" stop-color="#d67bac"/><stop offset=".7" stop-color="#ffb577"/><stop offset="1" stop-color="#fb826e"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff9bc"/><stop offset="1" stop-color="#ffbb60"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ff996a" stop-opacity=".69"/><stop offset="1" stop-color="#ffb52c" stop-opacity="0"/></radialGradient>
+    <clipPath id="port"><rect width="565" height="291" rx="18"/></clipPath>
+    <path id="pine" d="M0 0V-10H-15L-7-21H-12L-5-33H-8L0-49 8-33H5L12-21H7L15-10H3V0Z"/>
+    <path id="star" d="M0-7 1-2 6 0 1 2 0 7-1 2-6 0-1-2Z"/>
+    <g id="mountain" clip-path="url(#port)">
+      <rect width="565" height="291" fill="url(#sky)"/>
+      <path d="M17 41h4M214 24h2M411 116h2M45 99h2M242 82h2M439 65h4M73 48h2M270 31h2M467 14h2M101 106h2M298 89h4M495 72h2M129 55h2M326 38h2M523 21h2M157 113h4M354 96h2M551 79h2M185 62h2M382 45h2M16 28h4M213 11h2M410 103h2M44 86h2M241 69h2M438 52h4M72 35h2M269 18h2M466 110h2M100 93h2M297 76h4M494 59h2M128 42h2" stroke="#ffe9d6" stroke-width="2"/>
+      <g class="stars" fill="#fff6b2"><use href="#star" x="51" y="68"/><use href="#star" x="367" y="29"/><use href="#star" x="228" y="91"/><use href="#star" x="131" y="28"/></g>
+      <circle cx="419" cy="115" r="126" fill="url(#glow)"/>
+      <circle cx="419" cy="115" r="57" fill="url(#sun)"/>
+      <path d="M341 118h154m-152 12h144m-126 13h120" stroke="#ffaf8d" stroke-width="4"/>
+      <g class="cloud" shape-rendering="crispEdges">
+        <path d="M-25 110h66v-8h26v-7h42v8h34v7h51v5H-25ZM276 78h24v-5h33v-8h41v7h29v6h27v4H276ZM485 91h33v-8h93v13H485Z" fill="#ffbad9" opacity=".52"/>
+        <path d="M74 124h60v4H74ZM251 85h54v4h-54ZM498 100h46v4h-46Z" fill="#ffe6cf" opacity=".7"/>
+      </g>
+      <path d="M-10 162 36 124 69 148 98 131 157 176 226 117 250 137 280 105 323 147 333 142 395 183 433 155 464 164 541 108 575 128V300H-10Z" fill="#8f5b9d"/>
+      <path d="M154 176 226 117 202 158 188 157 166 185ZM280 105 323 147 299 135ZM471 162 541 108 500 157Z" fill="#fda1a0"/>
+      <path d="M-10 144 27 167 108 94 214 186 238 172 312 206 382 156 411 172 469 144 515 169 579 125V292H-10Z" fill="#4a4186"/>
+      <path d="M108 94 139 149 157 152 208 185Z" fill="#b57fae"/>
+      <g fill="#262c63"><use href="#pine" transform="translate(0 229) scale(1.24)"/><use href="#pine" transform="translate(14 229) scale(0.96)"/><use href="#pine" transform="translate(28 231) scale(0.84)"/><use href="#pine" transform="translate(42 233) scale(1.00)"/><use href="#pine" transform="translate(56 235) scale(0.67)"/><use href="#pine" transform="translate(70 238) scale(0.47)"/><use href="#pine" transform="translate(84 242) scale(0.71)"/><use href="#pine" transform="translate(98 247) scale(0.57)"/><use href="#pine" transform="translate(112 251) scale(0.43)"/><use href="#pine" transform="translate(126 257) scale(0.73)"/><use href="#pine" transform="translate(140 262) scale(0.71)"/><use href="#pine" transform="translate(154 267) scale(0.43)"/><use href="#pine" transform="translate(168 272) scale(0.61)"/><use href="#pine" transform="translate(182 277) scale(0.51)"/><use href="#pine" transform="translate(266 298) scale(0.29)"/><use href="#pine" transform="translate(308 298) scale(0.55)"/><use href="#pine" transform="translate(322 297) scale(0.33)"/><use href="#pine" transform="translate(336 295) scale(0.27)"/><use href="#pine" transform="translate(350 292) scale(0.51)"/><use href="#pine" transform="translate(364 289) scale(0.27)"/><use href="#pine" transform="translate(392 281) scale(0.49)"/><use href="#pine" transform="translate(406 276) scale(0.47)"/><use href="#pine" transform="translate(420 271) scale(0.43)"/><use href="#pine" transform="translate(434 266) scale(0.86)"/><use href="#pine" transform="translate(448 260) scale(0.94)"/><use href="#pine" transform="translate(462 255) scale(0.80)"/><use href="#pine" transform="translate(476 250) scale(1.06)"/><use href="#pine" transform="translate(490 246) scale(1.06)"/><use href="#pine" transform="translate(504 241) scale(0.71)"/><use href="#pine" transform="translate(518 238) scale(0.84)"/><use href="#pine" transform="translate(532 234) scale(0.88)"/><use href="#pine" transform="translate(546 232) scale(0.57)"/><use href="#pine" transform="translate(560 230) scale(0.71)"/><use href="#pine" transform="translate(574 229) scale(0.96)"/></g>
+      <path d="M0 190 70 210 128 215 198 248 281 221 307 233 390 199 423 215 565 179V291H0Z" fill="#212753"/>
+      <path d="M0 214 84 241 156 231 277 255 405 231 479 237 565 216V291H0Z" fill="#131d3f"/>
+      <g class="bird"><path d="M113 45l11 7 14-12-14 16Z M159 63l6 4 9-8-9 12Z" fill="#ffe3be"/></g>
+    </g>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      text{fill:#f6faff}
+      .heading{font-size:30px;font-weight:650}
+      .key{font-size:22px;fill:#9db3d4}
+      .chat{fill:#111834;fill-opacity:.92;stroke:#98a3da;stroke-width:1.6}
+      .cursor{stroke:#9bf6da;stroke-width:3.5}
+      @media (prefers-reduced-motion:no-preference){
+        .cloud{animation:cloud 14s ease-in-out infinite}
+        .bird{animation:fly 14s ease-in-out infinite}
+        .focus{animation:choose 6.5s cubic-bezier(.23,.76,.29,1) infinite}
+        .cursor{animation:blink 1.7s ease-in-out infinite}
+        .stars{animation:blink 4s ease-in-out infinite}
+        @keyframes cloud{0%,100%{transform:translateX(0)}50%{transform:translateX(25px)}}
+        @keyframes fly{0%,100%{transform:translate(0,0)}53%{transform:translate(72px,-18px)}}
+        @keyframes choose{0%,21%,86%,100%{transform:translateX(0)}26%,46%,69%,81%{transform:translateX(96px)}51%,64%{transform:translateX(192px)}}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.26}}
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="410" fill="#0e1834"/>
+    <g class="heading">
+      <text x="39" y="56">白纸显示候选</text><text x="631" y="56">游戏接管候选</text>
+    </g>
+    <text x="564" y="54" class="key" text-anchor="end">独立窗口</text>
+    <text x="1159" y="54" text-anchor="end" class="key">游戏内绘制</text>
+    <g transform="translate(24 91)">
+      <use href="#mountain"/>
+      <rect class="chat" x="27" y="210" width="439" height="57" rx="10"/>
+      <path d="M50 239h67m20 0h57" stroke="#b3c1ea" stroke-width="12" stroke-linecap="round"/>
+      <path class="cursor" d="M214 222v32"/>
+      <rect x="32" y="144" width="499" height="59" rx="13" fill="#121736" opacity=".44"/>
+      <rect x="32" y="138" width="499" height="59" rx="13" fill="#fff"/>
+      <rect class="focus" x="40" y="145" width="91" height="45" rx="9" fill="#bbd7ff"/>
+      <g><g transform="translate(49 168)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#214684">1</text><path stroke="#214684" stroke-linecap="round" stroke-width="10" d="M29-1h36"/></g>
+        <g transform="translate(145 168)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#214684">2</text><path stroke="#214684" stroke-linecap="round" stroke-width="10" d="M29-1h27"/></g>
+        <g transform="translate(241 168)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#214684">3</text><path stroke="#214684" stroke-linecap="round" stroke-width="10" d="M29-1h36"/></g>
+        <g transform="translate(337 168)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#214684">4</text><path stroke="#214684" stroke-linecap="round" stroke-width="10" d="M29-1h27"/></g>
+        <g transform="translate(433 168)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#214684">5</text><path stroke="#214684" stroke-linecap="round" stroke-width="10" d="M29-1h36"/></g></g>
+    </g>
+    <g transform="translate(612 91)">
+      <use href="#mountain"/>
+      <rect class="chat" x="28" y="159" width="416" height="110" rx="6"/>
+      <path d="M28 213h416" stroke="#7288b4" stroke-width="1.5"/>
+      <path d="M51 188h67m20 0h57" stroke="#b3c1ea" stroke-width="12" stroke-linecap="round"/>
+      <path class="cursor" d="M215 171v31"/>
+      <rect class="focus" x="38" y="220" width="90" height="41" rx="4" fill="#136969" stroke="#64f7d4" stroke-width="2"/>
+      <g><g transform="translate(47 241)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#e2ffff">1</text><path stroke="#e2ffff" stroke-linecap="round" stroke-width="10" d="M29-1h36"/></g>
+        <g transform="translate(143 241)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#e2ffff">2</text><path stroke="#e2ffff" stroke-linecap="round" stroke-width="10" d="M29-1h27"/></g>
+        <g transform="translate(239 241)"><text class="mono" x="0" y="7" font-weight="700" font-size="23" style="fill:#e2ffff">3</text><path stroke="#e2ffff" stroke-linecap="round" stroke-width="10" d="M29-1h36"/></g></g>
+      <path d="M363 232l-8 8 8 8M411 232l8 8-8 8" stroke="#f2d2a9" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+    </g>
+  </g>
+</svg>

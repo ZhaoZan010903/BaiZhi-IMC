@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="317" viewBox="0 0 1200 317" role="img" aria-labelledby="title desc">
+  <title id="title">拼音命中完整词条时，首选留给原读音</title>
+  <desc id="desc">按键先查完整拼音。原读音命中时，同音词按上下文和个人习惯排序，漏键、多键、邻键、换位只能补充建议。</desc>
+  <defs>
+    <clipPath id="trim"><rect width="1200" height="317" rx="28"/></clipPath>
+    <g id="keyboard">
+      <rect width="148" height="86" rx="16" y="5" fill="#173aaf"/>
+      <rect width="148" height="86" rx="16" fill="#225cf5"/>
+      <path d="M23 21h105M23 42h105" stroke="#ebf4ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="3 17"/>
+      <path d="M23 64h7m17 0h54m17 0h7" stroke="#ebf4ff" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <path id="upper" d="M202 145H247C315 145 283 79 351 79H395"/>
+    <path id="lower" d="M247 145C315 145 283 237 351 237H395"/>
+    <g id="arrow"><path d="M-9-9 0 0l-9 9" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#142955}
+      .mono{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+      text{font-size:29px;font-weight:650}
+      .sub{font-size:24px;font-weight:500;fill:#4b6184}
+      .path{fill:none;stroke-width:4;stroke-linecap:round}
+      .flash{opacity:0}
+      .glow{opacity:0}
+      @media (prefers-reduced-motion:no-preference){
+        .flash{animation:match 6.5s ease-in-out infinite}
+        #tip{animation-name:repair}
+        .glow{animation:accept 6.5s ease-in-out infinite}
+        #extra{animation-name:fallback}
+        #stroke{animation:hit 6.5s ease-in-out infinite;stroke-dasharray:1}
+        @keyframes match{0%,5%{transform:translate(201px,145px);opacity:0}9%{opacity:1}14%{transform:translate(254px,145px)}24%{transform:translate(347px,79px)}29%{transform:translate(396px,79px);opacity:1}32%,100%{transform:translate(396px,79px);opacity:0}}
+        @keyframes repair{0%,48%{transform:translate(246px,145px);opacity:0}50%{opacity:1}63%{transform:translate(352px,237px)}68%{transform:translate(396px,237px);opacity:1}70%,100%{transform:translate(396px,237px);opacity:0}}
+        @keyframes hit{0%,26%{stroke-dashoffset:1}34%,100%{stroke-dashoffset:0}}
+        @keyframes accept{0%,32%,80%,100%{opacity:0}42%,66%{opacity:1}}
+        @keyframes fallback{0%,69%,99%,100%{opacity:0}78%,88%{opacity:1}}
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#trim)">
+    <rect width="1200" height="317" fill="#f0f6ff"/>
+    <g class="path" stroke="#4375ee">
+      <use href="#upper"/><path d="M747 79h108"/><use href="#arrow" x="855" y="79"/>
+    </g>
+    <g class="path" stroke="#c97439">
+      <use href="#lower" stroke-dasharray="4 11"/><path d="M747 237h108" stroke-dasharray="4 11"/><use href="#arrow" x="855" y="237"/>
+    </g>
+    <circle cx="247" cy="145" r="7" fill="#4578f2"/>
+    <use href="#keyboard" x="52" y="102"/>
+    <text x="126" y="239" text-anchor="middle">原始按键</text>
+    <g transform="translate(414 79)">
+      <circle r="37" fill="#ccf3e8"/><circle r="27" fill="#037963"/>
+      <path d="M-12 0l9 9 16-19" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" id="stroke" pathLength="1" fill="none"/>
+      <text x="60" y="-4">完整拼音命中</text><text x="60" y="34" class="sub">同音词按语境排序</text>
+    </g>
+    <g transform="translate(414 237)">
+      <circle r="37" fill="#ffe7d2"/>
+      <path d="M-18-14h7c10 0 15 28 26 28h3m-36 0h7c5 0 7-3 9-6M6-6c3-5 6-8 12-8m-6-6 6 6-6 6m0 16 6 6-6 6" stroke="#af5520" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="60" y="-4">单次纠错</text><text x="60" y="34" class="sub">漏键、多键、邻键、换位</text>
+    </g>
+    <circle class="flash" r="10" fill="#184fd8"/><circle class="flash" id="tip" r="9" fill="#e7712c"/>
+    <rect class="glow" x="870" y="21" width="290" height="116" rx="27" fill="#cadcff"/>
+    <rect x="880" y="31" width="270" height="96" rx="19" fill="#2056e5"/>
+    <rect x="902" y="56" width="46" height="46" rx="11" fill="white"/>
+    <text x="925" y="90" text-anchor="middle" style="fill:#1850cf" class="mono">1</text>
+    <text x="969" y="89" style="fill:#fff">原读音优先</text>
+    <rect id="extra" class="glow" x="870" y="179" width="290" height="116" rx="27" fill="#ffe6d1"/>
+    <rect x="880" y="189" width="270" height="96" rx="19" fill="white" stroke="#d1dced" stroke-width="2"/>
+    <path d="M912 237h26m-13-13v26" stroke="#b86229" stroke-width="4" stroke-linecap="round"/>
+    <text x="969" y="247">补充候选</text>
+  </g>
+</svg>
