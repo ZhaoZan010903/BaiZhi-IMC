@@ -1,7 +1,7 @@
 // Optional post-install check. Exercise the registered COM class and TSF
 // document in a private desktop. The keyboard sink is invoked locally, so this
 // does not claim to test desktop-wide foreground keystroke dispatch.
-#define QING_TSF_EMBEDDED
+#define BAIZHI_TSF_EMBEDDED
 #include "../win/tsf/tests/smoke.cpp"
 #include <exception>
 #include <thread>

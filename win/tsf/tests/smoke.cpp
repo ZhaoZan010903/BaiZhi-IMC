@@ -21,7 +21,7 @@ std::atomic<long> baizhi::tsf::locks{};
 static void check(bool ok, int line, const char* operation, HRESULT hr = E_FAIL) {
     if (ok) return;
     std::fprintf(stderr, "Line %d: %s (0x%08lX)\n", line, operation, static_cast<unsigned long>(hr));
-#ifdef QING_TSF_EMBEDDED
+#ifdef BAIZHI_TSF_EMBEDDED
     // Let the isolated worker unwind its COM apartment and temporary profile.
     throw std::runtime_error(operation);
 #else
@@ -714,7 +714,7 @@ static void exercise(IClassFactory* factory, bool bench) {
 }
 
 #include "games.hpp"
-#ifndef QING_TSF_EMBEDDED
+#ifndef BAIZHI_TSF_EMBEDDED
 static void run_smoke(int argc, wchar_t** argv) {
     const bool bench = argc == 3 && std::wstring_view(argv[2]) == L"--bench";
     const bool gameBench = argc == 3 && std::wstring_view(argv[2]) == L"--game-bench";
