@@ -20,7 +20,7 @@
 
 namespace {
 constexpr wchar_t title[] = L"白纸输入法";
-constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.7.2 离线预览";
+constexpr wchar_t previewTitle[] = L"白纸输入法 · 0.8.0 离线预览";
 constexpr int chinese = 20, english = 21, clear = 22, copy = 23;
 constexpr int faces = 24, marks = 25, width = 26, dictionary = 27, settings = 28;
 constexpr UINT_PTR copiedTimer = 1;
@@ -29,10 +29,10 @@ struct Sample { const wchar_t *name, *keys, *caption; };
 // Examples supply keystrokes only. The visible suggestions must come from
 // the same dictionary, user profile and session as ordinary typed letters.
 constexpr Sample samples[]{
-    {L"热梗 · 夯爆了", L"hangbaole", L"hangbaole"},
-    {L"简拼 · 约饭", L"jtwswmyqqcfb", L"jtwswmyqqcfb"},
-    {L"混拼 · 问天气", L"woxiangzhidaomingtianbeijingdetqzmy", L"woxiang…tqzmy"},
-    {L"长句 · 线上开会", L"ruguomingtianxiayuwomenjiugaichengxianshangkh", L"ruguo…kh"}
+    {L"跨句 · 开会", L"kaihui", L"空格 → 句号 → jd"},
+    {L"短码 · 了", L"l", L"l"},
+    {L"英文 · GitHub", L"gith", L"gith"},
+    {L"人名 · 张薇", L"zhangwei", L"zhangwei"}
 };
 constexpr int lastSample=firstSample+int(std::size(samples))-1;
 
@@ -178,7 +178,7 @@ struct App {
               scheme==3 ? L"五笔试打" : scheme ? L"双拼试打" : L"拼音试打", heading, pal.text, DT_LEFT);
         label(dc, {card.left + px(112), segment.top + px(5), segment.left-px(108), segment.bottom},
               (scheme || !session.chinese()) ? L"试填需要中文全拼" :
-                  preview ? L"0.7.2 · 离线预览" : L"0.7.2 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
+                  preview ? L"0.8.0 · 离线预览" : L"0.8.0 · 仅在此窗口生效", small, pal.muted, DT_LEFT);
         rect(dc, segment, pal.rail, px(11));
         rect(dc, card, pal.line, px(17));
         RECT inner = card;
@@ -256,11 +256,11 @@ struct App {
     void replace(const std::wstring& value, bool undo) {
         SendMessageW(edit, EM_REPLACESEL, undo, reinterpret_cast<LPARAM>(value.c_str()));
     }
-    void finish() {
+    void finish(bool deleting=false) {
         shiftTime = 0;
         haveCaret = false;
         draft.clear();
-        session.reset();
+        if(!deleting) session.reset();
         popup.hide();
         refreshEmoji();
         reflectModes();
@@ -455,6 +455,8 @@ struct App {
         const int mode = ctrlOnly && !shift && vk == VK_OEM_PERIOD ? -4 :
                          !shortcut && shift && vk == VK_SPACE ? -5 :
                          ctrlOnly && shift && vk == 'E' ? -6 :
+                         ctrlOnly && shift && vk=='N' && session.composing() && !session.view().scheme &&
+                         !session.emoji() ? qing::Session::nameCommand :
                          ctrlOnly && shift && vk == 'P' && session.composing() && !session.emoji()
                              ? qing::CandidateWindow::preeditCommand : 0;
         if (mode) {
@@ -465,7 +467,7 @@ struct App {
             apply(session.key(vk, shift));
             return true;
         }
-        finish();
+        finish(vk==VK_BACK && !shortcut && !session.composing() && !session.emoji());
         session.passed(vk);
         return false;
     }
@@ -522,6 +524,7 @@ struct App {
             previewSample=id-firstSample;
             for (wchar_t ch:std::wstring_view(samples[previewSample].keys))
                 session.key(ch-L'a'+L'A',false);
+            if(previewSample==3 && !session.view().names) session.click(qing::Session::nameCommand);
             // Present only the finished draft to avoid intermediate flashes.
             apply({});
             return;
@@ -815,7 +818,7 @@ struct App {
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-        wc.lpszClassName = preview ? L"QingIME.Try.Preview072" : L"QingIME.Try";
+        wc.lpszClassName = preview ? L"QingIME.Try.Preview080" : L"QingIME.Try";
         if (!RegisterClassW(&wc)) return false;
         dpi = static_cast<int>(GetDpiForSystem());
         RECT work{};
@@ -842,7 +845,7 @@ struct App {
             command(firstSample+int((i+1)%sampleButtons.size()));
             if (session.view().preedit!=original || !key(VK_BACK,false,false,false,false,false) ||
                 previewSample>=0 || session.view().preedit!=original.substr(0,original.size()-1)) return 88;
-            if (!key(VK_ESCAPE,false,false,false,false,false) || session.composing() || !IsWindowEnabled(b))
+            if ((session.composing() && !key(VK_ESCAPE,false,false,false,false,false)) || session.composing() || !IsWindowEnabled(b))
                 return 89;
         }
         command(english);

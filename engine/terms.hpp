@@ -73,9 +73,10 @@ inline constexpr Term terms[]{
     {"javascript","",L"JavaScript"},{"typescript","",L"TypeScript"},{"cpp","",L"C++"},
     {"vscode","",L"VS Code"},{"wifi","",L"Wi-Fi"},{"emoji","",L"Emoji"}
 };
-inline void supplement(std::string_view key,std::vector<Candidate>& choices) {
+inline void supplement(std::string_view key,std::vector<Candidate>& choices,bool english=true) {
     if(key.size()<3) return;
     for(const auto& t:terms) {
+        if(!english && t.word[0]<128) continue;
         bool full=key[0]==t.full[0] && key==t.full;
         if(!full && !(key[0]==t.initials[0] && key==t.initials)) continue;
         if(std::any_of(choices.begin(),choices.end(),[&](auto& c){return c.text==t.word;})) continue;

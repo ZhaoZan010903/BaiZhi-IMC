@@ -5,6 +5,7 @@
 #include "modes.hpp"
 #include "emoji.hpp"
 #include "terms.hpp"
+#include "intelligence.hpp"
 #include "quick.hpp"
 #include "schemes.hpp"
 #include "trends.hpp"
@@ -119,6 +120,7 @@ struct Session::State {
     Preferences prefs;
     Habits habits;
     AdaptiveRanker adaptive;
+    Intelligence brain;
     UserLexicon user;
     Modes modes;
     std::vector<uint32_t> pieces;
@@ -126,6 +128,18 @@ struct Session::State {
     std::wstring joinedText;
     std::string raw;
     History previous;
+    // One recent character in RAM. A deletion alone cannot train the model.
+    // Require a different confirmed character for the same code and layout.
+    struct Correction {
+        std::string code;
+        wchar_t original{};
+        unsigned scheme{};
+        bool erased{};
+        std::chrono::steady_clock::time_point time;
+        bool recent() const {
+            return original && std::chrono::steady_clock::now()-time<std::chrono::seconds(4);
+        }
+    } correction;
     std::vector<Candidate> choices;
     View view;
     bool singleQuote{}, doubleQuote{}, lastDigit{}, picking{};
@@ -139,7 +153,13 @@ struct Session::State {
     void refresh() {
         const unsigned next=modes.flags();
         const bool english=(next&Modes::StartEnglish)!=0;
-        if ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive)) previous.clear();
+        if (brain.expire() || ((options^next)&(Modes::Scheme|Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive|
+                                      Modes::NoNeural|Modes::NoDialogue|Modes::NoNames|Modes::NoShortcuts))) {
+            previous.clear();
+            brain.reset();
+            correction={};
+        }
+        adaptive.typos=!(next&Modes::NoTypos);
         options=next;
         if (!initialized || english!=startEnglish) modes.chinese=!english;
         initialized=true;
@@ -156,6 +176,7 @@ struct Session::State {
         view.chinesePunctuation=modes.cnPunct();
         view.fullWidth=modes.wide();
         view.emoji=picking;
+        view.names=brain.names;
         view.statusBarVisible=modes.statusBarVisible();
         view.inlineMode=modes.inlineMode();
     }
@@ -177,9 +198,7 @@ struct Session::State {
         }
         const auto* choice=selected();
         const auto record=choice && choice->used==raw.size() ? choice->record : 0;
-        const bool latin=choice && !choice->transient && !record && choice->used==raw.size() &&
-            !choice->text.empty() && choice->text.front()<128 &&
-            std::all_of(choice->text.begin(),choice->text.end(),[](wchar_t ch){return ch<128;});
+        const bool latin=choice && !record && choice->used==raw.size() && vocabulary::latin(choice->text);
         const auto trend=choice ? choice->trendOffset : UINT16_MAX;
         if (latin!=latinReading || record!=readingRecord || trend!=readingTrend) {
             if (trend!=UINT16_MAX) v.reading=trend_data::reading(trend,raw);
@@ -200,14 +219,21 @@ struct Session::State {
         auto& v = view;
         size_t start = static_cast<size_t>(v.page) * perPage;
         v.items.resize(std::min<size_t>(perPage,choices.size()-std::min(start,choices.size())));
+        v.suggestion=-1;
         for (size_t i=0; i<v.items.size(); ++i) {
             auto& choice=choices[start+i];
+            if(choice.suggested && v.suggestion<0) v.suggestion=int(i);
             v.items[i]=(options&Modes::Traditional) && !picking && !choice.transient
                 ? traditional(choice.text) : choice.text;
         }
         v.selected = std::clamp(v.selected, 0, std::max(0, int(v.items.size())-1));
         v.hasNext = start + perPage < choices.size();
         displayReading();
+        if(v.continuation) v.reading=L"接着写";
+        else if(brain.names && !picking && !raw.empty()) {
+            v.reading=L"人名  ·  "+v.preedit;
+            v.strikeLength=v.insertLength=0;
+        }
     }
     void clear() {
         raw.clear();
@@ -218,6 +244,8 @@ struct Session::State {
         view.preedit.clear();
         view.reading.clear();
         view.items.clear();
+        view.continuation=false;
+        view.suggestion=-1;
         view.page=view.selected=0;
         view.hasNext=false;
         readingRecord=0;
@@ -228,6 +256,7 @@ struct Session::State {
         displayReading();
     }
     void update() {
+        view.continuation=false;
         view.page = view.selected = 0;
         view.preedit.assign(raw.begin(),raw.end());
         if(picking) {
@@ -267,7 +296,7 @@ struct Session::State {
             // Track the owner of the current reading before supplementary
             // words reorder the list. A new first choice needs its own split.
             readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
-            supplement(raw,choices);
+            supplement(raw,choices,!(options&Modes::NoEnglish));
             if (!(options&Modes::NoTrends))
                 addTrends(raw,choices,ranking,memory,prior,!(options&Modes::NoEmoji));
         }
@@ -277,6 +306,7 @@ struct Session::State {
             choices.insert(choices.begin()+where,{std::wstring(icon),unsigned(raw.size()),0});
         }
         if (!(options&Modes::NoQuick)) quick::add(raw,choices);
+        brain.rank(lex,options,view.scheme,raw,choices);
         if (!view.scheme) user.add(choices,raw);
         render();
     }
@@ -301,30 +331,49 @@ struct Session::State {
         auto& c = choices[index];
         std::wstring result = view.items[item];
         const auto disabled=options|modes.flags();
-        const bool learn=!(disabled&Modes::NoLearning);
+        const bool safe=!language::sensitive(c.text);
+        const bool learn=!(disabled&Modes::NoLearning) && safe;
         if (c.transient) {
+            correction={};
             clear();
             previous.clear();
+            brain.reset();
             return result;
         }
         if(picking || (c.used==raw.size() && result==emoji_data::direct(raw))) {
+            correction={};
             if (learn) modes.used(emoji_data::indexOf(result));
             clear();
             previous.clear();
+            brain.reset();
             return result;
         }
         auto code = std::string_view(raw).substr(0,c.used);
-        if (learn) {
+        if((disabled&Modes::AutoSpace) && brain.hasSentence() &&
+           ((brain.afterLatin() && vocabulary::han(result)) || (!brain.afterLatin() && vocabulary::latin(result))))
+            result.insert(result.begin(),L' ');
+        const bool auxiliary=c.suggested && (brain.names || c.text.size()>1);
+        const bool replaced=learn && correction.erased && correction.recent() &&
+            correction.scheme==view.scheme && correction.code==code &&
+            c.text.size()==1 && c.text[0]!=correction.original && c.used==raw.size();
+        Candidate rejected{replaced?std::wstring(1,correction.original):std::wstring{},c.used,0};
+        const auto& rival=replaced ? rejected:choices.front();
+        correction={};
+        if(learn && !(disabled&Modes::NoAdaptive) && c.used==raw.size() && code.size()<=6 &&
+           c.text.size()==1 && vocabulary::han(c.text) && !code.empty())
+            correction={std::string(code),c.text[0],view.scheme,false,std::chrono::steady_clock::now()};
+        brain.learn(lex,disabled,view.scheme,code,c,rival,replaced || index!=0,view.suggestion>=0,replaced);
+        if (learn && !auxiliary && !code.empty()) {
             auto scoped=scopedCode(view.scheme,code);
             prefs.learn(scoped,c.text,index != 0);
             const auto prior=(disabled&Modes::NoContext) ? std::wstring_view{} : std::wstring_view(previous.text);
             if (!(disabled&Modes::NoAdaptive) && adaptive)
-                adaptive.learn(lex,view.scheme,prior,code,c,choices.front());
+                adaptive.learn(lex,view.scheme,prior,code,c,rival);
             habits.selected(scoped,c.text,prior,index != 0);
             if (!view.scheme && c.record && !c.correctedTail)
                 habits.connect(prior,lex.size(),c.record,index!=0);
         }
-        if (learn && view.scheme!=3 && (c.used<raw.size() || !pieces.empty())) {
+        if (learn && !auxiliary && view.scheme!=3 && (c.used<raw.size() || !pieces.empty())) {
             // A recalled phrase has a record for its corrected tail only.
             pieces.push_back(c.correctedTail ? 0 : c.record);
             joinedCode+=code;
@@ -336,7 +385,7 @@ struct Session::State {
             }
         }
         raw.erase(0,c.used);
-        if (!(disabled&Modes::NoContext)) previous.push(lex,c);
+        if (safe && !(disabled&Modes::NoContext)) previous.push(lex,c);
         else previous.clear();
         if (!raw.empty()) update();
         else clear();
@@ -359,15 +408,36 @@ bool Session::open(const std::wstring& path, const std::wstring& profile) {
     p->prefs.open(profile);
     p->habits.open(profile);
     p->adaptive.open(profile);
+    p->brain.memory.open(profile);
+    p->brain.reset();
     p->user.open(profile);
     p->modes.open(profile);
     p->refresh();
     return true;
 }
 void Session::reset() {
+    p->correction={};
+    p->brain.reset();
     p->clear();
     p->previous.clear();
     p->singleQuote = p->doubleQuote = p->lastDigit = false;
+}
+void Session::boundary() {
+    p->correction={};
+    p->brain.names=false;
+    p->clear();
+    p->previous.clear();
+    p->brain.boundary(p->options);
+    if ((p->options&Modes::Continuous) && !p->view.scheme && !(p->options&(Modes::NoContext|Modes::NoDialogue))) {
+        p->brain.rank(p->lex,p->options,0,{},p->choices);
+        p->view.continuation=!p->choices.empty();
+        p->render();
+    }
+}
+void Session::clearLearning(bool rules) {
+    p->prefs.clear();p->habits.clear();p->adaptive.clear();p->brain.memory.reset(rules);
+    for(auto& icon:p->modes.data->recent) InterlockedExchange(&icon,0);
+    reset();
 }
 const View& Session::view() const { return p->view; }
 bool Session::composing() const { return !p->raw.empty(); }
@@ -377,12 +447,18 @@ bool Session::fullWidth() const {return p->modes.wide();}
 bool Session::emoji() const {return p->picking;}
 void Session::toggle() { p->modes.chinese=!chinese(); reset(); }
 void Session::passed(unsigned vk) {
+    if(vk==VK_BACK && !composing() && !p->correction.erased && p->correction.recent())
+        p->correction.erased=true;
+    else p->correction={};
+    p->brain.reset();
+    if(p->view.continuation) p->clear();
     p->previous.clear();
     p->lastDigit=(vk>='0' && vk<='9') || (vk>=VK_NUMPAD0 && vk<=VK_NUMPAD9);
 }
 
 bool Session::wants(unsigned vk, bool shift) const {
     if(vk==VK_TAB) return false;
+    if(p->view.continuation && vk==VK_ESCAPE) return true;
     if (vk >= 'A' && vk <= 'Z') return emoji() || (chinese() && (!shift || composing())) || fullWidth();
     if(emoji()) {
         if(vk==VK_ESCAPE || vk==VK_BACK || vk==VK_RETURN || vk==VK_SPACE ||
@@ -407,6 +483,35 @@ bool Session::wants(unsigned vk, bool shift) const {
 }
 std::wstring Session::click(int index) {
     refreshModes();
+    if(index==nameCommand && !emoji() && !p->view.scheme) {
+        p->brain.names=!p->brain.names;
+        if(composing()) p->update();
+        else p->reflect();
+        return {};
+    }
+    if(index<=pinCommand && index>=demoteCommand-4 && !emoji() && composing() &&
+       !(p->modes.flags()&Modes::NoLearning)) {
+        int slot=(-index)%10, action=index+slot;
+        unsigned n=p->view.page*perPage+slot;
+        if(slot>=perPage || n>=p->choices.size()) return {};
+        const auto& c=p->choices[n];
+        if(c.transient || c.used!=p->raw.size() || language::sensitive(c.text)) return {};
+        if(action==rememberName && !p->view.scheme) p->brain.rememberName(p->lex,p->raw,c.text);
+        else if(action==unpinCommand || action==pinCommand || action==suppressCommand ||
+                action==forgetCommand || action==promoteCommand || action==demoteCommand) {
+            unsigned kind=action==pinCommand?Personal::Pin:action==suppressCommand?Personal::Hidden:
+                          action==promoteCommand?Personal::Higher:action==demoteCommand?Personal::Lower:0u;
+            p->brain.memory.set(p->view.scheme,p->raw,c.text,kind);
+            if(action==forgetCommand) {
+                auto scoped=scopedCode(p->view.scheme,p->raw);
+                p->prefs.forget(scoped,c.text); p->habits.forget(scoped,c.text,p->previous.text);
+                p->adaptive.forget(p->view.scheme,p->previous.text,c.text);
+                p->brain.memory.forget(fingerprint(c.text,2166136261u^p->view.scheme));
+            }
+        }
+        p->update();
+        return {};
+    }
     if (index<=schemeCommand && index>=schemeCommand-3) {
         p->modes.set(Modes::Scheme,unsigned(schemeCommand-index)<<5);
         // Keep the current decoding and learned key namespace until commit.
@@ -516,13 +621,14 @@ std::wstring Session::key(unsigned vk, bool shift) {
         }
         if(mark.empty() || (mark==L"/" && fullWidth())) text+=fullWidth()?widen(ch):ch;
         else text+=mark;
-        p->clear();
-        p->previous.clear();
+        if(vk==VK_OEM_PERIOD || (shift && (vk=='1' || vk==VK_OEM_2)) || vk==VK_OEM_1)
+            boundary();
+        else {p->correction={};p->brain.reset();p->clear();p->previous.clear();}
         return text;
     }
     if (vk == VK_BACK) {
         raw.pop_back();
-        if (raw.empty()) p->clear(); else p->update();
+        if (raw.empty()) {p->brain.names=false;p->clear();} else p->update();
     } else if (vk == VK_RETURN || (vk == VK_SPACE && v.items.empty())) {
         auto literal = v.preedit;
         reset();

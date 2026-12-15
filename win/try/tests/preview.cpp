@@ -108,13 +108,13 @@ struct CandidateWindowTest {
         app.command(clear);
         if (app.session.inlineMode()) app.action(CandidateWindow::preeditCommand);
         if (int result=app.previewSmoke()) return result;
-        if (!save(app,L"preview-071.png")) return 95;
+        if (!save(app,L"preview-080.png")) return 95;
         ShowWindow(app.window,SW_SHOW);
         SetActiveWindow(app.window);
         SetFocus(app.edit);
         if (!app.active || GetFocus()!=app.edit) return 96;
-        const wchar_t* expected[]{L"夯爆了",L"今天晚上我们一起去吃饭吧",L"我想知道明天北京的天气怎么样",
-                                  L"如果明天下雨我们就改成线上开会"};
+        const wchar_t* expected[]{L"开会",L"了",L"GitHub",L"张薇"};
+        constexpr unsigned selected[]{0,1,1,3};
         static_assert(std::size(expected)==std::size(samples));
         for (size_t i=0;i<std::size(samples);++i) {
             auto button=app.sampleButtons[i];
@@ -122,10 +122,10 @@ struct CandidateWindowTest {
             SendMessageW(button,WM_LBUTTONUP,0,MAKELPARAM(8,8));
             if (GetFocus()!=app.edit || !app.popup.popup_ || !IsWindowVisible(app.popup.popup_->window) ||
                 !app.text().empty() || app.session.view().preedit!=samples[i].keys ||
-                app.session.view().items.empty() || app.session.view().items.front()!=expected[i]) return int(97+i);
-            if (i==0 && !save(app,L"preview-071-meme.png")) return 101;
-            if (i==3 && !save(app,L"preview-071-sentence.png")) return 102;
-            if (!app.key(VK_SPACE,false,false,false,false,false) || app.session.composing() ||
+                app.session.view().items.size()<=selected[i] ||
+                app.session.view().items[selected[i]]!=expected[i]) return int(97+i);
+            if (i==1 && !save(app,L"short-080.png")) return 101;
+            if (!app.key('1'+selected[i],false,false,false,false,false) || app.session.composing() ||
                 app.text()!=expected[i] || IsWindowVisible(app.popup.popup_->window)) return 103;
             app.command(clear);
         }
@@ -147,6 +147,22 @@ struct CandidateWindowTest {
             if (!save(app,code[4]=='S' ? L"context-typo.png" : L"context.png")) return 109;
             if (!app.key(VK_SPACE,false,false,false,false,false) || app.text()!=L"意外") return 110;
         }
+        auto enter=[&](std::string_view s) {
+            for(auto key:s) if(!app.key(key,false,false,false,false,false)) return false;
+            return true;
+        };
+        app.command(clear);
+        if(!enter("KAIHUI ") || !app.key(VK_OEM_PERIOD,false,false,false,false,false) ||
+           !enter("JD") || app.session.view().items.size()<2 ||
+           app.session.view().items[1]!=L"记得准时参加" || !save(app,L"dialogue-080.png")) return 111;
+        if(!enter("2") || app.text()!=L"开会。记得准时参加") return 112;
+        app.command(clear);
+        if(!enter("GITH") || !save(app,L"english-080.png") || !enter("2") || app.text()!=L"GitHub") return 113;
+        app.command(clear);
+        if(!enter("ZHANGWEI")) return 114;
+        app.action(Session::nameCommand);
+        if(!app.session.view().names || !save(app,L"names-080.png")) return 115;
+        app.command(clear);
         return 0;
     }
     static int run() {

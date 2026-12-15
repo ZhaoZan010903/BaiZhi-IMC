@@ -57,7 +57,7 @@ struct CandidateWindowTest {
         p.view.scheme=0;
         CHECK(p.layout(caret,144) && p.runCount==1);
         HMENU list = p.makeMenu();
-        CHECK(list && GetMenuItemCount(list) == 11);
+        CHECK(list && GetMenuItemCount(list) == 12);
         CHECK(GetMenuItemID(list, 7) == -CandidateWindow::statusCommand);
         CHECK(GetMenuItemID(list, 0) == 3 && GetMenuItemID(list, 1) == 4 &&
               GetMenuItemID(list, 2) == 5 && GetMenuItemID(list, 4) == 6);
@@ -67,9 +67,14 @@ struct CandidateWindowTest {
         CHECK(std::wstring_view(caption) == L"个人词库…");
         CHECK(GetMenuStringW(list, 7, caption, 32, MF_BYPOSITION) > 0);
         CHECK(std::wstring_view(caption) == L"隐藏悬浮栏");
-        CHECK(GetMenuStringW(list, 10, caption, 32, MF_BYPOSITION) > 0);
+        CHECK(GetMenuItemID(list,10)==-Session::nameCommand);
+        HMENU wordMenu=p.wordMenu(2);
+        CHECK(wordMenu && p.commandFor(GetMenuItemID(wordMenu,0))==Session::pinCommand-2);
+        CHECK(p.commandFor(GetMenuItemID(wordMenu,6))==Session::nameCommand);
+        DestroyMenu(wordMenu);
+        CHECK(GetMenuStringW(list, 11, caption, 32, MF_BYPOSITION) > 0);
         CHECK(std::wstring_view(caption)==L"输入设置…");
-        CHECK(p.commandFor(GetMenuItemID(list,10))==CandidateWindow::settingsCommand);
+        CHECK(p.commandFor(GetMenuItemID(list,11))==CandidateWindow::settingsCommand);
         auto layouts=GetSubMenu(list,9);
         CHECK(layouts && GetMenuItemCount(layouts)==4);
         for (int i=0;i<4;++i) CHECK(p.commandFor(GetMenuItemID(layouts,i))==Session::schemeCommand-i);

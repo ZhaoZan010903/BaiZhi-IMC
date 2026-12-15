@@ -91,6 +91,16 @@ class AdaptiveRanker {
         return key(h);
     }
 public:
+    bool typos=true;
+    void forget(unsigned scheme,std::wstring_view prior,std::wstring_view word) {
+        if(!table_) return;
+        features(scheme,prior,word,[&](unsigned h,unsigned) {
+            for(auto& p:table_->rows[h&4095]) {
+                auto old=load(&p);
+                if((old&mask)==(h&mask)) InterlockedCompareExchange(&p,0,LONG(old));
+            }
+        });
+    }
     bool open(const std::wstring& profile) {
         table_=nullptr;
         if (profile==L":disabled:") return false;
@@ -119,7 +129,7 @@ public:
         // rejection in a longer matching context outweighs that short memory.
         if (specific<0) fallback*=.10f;
         float typo=0;
-        if (auto id=edit(lex,raw,c)) typo=read(id,tick)*.06f;
+        if (typos) if (auto id=edit(lex,raw,c)) typo=read(id,tick)*.06f;
         return fallback+global+std::clamp(context,-12.f,12.f)+typo;
     }
     void learn(const Lexicon& lex,unsigned scheme,std::wstring_view prior,std::string_view code,
@@ -132,7 +142,7 @@ public:
                 int rate=manual ? (length ? 8 : prior.empty() ? 6 : 2) : 1;
                 adjust(id,direction*rate,tick);
             });
-            if (auto id=edit(lex,code,item)) adjust(id,direction*(manual?5:1),tick);
+            if (typos) if (auto id=edit(lex,code,item)) adjust(id,direction*(manual?5:1),tick);
         };
         update(selected,1);
         // A prefix and a whole sentence do not compete for the same input.

@@ -359,6 +359,7 @@ void test(Session& s, const std::wstring& lex) {
     std::filesystem::remove(path.wstring()+L".habits");
     std::filesystem::remove(path.wstring()+L".links");
     std::filesystem::remove(path.wstring()+L".adaptive");
+    std::filesystem::remove(path.wstring()+L".intelligence");
     std::mt19937 rng(482);
     for (int i=0; i<6000; ++i) {
         if (i%23==0) s.reset();

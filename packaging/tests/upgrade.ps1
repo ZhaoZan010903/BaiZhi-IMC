@@ -73,7 +73,7 @@ try {
         $settings070 = $hashes[14]
     }
     $prior = Get-Release07
-    Assert-Upgrade ($prior -in '070','071') 'prior release and lexicons'
+    Assert-Upgrade ($prior -in '070','071','072') 'prior release and lexicons'
     $editor = Join-Path $target 'QingDict.exe'
     $saved = [IO.File]::ReadAllBytes($editor)
     [IO.File]::WriteAllText($editor,'changed')
@@ -99,7 +99,7 @@ try {
     $lock = [IO.File]::OpenRead((Join-Path $target 'qing.lex'))
     try { Assert-Upgrade ((Install-QingIME) -eq 0) 'upgrade while dictionary is mapped' }
     finally { $lock.Dispose() }
-    Assert-Upgrade ($mock.Version -eq '0.7.2' -and (Test-CurrentPayload)) 'all installed hashes'
+    Assert-Upgrade ($mock.Version -eq '0.8.0' -and (Test-CurrentPayload)) 'all installed hashes'
     Assert-Upgrade ((Install-QingIME) -eq 0 -and (Test-CurrentPayload)) 'same-version repair'
     $debris = @(Get-ChildItem -LiteralPath $target -File -Force -Recurse |
         Where-Object { $_.Name -match '\.(prev|next)$' })

@@ -144,7 +144,7 @@ void persistence(const std::wstring& path) {
         check(s.open(path,profile),"reopen manual phrase");
         type(s,"xyb");check(rank(s,L"新样本")==0,"manual phrases retain priority");
     }
-    for(auto suffix:{L"",L".words",L".habits",L".links",L".adaptive",L".modes"})fs::remove(profile+suffix);
+    for(auto suffix:{L"",L".words",L".habits",L".links",L".intelligence",L".adaptive",L".modes"})fs::remove(profile+suffix);
     check(fs::remove(temp),"temporary files cleaned up");
 }
 }

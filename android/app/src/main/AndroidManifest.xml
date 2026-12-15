@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="im.baizhi" android:versionCode="70101" android:versionName="0.7.1-android.1">
+    package="im.baizhi" android:versionCode="80001" android:versionName="0.8.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <queries>
         <intent>
@@ -11,20 +11,20 @@
     <application android:label="@string/app_name" android:icon="@drawable/plane"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:extractNativeLibs="true" android:supportsRtl="true" android:theme="@style/App">
-        <activity android:name=".Home" android:exported="true" android:windowSoftInputMode="adjustResize">
+        <activity android:name="im.baizhi.Home" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <service android:name=".CodeListener" android:label="@string/code_service"
+        <service android:name="im.baizhi.CodeListener" android:label="@string/code_service"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
-        <service android:name=".Keyboard" android:label="@string/app_name" android:exported="true"
+        <service android:name="im.baizhi.Keyboard" android:label="@string/app_name" android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:theme="@android:style/Theme.Material.InputMethod">
             <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>

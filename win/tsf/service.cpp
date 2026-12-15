@@ -477,6 +477,8 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             if (ctrl && !shift && key == VK_OEM_PERIOD) command = punctuation_mode;
             if (!ctrl && shift && key == VK_SPACE) command = width_mode;
             if (ctrl && shift && key == 'E') command = emoji_mode;
+            if (ctrl && shift && key=='N' && session_.composing() && !session_.view().scheme && !session_.emoji())
+                command=Session::nameCommand;
             if (ctrl && shift && key == 'P' && session_.composing() && !session_.emoji())
                 command = spelling_mode;
         }
@@ -507,7 +509,11 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         // No candidate window may outlive Tab, a shortcut, or an application
         // edit that moves the caret. Never replace a selection on this path.
         if (context_) abandon();
-        else {lastCommit_.Reset(); session_.reset();}
+        else {
+            const bool possibleCorrection=ordinary && key==VK_BACK && lastCommit_;
+            lastCommit_.Reset();
+            if(!possibleCorrection) session_.reset();
+        }
         // Only a digit needs to survive the reset. Check its field again:
         // another edit control in this thread can have a different input scope.
         const bool digit = (key >= '0' && key <= '9') || (key >= VK_NUMPAD0 && key <= VK_NUMPAD9);

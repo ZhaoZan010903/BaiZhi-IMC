@@ -71,7 +71,7 @@ inline bool currentCopy(const fs::path& dir) try {
     DWORD n=sizeof(version);
     if(RegGetValueW(HKEY_LOCAL_MACHINE,L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QingIME",
         L"DisplayVersion",RRF_RT_REG_SZ,nullptr,version,&n)!=ERROR_SUCCESS ||
-        std::wstring_view(version)!=L"0.7.2") return false;
+        std::wstring_view(version)!=L"0.8.0") return false;
     auto plain=[](const fs::path& path,bool folder=false) {
         const DWORD a=GetFileAttributesW(path.c_str());
         return a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_REPARSE_POINT)

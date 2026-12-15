@@ -2,6 +2,7 @@
 #include <windowsx.h>
 #include "modes.hpp"
 #include "adaptive.hpp"
+#include "personal.hpp"
 #include "dictionary_launcher.hpp"
 #include "paper.hpp"
 #include "preview_profile.hpp"
@@ -11,18 +12,35 @@ namespace {
 using namespace paper;
 using qing::Modes;
 constexpr int width=818,height=556;
-constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键"};
+constexpr const wchar_t* titles[]{L"输入方案",L"候选与学习",L"标点与显示",L"快捷键",L"智能输入",L"我的习惯"};
+constexpr int pages=int(std::size(titles));
 constexpr const wchar_t* notes[]{
     L"选择熟悉的打字方式。切换方案会保留各自的选词习惯。",
     L"只在本机学习确认过的选词。翻页、取消或按 Enter 原样输入都不会训练。",
     L"中英文可以各用一套标点。输入数字时，保留小数点和时间分隔符。",
-    L"切换中英文时，白纸仍然是当前输入法。"
+    L"切换中英文时，白纸仍然是当前输入法。",
+    L"默认保留首选。右键候选词可以固定、降权或隐藏，组词时按 Ctrl + Shift + N 选人名。",
+    L"只列出短码、英文和手动规则。词语关联和神经网络权重不保存为逐句记录。"
 };
-enum Action { nav, choose, flip, editor, reset, clearWeights };
+enum Action { nav, choose, flip, editor, reset, clearWeights, moveList, removeRule, clearLearning, clearRules };
 struct Control { RectF area; Action action; unsigned mask,value; };
 struct Panel {
     HWND window{};
     Modes modes;
+    qing::Personal memory;
+    std::vector<qing::Personal::Rule> records;
+    unsigned offset{};
+    void refreshRecords() {
+        records.clear();
+        if(!memory && !testing) memory.open({});
+        memory.list([&](const auto& r){records.push_back(r);});
+        std::sort(records.begin(),records.end(),[](const auto& a,const auto& b){
+            if(a.kind!=b.kind) return a.kind<b.kind;
+            if(a.key()!=b.key()) return a.key()<b.key();
+            return a.count>b.count;
+        });
+        if(offset>=records.size()) offset=records.empty()?0:unsigned((records.size()-1)/5)*5;
+    }
     int page=0,hot=-1,pressed=-1,focus=-1;
     std::vector<Control> controls;
     float scale=1;
@@ -62,8 +80,8 @@ struct Panel {
         plane(g);
         g.Restore(transform);
         text(g,L"白纸输入法",73,40,18,ink,true);
-        const wchar_t* glyphs[]{L"拼",L"词",L"显",L"键"};
-        for (int i=0;i<4;++i) {
+        const wchar_t* glyphs[]{L"拼",L"词",L"显",L"键",L"智",L"习"};
+        for (int i=0;i<pages;++i) {
             float y=92+54.f*i;
             RectF rect{15,y,168,44};
             int id=add(rect,nav,0,i);
@@ -78,7 +96,7 @@ struct Panel {
         int clear=add({18,height-94,159,38},reset);
         cue(clear);
         text(g,L"恢复默认设置",31,height-76,14,gray);
-        text(g,preview?L"离线试打   /   0.7.2":L"白纸   /   0.7.2",31,height-34,13,muted);
+        text(g,preview?L"离线试打   /   0.8.0":L"白纸   /   0.8.0",31,height-34,13,muted);
         text(g,titles[page],230,43,24,ink,true);
         text(g,notes[page],231,79,13,muted);
         auto row=[&](float y,const wchar_t* name,const wchar_t* desc) {
@@ -139,7 +157,7 @@ struct Panel {
         case 1: {
             toggle(96,L"记住选词习惯",L"常选的词往前排。关闭后暂停所有个性化排序，保留已有记录。",Modes::NoLearning);
             toggle(146,L"边打边学",flags&Modes::NoLearning ? L"已暂停。开启「记住选词习惯」后可用。" :
-                   L"根据改选和常见错键调整排序，权重固定为 64 KiB。",Modes::NoAdaptive);
+                   L"根据改选、短码与上下文调整推荐顺序。",Modes::NoAdaptive);
             int clearModel=add({580,153,107,32},clearWeights);
             fill(controls[clearModel].area,8,light);
             cue(clearModel);
@@ -168,6 +186,79 @@ struct Panel {
             else toggle(332,L"悬浮工具栏",L"显示中英文、标点、全半角和表情入口。",Modes::HideBar);
             toggle(407,L"候选中的 Emoji",L"输入 dianzan 时显示点赞表情。表情面板仍可单独打开。",Modes::NoEmoji);
             break;
+        case 4: {
+            constexpr unsigned values[]{Modes::Cautious,0,Modes::Eager};
+            constexpr const wchar_t* labels[]{L"保守",L"均衡",L"积极"};
+            constexpr const wchar_t* captions[]{L"优先第 3 位",L"优先第 2 位",L"允许高分词排首位"};
+            for(unsigned i=0;i<3;i++) {
+                bool active=(flags&Modes::Placement)==values[i];
+                RectF r{229+i*189.f,106,179,65};
+                fill(r,11,active?light:bg);
+                int id=add(r,choose,Modes::Placement,values[i]);cue(id);
+                text(g,labels[i],r.X+90,126,16,active?blue:ink,true,true);
+                text(g,captions[i],r.X+90,150,13,active?blue:muted,false,true);
+            }
+            auto option=[&](int index,unsigned bit,const wchar_t* name,const wchar_t* desc,bool positive=false) {
+                float x=229+284.f*(index%2),y=184+68.f*(index/2);
+                RectF r{x,y,273,60};
+                fill(r,10,bg);
+                bool paused=(bit==Modes::NoNeural && (flags&(Modes::NoContext|Modes::NoAdaptive))) ||
+                    (bit==Modes::NoDialogue && (flags&Modes::NoContext)) ||
+                    (bit==Modes::Continuous && (flags&(Modes::NoContext|Modes::NoDialogue)));
+                bool on=!paused && (bool(flags&bit)==positive);
+                if(!paused) cue(add(r,flip,bit));
+                text(g,name,x+14,y+17,14,ink,true);
+                text(g,paused?L"已随上级选项暂停":desc,x+14,y+40,12,muted);
+                fill({x+219,y+11,39,21},10.5f,on?blue:Color(166,181,204));
+                SolidBrush white(Color::White);
+                g.FillEllipse(&white,x+(on?239.f:222.f),y+14,15.f,15.f);
+            };
+            option(0,Modes::NoNeural,L"神经网络预测",L"分析连续输入，按语境推荐");
+            option(1,Modes::NoShortcuts,L"个人短码",L"记住单打 l 时偏爱的字");
+            option(2,Modes::NoDialogue,L"跨句预测",L"句号后继续输入，参考上一句");
+            option(3,Modes::Continuous,L"连续联想",L"句末显示建议，点击才上屏",true);
+            option(4,Modes::NoNames,L"人名识别",L"在「通知」「联系」后推荐姓名");
+            option(5,Modes::NoEnglish,L"英文补全",L"全拼输入 gith 推荐 GitHub");
+            option(6,Modes::NoTypos,L"个人错键学习",L"参考你反复修正的字母组合");
+            option(7,Modes::AutoSpace,L"中英文间加空格",L"连续选中中文、英文时生效",true);
+            fill({229,458,557,33},9,light);
+            cue(add({229,458,557,33},nav,0,5));
+            text(g,L"管理本机习惯与推荐记录  ›",507,474,14,blue,true,true);
+            break;
+        }
+        case 5: {
+            auto button=[&](float x,float y,float w,const wchar_t* title,Action action,unsigned index=0) {
+                RectF rect{x,y,w,32};fill(rect,8,light);cue(add(rect,action,0,index));
+                text(g,title,x+w/2,y+15,13,blue,true,true);
+            };
+            const auto info=L"推荐采纳  "+std::to_wstring(memory.total(true))+L" / "+std::to_wstring(memory.total(false))+
+                L" 次       个人规则  "+std::to_wstring(records.size())+L" 条";
+            fill({229,103,557,46},10,bg);text(g,info,243,126,14,ink,true);
+            constexpr const wchar_t* kinds[]{L"",L"短码",L"固定",L"人名",L"隐藏",L"优先",L"降权",L"英文"};
+            constexpr const wchar_t* schemes[]{L"全拼",L"小鹤",L"自然码",L"五笔"};
+            for(unsigned i=offset;i<records.size() && i<offset+5;i++) {
+                const auto& r=records[i];
+                float y=159+44.f*(i-offset);
+                fill({229,y,557,40},8,bg);
+                text(g,kinds[r.kind],242,y+19,13,blue,true);
+                text(g,schemes[r.scheme],293,y+19,12,muted);
+                auto key=r.key().substr(0,14);
+                text(g,std::wstring(key.begin(),key.end()),361,y+19,14,gray,false,false,L"Consolas");
+                text(g,r.text().substr(0,11),507,y+19,14,ink,true);
+                button(704,y+4,68,L"移除",removeRule,i);
+            }
+            if(records.empty()) {
+                text(g,L"还没有保存的习惯",507,241,18,ink,true,true);
+                text(g,L"右键某个候选词，就能把它固定到第一位。",507,275,14,muted,false,true);
+            }
+            text(g,L"统计按确认选词的次数计算，跳过推荐也计入总数。",231,403,12,muted);
+            if(offset) button(626,388,76,L"上一页",moveList,offset-5);
+            if(offset+5<records.size()) button(710,388,76,L"下一页",moveList,offset+5);
+            button(229,450,142,L"重置自动学习",clearLearning);
+            button(381,450,162,L"清空学习和手动规则",clearRules);
+            text(g,L"保留个人词库和输入设置",567,465,13,muted);
+            break;
+        }
         default: {
             toggle(107,L"轻按 Shift 切换中英文",L"关闭后仍可点击悬浮栏的「中 / A」。",Modes::NoShift);
             toggle(182,L"时间和日期快捷输入",L"sj 时间、rq 日期、xq 星期、dt 日期时间、ts 时间戳。",Modes::NoQuick);
@@ -193,7 +284,28 @@ struct Panel {
         if (id<0 || size_t(id)>=controls.size()) return;
         auto item=controls[id];
         switch (item.action) {
-            case nav: page=item.value; hot=-1; break;
+            case nav: page=item.value; hot=-1; if(page==5) refreshRecords();break;
+            case moveList: offset=item.value;refreshRecords();break;
+            case removeRule:
+                if(!testing && item.value<records.size()) {
+                    const auto r=records[item.value];
+                    memory.set(r.scheme,r.key(),r.text(),0);
+                    refreshRecords();
+                }
+                break;
+            case clearLearning:
+            case clearRules:
+                if(!testing && MessageBoxW(window,item.action==clearRules?
+                    L"清除自动学习、手动固定、姓名和隐藏规则？\n个人词库与设置会保留。此操作无法撤销。":
+                    L"清除自动学习、词频、权重、关联与表情记录？\n手动规则和个人词库会保留。此操作无法撤销。",
+                    L"白纸输入法",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)==IDYES) {
+                    qing::Preferences prefs; qing::Habits habits; qing::AdaptiveRanker adaptive;
+                    prefs.open({});habits.open({});adaptive.open({});
+                    prefs.clear();habits.clear();adaptive.clear();memory.reset(item.action==clearRules);
+                    for(auto& i:modes.data->recent) InterlockedExchange(&i,0);
+                    refreshRecords();
+                }
+                break;
             case choose: modes.set(item.mask,item.value); break;
             case flip: InterlockedXor(&modes.data->flags,item.mask); break;
             case editor:
@@ -201,11 +313,11 @@ struct Panel {
                     MessageBoxW(window,L"无法打开个人词库，请检查安装文件。",L"白纸输入法",MB_ICONERROR);
                 break;
             case clearWeights:
-                if (!testing && MessageBoxW(window,L"重置「边打边学」的排序权重？\n\n"
-                    L"这会清除新模型的学习结果，无法撤销。个人词库、词频和原有搭配记录会保留。",
+                if (!testing && MessageBoxW(window,L"重置个人排序、跨句记录和神经网络增量权重？\n\n"
+                    L"无法撤销。个人词库、手动规则、词频和原有搭配会保留。",
                     L"白纸输入法",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)==IDYES) {
                     qing::AdaptiveRanker model;
-                    if (model.open({})) model.clear();
+                    if (model.open({}) && (memory || memory.open({}))) {model.clear();memory.reset(false);}
                     else MessageBoxW(window,L"无法访问学习文件，未重置权重。",L"白纸输入法",MB_ICONERROR);
                 }
                 break;
@@ -237,7 +349,7 @@ struct Panel {
         switch(msg) {
             case WM_ERASEBKGND: return 1;
             case WM_PAINT: paint();return 0;
-            case WM_ACTIVATE: if (LOWORD(w)!=WA_INACTIVE) changed(); return 0;
+            case WM_ACTIVATE: if (LOWORD(w)!=WA_INACTIVE) {if(page==5) refreshRecords();changed();} return 0;
             case WM_DPICHANGED: {
                 auto r=reinterpret_cast<RECT*>(l);
                 SetWindowPos(window,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
@@ -286,7 +398,7 @@ struct Panel {
     }
     int smoke(bool preview) {
         const CLSID png{0x557cf406,0x1a04,0x11d3,{0x9a,0x73,0,0,0xf8,0x1e,0xf3,0x2e}};
-        for (page=0;page<4;++page) {
+        for (page=0;page<pages;++page) {
             for (int dpi:{96,120,144,192}) {
                 Bitmap image(width*dpi/96,height*dpi/96,PixelFormat32bppRGB);
                 {Graphics g(&image);g.ScaleTransform(dpi/96.f,dpi/96.f);render(g);}
@@ -296,14 +408,15 @@ struct Panel {
                 }
             }
             if (controls.size()<7) return 6;
-            for (int j=5;j<int(controls.size());++j) {
+            for (int j=pages+1;j<int(controls.size());++j) {
                 auto c=controls[j];
+                if(c.action==nav) continue;
                 auto flags=modes.flags();
                 activate(j);
                 const auto expected=c.action==flip ? flags^c.mask : (flags&~c.mask)|c.value;
                 if (modes.flags()!=expected) return 7;
             }
-            activate(4);
+            activate(pages);
             if (modes.flags()) return 8;
         }
         return 0;
@@ -313,7 +426,7 @@ struct Panel {
 int run(HINSTANCE app,int show,std::wstring_view arg) {
     Panel panel;
     panel.preview=qing::previewFlag();
-    const auto className=panel.preview ? L"BaiZhi.Input.Preview.072" : L"BaiZhi.Input.Settings.07";
+    const auto className=panel.preview ? L"BaiZhi.Input.Preview.080" : L"BaiZhi.Input.Settings.07";
     panel.testing=arg==L"--smoke" || arg==L"--preview";
     if (!panel.testing) {
         if (panel.preview && !qing::preparePreview()) return 1;
@@ -339,7 +452,7 @@ int run(HINSTANCE app,int show,std::wstring_view arg) {
     RECT r{0,0,LONG(width*scale),LONG(height*scale)};
     AdjustWindowRectExForDpi(&r,style,FALSE,0,dpi);
     int cx=r.right-r.left,cy=r.bottom-r.top;
-    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.7.2 · 试打设置" : L"白纸输入法 · 设置",style,
+    auto win=CreateWindowExW(0,className,panel.preview ? L"白纸 0.8.0 · 试打设置" : L"白纸输入法 · 设置",style,
         (work.left+work.right-cx)/2,(work.top+work.bottom-cy)/2,cx,cy,nullptr,nullptr,app,&panel);
     if (!win) return 3;
     if (panel.testing) {

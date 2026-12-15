@@ -198,7 +198,7 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
     }
 
     private void refreshSetup() {
-        ComponentName ourIme=new ComponentName(getPackageName(),getPackageName()+".Keyboard");
+        ComponentName ourIme=new ComponentName(this,Keyboard.class);
         String id=Settings.Secure.getString(getContentResolver(),Settings.Secure.DEFAULT_INPUT_METHOD);
         current=id!=null && ourIme.equals(ComponentName.unflattenFromString(id));
         enabled=current;
@@ -298,12 +298,40 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
 
         LinearLayout prediction=card("选词与联想");
         toggle(prediction,"记住选词习惯","常选的词排在前面，记录保存在本机",NO_LEARNING,true);
-        toggle(prediction,"边打边学","记住选词习惯开启时，根据改选和错键调序，权重固定 64 KiB",NO_ADAPTIVE,true);
+        toggle(prediction,"边打边学","根据选词、个人短码与错键调整推荐",NO_ADAPTIVE,true);
         toggle(prediction,"根据上文联想","选完「世」，再敲 jie 试试",NO_CONTEXT,true);
         toggle(prediction,"长句联想","全拼、简拼混着打，补全后半句",NO_SENTENCES,true);
         toggle(prediction,"拼音纠错","试试把 shoudao 打成 shouduao",NO_CORRECTION,true);
         toggle(prediction,"模糊音","兼顾 z / zh、an / ang、n / l 等读音",NO_FUZZY,true);
         link(prediction,"个人词库",v -> loadWords()).setText("编辑与导入  ›");
+
+        LinearLayout smart=card("智能输入");
+        String[] styles={"保守 · 优先第 3 位","均衡 · 优先第 2 位","积极 · 可竞争首选"};
+        int[] values={1<<24,0,1<<25};
+        TextView placement=link(smart,"推荐位置",v -> {
+            int selected=(flags()&(1<<24))!=0?0:(flags()&(1<<25))!=0?2:1;
+            new AlertDialog.Builder(this).setTitle("推荐位置")
+                .setSingleChoiceItems(styles,selected,(d,i) -> {
+                    preferences.edit().putInt("flags",(flags()&~(3<<24))|values[i]).apply();
+                    d.dismiss();sync();
+                }).show();
+        });
+        bindings.add(()->placement.setText(((flags()&(1<<24))!=0?"保守":(flags()&(1<<25))!=0?"积极":"均衡")+"  ›"));
+        toggle(smart,"神经网络预测","结合当前输入的上下文打分",1<<19,true);
+        toggle(smart,"个人短码","记住单打 l 更常选的字",1<<20,true);
+        toggle(smart,"跨句预测","参考本次连续输入的上文",1<<21,true);
+        toggle(smart,"连续联想","句末有建议时展示，轻点才上屏",1<<26,false);
+        toggle(smart,"人名识别","全拼时点候选栏的「人名」可手动切换",1<<22,true);
+        toggle(smart,"英文补全","输入 gith 可选择 GitHub",1<<23,true);
+        toggle(smart,"个人错键学习",null,1<<28,true);
+        toggle(smart,"中英文间加空格",null,1<<27,false);
+        link(smart,"我的习惯",v->loadHabits(0,null)).setText("管理  ›");
+        link(smart,"重置学习",v -> new AlertDialog.Builder(this).setTitle("重置本机学习")
+            .setItems(new String[]{"仅清除自动学习","清除学习和手动规则"},(d,i) ->
+                new AlertDialog.Builder(this).setTitle("确认清除？")
+                    .setMessage("个人词库和输入设置会保留。此操作无法撤销。")
+                    .setNegativeButton("取消",null).setPositiveButton("清除",(dialog,w)->loadHabits(i+1,null)).show()
+            ).show()).setText("选择范围  ›");
 
         LinearLayout format=card("语言与标点");
         toggle(format,"默认使用英文",null,START_ENGLISH,false);
@@ -376,7 +404,7 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
     }
 
     private ComponentName codeListener() {
-        return new ComponentName(this,getPackageName()+".CodeListener");
+        return new ComponentName(this,CodeListener.class);
     }
 
     private boolean notificationAccess() {
@@ -455,6 +483,22 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
             pendingSms=false;
             message("请打开系统设置，搜索「通知使用权」并选择白纸输入法");
         }
+    }
+
+    private void loadHabits(int action,String row) {
+        files.execute(()->{
+            try {
+                String[] rows=Bridge.preferences(getApplicationContext(),action,row);
+                if(rows==null) {message("无法打开学习文件");return;}
+                if(action==1 || action==2) {message("已重置学习");return;}
+                if(rows.length==0) {message("暂时没有保存的习惯");return;}
+                ui(()->new AlertDialog.Builder(this).setTitle("我的习惯 · 点击管理")
+                    .setItems(rows,(d,i)->new AlertDialog.Builder(this).setTitle("移除这条规则？")
+                        .setMessage(rows[i]).setNegativeButton("取消",null)
+                        .setPositiveButton("移除",(dialog,w)->loadHabits(3,rows[i])).show())
+                    .setNegativeButton("关闭",null).show());
+            } catch (RuntimeException | LinkageError e) {message("管理学习记录失败");}
+        });
     }
 
     private void loadWords() {

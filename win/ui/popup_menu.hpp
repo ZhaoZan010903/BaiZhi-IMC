@@ -111,6 +111,13 @@ struct Skin {
     }
     int height(const Row& row) const {return px(row.separator ? 9 : 36);}
     static wchar_t glyph(const Row& row) {
+        if(row.id>=40 && row.id<=44) return 0xe718;
+        if(row.id>=50 && row.id<=54) return 0xe77a;
+        if(row.id==30 || (row.id>=60 && row.id<=64)) return 0xe77b;
+        if(row.id>=70 && row.id<=74) return 0xed1a;
+        if(row.id>=80 && row.id<=84) return 0xe74d;
+        if(row.id>=110 && row.id<=114) return 0xe74a;
+        if(row.id>=120 && row.id<=124) return 0xe74b;
         if (row.submenu) return row.scheme ? 0xe765 : 0xe8a7;
         if (row.radio) return row.checked ? 0xe73e : 0;
         switch (row.id) {

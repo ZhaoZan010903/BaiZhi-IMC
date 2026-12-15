@@ -43,6 +43,7 @@ public final class BridgeTest extends Instrumentation {
             }
             personalDictionary();
             learning();
+            smart();
             phase = "Android code parser";
             CodeTest.main(new String[0]);
             report.putString("stream", "\nBAIZHI_JNI_PASS checks=" + checks +
@@ -283,6 +284,31 @@ public final class BridgeTest extends Instrumentation {
         }
         equal("", Bridge.saveWords(context, ""));
         equal("", Bridge.words(context));
+    }
+
+    private void smart() throws IOException {
+        phase="personalization, dialogue and names";
+        Bridge.preferences(context,2,null);
+        try(Bridge bridge=new Bridge(context,0)) {
+            engine=bridge;
+            equal("了",type("l").word(1));
+            equal("了",bridge.send(CLICK,1).commit());
+            bridge.send(RESET,0);
+            type("l");picked("了");
+            bridge.send(RESET,0);
+            equal("GitHub",type("gith").word(1));
+            bridge.send(RESET,0);
+            type("kaihui");picked("开会");
+            equal("。",bridge.send(KEY,190).commit());
+            equal("记得准时参加",type("jd").word(1));
+            bridge.send(RESET,0);
+            type("zhangwei");
+            equal("张伟",bridge.send(CLICK,-30).word(0));
+            equal("张薇",bridge.send(CLICK,3).commit());
+            bridge.send(RESET,0);
+            equal("张薇",type("zw").word(1));
+            check(Bridge.preferences(context,0,null).length>0,"personal rules");
+        }
     }
 
     private void learning() throws IOException {

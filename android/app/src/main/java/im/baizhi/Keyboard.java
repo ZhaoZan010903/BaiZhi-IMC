@@ -280,7 +280,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             refresh();
         } else if (composing()) send(KEY,8);
         else {
-            if (!plain()) f=bridge.send(RESET,0);
+            if (!plain()) f=bridge.send(ERASED,0);
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
         }
     }
@@ -396,7 +396,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             }
         }
         updateKeys();
-        if (composing() || hasInk()) candidates();
+        if (composing() || hasInk() || (!plain() && f.has(CONTINUATION))) candidates();
         else toolbar();
     }
     private void updateKeys(){
@@ -549,7 +549,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         ui.add(parent,host,1);
         return content;
     }
-    private TextView numberLabel,readingLabel,category,split;
+    private TextView numberLabel,readingLabel,category,split,nameMode;
     private View prev,next;
     private int shownCount;
     private boolean inkChoices;
@@ -566,6 +566,9 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         split.setContentDescription("拼音分词");
         ui.touch(split,0,1,0,6,()->send(KEY,222));
         upper.addView(split,ui.dp(36),MATCH_PARENT);
+        nameMode=ui.label("人名",13,ui.blue);
+        ui.touch(nameMode,0,1,0,6,()->send(CLICK,-30));
+        upper.addView(nameMode,ui.dp(50),MATCH_PARENT);
         category=ui.label("换一组",13,ui.blue);
         ui.touch(category,0,1,0,6,()->send(CLICK,-7));
         upper.addView(category,ui.dp(60),MATCH_PARENT);
@@ -598,7 +601,10 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         numberLabel.setText(f.digits());
         readingLabel.setText(ink?"手写":marked());
         category.setVisibility(emoji?View.VISIBLE:View.GONE);
-        split.setVisibility(!ink && !emoji && surface()==LETTERS && (flags&SCHEME)==0?View.VISIBLE:View.GONE);
+        boolean pinyin=!ink && !emoji && !f.has(CONTINUATION) && surface()==LETTERS && (flags&SCHEME)==0;
+        split.setVisibility(pinyin?View.VISIBLE:View.GONE);
+        nameMode.setVisibility(pinyin?View.VISIBLE:View.GONE);
+        nameMode.setText(f.has(NAMES)?"退出":"人名");
         String[] spellings=f.spellings();
         int at=2;
         for(int i=0;i<spellings.length;i++){
@@ -630,8 +636,25 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
                     else send(CLICK,index);
                 });
                 if(i==0) item.setTypeface(Typeface.DEFAULT_BOLD);
+                item.setOnLongClickListener(v -> {
+                    if(inkChoices || index>=f.candidates() || f.has(EMOJI|CONTINUATION) ||
+                       noLearn || (flags&NO_LEARN)!=0) return false;
+                    PopupMenu menu=new PopupMenu(this,v);
+                    int[] ids={40,50,60,110,120,80,70};
+                    String[] labels={"固定为首选","移除手动规则","记为常用人名","优先推荐","移到末尾","忘记偏好","不再显示"};
+                    String chosen=f.word(index),code=f.raw();
+                    for(int j=0;j<ids.length;++j) if(ids[j]!=60 || (flags&SCHEME)==0)
+                        menu.getMenu().add(0,ids[j],j,labels[j]);
+                    menu.setOnMenuItemClickListener(entry->{
+                        if(index<f.candidates() && code.equals(f.raw()) && chosen.equals(f.word(index)))
+                            send(CLICK,-entry.getItemId()-index);
+                        return true;
+                    });
+                    menu.show();return true;
+                });
             }
             item.setVisibility(View.VISIBLE);
+            item.setTextColor(i==0 || (!ink && (f.info[0]>>9)==i+1)?ui.blue:ui.ink);
             item.setText(ink?inkWords[i]:literal?f.raw():f.word(i));
         }
         for(int i=shownCount;i<choices.getChildCount();i++) choices.getChildAt(i).setVisibility(View.GONE);

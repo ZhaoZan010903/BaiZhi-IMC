@@ -1,7 +1,7 @@
 #requires -Version 7.0
 # Build the native Android IME without Gradle or a machine-wide Android SDK.
 [CmdletBinding()]
-param([switch]$FetchTools,[switch]$Test,[switch]$NativeOnly)
+param([switch]$FetchTools,[switch]$Test,[switch]$NativeOnly,[switch]$Preview)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 
@@ -41,7 +41,7 @@ function Build-BaiZhiNative {
              "-I$out/port/engine","-I$out/port/include",'-Iandroid/port',
              "$out/port/engine/decode.cpp","$out/port/engine/session.cpp",'android/native/bridge.cpp')
     $deps=@(Get-ChildItem -LiteralPath "$out/port/engine","$out/port/include/qing","$out/port/build",'android/port' -File |
-        Where-Object Extension -In '.hpp','.cpp','.inc' | Select-Object -ExpandProperty FullName)
+        Where-Object Extension -In '.hpp','.h','.cpp','.inc' | Select-Object -ExpandProperty FullName)
     $deps+=@('android/native/bridge.cpp','android/Build.ps1',$ndkCompiler)
     $jobs=@{}
     foreach ($abi in $targets.Keys) {
@@ -63,7 +63,7 @@ function Build-BaiZhiNative {
 function Test-BaiZhiComponents {
     $tests=@('android/tests/t9.cpp','engine/decode.cpp','engine/session.cpp')
     $check="$out/host/check-t9.exe"
-    if (!(Test-BaiZhiCurrent $check ($headers + $tests + 'build/trends.inc'))) {
+    if (!(Test-BaiZhiCurrent $check ($headers + $tests + 'build/trends.inc' + 'build/language.inc'))) {
         Invoke-BaiZhiTool $hostCompiler ($hostFlags + $tests + @('-municode','-luser32','-ladvapi32','-o',$check))
     }
     Invoke-BaiZhiTool "./$check" @("$assets/t9.lex","$assets/qing.lex")
@@ -143,8 +143,18 @@ function Build-BaiZhiApk {
     # javac leaves nested classes behind after a source is renamed.
     Get-ChildItem -LiteralPath "$classes/im/baizhi" -File -Filter '*.class' | Remove-Item -Force
     Invoke-BaiZhiTool "$sdk/aapt2.exe" @('compile','--dir',"$app/res",'-o',"$out/res.zip")
-    Invoke-BaiZhiTool "$sdk/aapt2.exe" @('link','-o',$raw,'-I',$platform,'--manifest',"$app/AndroidManifest.xml",
+    $link=@('link','-o',$raw,'-I',$platform,'--manifest',"$app/AndroidManifest.xml",
         '--java',"$out/gen",'-A',$assets,"$out/res.zip")
+    if ($Preview) {
+        # Keep Java/JNI names stable. Only the install identity and labels differ.
+        $overlay="$out/preview-res/values"
+        New-Item -ItemType Directory -Force -Path $overlay | Out-Null
+        '<resources><string name="app_name">白纸输入法 · 试用</string><string name="subtype">中文 · 白纸试用</string><string name="code_service">白纸试用 · 短信验证码</string></resources>' |
+            Set-Content -LiteralPath "$overlay/preview.xml" -Encoding utf8NoBOM
+        Invoke-BaiZhiTool "$sdk/aapt2.exe" @('compile','--dir',"$out/preview-res",'-o',"$out/preview-res.zip")
+        $link+=@('--rename-manifest-package','im.baizhi.preview','-R',"$out/preview-res.zip")
+    }
+    Invoke-BaiZhiTool "$sdk/aapt2.exe" $link
     $sources=@(Get-ChildItem -LiteralPath "$app/java/im/baizhi" -File -Filter '*.java' | Select-Object -ExpandProperty FullName)
     Invoke-BaiZhiTool "$jdk/javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',
         "$platform;$sdk/core-lambda-stubs.jar",'-d',$classes,"$out/gen/im/baizhi/R.java") + $sources)
@@ -160,7 +170,8 @@ function Build-BaiZhiApk {
     Invoke-BaiZhiTool "$sdk/zipalign.exe" @('-f','-P','16','4',$raw,"$out/aligned.apk")
     Protect-BaiZhiApk
     New-Item -ItemType Directory -Path release -Force | Out-Null
-    $apk="release/BaiZhi-IMC-Android-$version.apk"
+    $variant=if ($Preview) {'-Preview'} else {''}
+    $apk="release/BaiZhi-IMC-Android-$version$variant.apk"
     Copy-Item -LiteralPath "$out/signed.apk" -Destination $apk -Force
     Write-Output "APK $apk"
     Write-Output "SHA-256 $((Get-FileHash -LiteralPath $apk).Hash)"
@@ -193,7 +204,8 @@ try {
     $assets="$out/assets"
     New-Item -ItemType Directory -Path "$out/host",$assets -Force | Out-Null
     $headers=@(Get-ChildItem -LiteralPath engine,include/qing,android/native -File |
-        Where-Object Extension -In '.hpp','.inc' | Select-Object -ExpandProperty FullName)
+        Where-Object Extension -In '.hpp','.h','.inc' | Select-Object -ExpandProperty FullName)
+    & ./tools/Train.ps1 -ToolBin "$llvm/bin"
     $headers+=$hostCompiler
     Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv') "$assets/qing.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"

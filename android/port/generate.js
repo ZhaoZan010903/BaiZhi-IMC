@@ -152,9 +152,10 @@ void Session::reset() {`);
 
 compileHant();
 for (const name of fs.readdirSync(path.join(root,'engine')))
-    if (/\.(hpp|cpp|inc)$/.test(name)) port('engine/'+name);
+    if (/\.(h|hpp|cpp|inc)$/.test(name)) port('engine/'+name);
 port('include/qing/session.hpp');
 port('build/trends.inc');
+port('build/language.inc');
 port('android/native/t9.hpp','engine/t9.hpp');
 if (process.argv.includes('--tests')) {
     port('tests/engine.cpp','tests/engine.cpp');

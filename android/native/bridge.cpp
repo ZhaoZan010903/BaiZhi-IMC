@@ -3,6 +3,7 @@
 #include <t9.hpp>
 #include <custom.hpp>
 #include <modes.hpp>
+#include <personal.hpp>
 #include "hant.hpp"
 
 namespace {
@@ -69,6 +70,7 @@ struct Engine {
     }
 
     Text tick(int action,int value,bool shift) {
+        if(action==7) {session.passed(VK_BACK);clearDigits();return {};}
         if (action==2 || action==5) {
             session.reset();
             clearDigits();
@@ -156,7 +158,8 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_tick(
     auto commit=e.tick(action,value,shift);
     const auto& v=e.session.view();
     const int flags=v.chinese | (v.chinesePunctuation<<1) | (v.fullWidth<<2) | (v.emoji<<3) |
-                    (v.inlineMode<<4) | ((v.page>0)<<5) | (v.hasNext<<6);
+                    (v.inlineMode<<4) | ((v.page>0)<<5) | (v.hasNext<<6) |
+                    (v.names<<7) | (v.continuation<<8) | ((v.suggestion+1)<<9);
     const jint info[]={flags,v.strikeStart,v.strikeLength,v.insertStart,v.insertLength,jint(v.items.size())};
     env->SetIntArrayRegion(meta,0,6,info);
     auto array=env->NewObjectArray(5+v.items.size()+(v.emoji?0:e.alternatives.size()),
@@ -192,4 +195,37 @@ extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_dictionary(JNIEnv* en
 
 extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_traditional(JNIEnv* env,jclass,jstring text) {
     return java(env,qing::hant::convert(read(env,text)));
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_learning(
+        JNIEnv* env,jclass,jstring dir,jint action,jstring row) {
+    auto folder=read(env,dir), user=folder+u"/user";
+    Personal data;
+    if(!data.open(user)) return nullptr;
+    if(action==1 || action==2) {
+        Session session;
+        if(!session.open(folder+u"/qing.lex",user)) return nullptr;
+        session.clearLearning(action==2);
+        Preferences t9;
+        t9.open(user+u".t9");t9.clear();
+    }
+    const auto remove=row?read(env,row):Text{};
+    std::vector<Text> entries;
+    data.list([&](const Personal::Rule& r) {
+        constexpr const char16_t* types[]{u"",u"短码",u"固定",u"人名",u"隐藏",u"优先",u"降权",u"英文"};
+        constexpr const char16_t* schemes[]{u"全拼",u"小鹤",u"自然码",u"五笔"};
+        Text label=Text(types[r.kind])+u" · "+schemes[r.scheme]+u"  ";
+        label.append(r.key().begin(),r.key().end());label+=u"  →  ";label+=r.text();
+        if(action==3 && remove==label) data.set(r.scheme,r.key(),r.text(),0);
+        else entries.push_back(std::move(label));
+    });
+    std::sort(entries.begin(),entries.end());
+    auto array=env->NewObjectArray(jsize(entries.size()),env->FindClass("java/lang/String"),nullptr);
+    if(!array) return nullptr;
+    for(size_t i=0;i<entries.size();++i) {
+        auto item=java(env,entries[i]);
+        env->SetObjectArrayElement(array,jsize(i),item);
+        env->DeleteLocalRef(item);
+    }
+    return array;
 }

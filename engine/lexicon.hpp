@@ -193,6 +193,16 @@ public:
         uint32_t ignored{};
         data_ = static_cast<LONG*>(storage_.map(path, slots * sizeof(LONG), ignored));
     }
+    void clear() { if(data_) for(unsigned i=0;i<slots;++i) InterlockedExchange(data_+i,0); }
+    void forget(std::string_view code,std::wstring_view text) {
+        if(!data_) return;
+        auto h=fingerprint(code,text);
+        auto g=data_+(h%(slots/4))*4;
+        for(int i=0;i<4;++i) {
+            auto old=static_cast<volatile LONG*>(g)[i];
+            if((unsigned(old)&tag)==(h&tag)) InterlockedCompareExchange(g+i,0,old);
+        }
+    }
     float bonus(std::string_view code, std::wstring_view text) const {
         if (!data_) return 0;
         auto h = fingerprint(code, text);
@@ -232,6 +242,7 @@ struct Candidate {
     bool transient : 1 = false; // Dynamic values such as the current time must not be learned.
     uint8_t correctedTail = 0; // Raw bytes in a learned phrase's corrected final piece.
     uint16_t trendOffset = UINT16_MAX; // Separate from learned qing.lex record IDs.
+    bool suggested = false; // Never feed a supplemental suggestion back into the base ranker.
 };
 std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);

@@ -53,6 +53,7 @@ try {
     $win = @('-luser32','-lgdi32','-ladvapi32')
     $tsf = $win + @('-lole32','-loleaut32','-luuid','-lcomctl32','-lshcore')
     New-Item -ItemType Directory -Force -Path 'build',$dest | Out-Null
+    & .\tools\Train.ps1 -ToolBin $ToolBin
     if ($Preview) {
         $common += '-DLOCAL_PREVIEW=1'
         'Isolated offline trial' | Set-Content -LiteralPath "$dest/preview.flag" -Encoding ascii
@@ -112,7 +113,7 @@ try {
                 Invoke-Tool '.\build\corrections.exe' @("$dest/qing.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
                 Invoke-Tool '.\build\schemes.exe' @("$dest/qing.lex")
-                foreach ($suite in 'sentences','trends','adaptive') {
+                foreach ($suite in 'sentences','trends','adaptive','intelligence') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/qing.lex")
                 }

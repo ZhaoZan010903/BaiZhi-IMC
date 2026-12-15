@@ -106,7 +106,7 @@ int wmain(int argc,wchar_t** argv) {
         type(local,"xianshang");local.key(VK_SPACE,false);type(local,"kh");
         check(first(local,L"客户"),"previous-commit context off");
     }
-    for (auto ending:{L"",L".modes",L".habits",L".links",L".adaptive"}) fs::remove(path+ending);
+    for (auto ending:{L"",L".modes",L".habits",L".links",L".intelligence",L".adaptive"}) fs::remove(path+ending);
     fs::remove(scratch);
     if (failures) return 1;
     std::cout<<"PASS "<<std::size(examples)<<" sentence cases, disambiguation, toggles, literal editing and limits\n";

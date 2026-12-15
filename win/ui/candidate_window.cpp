@@ -319,6 +319,7 @@ struct CandidateWindow::Popup {
             view.scheme == next.scheme && view.page == next.page && view.hasNext == next.hasNext &&
             view.selected == next.selected && view.preedit == next.preedit && view.reading == next.reading &&
             view.items == next.items && view.markedReading == next.markedReading &&
+            view.suggestion==next.suggestion && view.names==next.names && view.continuation==next.continuation &&
             view.strikeStart == next.strikeStart && view.strikeLength == next.strikeLength &&
             view.insertStart == next.insertStart && view.insertLength == next.insertLength;
     }
@@ -589,7 +590,7 @@ struct CandidateWindow::Popup {
             number.left += px(6);
             number.right = std::min<LONG>(number.right, number.left + px(12));
             canvas.text(std::wstring_view(&L"12345"[i], 1),number,fonts.numberHeight,
-                        i==view.selected ? pal.accent : pal.hint,
+                        i==view.selected || i==view.suggestion ? pal.accent : pal.hint,
                         (number.left+number.right-fonts.digitWidth)/2);
         }
         SelectObject(canvas.dc,fonts.word);
@@ -606,7 +607,7 @@ struct CandidateWindow::Popup {
                     canvas.label(view.items[i], word, fonts.emojiFont(), pal.ink);
                 SelectObject(canvas.dc,fonts.word);
             } else if (wordWidths[i] <= word.right-word.left) {
-                canvas.text(view.items[i],word,fonts.wordHeight,selected ? pal.accent : pal.ink,word.left);
+                canvas.text(view.items[i],word,fonts.wordHeight,selected || i==view.suggestion ? pal.accent : pal.ink,word.left);
             } else {
                 canvas.label(view.items[i], word, fonts.word, selected ? pal.accent : pal.ink,
                              DT_LEFT | DT_END_ELLIPSIS);
@@ -649,25 +650,49 @@ struct CandidateWindow::Popup {
                     view.statusBarVisible ? L"隐藏悬浮栏" : L"显示悬浮栏");
         menus::position(list,view.inlineMode);
         menus::scheme(list,view.preferredScheme);
+        if(!view.scheme && !view.emoji && !view.continuation)
+            AppendMenuW(list,MF_STRING,-Session::nameCommand,view.names?L"退出人名模式\tCtrl+Shift+N":L"人名模式\tCtrl+Shift+N");
         AppendMenuW(list, MF_STRING, -CandidateWindow::settingsCommand, L"输入设置…");
         return list;
     }
     int commandFor(UINT result) const {
         return menus::command(result,view.inlineMode);
     }
-    void contextMenu(POINT screen) {
+    HMENU wordMenu(int slot) const {
+        HMENU list=CreatePopupMenu();
+        if(!list) return nullptr;
+        auto add=[&](int base,const wchar_t* label) {AppendMenuW(list,MF_STRING,UINT(slot-base),label);};
+        add(Session::pinCommand,L"固定为此编码首选");
+        add(Session::unpinCommand,L"取消固定或手动调整");
+        add(Session::promoteCommand,L"优先推荐");
+        add(Session::demoteCommand,L"移到候选末尾");
+        AppendMenuW(list,MF_SEPARATOR,0,nullptr);
+        if(!view.scheme) {
+            add(Session::rememberName,L"记为常用人名");
+            add(Session::nameCommand+slot,view.names?L"退出人名模式":L"人名模式");
+        }
+        add(Session::forgetCommand,L"忘记这个词的偏好");
+        add(Session::suppressCommand,L"此编码不再显示");
+        return list;
+    }
+    void contextMenu(POINT screen,bool item=false) {
         if (notice || !callback) return;
         const HWND owner = window;
         const auto generation = hideCount;
         const auto receiver = callback;
         const auto target = context;
-        HMENU list = makeMenu();
+        POINT local=screen;
+        ScreenToClient(owner,&local);
+        int slot=hit(local);
+        const auto snapshot=view.items;
+        const auto spelling=view.preedit;
+        HMENU list = item && slot>=0 && slot<count && !view.emoji && !view.continuation ? wordMenu(slot):makeMenu();
         if (!list) return;
         const int result=menus::track(list,owner,screen,fonts.dpi,pal.dark);
         // TrackPopupMenu runs a nested message loop. The host may have released its text service.
         if (result && reinterpret_cast<Popup*>(GetWindowLongPtrW(owner, GWLP_USERDATA)) == this &&
             generation == hideCount && receiver == callback && target == context &&
-            IsWindowVisible(owner)) {
+            IsWindowVisible(owner) && view.items==snapshot && spelling==view.preedit) {
             if (const int code = commandFor(result)) receiver(target,code);
         }
     }
@@ -747,7 +772,7 @@ struct CandidateWindow::Popup {
             return 0;
         }
         case WM_CONTEXTMENU:
-            self->contextMenu({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+            self->contextMenu({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)},true);
             return 0;
         case WM_THEMECHANGED:
         case WM_SETTINGCHANGE:

@@ -23,6 +23,8 @@ struct View {
     bool statusBarVisible = true;
     unsigned scheme = 0;
     bool shiftEnabled = true;
+    bool names = false, continuation = false;
+    int suggestion = -1;
     unsigned preferredScheme = 0; // A menu change takes effect on the next composition.
 };
 
@@ -47,6 +49,12 @@ public:
     void passed(unsigned vk);
     std::wstring key(unsigned vk, bool shift);
     static constexpr int schemeCommand = -20; // Subtract layout index (0..3).
+    static constexpr int nameCommand = -30;
+    // Right-click actions encode the visible slot (0..4) in the units digit.
+    static constexpr int pinCommand=-40, unpinCommand=-50, rememberName=-60,
+        suppressCommand=-70, forgetCommand=-80, promoteCommand=-110, demoteCommand=-120;
+    void boundary();
+    void clearLearning(bool rules=false);
     std::wstring click(int index);
     const View& view() const;
     bool composing() const;

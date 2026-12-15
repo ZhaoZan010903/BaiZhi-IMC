@@ -24,6 +24,7 @@ public:
         if (f == INVALID_HANDLE_VALUE) return nullptr;
         LARGE_INTEGER n{};
         bool ok = GetFileSizeEx(f, &n) && n.QuadPart < (1LL << 30);
+        if (writableBytes && n.QuadPart!=0 && n.QuadPart!=writableBytes) ok=false;
         size = n.LowPart;
         HANDLE fileMap = ok ? CreateFileMappingW(f, nullptr, writableBytes ? PAGE_READWRITE : PAGE_READONLY,
                                                  0, writableBytes, nullptr) : nullptr;
@@ -94,6 +95,29 @@ public:
         if (!file.empty()) data_=static_cast<Data*>(mapping_.map(file,sizeof(Data),unused));
         auto links=profile.empty() ? userFile(L"links-v1.bin") : profile+L".links";
         if (!links.empty()) links_=static_cast<Links*>(linkMapping_.map(links,sizeof(Links),unused));
+    }
+    void clear() {
+        if(data_) {
+            for(auto& w:data_->recent) InterlockedExchange(&w,0);
+            for(auto& w:data_->pairs) InterlockedExchange(&w,0);
+            for(auto& p:data_->phrases) {
+                InterlockedExchange(&p.signature,0);InterlockedExchange(&p.checksum,0);
+                InterlockedExchange(&p.size,0);InterlockedExchange(&p.dictionaryBytes,0);
+                for(auto& r:p.records) InterlockedExchange(&r,0);
+            }
+        }
+        if(links_) for(auto& group:links_->groups) for(auto& l:group) {
+            InterlockedExchange(&l.tag,0);InterlockedExchange(&l.record,0);InterlockedExchange(&l.ageCount,0);
+        }
+    }
+    void forget(std::string_view code,std::wstring_view word,std::wstring_view previous) {
+        if(!data_) return;
+        auto h=hash(code,word);
+        LONG *p=&data_->recent[hash(code)&1023];
+        auto n=load(p);
+        if((n&~4095u)==(h&~4095u)) InterlockedCompareExchange(p,0,LONG(n));
+        auto key=pairKey(code,previous);
+        InterlockedCompareExchange(&data_->pairs[key&1023],0,LONG(h^(key*0x9e3779b1u)));
     }
     void connect(std::wstring_view prior, unsigned dictSize, unsigned record, bool deliberate) {
         if (!links_ || prior.empty() || !record) return;

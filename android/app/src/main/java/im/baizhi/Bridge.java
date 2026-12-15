@@ -9,8 +9,9 @@ import java.util.Arrays;
 /** Each engine belongs to the IME's main thread. No UI object is retained by JNI. */
 final class Bridge implements AutoCloseable {
     static { System.loadLibrary("baizhi"); }
-    static final int KEY=0, CLICK=1, RESET=2, DIGIT=3, SELECT=4, CONFIG=5, READ=6;
+    static final int KEY=0, CLICK=1, RESET=2, DIGIT=3, SELECT=4, CONFIG=5, READ=6, ERASED=7;
     static final int CHINESE=1, PUNCT=2, WIDE=4, EMOJI=8, INLINE=16, PREV=32, NEXT=64;
+    static final int NAMES=128, CONTINUATION=256;
     static final int SCHEME=3<<5, NO_LEARN=1<<9, START_EN=1<<13, TRADITIONAL=1<<14;
     static final class Frame {
         final int[] info=new int[6];
@@ -71,6 +72,8 @@ final class Bridge implements AutoCloseable {
         return state;
     }
     static String words(Context c){return dictionary(dir(c),null);}
+    static String[] preferences(Context c,int action,String row){return learning(dir(c),action,row);}
+    private static native String[] learning(String dir,int action,String row);
     static String saveWords(Context c,String text){return dictionary(dir(c),text);}
     public void close(){if(pointer!=0){destroy(pointer);pointer=0;}}
     private static native long create(String path,int flags);

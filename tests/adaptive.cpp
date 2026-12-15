@@ -21,7 +21,7 @@ struct Scratch {
     Scratch() {check(fs::create_directory(dir),"create isolated profile");}
     ~Scratch() {
         std::error_code ec;
-        for (auto suffix:{L"",L".habits",L".links",L".adaptive",L".modes"}) fs::remove(path+suffix,ec);
+        for (auto suffix:{L"",L".habits",L".links",L".intelligence",L".adaptive",L".modes"}) fs::remove(path+suffix,ec);
         fs::remove(dir,ec);
     }
     std::string weights() const {
@@ -203,7 +203,7 @@ void model(const std::wstring& path) {
 int wmain(int argc,wchar_t** argv) try {
     if (argc!=2) return 2;
     contextual(argv[1]);profile(argv[1]);contrast(argv[1]);model(argv[1]);
-    std::cout<<"PASS cross-commit words, typos, controls, ranking, decay and 108 KiB budget\n";
+    std::cout<<"PASS cross-commit words, typos, controls, ranking, decay and legacy 108 KiB budget\n";
     return 0;
 } catch (const std::exception& error) {
     std::cerr<<"FAIL adaptive: "<<error.what()<<'\n';
