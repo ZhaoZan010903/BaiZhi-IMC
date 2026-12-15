@@ -291,11 +291,19 @@ static void exercise(IClassFactory* factory, bool bench) {
     CHECK(press(VK_ESCAPE));
     CHECK(document().empty() && !visible_candidate());
     CHECK(!spelling()); // application command palette remains available
+    CHECK(!press(VK_F2));
+    type("NIHXO");
+    CHECK(press(VK_F2,true) && press(VK_LEFT) && press(VK_LEFT) && press(VK_DELETE));
+    CHECK(press('A') && press(VK_HOME) && press(VK_END) && press(VK_F2));
+    CHECK(document().empty() && visible_candidate() && press(VK_ESCAPE));
+    CHECK(!visible_candidate() && document().empty());
+    std::puts("PASS local spelling caret, held F2, middle edit and cancellation");
     type("NIHAO");
     CHECK(document().empty());
     CHECK(!press(VK_TAB));
     CHECK(document().empty() && !visible_candidate());
-    type("NIHAO");
+    type("NIHO");
+    CHECK(press(VK_F2) && press(VK_LEFT) && press('A'));
     CHECK(press(VK_SPACE));
     CHECK(text(context.Get(), app) == L"你好");
     CHECK(!visible_candidate());

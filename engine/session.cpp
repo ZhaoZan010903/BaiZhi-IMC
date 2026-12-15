@@ -211,7 +211,7 @@ struct Session::State {
         v.markedReading.clear();
         v.inlinePreedit.clear();
         if (picking || raw.empty()) return;
-        if (v.scheme || v.tools) {
+        if (v.editCaret>=0 || v.scheme || v.tools) {
             if (v.inlineMode) v.inlinePreedit=v.preedit;
             return;
         }
@@ -273,6 +273,7 @@ struct Session::State {
         joinedCode.clear();
         joinedText.clear();
         choices.clear();
+        view.editCaret=-1;
         view.preedit.clear();
         view.reading.clear();
         view.items.clear();
@@ -296,6 +297,7 @@ struct Session::State {
         view.tools=view.arithmetic=false;
         view.page = view.selected = 0;
         view.preedit.assign(raw.begin(),raw.end());
+        if(!view.editable()) view.editCaret=-1;
         if(picking) {
             auto query=std::string_view(raw).substr(view.emojiCommand?2:0);
             if(view.emojiCommand && (raw=="vemoji" || raw=="vemjio")) query={};
@@ -453,6 +455,7 @@ struct Session::State {
                 habits.selected(scoped,joinedText,{},true);
             }
         }
+        view.editCaret=-1;
         raw.erase(0,c.used);
         if (safe && !(disabled&Modes::NoContext)) previous.push(lex,c);
         else previous.clear();
@@ -492,6 +495,7 @@ bool Session::replaceSpelling(std::string_view keys) {
     else {
         if (p->raw.empty()) p->user.refresh();
         p->lastDigit=false;
+        p->view.editCaret=-1;
         p->raw=keys;
         p->update();
     }
@@ -575,6 +579,7 @@ bool Session::wants(unsigned vk, bool shift) const {
     if (shift) return false;
     if (!composing()) return false;
     if (vk >= '0' && vk <= '9') return true;
+    if (p->view.editCaret>=0 && (vk==VK_HOME || vk==VK_END || vk==VK_DELETE)) return true;
     switch (vk) {
     case VK_ESCAPE: case VK_RETURN: case VK_SPACE: case VK_BACK:
     case VK_OEM_MINUS: case VK_OEM_PLUS: case VK_PRIOR: case VK_NEXT:
@@ -584,6 +589,19 @@ bool Session::wants(unsigned vk, bool shift) const {
 }
 std::wstring Session::click(int index) {
     refreshModes();
+    if(index==editCommand || (index<=caretCommand && index>=caretCommand-int(format::maxInput))) {
+        auto& view=p->view;
+        if(!view.editable()) return {};
+        if(index==editCommand) view.editCaret=view.editCaret<0 ? int(p->raw.size()):-1;
+        else {
+            auto offset=caretCommand-index;
+            if(offset>int(p->raw.size())) return {};
+            view.editCaret=offset;
+        }
+        // Do not decode, train, or change the selected word on cursor motion.
+        p->displayReading();
+        return {};
+    }
     if(index==mathCommand && !emoji() && !composing() && chinese()) {
         p->raw="v=";p->update();return {};
     }
@@ -644,6 +662,7 @@ std::wstring Session::click(int index) {
         p->reflect(); return {};
     }
     if(index==-6 && !emoji()) {
+        p->view.editCaret=-1;
         p->picking=true; p->group=0; p->beforeEmoji=p->raw;
         p->update(); return {};
     }
@@ -693,6 +712,37 @@ std::wstring Session::key(unsigned vk, bool shift) {
         return {};
     }
     if (vk == VK_ESCAPE) { reset(); return {}; }
+    if(v.editCaret>=0 && !shift) {
+        auto& caret=v.editCaret;
+        const int length=int(raw.size());
+        if(vk==VK_HOME || vk==VK_END || vk==VK_LEFT || vk==VK_RIGHT) {
+            if(vk==VK_HOME) caret=0;
+            else if(vk==VK_END) caret=length;
+            else caret=std::clamp(caret+(vk==VK_LEFT?-1:1),0,length);
+            return {};
+        }
+        if(vk==VK_BACK || vk==VK_DELETE) {
+            if(vk==VK_BACK) {
+                if(!caret) return {};
+                --caret;
+            } else if(caret==length) return {};
+            raw.erase(size_t(caret),1);
+            // Never leave an initial or doubled syllable separator.
+            if(size_t(caret)<raw.size() && raw[caret]=='\'' && (!caret || raw[caret-1]=='\''))
+                raw.erase(size_t(caret),1);
+            if(raw.empty()) {p->brain.names=false;p->clear();} else p->update();
+            return {};
+        }
+        if((vk>='A' && vk<='Z') || vk==VK_OEM_7) {
+            if(raw.size()>=format::maxInput) return {};
+            if(vk==VK_OEM_7 && (!caret || raw[caret-1]=='\'' || (caret<length && raw[caret]=='\''))) return {};
+            const char letter=vk==VK_OEM_7 ? '\'':char(vk-'A'+'a');
+            raw.insert(size_t(caret),1,letter);
+            ++caret;
+            p->update();
+            return {};
+        }
+    }
     if(v.arithmetic || (!v.scheme && raw=="v")) {
         if(char c=arithmetic::key(vk,shift,v.arithmetic)) {
             if(c=='=' && v.arithmetic) return p->take(v.selected);

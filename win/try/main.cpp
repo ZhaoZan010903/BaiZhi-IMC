@@ -483,7 +483,9 @@ struct App {
         shiftTime = 0;
         // Preserve the current spelling while Ctrl is down, e.g. to look up an emoji.
         if (vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL) return false;
-        const int mode = ctrlOnly && !shift && vk == VK_OEM_PERIOD ? -4 :
+        const int mode = !shortcut && !shift && !chatDraft && vk==VK_F2 && session.view().editable()
+                             ? baizhi::Session::editCommand :
+                         ctrlOnly && !shift && vk == VK_OEM_PERIOD ? -4 :
                          !shortcut && shift && vk == VK_SPACE ? -5 :
                          ctrlOnly && shift && vk == 'E' ? -6 :
                          ctrlOnly && shift && vk=='N' && session.composing() && !session.view().scheme &&
@@ -914,7 +916,9 @@ struct App {
         auto press = [&](UINT vk) { return key(vk, false, false, false, false, false); };
         auto positionKey = [&]() { return key('P',false,true,true,false,false,true); };
         if (session.inlineMode() || positionKey()) return 35;
-        for (char c : std::string("NIHAO")) if (!press(c)) return 11;
+        for (char c : std::string("NIHOO")) if (!press(c)) return 11;
+        if(!press(VK_F2) || !press(VK_LEFT) || !press(VK_BACK) || !press('A') ||
+           session.view().editCaret!=4 || !press(VK_F2) || session.view().editCaret!=-1) return 92;
         if (!text().empty() || session.view().preedit != L"nihao") return 36;
         if (!positionKey() || text()!=L"nihao" || !session.inlineMode()) return 37;
         if (!positionKey() || !text().empty() || session.inlineMode()) return 38;

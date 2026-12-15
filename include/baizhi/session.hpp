@@ -33,6 +33,10 @@ struct View {
     int pageCount=0;
     unsigned emojiGroup=0;
     bool emojiCommand=false; // 've' is part of preedit, never part of the search.
+    int editCaret=-1; // Offset in the raw input. Negative keeps ordinary candidate navigation.
+    bool editable() const {
+        return !preedit.empty() && !scheme && !emoji && !tools && !continuation && preedit.front()!=L'v';
+    }
 };
 
 class Session {
@@ -59,6 +63,7 @@ public:
     static constexpr int schemeCommand = -20; // Subtract layout index (0..3).
     static constexpr int nameCommand = -30;
     static constexpr int mathCommand = -31;
+    static constexpr int editCommand=-300, caretCommand=-400; // Subtract the raw offset from caretCommand.
     static constexpr int emojiGroupCommand=-200; // Subtract the zero-based group.
     // Right-click actions encode the visible slot (0..4) in the units digit.
     static constexpr int pinCommand=-40, unpinCommand=-50, rememberName=-60,

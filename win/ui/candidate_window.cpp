@@ -17,7 +17,7 @@
 
 namespace baizhi {
 namespace {
-constexpr int prev = -1, next = -2, category = -7, closeEmoji = -8, more = -9, none = -10;
+constexpr int prev = -1, next = -2, category = -7, closeEmoji = -8, more = -9, none = -10, editHere = -15;
 constexpr UINT_PTR noticeTimer = 1, colorTimer = 2, releaseTimer = 3;
 using Color = std::uint32_t; // 0xRRGGBB
 
@@ -324,16 +324,17 @@ struct CandidateWindow::Popup {
     int px(int n) const { return fonts.px(n); }
 
     bool compact() const {
-        return !notice && !view.emoji && (spelling==Spelling::inlineDraft ||
+        return !notice && !view.emoji && view.editCaret<0 && (spelling==Spelling::inlineDraft ||
                (spelling==Spelling::preference && view.inlineMode));
     }
     std::wstring_view reading() const {
         if (compact()) return {};
+        if(view.editCaret>=0) return view.preedit;
         if (!view.emoji && !view.markedReading.empty()) return view.markedReading;
         return view.reading.empty() ? view.preedit : view.reading;
     }
     bool samePage(const View& next, Spelling location) const {
-        return spelling == location && view.emoji == next.emoji && view.inlineMode == next.inlineMode &&
+        return spelling == location && view.editCaret==next.editCaret && view.emoji == next.emoji && view.inlineMode == next.inlineMode &&
             view.scheme == next.scheme && view.page == next.page && view.hasNext == next.hasNext &&
             view.pageCount==next.pageCount && view.emojiGroup==next.emojiGroup &&
             view.emojiCommand==next.emojiCommand &&
@@ -359,6 +360,12 @@ struct CandidateWindow::Popup {
             runs[runCount++] = {s,ink,width};
             runWidth += width;
         };
+        if (!notice && view.editCaret>=0 && view.editable()) {
+            append(L"编辑  F2",schemeLabel);
+            append(view.preedit,normal);
+            runWidth+=px(10);
+            return;
+        }
         if (!notice && !view.emoji) {
             switch (view.scheme) {
                 case 1: append(L"小鹤",schemeLabel); break;
@@ -403,9 +410,57 @@ struct CandidateWindow::Popup {
         if (compact() && !count && runCount==prefix) append(L"暂无候选",normal);
     }
 
+    struct EditGeometry {int afterLabel,origin,caret;};
+    EditGeometry editGeometry() {
+        int mid=header.left+std::min<int>(runs[0].width,std::max(0L,(header.right-header.left)/2));
+        int area=std::max(0L,header.right-mid-2*px(3));
+        int before=canvas.width(std::wstring_view(view.preedit).substr(0,view.editCaret),fonts.code);
+        int shift=std::clamp(before-area/2,0,std::max(0,runs[1].width-area));
+        int origin=mid+px(3)-shift;
+        return {mid,origin,origin+before};
+    }
+
+    void drawEditing() {
+        auto g=editGeometry();
+        const int y=(header.top+header.bottom)/2;
+        RECT badge{header.left,y-px(10),g.afterLabel-px(3),y+px(10)};
+        canvas.pill(badge,px(5),pal.selected,pal.card);
+        canvas.label(runs[0].text,badge,fonts.number,pal.accent);
+        RECT line{g.afterLabel,header.top,header.right,header.bottom};
+        SelectObject(canvas.dc,fonts.code);
+        canvas.text(view.preedit,line,fonts.codeHeight,pal.ink,g.origin);
+        RECT bar{g.caret,y-px(9),g.caret+std::max(1,px(1)),y+px(9)};
+        SetBkColor(canvas.dc,RGB((pal.accent>>16)&255,(pal.accent>>8)&255,pal.accent&255));
+        ExtTextOutW(canvas.dc,0,0,ETO_OPAQUE,&bar,nullptr,0,nullptr);
+    }
+
+    // Translate a click in the rendered spelling back to a raw input offset.
+    // Auto-inserted separators and correction hints are display-only.
+    int rawOffset(int x) {
+        auto shown=reading();
+        if(view.editCaret>=0) x-=editGeometry().origin;
+        else x-=clipReading ? header.right-runWidth:header.left;
+        size_t left=0,right=shown.size();
+        while(left<right) {
+            auto mid=left+(right-left)/2;
+            auto a=canvas.width(shown.substr(0,mid),fonts.code);
+            auto b=canvas.width(shown.substr(0,mid+1),fonts.code);
+            if(x<(a+b)/2) right=mid;else left=mid+1;
+        }
+        if(view.editCaret>=0) return int(left);
+        size_t raw=0;
+        for(size_t i=0;i<left && raw<view.preedit.size();++i) {
+            if(view.insertStart>=0 && i>=size_t(view.insertStart) &&
+                  i<size_t(view.insertStart+view.insertLength)) continue;
+            if(view.preedit[raw]==shown[i]) ++raw;
+        }
+        return int(raw);
+    }
+
     void drawReading() {
         if (!runCount) return;
         if (notice) return canvas.label(reading(),header,fonts.code,pal.accent);
+        if (view.editCaret>=0 && view.editable()) return drawEditing();
         // Ordinary pinyin already has a measured width and no formatting.
         // Avoid a second DrawText layout on every keystroke.
         if (runCount==1 && !clipReading && runs[0].ink==normal && fonts.codeHeight &&
@@ -738,6 +793,7 @@ struct CandidateWindow::Popup {
         if (PtInRect(&menu, p)) return more;
         if (PtInRect(&group, p)) return category;
         if (PtInRect(&close, p)) return closeEmoji;
+        if(!notice && !compact() && view.editable() && PtInRect(&header,p)) return editHere;
         return none;
     }
 
@@ -865,7 +921,7 @@ struct CandidateWindow::Popup {
                 self->hover = item;
                 self->paint();
             }
-            if (item != none) SetCursor(LoadCursorW(nullptr, IDC_HAND));
+            if (item != none) SetCursor(LoadCursorW(nullptr,item==editHere?IDC_IBEAM:IDC_HAND));
             return 0;
         }
         case WM_LBUTTONDOWN:
@@ -892,8 +948,10 @@ struct CandidateWindow::Popup {
                 POINT pt{self->menu.left, self->menu.bottom};
                 ClientToScreen(hwnd, &pt);
                 self->contextMenu(pt);
-            } else if (item != none && item == pressed && self->callback)
-                self->callback(self->context, item);
+            } else if (item != none && item == pressed && self->callback) {
+                int action=item==editHere ? Session::caretCommand-self->rawOffset(GET_X_LPARAM(lp)):item;
+                self->callback(self->context,action);
+            }
             return 0;
         }
         case WM_CONTEXTMENU:

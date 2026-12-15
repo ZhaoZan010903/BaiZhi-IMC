@@ -48,6 +48,24 @@ struct CandidateWindowTest {
                     std::chrono::duration<double, std::micro>(delta).count() / iterations, iterations);
         CHECK(p.layout(caret, 144));
         save(p, L"light.png");
+        const auto original=p.view;
+        CHECK(p.hit({p.header.left+2,p.header.top+4})==editHere);
+        CHECK(p.rawOffset(p.header.left+p.canvas.width(L"ni'hao'",p.fonts.code))==5);
+        p.view.editCaret=5;
+        CHECK(!p.samePage(original,p.spelling));
+        CHECK(p.layout(caret,144) && !p.compact() && p.reading()==L"nihaoshijie");
+        CHECK(p.rawOffset(p.editGeometry().caret)==5);
+        save(p,L"edit-150.png");
+        p.view.inlineMode=true;
+        p.view.preedit=std::wstring(96,L'w');
+        for(auto pos:{0,18,47,95,96}) {
+            p.view.editCaret=pos;
+            CHECK(p.layout(caret,96) && !p.compact());
+            const auto g=p.editGeometry();
+            CHECK(g.caret>=g.afterLabel && g.caret<p.header.right && p.rawOffset(g.caret)==pos);
+        }
+        p.view=original;
+        CHECK(p.layout(caret,144));
         CHECK(!p.emojiPainter);
         CHECK(p.hit({p.menu.left + 2, p.menu.top + 2}) == more);
         for (unsigned scheme : {1u,2u,3u}) {
@@ -117,6 +135,8 @@ struct CandidateWindowTest {
             SendMessageW(p.window, WM_LBUTTONUP, 0, pos);
             CHECK(action == expected);
         };
+        const LONG x=p.header.left+p.canvas.width(L"ni'hao",p.fonts.code);
+        click({x-1,p.header.top,x+1,p.header.bottom},Session::caretCommand-5);
         for (int i = 0; i < 5; ++i) click(p.choices[i], i);
         click(p.back, none);
         click(p.forward, next);

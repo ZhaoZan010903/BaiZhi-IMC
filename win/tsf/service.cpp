@@ -269,6 +269,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
     void command(ITfContext* ctx, int index) {
         if (editing_ || !available(ctx)) return;
+        if ((index==Session::editCommand || index<=Session::caretCommand) && quiet()) return;
         if (index == CandidateWindow::statusCommand) {
             if (!modesReady_ && !prepare(ctx)) return;
             session_.toggleStatusBar();
@@ -362,6 +363,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
     void show_candidates() {
         if (host_draws() || (uiOnly_ && !candidates_)) {
+            if(session_.view().editCaret>=0) session_.click(Session::editCommand);
             popup_.hide();
             if (candidates_) candidates_->displayed(false);
             return;
@@ -475,6 +477,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             return session_.emoji() || (session_.chinese() && !action.shift &&
                 session_.view().preedit.size() < format::maxInput);
         switch (action.code) {
+        case VK_HOME: case VK_END: case VK_DELETE:
         case VK_BACK: case VK_ESCAPE: case VK_LEFT: case VK_RIGHT:
         case VK_UP: case VK_DOWN: case VK_PRIOR: case VK_NEXT: return true;
         case VK_OEM_7: return !action.shift && session_.composing();
@@ -608,6 +611,8 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         const bool system = system_modifier();
         int command = 0;
         if (!system) {
+            if (!ctrl && !shift && key==VK_F2 && !quiet() && session_.view().editable())
+                command=Session::editCommand;
             if (ctrl && !shift && key == VK_OEM_PERIOD) command = punctuation_mode;
             if (!ctrl && shift && key == VK_SPACE && !chat()) command = width_mode;
             if (ctrl && shift && key == 'E') command = emoji_mode;
@@ -642,7 +647,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             }
             UINT index{};
             bool confirm{};
-            if (candidates_ && candidates_->mapKey(UINT(key),index,confirm)) {
+            if (candidates_ && session_.view().editCaret<0 && candidates_->mapKey(UINT(key),index,confirm)) {
                 action={confirm ? Action::accept : Action::highlight,int(index)};
                 return true;
             }

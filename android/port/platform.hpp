@@ -18,6 +18,7 @@ namespace baizhi {
 // Session uses these logical keys internally, independent of Android KeyEvent values.
 enum : unsigned {
     VK_BACK=8, VK_TAB=9, VK_RETURN=13, VK_ESCAPE=27, VK_SPACE=32, VK_PRIOR=33, VK_NEXT=34,
+    VK_END=35, VK_HOME=36, VK_DELETE=46,
     VK_LEFT=37, VK_UP=38, VK_RIGHT=39, VK_DOWN=40, VK_NUMPAD0=96, VK_NUMPAD9=105,
     VK_MULTIPLY=106, VK_DIVIDE=111,
     VK_OEM_1=186, VK_OEM_PLUS=187, VK_OEM_COMMA=188, VK_OEM_MINUS=189,
