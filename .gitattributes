@@ -1,4 +1,7 @@
 # The installer verifies exact hashes of bundled scripts and license files.
+# Keep the installer payload independent of core.autocrlf.
+/LICENSE text eol=crlf
+/data/wubi/AUTHORS text eol=crlf
 *.cmd -text
 *.ps1 -text
 *.manifest -text
