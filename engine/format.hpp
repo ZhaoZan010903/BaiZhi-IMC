@@ -39,7 +39,7 @@ inline unsigned bucket(Table table, std::string_view key) {
 constexpr unsigned lookupSlots=1u<<20, groupMask=lookupSlots-1;
 struct Index {
     static constexpr uint32_t signature=0x31495a42;
-    uint32_t magic,slots,modelBytes,reserved;
+    uint32_t magic,slots,modelBytes,editBytes;
 };
 constexpr uint32_t indexOffset(uint32_t bytes) {return (bytes+3)&~3u;}
 inline unsigned hash(Table table,std::string_view key) {

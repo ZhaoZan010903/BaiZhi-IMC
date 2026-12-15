@@ -92,6 +92,9 @@ try {
         if (!$rows.Count -or ($first -and ($first -ne ($rows -join '/')))) {throw "Replay mismatch on $arch"}
         $first=$rows -join '/'
         Write-Output ("{0} replay (samples / keys / candidates / digests) {1}" -f $arch,$rows[-1])
+        $unfiltered=@(Invoke-Checked $probe @($dict,'--without-filter'))
+        if ($first -ne ($unfiltered -join '/')) {throw "Spelling filter changed replay on $arch"}
+        Write-Output "PASS $arch identical replay without the spelling filter"
     }
     Invoke-Checked node @('tests/corpus.js','--split')
     foreach ($set in 'tests/quality','tests/validation','tests/segments','build/segment-validation') {

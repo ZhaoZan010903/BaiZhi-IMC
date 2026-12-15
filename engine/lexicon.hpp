@@ -1,5 +1,6 @@
 #pragma once
 #include "format.hpp"
+#include "edit_filter.hpp"
 #include "sequence.hpp"
 #include "habits.hpp"
 #include <algorithm>
@@ -24,6 +25,7 @@ class Lexicon {
     const uint32_t* offsets_{};
     const uint32_t* index_{};
     const sequence::Weights* model_{};
+    const correction::EditFilter* filter_{};
     struct Node { uint16_t next[26]{}; bool terminal{}; uint32_t letters{}; };
     std::vector<Node> nodes_;
 public:
@@ -34,6 +36,7 @@ public:
         head_ = nullptr;
         index_=nullptr;
         model_=nullptr;
+        filter_=nullptr;
         if (!base_ || bytes < sizeof(Header) + 4) return false;
         auto h = reinterpret_cast<const Header*>(base_);
         if (std::memcmp(h->signature, magic, sizeof magic) != 0 || h->bytes>bytes || h->bytes<sizeof(Header)+4 ||
@@ -45,9 +48,11 @@ public:
             if(bytes<offset+sizeof(Index)+lookupSlots*4) return false;
             auto extra=reinterpret_cast<const Index*>(base_+offset);
             if(extra->magic!=Index::signature || extra->slots!=lookupSlots || extra->modelBytes!=sizeof(sequence::Weights) ||
-               bytes!=offset+sizeof(Index)+lookupSlots*4+extra->modelBytes || h->groups>groupMask) return false;
+               extra->editBytes!=sizeof(correction::EditFilter) || h->groups>groupMask ||
+               bytes!=offset+sizeof(Index)+lookupSlots*4+extra->modelBytes+extra->editBytes) return false;
             index_=reinterpret_cast<const uint32_t*>(extra+1);
             model_=reinterpret_cast<const sequence::Weights*>(index_+lookupSlots);
+            filter_=reinterpret_cast<const correction::EditFilter*>(model_+1);
         }
         nodes_.clear();
         nodes_.reserve(640);
@@ -72,6 +77,9 @@ public:
         return true;
     }
     const sequence::Weights* model() const {return head_ ? model_:nullptr;}
+    correction::Sites edits(std::string_view key,correction::Scope scope) const {
+        return head_ && filter_ ? filter_->match(key,scope) : correction::Sites{};
+    }
     explicit operator bool() const { return head_ != nullptr; }
     uint32_t size() const { return head_ ? head_->bytes : 0; }
     std::wstring_view recover(uint32_t offset) const {

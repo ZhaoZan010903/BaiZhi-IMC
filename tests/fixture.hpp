@@ -19,7 +19,7 @@ struct Profile {
     Profile& operator=(const Profile&)=delete;
     ~Profile() {
         std::error_code ec;
-        for(auto suffix:{L"",L".links",L".adaptive",L".habits",L".modes",L".intelligence",L".words",L".lex"})
+        for(auto suffix:{L"",L".links",L".adaptive",L".habits",L".modes",L".intelligence",L".words",L".lex",L".unfiltered"})
             fs::remove(stem+suffix,ec);
         fs::remove(dir,ec);
     }

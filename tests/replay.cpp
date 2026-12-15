@@ -5,18 +5,34 @@
 #include <baizhi/session.hpp>
 #include "fixture.hpp"
 #include "modes.hpp"
+#include "edit_filter.hpp"
 #include <fstream>
 #include <iostream>
 #include <random>
 #include <algorithm>
 using namespace baizhi;
 int wmain(int argc,wchar_t** argv) {
+    if(argc!=2 && (argc!=3 || std::wstring_view(argv[2])!=L"--without-filter")) return 2;
     fixture::Profile profile;
+    std::filesystem::path dictionary=argv[1];
+    if(argc==3) {
+        // A filled Bloom filter accepts every probe. Retain the mapping
+        // layout and model so this really isolates the negative lookup.
+        auto copy=profile.stem+L".unfiltered";
+        std::filesystem::copy_file(dictionary,copy);
+        std::fstream f(std::filesystem::path(copy),std::ios::binary|std::ios::in|std::ios::out);
+        const std::string all(sizeof(correction::EditFilter),char(0xff));
+        f.seekp(-std::streamoff(all.size()),std::ios::end);
+        f.write(all.data(),all.size());
+        f.close();
+        if(!f) return 3;
+        dictionary=copy;
+    }
     Modes m;
     m.open(profile.stem);
     m.set(Modes::Known,Modes::NoQuick);
     Session s;
-    if(argc!=2 || !s.open(argv[1],profile.stem)) return 2;
+    if(!s.open(dictionary.wstring(),profile.stem)) return 2;
     std::mt19937 rng{639};
     std::ifstream file("data/lexicon.tsv");
     std::string row;

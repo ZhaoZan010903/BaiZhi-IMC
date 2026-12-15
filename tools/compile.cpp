@@ -1,4 +1,5 @@
 #include "format.hpp"
+#include "edit_filter.hpp"
 #include "sequence.hpp"
 #include <memory>
 #include <windows.h>
@@ -93,6 +94,7 @@ void load(const char* path, bool continuation) {
 }
 void save(const char* path,const char* modelPath) {
     auto model=std::make_unique<baizhi::sequence::Weights>();
+    auto edits=std::make_unique<baizhi::correction::EditFilter>();
     std::ifstream stream(modelPath,std::ios::binary);
     if(!stream.read(reinterpret_cast<char*>(model.get()),sizeof *model) || stream.peek()!=EOF)
         throw std::runtime_error("Unexpected phrase model size");
@@ -140,6 +142,7 @@ void save(const char* path,const char* modelPath) {
                 auto& word = words[rows[i+k].word];
                 Record r{static_cast<uint16_t>(std::lround(std::log2(double(word.freq) + 1) * 1024)),
                          static_cast<uint8_t>(word.text.size()), static_cast<uint8_t>(word.sounds.size())};
+                if(bin<fullBuckets) edits->add(key,r.weight,r.units);
                 write(&r, sizeof r);
                 write(word.text.data(), r.units * 2);
                 write(word.sounds.data(), r.sounds * 2);
@@ -154,17 +157,19 @@ void save(const char* path,const char* modelPath) {
     std::memcpy(header.signature, magic, sizeof magic);
     const auto offset=indexOffset(header.bytes);
     out.seekp(offset);
-    Index extra{Index::signature,lookupSlots,sizeof *model,0};
+    Index extra{Index::signature,lookupSlots,sizeof *model,sizeof *edits};
     out.write(reinterpret_cast<const char*>(&extra),sizeof extra);
     out.write(reinterpret_cast<const char*>(index.data()),index.size()*sizeof(index[0]));
     out.write(reinterpret_cast<const char*>(model.get()),sizeof *model);
+    out.write(reinterpret_cast<const char*>(edits.get()),sizeof *edits);
     out.seekp(0);
     write(&header, sizeof header);
     write(offsets.data(), static_cast<uint32_t>(offsets.size() * 4));
     out.close();
     std::cout << header.entries << " entries, " << header.syllables << " syllables, "
               << header.groups << " groups, " << header.bytes << " record bytes, "
-              << index.size()*sizeof(index[0]) << " index bytes, " << sizeof *model << " scoring bytes, max probes " << longest << "\n";
+              << index.size()*sizeof(index[0]) << " index bytes, " << sizeof *edits << " edit filter bytes, "
+              << sizeof *model << " scoring bytes, max probes " << longest << "\n";
 }
 }
 int main(int argc, char** argv) try {

@@ -10,6 +10,43 @@ using namespace baizhi::format;
 namespace fs=std::filesystem;
 void check(bool ok,const char* what) {if(!ok) throw std::runtime_error(what);}
 
+// At every edit site of every eligible reading, change the affected letters
+// and verify the original dictionary key is still reachable. An omitted
+// window is independent of its contents, so one substitution per site is
+// sufficient to exercise both sides of all window boundaries.
+unsigned edits(const Lexicon& lex,std::string_view key,correction::Scope scope) {
+    using namespace correction;
+    const bool tail=scope==Scope::Tail;
+    const unsigned first=tail?minTail:minFull,last=tail?maxTail:maxFull;
+    if(key.size()+1<first || key.size()>last+1) return 0;
+    unsigned count=0;
+    std::string input;
+    input.reserve(key.size()+1);
+    auto probe=[&](unsigned pos,unsigned removed,unsigned added) {
+        if(input.size()<first || input.size()>last) return;
+        check(lex.edits(input,scope).allows(pos,removed,added),"spelling filter lost a valid edit");
+        ++count;
+    };
+    for(unsigned p=0;p<=key.size();++p) {
+        input=key;
+        input.insert(p,1,'a');
+        probe(p,1,0);
+        if(p==key.size()) break;
+        input=key;
+        input.erase(p,1);
+        probe(p,0,1);
+        input=key;
+        input[p]=input[p]=='x'?'b':'x';
+        probe(p,1,1);
+        if(p+1<key.size()) {
+            input=key;
+            std::swap(input[p],input[p+1]);
+            probe(p,2,2);
+        }
+    }
+    return count;
+}
+
 // Compare actual lookup results for every key, including the unaligned
 // UTF-16 byte keys used for suggestions. Test the sorted fallback separately.
 void index(const wchar_t* path,const Lexicon& indexed) {
@@ -19,7 +56,8 @@ void index(const wchar_t* path,const Lexicon& indexed) {
     check(data && size>=sizeof(Header),"dictionary mapping");
     const auto& h=*reinterpret_cast<const Header*>(data);
     const auto extra=indexOffset(h.bytes);
-    check(size==extra+sizeof(Index)+4*lookupSlots+sizeof(sequence::Weights),"exact model extent");
+    check(size==extra+sizeof(Index)+4*lookupSlots+sizeof(sequence::Weights)+sizeof(correction::EditFilter),
+          "exact model and spelling index extent");
     check(h.start[buckets]==h.groups && h.groups>600000 && h.bytes==indexed.size(),"record identity");
     fixture::Profile sample;
     auto filename=sample.stem+L".lex";
@@ -35,7 +73,7 @@ void index(const wchar_t* path,const Lexicon& indexed) {
         Lexicon sorted;
         check(sorted.open(filename) && !sorted.model() && sorted.size()==indexed.size(),"sorted dictionary");
         auto offsets=reinterpret_cast<const uint32_t*>(&h+1);
-        unsigned long long total=0;
+        unsigned long long total=0,fullSites=0,tailSites=0;
         for(unsigned b=0;b<buckets;++b) {
             auto table=b<fullBuckets ? Full:b<fullBuckets+shortBuckets ? Short:Next;
             for(uint32_t i=h.start[b];i<h.start[b+1];++i) {
@@ -45,11 +83,16 @@ void index(const wchar_t* path,const Lexicon& indexed) {
                 check(begin+g.bytes<=data+offsets[i+1],"key length");
                 std::string_view key(begin,g.bytes);
                 check(bucket(table,key)==b,"bucket");
+                bool full=false,tail=false;
                 auto visit=[&](const Lexicon& lex) {
                     unsigned n=0;
                     auto pos=offsets[i]+sizeof(Group)+((g.bytes+1u)&~1u);
                     lex.visit(table,key,[&](Hit hit) {
                         check(hit.record==pos && !hit.text.empty(),"ordered record parity");
+                        if(table==Full) {
+                            full|=hit.weight>=11;
+                            tail|=hit.weight>=15 && hit.text.size()>1;
+                        }
                         pos+=sizeof(Record)+2*(hit.text.size()+hit.count);
                         ++n;
                         return true;
@@ -57,10 +100,18 @@ void index(const wchar_t* path,const Lexicon& indexed) {
                     check(n==g.count && pos==offsets[i+1],"all records reached");
                 };
                 visit(sorted);visit(indexed);
+                if(full) fullSites+=edits(indexed,key,correction::Scope::FullWord);
+                if(tail) tailSites+=edits(indexed,key,correction::Scope::Tail);
                 total+=g.count;
             }
         }
         std::cout<<"PASS "<<h.groups<<" indexed and sorted groups, "<<total<<" ordered records\n";
+        check(fullSites>1000000 && tailSites>100000,"missing spelling filter coverage");
+        unsigned skipped=0;
+        for(char c='a';c<='z';++c)
+            skipped+=indexed.edits(std::string(20,c),correction::Scope::FullWord).empty();
+        check(skipped>0,"spelling filter has no effect");
+        std::cout<<"PASS spelling filter retained "<<fullSites<<" word and "<<tailSites<<" tail edits\n";
     }
     auto reject=[&](uint32_t n,const char* why,bool corrupt=false) {
         write(n,corrupt);
@@ -70,7 +121,8 @@ void index(const wchar_t* path,const Lexicon& indexed) {
     };
     reject(h.bytes-1,"truncated records");
     reject(extra+sizeof(Index),"missing index");
-    reject(size-1,"truncated network");
+    reject(size-sizeof(correction::EditFilter)-1,"truncated network");
+    reject(size-1,"truncated spelling index");
     reject(size,"corrupt index signature",true);
 }
 

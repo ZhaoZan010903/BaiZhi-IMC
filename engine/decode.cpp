@@ -50,6 +50,30 @@ struct Parse {
     uint8_t count{};
     float cost{};
 };
+// Each lexicon syllable is stored as eight bytes with a terminating zero.
+// Prepare one mask per typed segment, reused across all candidate readings.
+struct Reading {
+    uint64_t part,prefix,full;
+    void set(std::string_view s,bool exact) {
+        static_assert(std::endian::native==std::endian::little);
+        // The validated spelling trie limits segments to one through seven bytes.
+        const auto bits=unsigned(8*s.size());
+        part=0;
+        std::memcpy(&part,s.data(),s.size());
+        prefix=~uint64_t{}>>(64-bits);
+        full=exact?~uint64_t{}>>(56-bits):prefix;
+    }
+    bool matches(const char* syllable,bool strict) const {
+        uint64_t bytes;
+        std::memcpy(&bytes,syllable,sizeof bytes);
+        return (bytes&(strict?full:prefix))==part;
+    }
+};
+bool fits(const Lexicon& lex,Hit h,const Reading* readings,int count,bool strict=true) {
+    if(h.count!=count) return false;
+    for(int i=0;i<count;++i) if(!readings[i].matches(lex.syllable(h.ids[i]),strict)) return false;
+    return true;
+}
 struct Beam {
     Parse paths[6]{};
     unsigned n{};
@@ -65,7 +89,7 @@ struct Beam {
 
 // When a complete word cannot be found for the abbreviation, join shorter
 // words. Only expand the cheapest spelling parse, up to twelve syllables.
-void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* key,
+void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* key,const Reading* match,
                 std::vector<Candidate>& out) {
     Path suffix[13];
     suffix[p.count].score = 0;
@@ -79,15 +103,7 @@ void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* k
             auto code = allFull ? c.key.substr(start,p.ends[j]-start)
                                 : std::string_view(key+i,j-i+1);
             lex.visit(allFull ? Full : Short, code, [&](Hit h) {
-                if (h.count != j-i+1) return true;
-                unsigned a = start;
-                for (int k = i; k<=j; ++k) {
-                    auto part = lex.syllable(h.ids[k-i]);
-                    auto size = p.ends[k]-a;
-                    if (std::strncmp(part,c.key.data()+a,size)) return true;
-                    if ((c.exact[a] & (1u << size)) && std::strlen(part)!=size) return true;
-                    a = p.ends[k];
-                }
+                if (!fits(lex,h,match+i,j-i+1)) return true;
                 auto score = suffix[j+1].score + h.weight - (h.count==1 ? 31.f : 26.3f);
                 if (score > suffix[i].score) {
                     suffix[i].text = h.text;
@@ -104,7 +120,7 @@ void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* k
 
 // Search a limited number of alternative words at each syllable boundary.
 // The key spans always refer to the actual input, including mixed initials.
-void join_sentence(const Lexicon& lex,const Code& c,const Parse& p,const char* initials,
+void join_sentence(const Lexicon& lex,const Code& c,const Parse& p,const char* initials,const Reading* match,
                    const Preferences& prefs,const Habits& habits,std::wstring_view previous,
                    std::vector<Candidate>& out) {
     sentence::Endings ends[sentence::limit+1]{};
@@ -123,15 +139,7 @@ void join_sentence(const Lexicon& lex,const Code& c,const Parse& p,const char* i
             unsigned hits=0,visits=0;
             lex.visit(allFull ? Full : Short,code,[&](Hit h){
                 if (++visits>128) return false;
-                if (h.count!=j-i+1) return true;
-                unsigned a=start;
-                for (int k=i;k<=j;++k) {
-                    const auto part=lex.syllable(h.ids[k-i]);
-                    const auto size=p.ends[k]-a;
-                    if (std::strncmp(part,c.key.data()+a,size)) return true;
-                    if ((c.exact[a]&(1u<<size)) && std::strlen(part)!=size) return true;
-                    a=p.ends[k];
-                }
+                if (!fits(lex,h,match+i,j-i+1)) return true;
                 float value=h.weight-(h.count==1 ? 31.f : 26.3f);
                 if (h.text==L"吧" && j+1==p.count && typed=="ba") value+=3.f;
                 // Avoid amplifying ordinary single-key frequency in a sentence.
@@ -202,29 +210,28 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
     for (unsigned i=0; i<final.n; ++i) {
         auto& p = final.paths[i];
         char key[sentence::limit]{};
+        Reading match[sentence::limit];
         unsigned start=0;
         bool partial=false;
         for (unsigned k=0; k<p.count; ++k) {
+            const auto len=p.ends[k]-start;
+            const bool whole=(c.exact[start]&(1u<<len))!=0;
             key[k] = c.key[start];
-            partial |= !(c.exact[start] & (1u << (p.ends[k]-start)));
+            match[k].set(c.key.substr(start,len),whole);
+            partial |= !whole;
             start = p.ends[k];
         }
         if (!partial) continue;
         unsigned taken = 0;
         if (p.count<=12) lex.visit(Short, {key, p.count}, [&](Hit h) {
-            if (h.count != p.count) return true;
-            unsigned a = 0;
-            for (int j=0; j<h.count; ++j) {
-                if (std::strncmp(lex.syllable(h.ids[j]), c.key.data()+a, p.ends[j]-a)) return true;
-                a = p.ends[j];
-            }
+            if (!fits(lex,h,match,p.count,false)) return true;
             float score = h.weight - (h.count == 1 ? 5.f : 0.f) - p.cost * 0.6f - 2.8f;
             out.push_back({std::wstring(h.text), c.raw[c.n], score,h.record});
             return ++taken < (i ? 8u : 45u);
         });
         if (!taken && !i && p.count>=3) {
-            if (longSentences && p.count>=4) join_sentence(lex,c,p,key,prefs,habits,previous,out);
-            else join_mixed(lex,c,p,key,out);
+            if (longSentences && p.count>=4) join_sentence(lex,c,p,key,match,prefs,habits,previous,out);
+            else join_mixed(lex,c,p,key,match,out);
         }
     }
 }
@@ -232,15 +239,18 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
 // Only touch the mapped word index for edits which can still be split into
 // whole syllables. The spelling trie is already resident in the Lexicon.
 void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
-                 std::vector<Candidate>& out, bool typos, bool fuzzy,const Context* prior=nullptr,
+                 std::vector<Candidate>& out, bool typos, bool fuzzy,correction::Scope scope,const Context* prior=nullptr,
                  bool fallback=false) {
-    if (c.n < 3 || c.n > 22 || c.split[0] || c.split[c.n] ||
+    if (c.n < 3 || c.n > correction::maxFull || c.split[0] || c.split[c.n] ||
         c.key.find_first_of("aeiouv") == std::string::npos) return;
+
+    const auto edits=lex.edits(c.key,scope);
+    if (edits.empty()) return;
 
     // Save valid trie states once per position. A substitution or insertion
     // follows a single new edge instead of reparsing every possible prefix.
     struct Starts { uint16_t nodes[7]; unsigned count,letters; };
-    Starts starts[23]{};
+    Starts starts[correction::maxFull+1]{};
     const std::string_view typed=c.key;
     for (unsigned i=0;i<=c.n;++i) if (reachable[i]) {
         unsigned pos=i;
@@ -296,7 +306,10 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
             }
         }
         if (!valid) return;
+        // Preserve the search order and its budget even when the filter
+        // rules out this lookup. Later matches cannot steal extra probes.
         --budget;
+        if (!edits.allows(at,remove,added)) return;
         unsigned seen=0;
         const bool contextual=prior && !prior->empty() && guess.size()<=7;
         lex.visit(Full, guess, [&](Hit h) {
@@ -306,7 +319,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
             // require the same evidence; they are too noisy in isolation.
             float score=h.weight - (h.count==1 ? 5.f : 0.f) - penalty - seen*0.8f;
             ++seen;
-            bool extra=seen>3 || score<8.f || (c.n==3 && remove==1 && added==1);
+            bool extra=seen>3 || score<correction::minimumScore || (c.n==3 && remove==1 && added==1);
             if (extra && (!contextual || h.count!=1 || prior->floor(h.text)<16.f))
                 return contextual && seen<32;
             out.push_back({std::wstring(h.text),c.raw[c.n],score,h.record,!guess.starts_with(c.key)});
@@ -386,7 +399,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
                 if (i && !c.split[i] && ch==c.key[i-1]) continue; // Same edit as before the run.
                 guess[i]=ch;
                 bool doubled = ch==c.key[i] && (ch=='g'||ch=='n');
-                probe(i,0,1,doubled ? 3.f : 5.2f);
+                probe(i,0,1,doubled ? float(correction::minimumPenalty) : 5.2f);
             }
             guess=c.key;
         }
@@ -547,8 +560,8 @@ void repair(const Lexicon& lex,const Code& c,const bool* reachable,const Context
             }
         }
     }
-    if (!split || c.n-split>14)
-        return corrections(lex,c,reachable,pool,typoCorrections,fuzzy,&prior,fallback);
+    if (!split || c.n-split>correction::maxTail)
+        return corrections(lex,c,reachable,pool,typoCorrections,fuzzy,correction::Scope::FullWord,&prior,fallback);
 
     const std::string_view key=c.key;
     if (c.n-split>7 && std::string_view("aeiouvngr").find(key.back())==key.npos) return;
@@ -556,10 +569,10 @@ void repair(const Lexicon& lex,const Code& c,const bool* reachable,const Context
     bool possible[maxInput+1]{};
     markReachable(tail,possible);
     std::vector<Candidate> fixes;
-    corrections(lex,tail,possible,fixes,typoCorrections,fuzzy);
+    corrections(lex,tail,possible,fixes,typoCorrections,fuzzy,correction::Scope::Tail);
     const Candidate* best=nullptr;
     for (const auto& fix:fixes) {
-        if (fix.corrected && fix.score>=12 && fix.text.size()>1 && (!best || fix.score>best->score))
+        if (fix.corrected && fix.score>=correction::tailScore && fix.text.size()>1 && (!best || fix.score>best->score))
             best=&fix;
     }
     if (!best) return;
