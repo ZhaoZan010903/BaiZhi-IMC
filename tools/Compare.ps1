@@ -31,7 +31,8 @@ try {
     $version=& ./tools/Version.ps1
     $repo=$PWD.Path
     foreach ($file in 'build/engine.exe','build/test-intelligence.exe','build/test-quality.exe',
-            'release/baizhi.lex','build/x86_64-decode.o','build/x86_64-session.o') {
+            'release/baizhi.lex','build/x86_64-decode.o','build/x86_64-session.o',
+            'build/i686-decode.o','build/i686-session.o') {
         if (!(Test-Path -LiteralPath $file)) {throw 'Run .\Build.ps1 -Test first.'}
     }
     if (!$ToolBin) {$ToolBin=(Resolve-Path .tools/llvm-mingw-20261202-ucrt-x86_64/bin).Path}
@@ -79,6 +80,19 @@ try {
         if ((Get-FileHash -LiteralPath $entry.Path).Hash -ne $entry.Hash) {throw 'Original profile changed during migration.'}
     }
     Write-Output "PASS $($original.Count) original profile files unchanged"
+    # Run identical seeded inputs against both release architectures. The
+    # digest covers all pages after each key, including confirmed choices.
+    $first=$null
+    foreach ($arch in 'x86_64','i686') {
+        $cc=Join-Path $ToolBin "$arch-w64-mingw32-clang++.exe"
+        $probe="$output/replay-$arch.exe"
+        Invoke-Checked $cc ($flags+$link+@("build/$arch-decode.o","build/$arch-session.o",
+            '-municode','tests/replay.cpp','-o',$probe))
+        $rows=@(Invoke-Checked $probe @($dict))
+        if (!$rows.Count -or ($first -and ($first -ne ($rows -join '/')))) {throw "Replay mismatch on $arch"}
+        $first=$rows -join '/'
+        Write-Output ("{0} replay (samples / keys / candidates / digests) {1}" -f $arch,$rows[-1])
+    }
     Invoke-Checked node @('tests/corpus.js','--split')
     foreach ($set in 'tests/quality','tests/validation','tests/segments','build/segment-validation') {
         Write-Output "$set.tsv (0.8.3 then $version)"

@@ -138,7 +138,7 @@ inline Hit augment(Code raw,const Trace* trace,unsigned flags,std::vector<Candid
     const bool full=hit.kind==phonetic::Full;
     if(!full && hit.affinity && word.size()<4) return hit;
     const auto size=unsigned(raw.size());
-    auto learned=[&](Text text){return prefs.bonus(raw,text)+habits.boost(raw,text,previous);};
+    auto learned=prefs.forReading(habits,raw,previous);
     const bool found=same!=pool.end();
     const bool exists=found && same->used==size && !same->corrected;
     // A spelling already offered by the regular or supplemental dictionary

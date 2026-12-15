@@ -223,12 +223,6 @@ class Preferences {
     Mapping storage_;
     static constexpr unsigned slots = 4096;
     LONG* data_{};
-    static uint32_t fingerprint(std::string_view code, std::wstring_view text) {
-        uint32_t h = 2166136261u;
-        for (char c : code) h = (h ^ c) * 16777619u;
-        for (auto c : text) h = (h ^ c) * 16777619u;
-        return (h ^ (h >> 16)) | 0x80000000u;
-    }
     static constexpr unsigned tag = 0xffffff00u;
 public:
     void open(const std::wstring& profile) {
@@ -239,16 +233,28 @@ public:
     void clear() { if(data_) for(unsigned i=0;i<slots;++i) InterlockedExchange(data_+i,0); }
     void forget(std::string_view code,std::wstring_view text) {
         if(!data_) return;
-        auto h=fingerprint(code,text);
+        auto h=SelectionKey(code).word(text);
         auto g=data_+(h%(slots/4))*4;
         for(int i=0;i<4;++i) {
             auto old=LONG(sharedRead(g[i]));
             if((unsigned(old)&tag)==(h&tag)) InterlockedCompareExchange(g+i,0,old);
         }
     }
+    auto forReading(const Habits& habits,std::string_view code,std::wstring_view previous) const {
+        SelectionKey key(code);
+        auto context=habits.bias(key,previous);
+        return [this,key,context](std::wstring_view text) {
+            if(!data_ && !context.paired && !context.recent) return 0.f;
+            auto id=key.word(text);
+            return bonus(id)+context.score(id);
+        };
+    }
     float bonus(std::string_view code, std::wstring_view text) const {
+        return data_ ? bonus(SelectionKey(code).word(text)) : 0.f;
+    }
+private:
+    float bonus(uint32_t h) const {
         if (!data_) return 0;
-        auto h = fingerprint(code, text);
         const LONG* group = data_ + (h % (slots / 4)) * 4;
         for (int i = 0; i < 4; ++i) {
             uint32_t entry = sharedRead(group[i]);
@@ -256,9 +262,10 @@ public:
         }
         return 0;
     }
+public:
     void learn(std::string_view code, std::wstring_view text, bool deliberate) {
         if (!data_ || code.empty()) return;
-        auto h = fingerprint(code, text);
+        auto h = SelectionKey(code).word(text);
         LONG* group = data_ + (h % (slots / 4)) * 4;
         for (int attempt=0; attempt<3; ++attempt) {
             int index = 0;

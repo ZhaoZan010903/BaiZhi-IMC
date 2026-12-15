@@ -157,9 +157,10 @@ inline std::vector<Candidate> decodeDouble(const Lexicon& lex,const Preferences&
         std::none_of(out.begin(),out.end(),[&](const auto& c){return c.text==remembered;}))
         out.push_back({std::move(remembered),unsigned(raw.size()),18.5f});
     unsigned day=model ? Habits::today() : 0;
+    auto learned=prefs.forReading(habits,scoped,previous);
     for (auto& c:out) {
-        float personal=prefs.bonus(std::string_view(scoped).substr(0,1+c.used),c.text);
-        if (c.used==raw.size()) personal+=habits.boost(scoped,c.text,previous);
+        float personal=c.used==raw.size() ? learned(c.text) :
+                       prefs.bonus(std::string_view(scoped).substr(0,1+c.used),c.text);
         c.score+=model ? model->score(lex,fly ? 1u : 2u,previous,raw,c,day,personal) : personal;
     }
     auto better=[&](const Candidate& a,const Candidate& b) {

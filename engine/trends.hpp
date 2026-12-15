@@ -34,9 +34,8 @@ inline void addTrends(std::string_view raw,std::vector<Candidate>& choices,
     if (raw.size()<3 || raw.size()>format::maxInput) return;
     auto it=std::lower_bound(std::begin(trend_data::index),std::end(trend_data::index),raw,
         [](const Entry& row,std::string_view s){return key(row)<s;});
-    auto affinity=[&](std::wstring_view word) {
-        return prefs.bonus(raw,word)+habits.boost(raw,word,previous);
-    };
+    if(it==std::end(trend_data::index) || !key(*it).starts_with(raw)) return;
+    auto affinity=prefs.forReading(habits,raw,previous);
     struct Match {std::wstring_view word; float weight; bool full,exact; uint16_t offset;};
     Match best[2]{};
     for(unsigned seen=0;it!=std::end(trend_data::index) && seen<16;++it,++seen) {

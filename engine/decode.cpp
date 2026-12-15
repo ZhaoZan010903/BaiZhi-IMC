@@ -10,22 +10,26 @@ namespace {
 constexpr float invalid = -10000;
 struct Path { std::wstring text; float score = invalid; };
 struct Code {
-    std::string key;
+    char letters[maxInput];
+    std::string_view key;
     unsigned raw[maxInput+1]{};
     bool split[maxInput+1]{};
     unsigned exact[maxInput+1]{};
     int prefix[maxInput+1]{};
     unsigned n{};
+    Code(const Code&)=delete;
+    Code& operator=(const Code&)=delete;
     Code(const Lexicon& lex, std::string_view input) {
         for (unsigned j = 0; j < input.size(); ++j) {
             if (input[j] == '\'') split[n] = true;
-            else { key += input[j]; ++n; }
+            else letters[n++]=input[j];
             raw[n] = j+1;
         }
+        key={letters,n};
         for (unsigned i = 0; i < n; ++i) {
             unsigned limit = i+1;
             while (limit < n && !split[limit] && limit-i < 7) ++limit;
-            prefix[i] = lex.prefixes(std::string_view(key).substr(i, limit-i), exact[i]);
+            prefix[i] = lex.prefixes(key.substr(i, limit-i), exact[i]);
         }
     }
     bool allows(const Lexicon& lex, Hit h, unsigned start, unsigned end) const {
@@ -72,7 +76,7 @@ void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* k
             auto token = j ? p.ends[j-1] : 0;
             allFull &= (c.exact[token] & (1u << (p.ends[j]-token))) != 0;
             if (suffix[j+1].score == invalid || (i==0 && j+1==p.count)) continue;
-            auto code = allFull ? std::string_view(c.key).substr(start,p.ends[j]-start)
+            auto code = allFull ? c.key.substr(start,p.ends[j]-start)
                                 : std::string_view(key+i,j-i+1);
             lex.visit(allFull ? Full : Short, code, [&](Hit h) {
                 if (h.count != j-i+1) return true;
@@ -271,7 +275,7 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
         }
         return true;
     };
-    std::string guess=c.key;
+    std::string guess(c.key);
     unsigned budget=c.n<=13 ? 96 : 48;
     // Replace [at,at+remove) by 'added' letters. Any valid parse consists of
     // an untouched prefix, the affected syllable(s) and an untouched suffix.
@@ -613,6 +617,44 @@ std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, st
     return actual;
 }
 
+// Keep the stable order of equal scores without allocating a merge buffer
+// or moving strings on every comparison. A cycle moves each changed item once.
+static void order(std::vector<Candidate>& pool,bool lockReading,unsigned length) {
+    auto tier=[&](const Candidate& item) {
+        return ((lockReading && item.exact) ? 2u:0u) + (item.used==length && item.score>=8);
+    };
+    auto better=[&](const Candidate& a,const Candidate& b) {
+        auto x=tier(a),y=tier(b);
+        return x==y ? a.score>b.score : x>y;
+    };
+    if(std::is_sorted(pool.begin(),pool.end(),better)) return;
+    struct Key {float score;uint16_t tier,from;};
+    Key keys[256];
+    if(pool.size()>std::size(keys)) {
+        std::stable_sort(pool.begin(),pool.end(),better);
+        return;
+    }
+    for(uint16_t i=0;i<pool.size();++i)
+        keys[i]={pool[i].score,uint16_t(tier(pool[i])),i};
+    std::sort(keys,keys+pool.size(),[](Key a,Key b) {
+        if(a.tier!=b.tier) return a.tier>b.tier;
+        if(a.score!=b.score) return a.score>b.score;
+        return a.from<b.from;
+    });
+    for(uint16_t i=0;i<pool.size();++i) {
+        if(keys[i].from==i) continue;
+        auto saved=std::move(pool[i]);
+        auto dest=i;
+        for(;;) {
+            auto src=std::exchange(keys[dest].from,dest);
+            if(src==i) break;
+            pool[dest]=std::move(pool[src]);
+            dest=src;
+        }
+        pool[dest]=std::move(saved);
+    }
+}
+
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
                               std::string_view input, std::wstring_view previous, std::wstring* reading,
                               const DecodeOptions& options,std::vector<Candidate> pool) {
@@ -626,7 +668,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         if (reading) *reading = spaced(c);
         return {};
     }
-    auto key = std::string_view(c.key);
+    auto key = c.key;
     Context prior(lex,previous);
     // Reuse the active composition's allocation, never its text or scores.
     pool.clear();
@@ -681,6 +723,7 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
         }
     }
     unsigned day=model ? Habits::today() : 0;
+    auto learned=prefs.forReading(habits,input,previous);
     for (auto& choice : pool) {
         if (choice.used==input.size() && !prior.empty()) {
             float floor=prior.floor(choice.text);
@@ -688,23 +731,14 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
                 choice.score=std::max(choice.score,floor-(choice.corrected ? 1.5f : 0.f));
             choice.score+=prior.bonus(choice.text);
         }
-        float personal=prefs.bonus(input.substr(0, choice.used), choice.text);
-        if (choice.used == input.size())
-            personal+=habits.boost(input,choice.text,previous);
+        float personal=choice.used==input.size() ? learned(choice.text) :
+                       prefs.bonus(input.substr(0,choice.used),choice.text);
         choice.score+=model ? model->score(lex,0,previous,input,choice,day,personal) : personal;
     }
     // If only a prefix is valid, still offer its characters for manual input.
     // A complete conversion must outrank a prefix even on very long sentences.
-    auto better = [&](const Candidate& a, const Candidate& b) {
-        // Keep contextual single-letter completions such as 意 + wa → 外.
-        if (covered && !syllable && a.exact!=b.exact) return a.exact;
-        bool fullA = a.used == input.size() && a.score >= 8;
-        bool fullB = b.used == input.size() && b.score >= 8;
-        if (fullA != fullB) return fullA;
-        return a.score > b.score;
-    };
-    if (!std::is_sorted(pool.begin(),pool.end(),better))
-        std::stable_sort(pool.begin(),pool.end(),better);
+    // Single-letter completions such as 意 + wa → 外 can still compete.
+    order(pool,covered && !syllable,unsigned(input.size()));
 
     // The result is capped at 180. A small stack table replaces the quadratic
     // duplicate scan without allocating a hash node or a second result vector.

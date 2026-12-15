@@ -55,7 +55,7 @@
       <g transform="translate(133 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">议</text></g>
       <g transform="translate(208 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">纪</text></g>
       <g transform="translate(283 111)"><rect width="63" height="70" rx="13" fill="#162c53"/><text class="mid" font-size="37" x="31.5" y="48" style="fill:#5a73a2;font-weight:650">要</text></g>
-      
+
       <circle cx="447" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
       <circle cx="484" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>
       <circle cx="521" cy="99" r="4.3" fill="#678fed" opacity="0.59"/>

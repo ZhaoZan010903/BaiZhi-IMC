@@ -7,6 +7,25 @@
 #include <vector>
 
 namespace baizhi {
+// The frequency, recency and two-character context tables share the same
+// persisted fingerprint. Compute its spelling prefix once per result set.
+class SelectionKey {
+    uint32_t seed_=2166136261u;
+public:
+    explicit SelectionKey(std::string_view code) {
+        for(char ch:code) seed_=(seed_^ch)*16777619u;
+    }
+    uint32_t word(std::wstring_view text={}) const {
+        auto h=seed_;
+        for(wchar_t c:text) h=(h^c)*16777619u;
+        return (h^(h>>16))|0x80000000u;
+    }
+    uint32_t pair(std::wstring_view previous) const {
+        if(previous.size()>2) previous.remove_prefix(previous.size()-2);
+        return word(previous);
+    }
+};
+
 // No sentence or keystroke log. Each completed selection replaces a bounded
 // recent/context slot. Manually composed phrases refer to dictionary records.
 class Habits {
@@ -29,10 +48,7 @@ class Habits {
     Mapping linkMapping_;
     Links* links_{};
     static uint32_t hash(std::string_view code, std::wstring_view text={}) {
-        uint32_t h=2166136261u;
-        for (char c : code) h=(h ^ c)*16777619u;
-        for (wchar_t c : text) h=(h ^ c)*16777619u;
-        return (h ^ (h>>16)) | 0x80000000u;
+        return SelectionKey(code).word(text);
     }
 public:
     static uint32_t today() {
@@ -41,8 +57,7 @@ public:
     }
 private:
     static uint32_t pairKey(std::string_view code, std::wstring_view previous) {
-        if (previous.size()>2) previous.remove_prefix(previous.size()-2);
-        return hash(code,previous);
+        return SelectionKey(code).pair(previous);
     }
     static unsigned load(const LONG* word) { return sharedRead(*word); }
 public:
@@ -117,21 +132,31 @@ public:
             InterlockedExchange(data_->pairs+(pair&1023),LONG(printed ^ (pair*0x9e3779b1u)));
         }
     }
-    float boost(std::string_view code,std::wstring_view word,std::wstring_view previous) const {
-        if (!data_) return 0;
-        auto stored=load(data_->recent+(hash(code)&1023));
-        unsigned printed=hash(code,word);
-        float score=0;
-        if ((stored&~4095u)==(printed&~4095u)) {
-            unsigned days=(today()-stored)&4095;
-            if (days<28) score=5.5f * (28-days) / 28.f;
+    struct Bias {
+        unsigned recent{},paired{};
+        float score(unsigned id) const {
+            float value=paired==id ? 13.5f : 0.f;
+            if((recent&~4095u)==(id&~4095u)) {
+                unsigned days=(today()-recent)&4095;
+                if(days<28) value+=5.5f*(28-days)/28.f;
+            }
+            return value;
         }
-        if (!previous.empty()) {
-            auto pair=pairKey(code,previous);
+    };
+    Bias bias(const SelectionKey& key,std::wstring_view previous) const {
+        if(!data_) return {};
+        Bias result{load(data_->recent+(key.word()&1023)),0};
+        if(!previous.empty()) {
+            auto pair=key.pair(previous);
             auto entry=load(data_->pairs+(pair&1023));
-            if (entry && entry==(printed^(pair*0x9e3779b1u))) score+=13.5f;
+            if(entry) result.paired=entry^(pair*0x9e3779b1u);
         }
-        return score;
+        return result;
+    }
+    float boost(std::string_view code,std::wstring_view word,std::wstring_view previous) const {
+        if(!data_) return 0;
+        SelectionKey key(code);
+        return bias(key,previous).score(key.word(word));
     }
     void remember(std::string_view code,std::wstring_view text,const std::vector<uint32_t>& ids,
                   uint32_t size,unsigned correctedTail=0) {
