@@ -1,13 +1,10 @@
 #pragma once
 #include "lexicon.hpp"
 #include "lookup.hpp"
+#include "emoji_catalog.hpp"
 #include <iterator>
 #include <string_view>
 namespace baizhi::emoji_data {
-struct Icon { const wchar_t* glyph; unsigned group; const char* keywords; };
-inline constexpr Icon icons[]{
-#include "emoji.inc"
-};
 inline constexpr const wchar_t* titles[]{L"常用",L"表情",L"人物与手势",L"动物与自然",
     L"美食",L"旅行",L"活动",L"物品",L"符号",L"旗帜"};
 struct Alias { const char* word; const wchar_t* glyph; };
@@ -41,10 +38,6 @@ inline std::wstring_view direct(std::string_view key) {
         if (key==aliases[i-1].word) return aliases[i-1].glyph;
     return {};
 }
-inline unsigned indexOf(std::wstring_view glyph) {
-    for (unsigned i=0;i<std::size(icons);++i) if (glyph==icons[i].glyph) return i+1;
-    return 0;
-}
 inline bool tokenMatch(std::string_view tokens,std::string_view raw,bool exact) {
     while (!tokens.empty()) {
         auto pos=tokens.find(' ');
@@ -74,9 +67,12 @@ inline std::vector<Candidate> choose(std::string_view raw,unsigned category,cons
         } else for(auto& e:icons) if(e.group==category) add(e.glyph);
     } else {
         add(direct(raw));
+        const auto bucket=tokenBucket(raw);
         for(bool exact : {true,false}) {
             for(auto& a:aliases) if (tokenMatch(a.word,raw,exact)) unique(a.glyph);
-            for(auto& e:icons) {
+            if(bucket+1>=std::size(tokenOffsets)) continue;
+            for(unsigned i=tokenOffsets[bucket];i<tokenOffsets[bucket+1];++i) {
+                const auto& e=icons[tokenIcons[i]];
                 if(tokenMatch(e.keywords,raw,exact)) unique(e.glyph);
                 if(result.size()>=120) break;
             }

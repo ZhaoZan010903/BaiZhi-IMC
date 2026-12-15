@@ -103,5 +103,6 @@ final class Bridge implements AutoCloseable {
     private static native String[] tick(long ptr,int action,int value,boolean shift,int[] meta);
     private static native String dictionary(String path,String contents);
     static native String traditional(String text);
+    static native String emojiName(String glyph);
     static native String[] symbols(int group);
 }

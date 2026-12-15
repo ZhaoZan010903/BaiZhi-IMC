@@ -4,6 +4,7 @@
 #include "candidate_window.hpp"
 #include "popup_menu.hpp"
 #include "emoji_painter.hpp"
+#include "../../engine/emoji_catalog.hpp"
 
 #include <baizhi/session.hpp>
 #include <windowsx.h>
@@ -659,6 +660,11 @@ struct CandidateWindow::Popup {
         }
     }
 
+    std::wstring_view hoveredEmojiName() const {
+        if (!view.emoji || hover<0 || hover>=count) return {};
+        return emoji_data::nameOf(view.items[hover]);
+    }
+
     void paintEmoji() {
         constexpr std::wstring_view labels[]{L"常用",L"表情",L"手势",L"自然",L"美食",
                                              L"旅行",L"活动",L"物品",L"符号",L"旗帜"};
@@ -668,8 +674,10 @@ struct CandidateWindow::Popup {
         auto query=std::wstring_view(view.preedit);
         if (view.emojiCommand && query.size()>=2) query.remove_prefix(2);
         if (view.emojiCommand && (query==L"moji" || query==L"mjio")) query={};
-        canvas.label(query.empty()?L"输入拼音或英文搜索":query,header,query.empty()?tab:fonts.code,
-                     query.empty()?pal.hint:pal.ink,DT_LEFT|DT_END_ELLIPSIS);
+        auto name=hoveredEmojiName();
+        if (!name.empty()) canvas.label(name,header,tab,pal.ink,DT_LEFT|DT_END_ELLIPSIS);
+        else canvas.label(query.empty()?L"输入拼音或英文搜索":query,header,query.empty()?tab:fonts.code,
+                          query.empty()?pal.hint:pal.ink,DT_LEFT|DT_END_ELLIPSIS);
         canvas.label(L"×",close,fonts.word,pal.hint);
         wchar_t page[24]{};
         std::swprintf(page,std::size(page),L"%d / %d",count ? view.page+1 : 0,view.pageCount);

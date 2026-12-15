@@ -21,6 +21,34 @@ void type(Session& s,std::string_view code) {
         require(sent,"unknown test key");
     }
 }
+void emojiIndex() {
+    using namespace baizhi::emoji_data;
+    std::vector<std::vector<unsigned>> expected(26+26*26);
+    unsigned id=0;
+    for(auto& icon:icons) {
+        require(indexOf(icon.glyph)==id+1 && !nameOf(icon.glyph).empty(),"stable Emoji id and label");
+        std::string_view keys=icon.keywords;
+        while(!keys.empty()) {
+            auto space=keys.find(' ');
+            auto token=keys.substr(0,space);
+            require(token.size()>=2,"short Emoji token");
+            for(unsigned n:{1u,2u}) {
+                auto& rows=expected.at(tokenBucket(token.substr(0,n)));
+                if(rows.empty() || rows.back()!=id) rows.push_back(id);
+            }
+            if(space==keys.npos) break;
+            keys.remove_prefix(space+1);
+        }
+        ++id;
+    }
+    for(unsigned i=0;i<expected.size();++i)
+        require(std::equal(expected[i].begin(),expected[i].end(),tokenIcons+tokenOffsets[i],
+                           tokenIcons+tokenOffsets[i+1]),"Emoji index membership and source order");
+    require(nameOf(L"白纸").empty() && indexOf(L"")==0 && nameOf(L"🇨🇳")==L"中国" &&
+            nameOf(L"🫶")==L"比心","Emoji lookup by glyph");
+    require(choose("'",0,nullptr).empty() && choose("a#",0,nullptr).empty(),"invalid keyword");
+    std::printf("PASS %u Emoji names and %zu ordered keyword buckets\n",id,expected.size());
+}
 void catalogue(Session& s) {
     std::set<std::wstring_view> all,nonFaces;
     size_t total=0,lookups=0;
@@ -136,6 +164,9 @@ void grid(Session& s) {
     type(s,"heart");
     require(!v.page && !v.selected && v.items[0]==L"❤️" && s.click(0)==L"❤️","filter in place");
     type(s,"vexiaoku");require(s.key('1',false)==L"😂","pinyin filter");
+    type(s,"vewuxinghongqi");require(s.click(0)==L"🇨🇳","flag by pinyin");
+    type(s,"vekaihei");require(s.click(0)==L"🎮","game alias");
+    type(s,"vejingli");require(s.click(0)==L"🫡","gesture alias");
     type(s,"vexxxxxxxxx");require(v.items.empty() && !v.hasNext && s.click(0).empty(),"empty grid");
     s.click(Session::emojiGroupCommand-4);
     require(!v.items.empty() && v.preedit==L"ve" && v.emojiGroup==4,"clear filter on category click");
@@ -232,7 +263,7 @@ void math(Session& s) {
 int wmain(int argc,wchar_t** argv) try {
     Session s;
     require(argc==2 && s.open(argv[1],L":disabled:"),"isolated profile");
-    catalogue(s);sessions(s);grid(s);math(s);learning(argv[1]);
+    emojiIndex();catalogue(s);sessions(s);grid(s);math(s);learning(argv[1]);
     std::puts("PASS symbol/Emoji ordering and commit, scheme isolation, arithmetic and invalid input");
     return 0;
 } catch(const std::exception& ex) {std::fprintf(stderr,"FAIL symbols: %s\n",ex.what());return 1;}

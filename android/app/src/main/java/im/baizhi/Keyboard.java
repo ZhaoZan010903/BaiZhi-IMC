@@ -613,6 +613,19 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         line.addView(item,WRAP_CONTENT,MATCH_PARENT);
         return item;
     }
+    // The system font may predate a symbol or a joined sequence. Change only
+    // the label. Selection always uses the original slot and Unicode string.
+    private void showCandidate(TextView item,String value,boolean emoji) {
+        String label=null;
+        if(emoji || (!value.isEmpty() && (Character.isHighSurrogate(value.charAt(0)) ||
+                value.indexOf('\ufe0f')>=0))) label=Bridge.emojiName(value);
+        if(!TextUtils.equals(item.getContentDescription(),label)) item.setContentDescription(label);
+        if(label!=null && !item.getPaint().hasGlyph(value)) {
+            SpannableString caption=new SpannableString(label);
+            caption.setSpan(new RelativeSizeSpan(.76f),0,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            item.setText(caption);
+        } else item.setText(value);
+    }
     private void candidates(){
         if(upper==null) buildStrip();
         if(toolbar!=null) toolbar.setVisibility(View.GONE);
@@ -677,7 +690,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             }
             item.setVisibility(View.VISIBLE);
             item.setTextColor(i==0 || (!ink && f.suggestion()==i)?ui.blue:ui.ink);
-            item.setText(ink?inkWords[i]:literal?f.raw():f.word(i));
+            showCandidate(item,ink?inkWords[i]:literal?f.raw():f.word(i),emoji);
         }
         for(int i=shownCount;i<choices.getChildCount();i++) choices.getChildAt(i).setVisibility(View.GONE);
         prev.setVisibility(!ink && f.has(PREV)?View.VISIBLE:View.GONE);

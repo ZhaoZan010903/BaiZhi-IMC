@@ -185,6 +185,11 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_tick(
     return array;
 }
 
+extern "C" JNIEXPORT jstring JNICALL Java_im_baizhi_Bridge_emojiName(JNIEnv* env,jclass,jstring glyph) {
+    auto label=emoji_data::nameOf(read(env,glyph));
+    return label.empty() ? nullptr : java(env,label);
+}
+
 // Titles and whole UTF-16 strings come from the same tables as Windows.
 extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_symbols(JNIEnv* env,jclass,jint group) {
     symbols::List items;

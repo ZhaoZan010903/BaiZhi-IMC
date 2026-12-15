@@ -175,6 +175,10 @@ struct CandidateWindowTest {
         for(auto dpi:{96u,120u,144u,168u,192u,240u}) {
             CHECK(p.layout(caret,dpi) && p.count==View::emojiSlots);
             CHECK(p.choices.front().bottom<p.choices[View::columns].top);
+            p.hover=6;
+            CHECK(p.hoveredEmojiName()==L"比心");
+            p.hover=none;
+            CHECK(p.hoveredEmojiName().empty());
             for(int i=0;i<p.count;++i) click(p.choices[i],i);
             for(int i=0;i<View::emojiGroups;++i) click(p.tabs[i],Session::emojiGroupCommand-i);
             CHECK(p.paint());
@@ -197,6 +201,8 @@ struct CandidateWindowTest {
         save(p,L"ve-search.png");
         populate("xiaoku");
         CHECK(p.layout(caret,144) && p.count==1);
+        p.hover=1;
+        CHECK(p.hoveredEmojiName().empty());
         click(p.choices[1],none);
         populate("xxxxx");
         CHECK(p.layout(caret,144));

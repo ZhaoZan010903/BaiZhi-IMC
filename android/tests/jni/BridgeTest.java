@@ -304,11 +304,16 @@ public final class BridgeTest extends Instrumentation {
         picked("❤️");
         type("ve");
         check(f.candidates()==25,"expanded Emoji page");
+        equal("比心",Bridge.emojiName(f.word(6)));
+        equal("中国",Bridge.emojiName("🇨🇳"));
+        check(Bridge.emojiName("白纸")==null,"unknown Emoji label");
         for (int i=0;i<f.candidates();i++) check(!f.temporary(i),"unexpected symbol flag");
         String lowerRow=f.word(17);
         equal(lowerRow,engine.send(CLICK,17).commit());
         type("veheart");
         picked("❤️");
+        type("vewuxinghongqi");
+        picked("🇨🇳");
         type("vyku");
         picked("(T_T)");
         engine.send(CLICK,OPEN_MATH);
