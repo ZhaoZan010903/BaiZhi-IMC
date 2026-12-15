@@ -199,6 +199,7 @@ try {
     [xml]$manifest=Get-Content -LiteralPath "$app/AndroidManifest.xml" -Raw -Encoding utf8
     $minSdk=$manifest.manifest.'uses-sdk'.minSdkVersion
     $version=([version]$manifest.manifest.versionName.Split('-')[0]).ToString(3)
+    if ($version -ne (& ./tools/Version.ps1)) {throw 'Android and desktop version numbers must agree for a shared build.'}
     $targets=[ordered]@{'arm64-v8a'='aarch64-linux-android'; 'armeabi-v7a'='armv7a-linux-androideabi';
                          'x86_64'='x86_64-linux-android'; 'x86'='i686-linux-android'}
     $out='build/android'

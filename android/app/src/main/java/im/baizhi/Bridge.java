@@ -35,7 +35,8 @@ final class Bridge implements AutoCloseable {
     private long pointer;
     final Frame state=new Frame();
     private static String dir(Context context){return context.getNoBackupFilesDir().getAbsolutePath();}
-    static synchronized void prepare(Context context) throws IOException {
+    static void prepare(Context context) throws IOException {prepare(context,false);}
+    private static synchronized void prepare(Context context,boolean repair) throws IOException {
         // Write only on first launch or package replacement. Existing memory maps stay valid
         // when the assets are replaced. The personal dictionaries are never copied over.
         final File folder=context.getNoBackupFilesDir();
@@ -45,7 +46,7 @@ final class Bridge implements AutoCloseable {
         try { update=context.getPackageManager().getPackageInfo(context.getPackageName(),0).lastUpdateTime; }
         catch (android.content.pm.PackageManager.NameNotFoundException e){throw new IOException(e);}
         android.content.SharedPreferences prefs=context.getSharedPreferences("assets",0);
-        boolean fresh=prefs.getLong(key,-1)==update;
+        boolean fresh=!repair && prefs.getLong(key,-1)==update;
         byte[] buf=null;
         for(String name:new String[]{"baizhi.lex","wubi.lex","t9.lex"}){
             File dest=new File(folder,name);
@@ -54,21 +55,37 @@ final class Bridge implements AutoCloseable {
             AtomicFile file=new AtomicFile(dest);
             try(InputStream in=assets.open(name,AssetManager.ACCESS_STREAMING)){
                 FileOutputStream out=file.startWrite();
+                long written=0;
                 try {
                     int n;
-                    while ((n=in.read(buf))!=-1) out.write(buf,0,n);
+                    while ((n=in.read(buf))!=-1) {out.write(buf,0,n);written+=n;}
                     file.finishWrite(out);
                 } catch(IOException e){file.failWrite(out);throw e;}
+                if(written==0 || dest.length()!=written) throw new IOException("离线词库未完整写入");
             }
             prefs.edit().putLong(name,dest.length()).apply();
         }
-        if(!fresh) prefs.edit().putLong(key,update).commit();
+        if(!fresh) {
+            // Retire only the old bundled dictionary from the same package.
+            // All user.* mappings and the independent preview package stay put.
+            File previous=new File(folder,"qing.lex");
+            if(previous.isFile() && previous.length()==30352680L &&
+                    previous.length()==prefs.getLong(previous.getName(),-1) && previous.delete())
+                prefs.edit().remove(previous.getName()).apply();
+            prefs.edit().putLong(key,update).commit();
+        }
     }
 
     Bridge(Context context,int flags) throws IOException {
         prepare(context);
         pointer=create(dir(context),flags);
-        if(pointer==0) throw new IOException("无法加载离线词库");
+        if(pointer==0) {
+            // A damaged header may have the original file length. Retry once
+            // from packaged assets without deleting learning or custom words.
+            prepare(context,true);
+            pointer=create(dir(context),flags);
+            if(pointer==0) throw new IOException("无法加载离线词库");
+        }
     }
     Frame send(int action,int value){return send(action,value,false);}
     Frame send(int action,int value,boolean shift){

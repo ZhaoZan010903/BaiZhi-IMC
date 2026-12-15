@@ -41,6 +41,7 @@ public final class BridgeTest extends Instrumentation {
                 schemes();
                 extras();
                 symbolsAndMath();
+                contextual();
             }
             personalDictionary();
             learning();
@@ -322,6 +323,26 @@ public final class BridgeTest extends Instrumentation {
         check(!f.has(MATH),"return to original layout");
     }
 
+    private void contextual() {
+        phase="local context and segmentation";
+        for(int flags:new int[]{NO_LEARN,NO_LEARN | (1<<30)}) {
+            engine.send(CONFIG,flags);
+            type("qiche");picked("汽车");
+            equal("。",engine.send(KEY,190).commit());
+            type("hao");picked("好");
+            equal("。",engine.send(KEY,190).commit());
+            type("youxiang");picked(flags==NO_LEARN?"油箱":"邮箱");
+        }
+        engine.send(CONFIG,NO_LEARN);
+        type("womenxianquchidianshenme");
+        first("我们先去吃点什么");
+        check(engine.state.candidates()>=2,"missing sentence alternatives");
+        engine.send(RESET,0);
+        type("haodi");
+        equal("hao'di",engine.state.reading());
+        picked("好滴");
+    }
+
     private void personalDictionary() throws IOException {
         phase = "private dictionary";
         String sample = "bai zhi ce shi\t白纸测试专用词\n";
@@ -335,6 +356,19 @@ public final class BridgeTest extends Instrumentation {
             picked("白纸测试专用词");
             bridge.send(RESET, 0);
             type("baizhiceshi");
+            picked("白纸测试专用词");
+            bridge.send(RESET,0);
+            type("baizcshi");
+            picked("白纸测试专用词");
+        }
+        phase="isolated dictionary recovery";
+        try (java.io.RandomAccessFile bad = new java.io.RandomAccessFile(
+                new java.io.File(context.getNoBackupFilesDir(),"baizhi.lex"),"rw")) {
+            bad.write(0);
+        }
+        try (Bridge repaired = new Bridge(context, NO_LEARN)) {
+            engine=repaired;
+            type("bzcs");
             picked("白纸测试专用词");
         }
         equal("", Bridge.saveWords(context, ""));
