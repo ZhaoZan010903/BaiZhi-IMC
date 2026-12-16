@@ -147,14 +147,14 @@ function Build-BaiZhiApk {
     $link=@('link','-o',$raw,'-I',$platform,'--manifest',"$app/AndroidManifest.xml",
         '--java',"$out/gen",'-A',$assets,"$out/res.zip")
     if ($Preview) {
-        # The 0.8.1 preview was signed separately. Keep its app and data intact
-        # while retaining stable Java/JNI class names in the new preview line.
+        # The 0.8.2 / 0.9.0 preview2 releases used a different signing key.
+        # Keep their apps and data intact. Only the manifest ID changes.
         $overlay="$out/preview-res/values"
         New-Item -ItemType Directory -Force -Path $overlay | Out-Null
         ('<resources><string name="app_name">白纸输入法 · 试用 {0}</string><string name="subtype">中文 · 白纸试用 {0}</string><string name="code_service">白纸试用 {0} · 短信验证码</string></resources>' -f $version) |
             Set-Content -LiteralPath "$overlay/preview.xml" -Encoding utf8NoBOM
         Invoke-BaiZhiTool "$sdk/aapt2.exe" @('compile','--dir',"$out/preview-res",'-o',"$out/preview-res.zip")
-        $link+=@('--rename-manifest-package','im.baizhi.preview2','-R',"$out/preview-res.zip")
+        $link+=@('--rename-manifest-package','im.baizhi.preview3','-R',"$out/preview-res.zip")
     }
     Invoke-BaiZhiTool "$sdk/aapt2.exe" $link
     $sources=@(Get-ChildItem -LiteralPath "$app/java/im/baizhi" -File -Filter '*.java' | Select-Object -ExpandProperty FullName)

@@ -1,8 +1,8 @@
 # 白纸输入法 · Android 0.9.1
 
-当前源码共用 [0.9.1 拼音引擎](../docs/verification-091.md)。以下下载和截图对应已发布的 0.9.0。
+**[下载 0.9.1 试用 APK · 31.7 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/BaiZhi-IMC-Android-0.9.1-Preview.apk)**　·　[发行说明](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.1)　·　[校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/SHA256SUMS.txt)　·　[Windows](../README.md)
 
-**[下载试用 APK · 29.2 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-Android-0.9.0-Preview.apk)**　·　[发行说明](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.0)　·　[校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/SHA256SUMS.txt)　·　[Windows](../README.md)
+**请保留旧版。** 0.9.1 的签名与 0.9.0 不同，使用独立包名，安装后需要重新启用键盘。[如何迁移个人词库](#安装和升级) · [混拼与纠错实测](../docs/verification-091.md)
 
 全键盘、九键、手写。三种布局共用一条候选栏，换布局时保留各自的输入方案。手机和电脑使用同一套中文解码器、拼音与五笔词库、话题网络和组句模型，学习记录留在各自设备上。
 
@@ -16,15 +16,13 @@
 
 ## 安装和升级
 
-适用于 Android 8.0 及以上，包含 arm64-v8a、armeabi-v7a、x86_64、x86。安装 `BaiZhi-IMC-Android-0.9.0-Preview.apk` 后，打开「白纸输入法 · 试用 0.9.0」。点「启用」进入系统键盘列表，确认启用后返回，点「选择」切到白纸。可以在页面上方的试打框里确认键盘状态。纸飞机打开设置，地球切换输入法。
+适用于 Android 8.0 及以上，包含 arm64-v8a、armeabi-v7a、x86_64、x86。0.9.1 试用版的包名为 `im.baizhi.preview3`，与 0.9.0、0.8.2、0.8.1 和 0.7.1 并存。
 
-| 已装版本 | 安装 0.9.0 试用包后的结果 |
-| --- | --- |
-| 0.8.2 试用版 | 包名 `im.baizhi.preview2` 与签名相同，可直接升级。请保留旧应用，直接打开新版 APK |
-| 0.8.1 试用版 | 包名 `im.baizhi.preview`，两版并存 |
-| 0.7.1 首测版 | 包名 `im.baizhi`，两版并存 |
+1. 已在旧版使用个人词库时，先打开旧版「个人词库」，点「导出文本」，保留导出的 UTF-8 文件。
+2. 安装 `BaiZhi-IMC-Android-0.9.1-Preview.apk`，打开「白纸输入法 · 试用 0.9.1」。点「启用」，在系统键盘列表中打开新版。返回后点「选择」，切到新版并在试打框确认。
+3. 在新版「个人词库」中点「导入文本」，选择第 1 步导出的文件，检查内容后点「保存」。
 
-不同包名的设置、个人词库和学习记录相互独立。个人词库可导出 UTF-8 文本，在新包导入。历史档案已保存的完整拼音和首字母仍可使用，带音节分隔的词条在新编辑器保存一次后支持混拼。
+导入只迁移个人词库。旧版的学习记录、九键习惯与输入设置留在旧应用中，新版独立学习。纸飞机打开设置，地球切换输入法。
 
 ## 输入与选词
 
@@ -38,16 +36,16 @@
 
 **智能输入**可以分别控制话题识别、跨句预测、连续联想和推荐位置。只在确认文本时推进语境，跨句检索最多参考最近六句。长按普通候选可固定、调序、隐藏或记作姓名。「我的习惯」允许清除自动记录或同时清除手动规则，保留个人词库和输入设置。
 
-[模型和学习计算](../docs/intelligence.md) · [数据与隐私边界](../docs/intelligence.md#存储与边界) · [全部试验结果](../docs/verification-090.md)
+[模型和学习计算](../docs/intelligence.md) · [数据与隐私边界](../docs/intelligence.md#存储与边界) · [0.9.1 试验结果](../docs/verification-091.md)
 
-## 九键习惯能否跟着升级
+## 旧版记录 · 0.8.2 到 0.9.0 的九键升级测试
 
 <p align="center">
   <img width="40%" src="screens/nine-082.png" alt="0.8.2 的九键，第二候选是拟好">
   <img width="40%" src="screens/nine-090.png" alt="选择拟好，再升级到 0.9.0，此时拟好升到首选">
 </p>
 
-左图是 0.8.2 的默认顺序。选过一次第二项「拟好」，直接覆盖安装本次试用包。右图中同样的 `64426` 把「拟好」排在首位，系统选中的键盘和九键布局也保持不变。这次检查使用独立模拟器和临时档案。
+左图是 0.8.2 的默认顺序。选过一次第二项「拟好」，直接覆盖安装同包名、同签名的 0.9.0。右图中同样的 `64426` 把「拟好」排在首位，系统选中的键盘和九键布局也保持不变。这次检查使用独立模拟器和临时档案，结果仅适用于这两个旧版本。
 
 ## 聊天时，什么时候才会发出去
 
@@ -73,8 +71,10 @@ Android 15 及部分厂商系统可能遮挡验证码，部分短信应用也不
 
 去掉 `-Preview` 会构建包名为 `im.baizhi` 的版本。覆盖安装要求包名与签名证书匹配。自行编译使用的签名材料位于 `.tools/android-signing`，密码由 Windows DPAPI 保护。请单独妥善备份，勿放入源码包或公开仓库。
 
+0.9.1 试用版的签名证书 SHA-256 指纹为 `B34505E53895FE745EFC8766291F261AA145199CF26AC290E3231F19156B8199`。后续发布前可用 `apksigner verify --print-certs` 核对证书。[Android 应用签名说明](https://developer.android.com/studio/publish/app-signing?hl=zh-cn)
+
 [构建脚本](Build.ps1)检查签名、16 KiB 对齐、九键、手写、验证码解析和剪贴板策略。[独立 JNI 测试](tests/jni/README.md)在指定设备上验证 Java 和原生代码的交互。[移植与原生回归](port/README.md)说明如何运行同一套 C++ 检查。
 
-本版在 Android 8.0 x86_64 模拟器上通过 642 项 JNI 检查和两套原生回归。界面复测包含安装、选词、退格、九键升级、表情缺字回退及手写撤笔。ARM 真机、厂商定制系统、实际短信通知和第三方聊天应用仍待实测。
+0.9.1 完成四种 ABI 的构建、主机端九键、手写、验证码与剪贴板测试，以及 APK 签名和对齐检查。本轮未在 Android 真机验证。页面中的模拟器画面和[设备端测试记录](../docs/verification-090.md)对应 0.9.0。
 
 原创代码采用 [MIT](../LICENSE)。词库、Unicode 数据、手写笔画和运行库沿用[各自的许可](NOTICE.md)。

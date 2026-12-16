@@ -2,16 +2,15 @@
   <img width="100%" src="docs/baizhi.svg" alt="白纸输入法 · BaiZhi-IMC 0.9.1 · 你定读音，白纸排词。">
 </p>
 
-**当前源码 0.9.1** · [查看混拼、纠错与个人学习的实测](docs/verification-091.md)
-
-下列下载对应已发布的 **0.9.0**。
-
 <p align="center">
-  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-0.9.0-Setup.exe">安装 EXE</a></strong>
-  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-0.9.0-Preview.zip">试打 ZIP</a>
-  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-Android-0.9.0-Preview.apk">安卓 APK</a>
-  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.0">发行说明</a>
+  <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/BaiZhi-IMC-0.9.1-Setup.exe">Windows 安装 EXE</a></strong>
+  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/BaiZhi-IMC-0.9.1-Preview.zip">免安装试打 ZIP</a>
+  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/BaiZhi-IMC-Android-0.9.1-Preview.apk">Android 试用 APK</a>
+  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.1">0.9.1 发行说明</a>
+  · <a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/SHA256SUMS.txt">SHA-256</a>
 </p>
+
+**Android 旧版用户请保留原应用。** 0.9.1 与旧版并存，需要重新启用键盘。个人词库可以导入，学习记录留在旧版。[查看安装说明](android/README.md#安装和升级)
 
 **首选这个位置，应该很难抢。** 完整的拼音先占住读音，同音词再凭上下文和你的习惯排队。你亲手固定的词，白纸给它留座。
 
@@ -111,7 +110,7 @@ h = z ⊙ p + (1 − z) ⊙ n
 | 全拼和首字母交替 | 15 | 39 | 59 |
 | 每个字只打首字母 | 1 | 8 | 14 |
 
-20 个自选短语的 496 种拼法中，首选命中 486 种。短语比长句容易，以上数字只对应各自的测试集。[逐项结果、训练来源与复测步骤](docs/verification-091.md)
+20 个自选短语的 496 种拼法中，首选命中 486 种。短语比长句容易，以上数字只对应各自的测试集。[逐项结果、训练来源与复测步骤](docs/verification-091.md) · [下载离线对照报告，查询 1,216 条按键](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/BaiZhi-IMC-0.9.1-Report.html)
 
 ### 0.9.0 的历史对照
 
@@ -147,14 +146,16 @@ h = z ⊙ p + (1 − z) ⊙ n
 
 ## 安装与升级
 
-**Windows 10 / 11 x64**　安装后按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换。试打 ZIP 解压后运行 `BaiZhi-IMC-Try.exe`，只在独立窗口生效。Windows 文件未做代码签名，请核对与下载版本一致的 SHA-256 清单。
+**Windows 10 / 11 x64**　安装后按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换。试打 ZIP 解压后运行 `BaiZhi-IMC-Try.exe`，只在独立窗口生效。Windows 文件未做代码签名，请核对 [0.9.1 的 SHA-256 清单](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/SHA256SUMS.txt)。
 
-**Android 8.0 及以上**　[试用 APK](android/README.md) 使用测试签名。与 0.8.2 试用版同包同签，直接安装可升级。0.7.1、0.8.1 使用其他包名，可并存。已在 Android 8.0 模拟器实测，ARM 真机待验证。
+**Android 8.0 及以上**　[试用 APK](android/README.md) 使用测试签名。0.9.1 采用独立包名 `im.baizhi.preview3`，与 0.9.0、0.8.2 等旧版并存。安装后在系统键盘列表里启用并选择「白纸输入法 · 试用 0.9.1」。本版已完成主机端测试和签名校验，真机体验待验证。
 
 **学错了，可以忘。** 在「候选与学习」暂停学习，在「我的习惯」删除偏好。Windows 新档案位于 `%LOCALAPPDATA%\BaiZhi-IMC`。首次迁移保留旧副本。记录未加密，部分内容可以从文件恢复。[存储范围与清除方法](docs/intelligence.md#存储与边界)
 
 <details>
 <summary>从源码构建</summary>
+
+[下载 0.9.1 完整源码与训练数据](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.1/BaiZhi-IMC-0.9.1-Source.zip)
 
 两端共用 [C++20 引擎](engine/)、[会话接口](include/baizhi/session.hpp)和[训练数据](data/README.md)。Windows 使用 TSF，Android 使用 InputMethodService 和 JNI。用 Windows x64、PowerShell 7、Node.js 20 或更新版本在仓库根目录构建。首次运行会下载并校验工具链。构建与回归测试不会注册系统键盘。
 
