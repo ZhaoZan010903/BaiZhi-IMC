@@ -5,6 +5,7 @@
 #include "habits.hpp"
 #include <algorithm>
 #include <array>
+#include <memory>
 #include <string>
 #include <vector>
 #include <utility>
@@ -25,6 +26,7 @@ class Lexicon {
     const uint32_t* offsets_{};
     const uint32_t* index_{};
     const sequence::Weights* model_{};
+    const sequence::Usage* usage_{};
     const correction::EditFilter* filter_{};
     struct Node { uint16_t next[26]{}; bool terminal{}; uint32_t letters{}; };
     std::vector<Node> nodes_;
@@ -36,6 +38,7 @@ public:
         head_ = nullptr;
         index_=nullptr;
         model_=nullptr;
+        usage_=nullptr;
         filter_=nullptr;
         if (!base_ || bytes < sizeof(Header) + 4) return false;
         auto h = reinterpret_cast<const Header*>(base_);
@@ -47,12 +50,15 @@ public:
             const auto offset=indexOffset(h->bytes);
             if(bytes<offset+sizeof(Index)+lookupSlots*4) return false;
             auto extra=reinterpret_cast<const Index*>(base_+offset);
-            if(extra->magic!=Index::signature || extra->slots!=lookupSlots || extra->modelBytes!=sizeof(sequence::Weights) ||
+            if(extra->magic!=Index::signature || extra->slots!=lookupSlots ||
+               (extra->modelBytes!=sizeof(sequence::Weights) && extra->modelBytes!=sizeof(sequence::Bundle)) ||
                extra->editBytes!=sizeof(correction::EditFilter) || h->groups>groupMask ||
                bytes!=offset+sizeof(Index)+lookupSlots*4+extra->modelBytes+extra->editBytes) return false;
             index_=reinterpret_cast<const uint32_t*>(extra+1);
             model_=reinterpret_cast<const sequence::Weights*>(index_+lookupSlots);
-            filter_=reinterpret_cast<const correction::EditFilter*>(model_+1);
+            if(extra->modelBytes==sizeof(sequence::Bundle))
+                usage_=reinterpret_cast<const sequence::Usage*>(model_+1);
+            filter_=reinterpret_cast<const correction::EditFilter*>(base_+offset+sizeof(Index)+lookupSlots*4+extra->modelBytes);
         }
         nodes_.clear();
         nodes_.reserve(640);
@@ -77,6 +83,10 @@ public:
         return true;
     }
     const sequence::Weights* model() const {return head_ ? model_:nullptr;}
+    const sequence::Usage* usage() const {return head_ ? usage_:nullptr;}
+    const sequence::Spoken* spoken() const {
+        return usage()?reinterpret_cast<const sequence::Spoken*>(usage_+1):nullptr;
+    }
     correction::Sites edits(std::string_view key,correction::Scope scope) const {
         return head_ && filter_ ? filter_->match(key,scope) : correction::Sites{};
     }
@@ -291,6 +301,12 @@ public:
     }
 };
 
+// Only assembled paths own this payload. Do not pass a generated sentence
+// off as one dictionary record. An empty records array disables persistence.
+struct WordPath {
+    std::wstring display;
+    std::array<uint32_t,8> records{};
+};
 struct Candidate {
     std::wstring text;
     unsigned used; // raw ASCII bytes consumed, including apostrophes
@@ -305,15 +321,43 @@ struct Candidate {
     // distinguish this from a completion, abbreviation or corrected spelling.
     bool exact = false;
     uint16_t topicId = UINT16_MAX; // An independent, fully typed reading in the local phrase index.
+    std::shared_ptr<const WordPath> path{};
+    // Reconstruct only verified dictionary paths. Never persist an edit,
+    // partial path, or synthetic completion as an ordinary phrase.
+    unsigned records(const Lexicon& lex,std::array<uint32_t,8>& pieces) const {
+        if(corrected || correctedTail || transient || text.empty()) return 0;
+        if(record && lex.recover(record)==text) {pieces[0]=record;return 1;}
+        if(!path) return 0;
+        std::wstring_view rest=text;
+        unsigned n=0;
+        for(auto id:path->records) {
+            if(!id) break;
+            auto part=lex.recover(id);
+            if(part.empty() || !rest.starts_with(part)) return 0;
+            pieces[n++]=id;
+            rest.remove_prefix(part.size());
+        }
+        return rest.empty()?n:0;
+    }
 };
 std::wstring spaced(const Lexicon&, std::string_view);
 std::wstring correctedReading(const Lexicon&, const Candidate&);
 std::wstring candidateReading(const Lexicon&, const Candidate&, std::string_view raw);
 class AdaptiveRanker;
+// Read-only scoring of proposed words against the last *committed* state.
+// Decoding cannot advance the GRU or learn from its own hypotheses.
+struct DecodeContext {
+    const void* source{};
+    float (*evaluate)(const void*,std::wstring_view,bool){};
+    float operator()(std::wstring_view word,bool first) const {
+        return evaluate?evaluate(source,word,first):0.f;
+    }
+};
 struct DecodeOptions {
     bool typoCorrections=true,fuzzy=true,longSentences=true,contextModel=true;
     std::string_view priorReading;
     const AdaptiveRanker* model=nullptr;
+    DecodeContext live{};
 };
 std::vector<Candidate> decode(const Lexicon&, const Preferences&, const Habits&, std::string_view,
                               std::wstring_view, std::wstring* reading = nullptr,

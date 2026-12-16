@@ -159,15 +159,17 @@ void transfer(const wchar_t* lex) {
     prompt(false);type(s,"mt");
     check(position(s,L"明天见面")==1,"second two-turn choice");
     s.clearLearning(true);
+    // The new lattice already resolves 明天出发 without training. Use
+    // a rarer reading of the same initials to test actual transfer.
     auto novel=[&]() {
         s.reset();pick(s,"jiayouzhan",L"加油站");s.boundary();type(s,"mingtcf");
-        return position(s,L"明天出发");
+        return position(s,L"明天采访");
     };
     const auto baseline=novel();
     check(baseline<0 || baseline>2,"cold prompt has no top-three answer");
     for(unsigned n=0;n<3;++n) {
         s.reset();pick(s,"qiche",L"汽车");s.boundary();
-        pick(s,"mingtian",L"明天");pick(s,"chufa",L"出发");
+        pick(s,"mingtian",L"明天");pick(s,"caifang",L"采访");
     }
     check(novel()==1,"personal reply transfers to related prompt");
     Modes flags;

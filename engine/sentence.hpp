@@ -11,47 +11,6 @@ inline bool particle(std::wstring_view word) {
     return word.size()==1 && std::wstring_view(L"呀啦呢吗嘛吧哟呗哇哈哒").find(word[0])!=word.npos;
 }
 
-// A boundary stores three distinct last words. Predecessors point only into
-// finalized earlier rows. All text views refer to the dictionary or literals.
-struct Join {
-    const Join* prev{};
-    std::wstring_view word;
-    float score{};
-};
-struct Endings {
-    Join path[3]{};
-    unsigned count=0;
-    void offer(Join item) {
-        unsigned pos=count;
-        if (pos==std::size(path) && path[pos-1].score>=item.score) return;
-        for (unsigned j=0;j<count;++j) if (path[j].word==item.word) {
-            if (path[j].score>=item.score) return;
-            pos=j;
-            break;
-        }
-        if (pos==count && count<std::size(path)) ++count;
-        while (pos && path[pos-1].score<item.score) {
-            if (pos<std::size(path)) path[pos]=path[pos-1];
-            --pos;
-        }
-        if (pos<std::size(path)) path[pos]=item;
-    }
-};
-inline std::wstring materialize(const Join& last) {
-    const Join* parts[limit]{};
-    int n=0;
-    size_t length=0;
-    for (auto* hit=&last;hit->prev;hit=hit->prev) {
-        if (n>=limit) return {};
-        parts[n++]=hit;
-        length+=hit->word.size();
-    }
-    std::wstring text;
-    text.reserve(length);
-    while (n) text+=parts[--n]->word;
-    return text;
-}
-
 // Compact collocations disambiguate common homophones and abbreviations.
 // A rule applies at any matching word boundary, not just at sentence end.
 inline float relation(std::wstring_view left,std::wstring_view right) {

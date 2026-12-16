@@ -143,7 +143,7 @@ inline Hit augment(Code raw,const Trace* trace,unsigned flags,std::vector<Candid
     const bool exists=found && same->used==size && !same->corrected;
     // A spelling already offered by the regular or supplemental dictionary
     // keeps its position unless actual context supports moving it.
-    if(!full && exists && !hit.affinity) return {};
+    if(!full && exists && !hit.affinity && !same->path) return {};
     bool first=pool.empty() || (found && same==pool.begin());
     if(!first) {
         const auto& old=pool.front();
@@ -155,9 +155,10 @@ inline Hit augment(Code raw,const Trace* trace,unsigned flags,std::vector<Candid
             first=prior<=0 || learned(word)>prior+1;
         }
     }
-    if(!first && exists && !hit.affinity) return {};
+    if(!first && exists && !hit.affinity && !same->path) return {};
+    const bool assembled=trace && pool.size()>1 && pool[1].path && !pool[1].record;
     const auto slot=first?0u:std::min<unsigned>(unsigned(pool.size()),
-        (full || hit.affinity) && !(flags&Modes::Cautious) ? 1u:2u);
+        (full || hit.affinity || assembled) && !(flags&Modes::Cautious) ? 1u:2u);
     if(exists) {
         if(full) {
             same->exact=true;

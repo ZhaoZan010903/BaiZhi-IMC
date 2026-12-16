@@ -8,6 +8,7 @@
 
 | 内容 | 来源和条款 |
 | --- | --- |
+| 普通话口语统计 | [Tatoeba 普通话例句](https://downloads.tatoeba.org/exports/per_language/cmn/)及其贡献者。[CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)，见[完整署名和快照摘要](data/NOTICE.tatoeba.txt)。构建时量化简体字一至三元统计，不分发整句原文。 |
 | 中文词库及其派生数据、词库生成脚本 | [雾凇拼音](https://github.com/iDvel/rime-ice/tree/31ab2d1b4d0b12e94ec7346d9994998c4b02ff25)，Dvel 与上游贡献者。[GPL-3.0-only 全文](data/LICENSE.rime-ice.txt) |
 | 五笔 86 码表及编译数据 | [Rime 五笔](https://github.com/rime/rime-wubi/tree/152a0d3f3efe40cae216d1e3b338242446848d07)，见[上游署名](data/wubi/AUTHORS)、[LGPL 第 3 版](data/wubi/LICENSE.txt)与 [GPL 第 3 版全文](data/LICENSE.rime-ice.txt) |
 | 表情、中文注释 | Unicode Emoji 15.1 与 CLDR 45。白纸另行补充中文名称与检索词。[Unicode 许可](data/emoji/LICENSE.txt) |
@@ -17,7 +18,9 @@
 
 每个发布页均提供对应的源码和词库，下载与编译无需付费。
 
-**0.9.0**　[下载完整源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.9.0.zip) · [浏览此版代码与数据](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.9.0) · [历史版本与对应源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)
+**0.9.1**　对应的完整源码、训练输入和词库见同版本的 `BaiZhi-IMC-0.9.1-Source.zip`。
+
+**上一版 0.9.0**　[下载完整源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/archive/refs/tags/v0.9.0.zip) · [浏览此版代码与数据](https://github.com/ZhaoZan010903/BaiZhi-IMC/tree/v0.9.0) · [历史版本与对应源码](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases)
 
 - [原始词库快照](data/source/cn_dicts/) · [可编辑拼音与词频](data/lexicon.tsv) · [修改记录、来源及生成方式](data/README.md)
 - [词库生成脚本](data/rebuild.py) · [上下文搭配](engine/predictions.tsv) · [编译器](tools/compile.cpp) · [构建脚本](Build.ps1)

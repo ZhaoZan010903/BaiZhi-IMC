@@ -118,72 +118,277 @@ void join_mixed(const Lexicon& lex, const Code& c, const Parse& p, const char* k
         out.push_back({suffix[0].text,c.raw[c.n],std::max(8.1f,suffix[0].score+23.f)});
 }
 
-// Search a limited number of alternative words at each syllable boundary.
-// The key spans always refer to the actual input, including mixed initials.
-void join_sentence(const Lexicon& lex,const Code& c,const Parse& p,const char* initials,const Reading* match,
-                   const Preferences& prefs,const Habits& habits,std::wstring_view previous,
-                   std::vector<Candidate>& out) {
-    sentence::Endings ends[sentence::limit+1]{};
-    ends[0].offer({nullptr,previous,0});
-    const std::string_view letters=c.key;
-    for (int i=0;i<p.count;++i) {
-        if (!ends[i].count) continue;
-        unsigned start=i ? p.ends[i-1] : 0;
-        bool allFull=true;
-        for (int j=i;j<p.count && j<i+7;++j) {
-            unsigned token=j ? p.ends[j-1] : 0;
-            allFull &= bool(c.exact[token] & (1u << (p.ends[j]-token)));
-            if (i==0 && j+1==p.count) continue;
-            auto typed=letters.substr(start,p.ends[j]-start);
-            auto code=allFull ? typed : std::string_view(initials+i,j-i+1);
-            unsigned hits=0,visits=0;
-            lex.visit(allFull ? Full : Short,code,[&](Hit h){
-                if (++visits>128) return false;
-                if (!fits(lex,h,match+i,j-i+1)) return true;
-                float value=h.weight-(h.count==1 ? 31.f : 26.3f);
-                if (h.text==L"吧" && j+1==p.count && typed=="ba") value+=3.f;
-                // Avoid amplifying ordinary single-key frequency in a sentence.
-                if (h.count>1) value+=prefs.bonus(typed,h.text)*0.65f;
-                for (unsigned k=0;k<ends[i].count;++k) {
-                    auto& base=ends[i].path[k];
-                    auto score=base.score+value+sentence::relation(base.word,h.text);
-                    if (!allFull && h.count>1)
-                        score+=std::min(6.f,habits.boost(typed,h.text,base.word)*0.55f);
-                    ends[j+1].offer({&base,h.text,score});
+
+// A word lattice over raw letter positions. Each arc can contain whole
+// syllables, initials, a digraph, or a final unfinished syllable. We pay
+// spelling costs once per letter span, independently of dictionary splits.
+// All back-pointers refer to earlier, already sealed rows.
+class Lattice {
+    using Text=std::wstring_view;
+    using Usage=sequence::Usage;
+    static constexpr unsigned width=12,span=7;
+    struct Step {
+        const Step* prev{};
+        Text word;
+        float score{};
+        uint32_t id{},record{},hash=2166136261u;
+        wchar_t penultimate{};
+        uint8_t units{},abbreviated{},count{};
+        bool connected{};
+        std::array<uint8_t,span> ends{};
+    };
+    struct Row {
+        Step steps[width];
+        unsigned size{};
+        void offer(const Step& item) {
+            if(size==width && steps[width-1].score>=item.score) return;
+            unsigned at=size;
+            for(unsigned i=0;i<size;++i) if(steps[i].hash==item.hash) {
+                if(steps[i].score>=item.score) return;
+                at=i; break;
+            }
+            if(at==size) {
+                if(size==width) --at;
+                else ++size;
+            }
+            while(at && steps[at-1].score<item.score) {
+                steps[at]=steps[at-1];
+                --at;
+            }
+            steps[at]=item;
+        }
+    };
+    struct Arc {
+        char initials[span];
+        Reading readings[span];
+        std::array<uint8_t,span> ends{};
+    };
+    const Lexicon& lex;
+    const Code& c;
+    const Preferences& prefs;
+    const Habits& habits;
+    const sequence::Weights* model;
+    const Usage* usage;
+    const sequence::Spoken* spoken;
+    DecodeContext live;
+    static constexpr int impossible=100000;
+    int from[maxInput+1],to[maxInput+1];
+    std::vector<Row> rows;
+    unsigned probes{};
+    int slack=10;
+    // Small integral costs make the forward/backward bound deterministic.
+    // A full syllable can occasionally hide two initials (sh, zh, ch),
+    // or a one-letter abbreviation followed by a vowel.
+    int cost(unsigned i,unsigned len) const {
+        if(c.exact[i]&(1u<<len)) return 2;
+        if(len==1) {
+            // "shou" can also mean s + hou. Keep both readings when a
+            // complete retroflex onset coincides with two syllables.
+            if(i+2<c.n && c.key[i+1]=='h' && c.exact[i+1] &&
+               (c.key[i]=='s' || c.key[i]=='z' || c.key[i]=='c')) return 4;
+            return 8;
+        }
+        if(len==2 && c.key[i+1]=='h') return 12;
+        return i+len==c.n ? 5:impossible;
+    }
+    float internal(Text word) const {
+        float result=model ? model->inside(word)*(.34f/sequence::quant):0.f;
+        if(usage) for(size_t i=1;i<word.size();++i) {
+            result+=.075f*usage->evidence(Usage::gram(word[i-1],word[i]));
+            if(i>1) result+=.12f*usage->evidence(Usage::gram(word[i-2],word[i-1],word[i]));
+        }
+        return result;
+    }
+    float bridge(const Step& left,Text word,uint32_t id) const {
+        if(left.word.empty()) return 0;
+        auto a=left.penultimate,b=left.word.back(),d=word[0],e=word.size()>1?word[1]:wchar_t{};
+        float result=sentence::relation(left.word,word);
+        if(model) {
+            int learned=model->phrasing.lookup(sequence::pair(b,d));
+            if(a) learned+=model->phrasing.lookup(sequence::triple(a,b,d));
+            if(e) learned+=model->phrasing.lookup(sequence::triple(b,d,e));
+            result+=learned*(1.15f/sequence::quant);
+        }
+        if(usage) {
+            float pairing=usage->evidence(Usage::seam(left.id,id));
+            if(pairing) {
+                result+=1.85f+1.5f*pairing;
+                if(left.word.size()>=2 && word.size()>=2) result+=.82f*pairing;
+            }
+            result+=.15f*usage->evidence(Usage::gram(b,d));
+            if(a) result+=.25f*usage->evidence(Usage::gram(a,b,d));
+            if(e) result+=.25f*usage->evidence(Usage::gram(b,d,e));
+        }
+        return result;
+    }
+    void extend(unsigned begin,unsigned end,const Arc& arc,unsigned count,unsigned shorts,int penalty) {
+        const auto typed=c.key.substr(begin,end-begin);
+        const auto lookup=shorts?std::string_view(arc.initials,count):typed;
+        auto& src=rows[begin];
+        auto& dst=rows[end];
+        unsigned hits=0,visits=0;
+        lex.visit(shorts?Short:Full,lookup,[&](Hit h) {
+            if(++visits>(shorts?384u:32u)) return false;
+            if(!fits(lex,h,arc.readings,count)) return true;
+            const auto word=h.text;
+            uint32_t id=Usage::token(word);
+            float prior=usage?usage->evidence(id):0.f;
+            // The short index mixes unrelated readings. Retain useful rarer
+            // terms from the training vocabulary after the frequency head.
+            if(hits++>=(shorts?20u:5u) && !prior) return hits<(shorts && count>1?384u:shorts?96u:12u);
+            float freq=h.weight;
+            // Cap the rarity penalty for terms attested by the domain model.
+            // Their general-purpose frequencies may predate the terminology.
+            if(prior && count>1) freq=std::max(freq,17.6f);
+            float value=freq-(count==1?31.4f:26.3f)-penalty*1.08f+internal(word);
+            if(prior) value+=std::min(1.6f,.17f*prior+.32f);
+            value+=live(word,!begin);
+            constexpr float fluency=.64f;
+            if(spoken) value+=fluency*spoken->rest(word);
+            if(end==c.n && (word==L"了" || (word==L"吧" && typed=="ba"))) value+=3.f;
+            if(count>1) value+=.65f*prefs.bonus(typed,word);
+            // Many paths share the same last word. Reuse the cross-word
+            // statistics while retaining all the different earlier choices.
+            const Step* cached=nullptr;
+            float cachedTransition=0;
+            for(unsigned k=0;k<src.size;++k) {
+                auto& left=src.steps[k];
+                if(left.units+count>sentence::limit) continue;
+                wchar_t last=left.word.empty()?L'^':left.word.back();
+                wchar_t penult=word.size()>1?word[word.size()-2]:last;
+                if(!cached || left.id!=cached->id || left.penultimate!=cached->penultimate) {
+                    cached=&left;
+                    cachedTransition=bridge(left,word,id);
+                    if(spoken) {
+                        float probability=spoken->enter(left.penultimate,last,word);
+                        // Domain words may be rare in ordinary conversation.
+                        if(prior && count>1) probability=std::max(probability,-3.f);
+                        cachedTransition+=fluency*probability;
+                        if(end==c.n) cachedTransition+=fluency*.5f*spoken->next(penult,word.back(),L'$');
+                    }
+                    if(shorts && count>1) cachedTransition+=std::min(6.f,.55f*habits.boost(typed,word,left.word));
                 }
-                return ++hits < (allFull ? 2u : 10u);
-            });
+                const float transition=cachedTransition,score=left.score+value+transition;
+                if(dst.size==width && dst.steps[width-1].score>=score) continue;
+                uint32_t hash=left.hash;
+                for(auto ch:word) hash=(hash^uint32_t(ch))*16777619u;
+                dst.offer({&left,word,score,id,h.record,hash,penult,uint8_t(left.units+count),
+                           uint8_t(left.abbreviated+shorts),uint8_t(count),left.connected || (begin && transition>2.f),arc.ends});
+            }
+            return hits<(shorts && count>1?384u:shorts?96u:12u);
+        });
+    }
+    void walk(Arc& arc,unsigned begin,unsigned i,unsigned count,unsigned shorts,int penalty) {
+        for(int len=c.prefix[i];len;--len) {
+            unsigned end=i+len;
+            int price=penalty+cost(i,len);
+            if(from[begin]+price+to[end]>to[0]+slack || from[begin]+price>from[end]+slack) continue;
+            if(++probes>96) return;
+            bool full=c.exact[i]&(1u<<len);
+            arc.readings[count].set(c.key.substr(i,len),full);
+            arc.initials[count]=c.key[i];
+            arc.ends[count]=uint8_t(end);
+            extend(begin,end,arc,count+1,shorts+!full,price);
+            if(end<c.n && count+1<span) walk(arc,begin,end,count+1,shorts+!full,price);
         }
     }
-    const auto& last=ends[p.count];
-    if (last.count) {
-        const auto& best=last.path[0];
+    Candidate materialize(const Step& last,float score) const {
+        const Step* chain[sentence::limit];
+        unsigned n=0;
+        for(auto p=&last;p->prev;p=p->prev) chain[n++]=p;
+        Candidate item{{},c.raw[c.n],score};
+        auto path=std::make_shared<WordPath>();
+        unsigned at=0;
+        for(unsigned j=0;j<n;++j) {
+            auto& step=*chain[n-1-j];
+            item.text+=step.word;
+            if(n<=path->records.size()) path->records[j]=step.record;
+            for(unsigned i=0;i<step.count;++i) {
+                if(at) path->display+=L'\'';
+                path->display.append(c.key.begin()+at,c.key.begin()+step.ends[i]);
+                at=step.ends[i];
+            }
+        }
+        if(c.split[c.n]) path->display+=L'\'';
+        if(n==1) item.record=last.record;
+        item.path=std::move(path);
+        return item;
+    }
+public:
+    Lattice(const Lexicon& l,const Code& code,const Preferences& p,const Habits& h,DecodeContext context):
+        lex(l),c(code),prefs(p),habits(h),model(l.model()),usage(l.usage()),spoken(l.spoken()),live(context) {}
+    void search(Text previous,std::vector<Candidate>& out,size_t fallback) {
+        std::fill_n(from,c.n+1,impossible);
+        from[0]=0;
+        for(unsigned i=0;i<c.n;++i) for(int len=1;len<=c.prefix[i];++len)
+            from[i+len]=std::min(from[i+len],from[i]+cost(i,len));
+        if(from[c.n]>=impossible) return;
+        to[c.n]=0;
+        for(int i=int(c.n)-1;i>=0;--i) {
+            to[i]=impossible;
+            for(int len=1;len<=c.prefix[i];++len) to[i]=std::min(to[i],to[i+len]+cost(i,len));
+        }
+        // Avoid reinterpreting *every* complete syllable as two initials
+        // while the only unfinished syllable is at the caret.
+        if(to[0]<=int(c.n)*2) {
+            bool literal[maxInput+1]{true};
+            for(unsigned i=0;i<c.n;++i) if(literal[i]) {
+                for(auto bits=c.exact[i];bits;bits&=bits-1)
+                    literal[i+std::countr_zero(bits)]=true;
+                if(i+unsigned(c.prefix[i])==c.n && from[i]+cost(i,c.n-i)==to[0]) slack=4;
+            }
+        }
+        rows.resize(c.n+1);
+        auto& root=rows.front().steps[0];
+        root.word=previous;
+        root.id=Usage::token(previous);
+        if(previous.size()>=2) root.penultimate=previous[previous.size()-2];
+        rows[0].size=1;
+        for(unsigned i=0;i<c.n;++i) if(rows[i].size && from[i]+to[i]<=to[0]+slack) {
+            probes=0;
+            Arc arc;
+            walk(arc,i,i,0,0,0);
+        }
+        auto& last=rows[c.n];
+        if(!last.size) return;
+        auto& best=last.steps[0];
+        if(best.units<3) return;
         const bool manual=c.raw[c.n]!=c.n;
-        auto score=manual ? 8.1f : std::clamp(best.score+23.f,10.5f,16.f);
-        out.push_back({sentence::materialize(best),c.raw[c.n],score});
-        if (!manual && p.count>=7 && last.count>1 && last.path[1].score>=best.score-1.25f &&
-            last.path[1].prev==best.prev && last.path[1].word.size()>1)
-            out.push_back({sentence::materialize(last.path[1]),c.raw[c.n],score-1.6f});
+        // Compress scores into the range of the global candidate ranker.
+        // Never add a per-character advantage to long conversions.
+        float base=manual?9.f:std::clamp(17.f+(best.score+to[0]*1.08f)/best.units,10.5f,14.5f);
+        if(!best.abbreviated) base=std::min(base,10.45f);
+        if(!best.connected && !manual) {
+            base=std::min(base,11.6f);
+            if(fallback<out.size()) out[fallback].score=11.7f;
+        }
+        for(unsigned k=0;k<last.size;++k) {
+            auto& path=last.steps[k];
+            if(path.units<3 || !path.abbreviated) continue;
+            float gap=best.score-path.score;
+            if(gap>19.f) break;
+            float score=std::max(8.05f,base-.32f*gap-.21f*k);
+            if(k>=2 && best.units<=5) score=std::min(score,9.f-.06f*k);
+            out.push_back(materialize(path,score));
+        }
+        if(manual || best.units<5 || !best.abbreviated) return;
+        for(unsigned n=1;n<=10 && n<c.n;++n) {
+            auto& r=rows[c.n-n];
+            if(!r.size) continue;
+            auto tail=sentence::complete(r.steps[0].word,c.key.substr(c.n-n));
+            if(tail.empty()) continue;
+            auto item=materialize(r.steps[0],base+.2f);
+            item.text+=tail;
+            item.path.reset();
+            item.record=0;
+            out.push_back(std::move(item));
+            break;
+        }
     }
-    if (c.raw[c.n]!=c.n || p.count<5) return;
-    // Allow "线上k..." to offer "线上开会" as soon as the final word starts.
-    // The caller de-duplicates this with any exact conversion. A short
-    // completion stays below a fully spelt result.
-    for (int i=p.count-1;i>=std::max(2,int(p.count)-3);--i) {
-        if (!ends[i].count) continue;
-        auto key=letters.substr(p.ends[i-1]);
-        auto& base=ends[i].path[0];
-        auto tail=sentence::complete(base.word,key);
-        if (tail.empty()) continue;
-        auto text=sentence::materialize(base);
-        text+=tail;
-        out.push_back({std::move(text),c.raw[c.n],10.7f});
-        break;
-    }
-}
+};
 
 void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
-           const Preferences& prefs,const Habits& habits,std::wstring_view previous,bool longSentences) {
+           const Preferences& prefs,const Habits& habits,std::wstring_view previous,bool longSentences,DecodeContext live) {
     if (!longSentences && c.n>48) return;
     // No syllable in the dictionary exceeds seven letters. Recycle older
     // rows so the larger limit uses less stack than the 0.7.0 lattice.
@@ -207,6 +412,8 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
         row.n=0;
     }
     auto& final = states[c.n%8];
+    bool compose=false;
+    size_t fallback=SIZE_MAX;
     for (unsigned i=0; i<final.n; ++i) {
         auto& p = final.paths[i];
         char key[sentence::limit]{};
@@ -226,15 +433,35 @@ void mixed(const Lexicon& lex, const Code& c, std::vector<Candidate>& out,
         if (p.count<=12) lex.visit(Short, {key, p.count}, [&](Hit h) {
             if (!fits(lex,h,match,p.count,false)) return true;
             float score = h.weight - (h.count == 1 ? 5.f : 0.f) - p.cost * 0.6f - 2.8f;
+            if(longSentences && !i && h.count>=4 && h.weight>=13.5f)
+                score=std::max(score,14.6f+.28f*(h.weight-13.5f));
             out.push_back({std::wstring(h.text), c.raw[c.n], score,h.record});
             return ++taken < (i ? 8u : 45u);
         });
-        if (!taken && !i && p.count>=3) {
-            if (longSentences && p.count>=4) join_sentence(lex,c,p,key,match,prefs,habits,previous,out);
-            else join_mixed(lex,c,p,key,match,out);
+        if (longSentences && p.count>=4 && !i) {
+            compose=true;
+            // Keep the standard frequency ordering as a fallback for
+            // unrelated words with no known collocation.
+            if(!taken && p.count<=12) {
+                auto n=out.size();
+                join_mixed(lex,c,p,key,match,out);
+                if(n<out.size()) {
+                    fallback=n;
+                    out[n].score=8.1f;
+                }
+            }
         }
+        else if (!taken && !i && p.count>=3) join_mixed(lex,c,p,key,match,out);
     }
+    if(compose) Lattice(lex,c,prefs,habits,live).search(previous,out,fallback);
 }
+
+static constexpr std::string_view nearby[] = {
+    "qwsz","vghn","xdfv","serfcx","wrsd","drtgvc","ftyhbv",
+    "gyujnb","uojk","huikmn","jiolm","kop","njk","bhjm",
+    "ipkl","ol","wa","etdf","awedxz","ryfg","yihj","cfgb",
+    "qeas","zsdc","tugh","asx"
+};
 
 // Only touch the mapped word index for edits which can still be split into
 // whole syllables. The spelling trie is already resident in the Lexicon.
@@ -366,12 +593,6 @@ void corrections(const Lexicon& lex, const Code& c, const bool* reachable,
     if (c.n<4 && (!prior || prior->empty() || separated || reachable[c.n])) return;
 
     // Direct QWERTY neighbours only. Do not recursively correct a correction.
-    static constexpr std::string_view nearby[] = {
-        "qwsz","vghn","xdfv","serfcx","wrsd","drtgvc","ftyhbv",
-        "gyujnb","uojk","huikmn","jiolm","kop","njk","bhjm",
-        "ipkl","ol","wa","etdf","awedxz","ryfg","yihj","cfgb",
-        "qeas","zsdc","tugh","asx"
-    };
     for (unsigned i=0; typos && i<c.n && budget; ++i) {
         char typed=c.key[i];
         if (typed<'a' || typed>'z') continue;
@@ -437,11 +658,12 @@ struct Tail {
     wchar_t second;
     uint8_t units;
     bool allWords,particle;
+    uint32_t record{};
     std::wstring_view word() const {return {text,units};}
     wchar_t first() const {return units?*text:0;}
 };
 struct Alternatives {
-    Tail paths[6];
+    Tail paths[8];
     unsigned count;
     void add(Tail item,unsigned limit) {
         if(count==limit && paths[count-1].score>=item.score) return;
@@ -471,6 +693,7 @@ bool conversions(const Lexicon& lex,const Code& c,const bool* reachable,const Co
     const bool separated=c.raw[c.n]!=c.n;
     const std::string_view key=c.key;
     const auto lm=sentence && longSentences && c.n>=10?lex.model():nullptr;
+    const auto spoken=lm && c.n>=14?lex.spoken():nullptr;
     constexpr float scale=1.15f/sequence::quant;
     Alternatives best[maxInput+1];
     if(sentence) {
@@ -482,7 +705,7 @@ bool conversions(const Lexicon& lex,const Code& c,const bool* reachable,const Co
         if (!reachable[i] || !c.exact[i]) continue;
         // A final sound has no right context. Retain more homophones until
         // its left neighbour is visible, then collapse back to three paths.
-        const unsigned width=lm ? ((c.n-i<=7 && (c.exact[i]&(1u<<(c.n-i))))?6:3) : 1;
+        const unsigned width=lm ? ((c.n-i<=7 && (c.exact[i]&(1u<<(c.n-i))))?8:5) : 1;
         const auto end=std::min<unsigned>(c.n-(i==0),i+30);
         for (unsigned j=i+1;j<=end;++j) {
             if (!reachable[j] || (i && !best[j].count)) continue;
@@ -495,7 +718,7 @@ bool conversions(const Lexicon& lex,const Code& c,const bool* reachable,const Co
                 float value=weight(c,h,i,j-i);
                 if (longSentences && c.n>=10 && i && j==c.n && h.text==L"吧") value+=3.f;
                 if (!i) pool.push_back({std::wstring(h.text),c.raw[j],value-11.f+j*.32f-seen*.35f,h.record});
-                bool eligible=seen<3 || (lm && seen<6 && high-h.weight<=5.25f);
+                bool eligible=seen<3 || (lm && seen<8 && high-h.weight<=6.5f);
                 if (sentence && eligible && best[j].count) {
                     float local=value-26.3f+prefs.bonus(spelling,h.text);
                     if (!i) local+=prior.bonus(h.text);
@@ -506,16 +729,35 @@ bool conversions(const Lexicon& lex,const Code& c,const bool* reachable,const Co
                         auto part=local;
                         if(longSentences && j<c.n && c.n>=10) part+=sentence::relation(h.text,next.word());
                         auto gain=internal+(lm?scale*lm->join(h.text,next.first(),next.second):0.f);
+                        if(spoken) {
+                            // Right-to-left search: charge a trigram as soon as
+                            // its leftmost character becomes available.
+                            auto word=h.text;
+                            float z=spoken->rest(word);
+                            if(word.size()>1 && next.first())
+                                z+=spoken->next(word[word.size()-2],word.back(),next.first());
+                            if(next.second) z+=spoken->next(word.back(),next.first(),next.second);
+                            if(!i) {
+                                z+=spoken->enter(0,L'^',word);
+                                if(word.size()==1 && next.first()) z+=spoken->next(L'^',word.back(),next.first());
+                            }
+                            gain+=.46f*z;
+                            if(auto u=lex.usage()) {
+                                auto id=sequence::Usage::token(word);
+                                if(h.count>1) gain+=.18f*u->evidence(id);
+                                if(next.first()) gain+=.72f*u->evidence(sequence::Usage::seam(id,sequence::Usage::token(next.word())));
+                            }
+                        }
                         auto score=next.score+part+gain;
                         if(best[i].count==width && score<=best[i].paths[width-1].score) continue;
                         auto tag=next.fingerprint;
                         for(size_t t=h.text.size();t;--t) tag=(tag^unsigned(h.text[t-1]))*16777619u;
                         best[i].add({h.text.data(),&next,score,next.base+part,tag,
                             h.text.size()>1?h.text[1]:next.first(),uint8_t(h.text.size()),
-                            next.allWords && (h.count>1 || finalParticle),finalParticle || next.particle},width);
+                            next.allWords && (h.count>1 || finalParticle),finalParticle || next.particle,h.record},width);
                     }
                 }
-                return ++seen<(i?(lm?6u:3u):9u) && (!i || eligible);
+                return ++seen<(i?(lm?8u:3u):9u) && (!i || eligible);
             });
         }
     }
@@ -524,14 +766,21 @@ bool conversions(const Lexicon& lex,const Code& c,const bool* reachable,const Co
     // The model arbitrates among genuine spellings. Do not accumulate a
     // length-dependent advantage over the correction or personal rankers.
     float score=std::max(11.f,winner.base+26.4f);
-    for(unsigned k=0;k<std::min(3u,best[0].count);++k) {
+    for(unsigned k=0;k<best[0].count;++k) {
         const auto& path=best[0].paths[k];
         std::wstring text;
-        if(k && winner.score-path.score>7.f) break;
-        for(auto* step=&path;step->next;step=step->next) text+=step->word();
+        if(k && winner.score-path.score>9.f) break;
+        auto pieces=std::make_shared<WordPath>();
+        size_t used=0;
+        for(auto* step=&path;step->next;step=step->next) {
+            text+=step->word();
+            if(used<pieces->records.size()) pieces->records[used]=step->record;
+            ++used;
+        }
         float penalty=k ? std::max(.5f*k,winner.score-path.score):0.f;
         pool.push_back({std::move(text),c.raw[c.n],std::max(8.1f,score-penalty)});
         pool.back().exact=path.allWords && (separated || path.particle);
+        if(used<=pieces->records.size()) pool.back().path=std::move(pieces);
     }
     return winner.allWords;
 }
@@ -545,10 +794,97 @@ void markReachable(const Code& c,bool* reachable) {
             reachable[i+std::countr_zero(mask)]=true;
 }
 
+
+// Repair one damaged syllable between two *verified* runs of full spelling.
+// A reverse reachability pass eliminates edits that would need a second fix.
+// The bounded search is independent of dictionary word boundaries, so buying
+// back a repeated key also works far from either end of a long sentence.
+void interior(const Lexicon& lex,const Code& c,const bool* reachable,const Context& prior,
+              const Preferences& prefs,std::vector<Candidate>& pool) {
+    if(c.n<14 || c.n!=c.raw[c.n] || !lex.spoken()) return;
+    bool suffix[maxInput+1]{};
+    suffix[c.n]=true;
+    for(int i=int(c.n)-1;i>=0;--i) for(auto mask=c.exact[i];mask;mask&=mask-1)
+        if(suffix[i+std::countr_zero(mask)]) {suffix[i]=true;break;}
+    unsigned first=c.n;
+    if(!reachable[c.n]) {
+        while(first && !reachable[first]) --first;
+        if(first<2 || first+2>=c.n) return;
+    }
+    struct Hypothesis {std::string key; float quality; Candidate choice;};
+    Hypothesis best{{},invalid,{}};
+    auto evidence=[&](std::wstring_view text) {
+        return lex.spoken()->score(text)+.4f*lex.model()->inside(text)/sequence::quant;
+    };
+    unsigned attempts=0;
+    auto probe=[&](std::string key,bool repeated) {
+        if(attempts>=8) return;
+        Code edited(lex,key);
+        bool positions[maxInput+1]{};
+        markReachable(edited,positions);
+        if(!positions[edited.n]) return;
+        ++attempts;
+        std::vector<Candidate> paths;
+        conversions(lex,edited,positions,prior,prefs,true,paths);
+        for(auto& p:paths) {
+            if(p.used!=edited.n || p.text.size()<5) continue;
+            float quality=evidence(p.text)/p.text.size()+(repeated?1.5f:0.f)+.08f*std::min(15.f,p.score);
+            if(quality>best.quality) best={key,quality,std::move(p)};
+            break;
+        }
+    };
+    // Only doubling is considered within a valid full sentence.
+    for(unsigned i=2;i+2<c.n && attempts<8;++i) {
+        if(c.key[i-1]!=c.key[i]) continue;
+        if(!reachable[c.n] && (i>first+7 || i+7<first)) continue;
+        std::string guess(c.key);
+        guess.erase(i,1);
+        probe(std::move(guess),true);
+    }
+    if(!reachable[c.n]) {
+        // Only a syllable intersecting the broken span can contain the edit.
+        // Do not substitute an isolated initial between two intact syllables.
+        for(unsigned i=first>6?first-6:2;i+2<c.n && i<=first+6 && attempts<8;++i) {
+            if((reachable[i] && suffix[i+1]) || c.key[i]<'a' || c.key[i]>'z') continue;
+            unsigned right=i+1;
+            while(right<c.n && !suffix[right]) ++right;
+            if(right-i>7) continue;
+            std::string guess(c.key);
+            for(char ch:nearby[c.key[i]-'a']) {
+                guess[i]=ch;
+                probe(guess,false);
+            }
+        }
+    }
+    if(best.key.empty()) return;
+    auto& result=best.choice;
+    auto path=std::make_shared<WordPath>();
+    path->display=spaced(lex,best.key);
+    result.path=std::move(path);
+    result.used=c.n;
+    result.corrected=true;
+    result.exact=false;
+    result.record=0;
+    result.score=reachable[c.n]?9.95f:std::clamp(12.9f+best.quality*.64f,10.f,16.1f);
+    const Candidate* literal=nullptr;
+    for(auto& p:pool) if(!p.corrected && p.used==c.n && p.path && (!literal || p.score>literal->score))
+        literal=&p;
+    if(literal) {
+        float gain=evidence(result.text)-evidence(literal->text);
+        // A compatible abbreviation already explains every key. Demand
+        // positive linguistic evidence before discarding any of them.
+        if(!reachable[c.n] && gain<5.f)
+            result.score=std::min(result.score,literal->score-.8f);
+        if(reachable[c.n] && gain>8.f && !literal->exact && literal->score<=12.f)
+            result.score=literal->score+.5f;
+    }
+    pool.push_back(std::move(result));
+}
+
 void repair(const Lexicon& lex,const Code& c,const bool* reachable,const Context& prior,
             bool typoCorrections,bool fuzzy,bool fallback,std::vector<Candidate>& pool) {
-    // At most one edit search per keystroke. With a reliable prefix,
-    // try just the tail. Never split inside an explicit or valid spelling.
+    // One dictionary edit search per keystroke. Independent sentence
+    // repairs below must also explain all the remaining full syllables.
     unsigned split=0;
     std::wstring_view prefix;
     if (!fallback && c.raw[c.n]==c.n && c.n>=11 && c.n<=32) {
@@ -578,10 +914,41 @@ void repair(const Lexicon& lex,const Code& c,const bool* reachable,const Context
     if (!best) return;
     std::wstring text(prefix);
     text+=best->text;
-    const float score=best->score-1.f+Context(lex,prefix).bonus(best->text);
+    float score=best->score-1.f+Context(lex,prefix).bonus(best->text);
+    // A prefix may have several valid word splits. The winning sentence
+    // can contain single characters even when both sides of this proposed
+    // repair are complete dictionary words. Protect that literal reading.
+    if(possible[tail.n]) lex.visit(Full,tail.key,[&](Hit hit) {
+        if(hit.weight<11.f) return false;
+        if(hit.count<2) return true;
+        for(const auto& literal:pool) {
+            if(literal.corrected || literal.used!=c.n || literal.score<10.f ||
+               literal.text.size()!=prefix.size()+hit.text.size()) continue;
+            if(literal.text.starts_with(prefix) && literal.text.ends_with(hit.text))
+                score=std::min(score,literal.score-.8f);
+        }
+        return true;
+    });
     // Retain the whole record for pronunciation and learning if available.
     std::string corrected(key.substr(0,split));
     for (auto ch:lex.pronunciation(best->record,best->text)) if (ch!=L'\'') corrected+=char(ch);
+    // Deleting the first key of a tail can silently erase a whole initial.
+    // Protect only a literal, well-supported path with a boundary on BOTH
+    // sides of that key. Do not disable actual repeated-letter corrections.
+    if(corrected.size()+1==c.n && corrected.substr(split)==key.substr(split+1) &&
+       key[split]!=key[split+1]) {
+        for(auto& item:pool) if(item.path && item.score>=12 && !item.corrected && item.used==c.n) {
+            auto& shown=item.path->display;
+            unsigned pos=0;
+            for(size_t i=0;i<shown.size();++i) {
+                if(shown[i]==L'\'') continue;
+                if(pos++!=split) continue;
+                if(i && i+1<shown.size() && shown[i-1]==L'\'' && shown[i+1]==L'\'')
+                    score=std::min(score,item.score-1.5f);
+                break;
+            }
+        }
+    }
     unsigned record=0;
     lex.visit(Full,corrected,[&](Hit h) {
         if (h.text!=text) return true;
@@ -599,6 +966,7 @@ std::wstring correctedReading(const Lexicon& lex, const Candidate& candidate) {
 }
 
 std::wstring candidateReading(const Lexicon& lex, const Candidate& candidate, std::string_view raw) {
+    if(candidate.path && candidate.used==raw.size()) return candidate.path->display;
     if (!candidate.record || raw.empty() || candidate.used!=raw.size() || candidate.transient) return {};
     if (candidate.correctedTail) {
         if (candidate.correctedTail>=raw.size()) return {};
@@ -671,7 +1039,7 @@ static void order(std::vector<Candidate>& pool,bool lockReading,unsigned length)
 std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, const Habits& habits,
                               std::string_view input, std::wstring_view previous, std::wstring* reading,
                               const DecodeOptions& options,std::vector<Candidate> pool) {
-    const auto& [typoCorrections,fuzzy,longSentences,contextModel,priorReading,model]=options;
+    const auto& [typoCorrections,fuzzy,longSentences,contextModel,priorReading,model,live]=options;
     if (!lex || input.empty() || input.size() > maxInput) {
         if (reading) reading->clear();
         return {};
@@ -694,7 +1062,10 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
     const auto whole=pool.size();
     const bool phrase=conversions(lex,c,reachable,prior,prefs,longSentences,pool);
     const bool covered=whole || phrase;
-    if (!covered) mixed(lex,c,pool,prefs,habits,previous,longSentences);
+    if(!whole && reachable[c.n] && longSentences && c.n>=14 && !explicitBreaks &&
+       (key.find("sh")!=key.npos || key.find("zh")!=key.npos || key.find("ch")!=key.npos))
+        Lattice(lex,c,prefs,habits,live).search(previous,pool,SIZE_MAX);
+    if (!covered) mixed(lex,c,pool,prefs,habits,previous,longSentences,live);
 
     // Spend the edit budget on unmatched input. If there are very few
     // homophones for a rare word, keep a plausible typo as a fallback only.
@@ -702,6 +1073,8 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
     const bool alternatives=whole && whole<5 && !explicitBreaks && !syllable && pool[0].score<12.f;
     if ((!whole || alternatives) && (typoCorrections || fuzzy))
         repair(lex,c,reachable,prior,typoCorrections,fuzzy,covered,pool);
+    if(!whole && typoCorrections && longSentences && !explicitBreaks)
+        interior(lex,c,reachable,prior,prefs,pool);
     if ((!covered || alternatives) && !explicitBreaks) {
         lex.completions(key,[&](Hit h,size_t missing) {
             if (h.weight<12 || h.count<2) return;
@@ -738,6 +1111,9 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
     unsigned day=model ? Habits::today() : 0;
     auto learned=prefs.forReading(habits,input,previous);
     for (auto& choice : pool) {
+        if(live.evaluate && choice.used==input.size() && !choice.corrected && choice.record &&
+           !choice.exact && choice.text.size()>=2)
+            choice.score+=live(choice.text,false);
         if (choice.used==input.size() && !prior.empty()) {
             float floor=prior.floor(choice.text);
             if (floor && !explicitBreaks)
@@ -752,6 +1128,17 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
     // A complete conversion must outrank a prefix even on very long sentences.
     // Single-letter completions such as 意 + wa → 外 can still compete.
     order(pool,covered && !syllable,unsigned(input.size()));
+    // A stronger exact spelling may replace the completion while the user
+    // types. Keep the established continuation visible in the second slot.
+    if(longSentences && !previous.empty() && !explicitBreaks && input.size()>=2 && pool.size()>2) {
+        auto next=sentence::complete(previous,input);
+        if(!next.empty() && pool[0].text!=next && pool[1].text!=next) {
+            auto found=std::find_if(pool.begin()+2,pool.end(),[&](auto& item) {
+                return !item.corrected && item.used==input.size() && item.text==next;
+            });
+            if(found!=pool.end()) std::rotate(pool.begin()+1,found,found+1);
+        }
+    }
 
     // The result is capped at 180. A small stack table replaces the quadratic
     // duplicate scan without allocating a hash node or a second result vector.
@@ -769,6 +1156,8 @@ std::vector<Candidate> decode(const Lexicon& lex, const Preferences& prefs, cons
             // and as a one-key edit. Preserve the user's valid spelling.
             auto& kept=pool[seen[slot]-1];
             if (kept.used==item.used && !item.corrected && !kept.correctedTail) kept.corrected=false;
+            if(kept.used==item.used && !kept.path && !kept.record && item.path && !item.corrected)
+                kept.path=item.path;
             continue;
         }
         if (&item!=&pool[count]) pool[count]=std::move(item);

@@ -1,14 +1,15 @@
 #pragma once
 #include "dialogue.hpp"
+#include "sentence.hpp"
 #include "vocabulary.hpp"
 
 namespace baizhi {
 namespace language {
 #include "../build/language.inc"
 // Decimal MB. This is an upper bound, not a reservation in each host.
-inline constexpr uint64_t budget=512'000'000;
+inline constexpr uint64_t budget=128'000'000;
 inline constexpr uint64_t tensors=sizeof(gates)+sizeof(inputs)+sizeof(targets)+
-                                  sizeof(BzInference)+sizeof(sequence::Weights)+sizeof(topics::weights)+sizeof(topics::features);
+                                  sizeof(BzInference)+sizeof(sequence::Bundle)+sizeof(topics::weights)+sizeof(topics::features);
 inline constexpr uint64_t mutableBytes=Personal::bytes+108*1024+sizeof(Modes::Storage);
 static_assert(tensors+mutableBytes<=budget);
 inline const BzInference& model() {
@@ -83,34 +84,92 @@ class Intelligence {
         if(adapt) score+=memory.score(wordKey(scheme,text),state_,day);
         return std::clamp(score,-6.f,6.f);
     }
-    // An association contains dictionary offsets only. Unrecognised text,
-    // raw letters and generated sentences never enter the phrase cache.
+    // Session-only entity cache. Only dictionary IDs, fingerprints, ages
+    // and counts survive a sentence boundary. No window/document scraping.
+    struct Mention {uint32_t token{},record{},position{},count{};};
+    std::array<Mention,64> mentions_{};
+    uint32_t position_{};
+    unsigned cursor_{};
+    void mention(const Lexicon& lex,const Candidate& picked) {
+        position_+=unsigned(picked.text.size());
+        std::array<uint32_t,8> records{};
+        auto count=picked.records(lex,records);
+        for(unsigned i=0;i<count;++i) {
+            auto word=lex.recover(records[i]);
+            if(word.size()<2 || word.size()>12 || !vocabulary::han(word)) continue;
+            auto id=sequence::Usage::token(word);
+            auto it=std::find_if(mentions_.begin(),mentions_.end(),[&](auto& m){
+                return m.record && m.token==id && lex.recover(m.record)==word;
+            });
+            if(it==mentions_.end()) {
+                auto& slot=mentions_[cursor_++%mentions_.size()];
+                slot={id,records[i],position_,1};
+            } else {
+                it->count=position_-it->position>1024?1:std::min(4u,it->count+1);
+                it->position=position_;
+            }
+        }
+    }
+    float recent(Text word) const {
+        if(word.size()<2 || word.size()>12 || !cursor_) return 0;
+        auto id=sequence::Usage::token(word);
+        for(auto& m:mentions_) if(m.record && m.token==id) {
+            auto age=position_-m.position;
+            if(age>1024) return 0;
+            return (1.9f+.9f*m.count)*(1.f-age/1280.f);
+        }
+        return 0;
+    }
+    static unsigned mixedKey(unsigned bucket) {return 0x43b10000u+bucket;}
+    void rememberPhrase(const Lexicon& lex,const unsigned* ids,unsigned count) {
+        if(!count) return;
+        std::string full,abbr;
+        for(unsigned i=0;i<count;++i)
+            if(!spelling(lex,ids[i],lex.recover(ids[i]),full,abbr)) return;
+        if(abbr.size()<2 || abbr.size()>16) return;
+        memory.associate(phrase(abbr),lex.size(),ids,count);
+        // First four keystrokes index every mixed form in bounded space.
+        // The complete pronunciation is checked again when recalling a hit.
+        if(abbr.size()>=3) phonetic::indexReading(full,[&](unsigned bucket) {
+            if(bucket>=phonetic::shortBuckets)
+                memory.associate(mixedKey(bucket),lex.size(),ids,count);
+        });
+    }
     void link(const Lexicon& lex,const Candidate& selected,unsigned flags) {
-        if(!selected.record || selected.correctedTail ||
-           lex.recover(selected.record)!=selected.text || !vocabulary::han(selected.text)) {
+        std::array<uint32_t,8> records{};
+        auto count=selected.records(lex,records);
+        if(!count || !vocabulary::han(selected.text)) {blocked_=true;return;}
+        if(!sentence_.empty() && selected.text.size()<=12)
+            memory.associate(within(sentence_),lex.size(),records.data(),count);
+        if(!(flags&Modes::NoShortcuts) && (count>=2 || selected.text.size()>=3))
+            rememberPhrase(lex,records.data(),count);
+        if(blocked_ || used_+count>ids_.size() || sentence_.size()+selected.text.size()>16) {
             blocked_=true;
             return;
         }
-        if(!sentence_.empty() && selected.text.size()<=12)
-            memory.associate(within(sentence_),lex.size(),&selected.record,1);
-        if(blocked_ || used_>=ids_.size()) return;
-        ids_[used_++]=selected.record;
-        if(sentence_.size()+selected.text.size()>16) {blocked_=true;return;}
+        std::copy_n(records.begin(),count,ids_.begin()+used_);
+        used_+=count;
         if(dialogue(flags)) dialogue_.learn(topical(flags),[&](unsigned key) {
             memory.associate(key,lex.size(),ids_.data(),used_);
         });
-        if(used_>=2 && !(flags&Modes::NoShortcuts)) {
-            std::string full,abbr;
-            for(unsigned i=0;i<used_;++i)
-                if(!spelling(lex,ids_[i],lex.recover(ids_[i]),full,abbr)) return;
-            if(abbr.size()>=2) memory.associate(phrase(abbr),lex.size(),ids_.data(),used_);
-        }
+        if(used_>count && !(flags&Modes::NoShortcuts)) rememberPhrase(lex,ids_.data(),used_);
     }
 public:
+    DecodeContext context(unsigned flags) const {
+        if(!neural(flags) || !projected_ || (flags&Modes::Cautious)) return {};
+        return {this,[](const void* source,Text word,bool first) {
+            const auto& brain=*static_cast<const Intelligence*>(source);
+            // Score the first arc before beam pruning. Later words may
+            // reuse an entity but never advance the committed GRU state.
+            float network=first?std::clamp(brain.relevance(0,word,0,false)*.3f,-1.f,1.f):0.f;
+            return brain.recent(word)+network;
+        }};
+    }
     Personal memory;
     bool names{};
     void reset() {
         sentence_.clear();dialogue_.reset();
+        mentions_={};cursor_=position_=0;
         used_=0;projected_=blocked_=names=false;
         std::fill_n(state_,BZ_D,0);
         epoch_=memory.epoch();last_=Clock::now();
@@ -171,7 +230,10 @@ public:
         }
         // An unconfirmed automatic repair can be used as live context, but
         // must not create a learned phrase with a hole where that word was.
-        if(training && !scheme && !(flags&Modes::NoContext)) link(lex,picked,flags);
+        if(training && !scheme && !(flags&Modes::NoContext)) {
+            link(lex,picked,flags);
+            if(neural(flags)) mention(lex,picked);
+        }
         else blocked_=true;
         names=false;
         if(!(flags&Modes::NoContext)) {
@@ -271,6 +333,12 @@ public:
             if(empty && best.score<10 && !pool.empty() && pinned.empty() && lower.empty()) return;
         }
         if(typed && !scheme && raw=="l" && !(flags&Modes::NoShortcuts)) offer(L"了",5);
+        // A second-stage suggestion must not push a strong, compatible
+        // continuation off the first page as the user types the next key.
+        if(typed && !scheme && !explicitName && !(flags&(Modes::NoContext|Modes::NoLongSentences))) {
+            auto term=sentence::complete(sentence_,raw);
+            if(!term.empty() && find(term)!=pool.end()) offer(term,12.f);
+        }
         if(topic && topical(flags)) offer(topic.word(),4.f+topic.affinity*.65f+
                                          (topic.kind==phonetic::Mixed?2.f:0.f));
         // Recall a confirmed cross-sentence prefix only after repetition.
@@ -292,8 +360,11 @@ public:
                     offer(word,base+std::min(5u,n)+word.size()*.18f,lex.recover(row.records[0]));
             });
         };
-        if(!scheme && personal && typed && !(flags&(Modes::NoShortcuts|Modes::NoContext)) && length>=2 && length<=16)
-            recall(phrase(raw),11);
+        if(!scheme && personal && typed && !(flags&(Modes::NoShortcuts|Modes::NoContext)) && length>=2) {
+            if(length<=16) recall(phrase(raw),11);
+            auto key=phonetic::bucket(raw);
+            if(key>=phonetic::shortBuckets && key<phonetic::buckets) recall(mixedKey(key),11);
+        }
         if(!scheme && personal && typed && !(flags&Modes::NoContext) && !sentence_.empty())
             recall(within(sentence_),12);
         if(!scheme && dialogue(flags) && sentence_.empty())

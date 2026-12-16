@@ -1,7 +1,7 @@
 // Windows resources and C++ UI share the same release strings.
 #pragma once
-#define BAIZHI_VERSION "0.9.0"
-#define BAIZHI_FILE_VERSION 0,9,0,0
+#define BAIZHI_VERSION "0.9.1"
+#define BAIZHI_FILE_VERSION 0,9,1,0
 #ifdef __cplusplus
 #define BAIZHI_WIDEN_LITERAL(s) L##s
 #define BAIZHI_WIDEN(s) BAIZHI_WIDEN_LITERAL(s)

@@ -1,6 +1,10 @@
 <p align="center">
-  <img width="100%" src="docs/baizhi.svg" alt="白纸输入法 · BaiZhi-IMC 0.9.0 · 你定读音，白纸排词。">
+  <img width="100%" src="docs/baizhi.svg" alt="白纸输入法 · BaiZhi-IMC 0.9.1 · 你定读音，白纸排词。">
 </p>
+
+**当前源码 0.9.1** · [查看混拼、纠错与个人学习的实测](docs/verification-091.md)
+
+下列下载对应已发布的 **0.9.0**。
 
 <p align="center">
   <strong><a href="https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-0.9.0-Setup.exe">安装 EXE</a></strong>
@@ -92,11 +96,24 @@ h = z ⊙ p + (1 − z) ⊙ n
 
 </details>
 
-**512 MB 是预算上限。** 0.9.0 的固定模型表与学习存储在 Windows 合计 34,172,216 字节。词条、检索索引和运行内存另计。模型在构建时用 CPU 训练，输入时无需独立显卡或常驻模型服务。
+**0.9.1 的模型与学习存储预算为 128 MB。** Windows 构建核算的固定模型表与学习存储合计 42,691,896 字节。词条、检索索引和运行内存另计。模型在构建时用 CPU 训练，输入时无需独立显卡或常驻模型服务。
 
 [逐维复算 GRU](docs/neural-network.md) · [话题与组句计算](docs/intelligence.md) · [重放话题分数](tools/topic-trace.cpp) · [训练代码](tools/Train.ps1)
 
 ## 把命中数摆出来
+
+0.9.1 中，输入 `woxianzbuyong` 时，引擎保留「我现在不用」和「我先不用」两种解释。输入 `xmcp` 时，「项目」和「产品」可以分开查词，再合到一起打分。确认组句后，符合条件的组合也能从全拼学到简拼和混拼。
+
+| 一次打完整句 | 0.9.0 首选 | 0.9.1 首选 | 0.9.1 前五 |
+| --- | ---: | ---: | ---: |
+| 100 句全拼 | 74 | 77 | 97 |
+| 只缩写中间一个字 | 44 | 66 | 86 |
+| 全拼和首字母交替 | 15 | 39 | 59 |
+| 每个字只打首字母 | 1 | 8 | 14 |
+
+20 个自选短语的 496 种拼法中，首选命中 486 种。短语比长句容易，以上数字只对应各自的测试集。[逐项结果、训练来源与复测步骤](docs/verification-091.md)
+
+### 0.9.0 的历史对照
 
 ![独立验证集中，整句首选命中由 67 条到 74 条，前三由 67 条到 88 条。829 个续字任务中，首选由 646 个到 690 个。](docs/evaluation.svg)
 
@@ -130,7 +147,7 @@ h = z ⊙ p + (1 − z) ⊙ n
 
 ## 安装与升级
 
-**Windows 10 / 11 x64**　安装后按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换。试打 ZIP 解压后运行 `BaiZhi-IMC-Try.exe`，只在独立窗口生效。Windows 文件未做代码签名，请核对 [SHA-256](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/SHA256SUMS.txt)。
+**Windows 10 / 11 x64**　安装后按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换。试打 ZIP 解压后运行 `BaiZhi-IMC-Try.exe`，只在独立窗口生效。Windows 文件未做代码签名，请核对与下载版本一致的 SHA-256 清单。
 
 **Android 8.0 及以上**　[试用 APK](android/README.md) 使用测试签名。与 0.8.2 试用版同包同签，直接安装可升级。0.7.1、0.8.1 使用其他包名，可并存。已在 Android 8.0 模拟器实测，ARM 真机待验证。
 

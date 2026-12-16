@@ -77,6 +77,20 @@ struct Phonetics {
 struct Examples {
     std::vector<std::wstring> data;
     std::set<std::wstring> unique;
+    std::map<Key,unsigned> counts;
+    void exportUsage(Usage& usage) {
+        for(const auto& s:data) {
+            for(size_t i=1;i<s.size();++i) {
+                ++counts[Usage::gram(s[i-1],s[i])];
+                if(i>=2) ++counts[Usage::gram(s[i-2],s[i-1],s[i])];
+            }
+        }
+        for(auto [id,n]:counts) {
+            auto q=std::min(127,int(std::lround(std::log2(1.+n)*8)));
+            require(usage.insert(id,q) && usage.lookup(id)==q,"composition feature collision");
+        }
+        std::cout<<counts.size()<<" usage features, ";
+    }
     void push(std::wstring s) {
         if(s.size()<2) return;
         require(s.size()<=baizhi::format::maxWord,"training phrase exceeds limit");
@@ -108,6 +122,13 @@ struct Examples {
                 } else fields.push_back({han(token)});
                 require(total<=100000000/fields.back().size(),"template too large");
                 total*=fields.back().size();
+            }
+            // Count transitions before downsampling. A class of 30 possible
+            // objects contributes one vote per pair, not 30 votes per verb.
+            for(size_t i=0;i<fields.size();++i) for(auto& word:fields[i]) {
+                auto id=Usage::token(word);
+                ++counts[id];
+                if(i) for(auto& left:fields[i-1]) ++counts[Usage::seam(Usage::token(left),id)];
             }
             // Visit a deterministic subset without constructing a Cartesian
             // product or letting large lists dominate the training objective.
@@ -164,6 +185,50 @@ struct Features {
         for(size_t i=0;i<n;++i) cells[i]->update(gradient);
     }
 };
+// Interpolate lower-order probabilities as a Dirichlet prior. Factor
+// log P(c|ab) into an unconditional log probability, two backoff costs
+// and two non-negative gains. Unseen contexts cost no lookup allocation.
+void trainSpoken(const char* path,Spoken& model) {
+    std::map<std::wstring,unsigned,std::less<>> freq;
+    double total=0;
+    lines(path,[&](Code line) {
+        auto s=utf16(take(line,'\t'));
+        unsigned n=0;
+        auto result=std::from_chars(line.data(),line.data()+line.size(),n);
+        require(result.ec==std::errc{} && result.ptr==line.data()+line.size() && n &&
+                s.size()<=3 && freq.emplace(s,n).second,"bad spoken count");
+        if(s.size()==1) total+=n;
+    });
+    require(total>100000,"incomplete spoken corpus");
+    auto count=[&](Text key) {
+        auto it=freq.find(key);
+        return it==freq.end()?0.:double(it->second);
+    };
+    auto prior=[&](Text key) {return (count(key)+8.)/(total+80000.);};
+    auto quantize=[](double x) {return int(std::clamp(std::lround(x*Spoken::scale),-127l,127l));};
+    constexpr double a=96.,b=12.;
+    std::map<Key,int> values;
+    for(auto& [s,n]:freq) {
+        Text w=s;
+        if(s.size()==1) {
+            int q=quantize(std::log2(prior(w))+9.);
+            model.unigram[s[0]]=int8_t(q?q:1);
+            model.backoff[s[0]]=int8_t(quantize(std::log2(a/(n+a))));
+        } else if(s.size()==2) {
+            values[pair(s[0],s[1])]=quantize(std::log2(1.+n/(a*prior(w.substr(1)))));
+            values[Spoken::history(s[0],s[1])]=quantize(std::log2(b/(n+b)));
+        } else {
+            double lower=(count(w.substr(1))+a*prior(w.substr(2)))/(count(w.substr(1,1))+a);
+            values[triple(s[0],s[1],s[2])]=quantize(std::log2(1.+n/(b*lower)));
+        }
+    }
+    unsigned active=0;
+    for(auto [id,v]:values) if(v) {
+        require(model.gains.insert(id,v) && model.gains.lookup(id)==v,"spoken coefficient collision");
+        ++active;
+    }
+    std::cout<<active<<" spoken coefficients, ";
+}
 struct Trainer {
     std::vector<Cell> table{slots};
     std::minstd_rand rng{0x900};
@@ -221,8 +286,9 @@ struct Trainer {
             }
         }
     }
-    void save(const char* path,const Phonetics& lex) {
-        auto model=std::make_unique<Weights>();
+    void save(const char* path,const Phonetics& lex,Examples& samples,const char* spoken) {
+        auto bundle=std::make_unique<Bundle>();
+        auto model=&bundle->weights;
         unsigned active=0;
         // Reinsert non-zero weights to avoid holes in probe chains.
         for(auto& cell:table) if(cell.used) {
@@ -234,16 +300,18 @@ struct Trainer {
         for(auto& cell:table) if(cell.used)
             require(model->phrasing.lookup(cell.key)==int(std::lround(cell.value*quant)),"quantized weight mismatch");
         lex.exportContext(*model);
+        samples.exportUsage(bundle->usage);
+        trainSpoken(spoken,bundle->spoken);
         std::ofstream out(path,std::ios::binary);
-        out.write(reinterpret_cast<const char*>(model.get()),sizeof *model);
+        out.write(reinterpret_cast<const char*>(bundle.get()),sizeof *bundle);
         out.close();
         require(bool(out),"write model");
-        std::cout<<active<<" quantized coefficients from "<<known<<" distinct pairs/triples, "<<sizeof *model<<" bytes\n";
+        std::cout<<active<<" quantized coefficients from "<<known<<" distinct pairs/triples, "<<sizeof *bundle<<" bytes\n";
     }
 };
 }
 int main(int argc,char** argv) try {
-    require(argc==8,"usage: sequence phrasing topics conversation dialogues predictions lexicon output");
+    require(argc==10,"usage: sequence phrasing topics conversation dialogues predictions lexicon composition spoken output");
     auto phonetics=std::make_unique<Phonetics>();
     phonetics->load(argv[6]);
     Examples examples;
@@ -251,7 +319,10 @@ int main(int argc,char** argv) try {
     std::cout<<"Phrase ranking: "<<examples.data.size()<<" distinct training sequences, ";
     Trainer t;
     t.fit(examples,*phonetics);
-    t.save(argv[7],*phonetics);
+    // The abbreviations training set has its own priors. Do not perturb
+    // homophone weights or consume the validation corpus in either trainer.
+    examples.templates(argv[7]);
+    t.save(argv[9],*phonetics,examples,argv[8]);
     return 0;
 } catch(const std::exception& e) {
     std::cerr<<"Sequence training: "<<e.what()<<'\n';

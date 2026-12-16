@@ -1,4 +1,6 @@
-# 白纸输入法 · Android 0.9.0
+# 白纸输入法 · Android 0.9.1
+
+当前源码共用 [0.9.1 拼音引擎](../docs/verification-091.md)。以下下载和截图对应已发布的 0.9.0。
 
 **[下载试用 APK · 29.2 MB](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/BaiZhi-IMC-Android-0.9.0-Preview.apk)**　·　[发行说明](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.0)　·　[校验值](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/download/v0.9.0/SHA256SUMS.txt)　·　[Windows](../README.md)
 

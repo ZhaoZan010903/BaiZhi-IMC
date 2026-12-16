@@ -86,6 +86,7 @@ function Copy-BaiZhiNotices {
         'LICENSE.unicode.txt'='data/emoji/LICENSE.txt'
         'NOTICE.md'='NOTICE.md'
         'NOTICE-android.md'='android/NOTICE.md'
+        'NOTICE.tatoeba.txt'='data/NOTICE.tatoeba.txt'
         'NOTICE-ndk.txt'="$tools/ndk/NOTICE"
     }
     foreach ($file in $files.Keys) {

@@ -43,7 +43,21 @@ function splitKeys(target,code) {
     }
     return match(0,0);
 }
-const sentences=new Set(),validation=new Set(),seen=new Set();
+const sentences=new Set(),validation=new Set(),seen=new Set(),mixedCases=[];
+function perturb(keys,target,output=mixedCases) {
+    const middle=Math.floor(keys.length/2), sound=keys[middle];
+    const pos=Math.floor(sound.length/2), letter=sound[pos];
+    const row=['qwertyuiop','asdfghjkl','zxcvbnm'].find(row=>row.includes(letter));
+    const neighbor=row[row.indexOf(letter)+1]||row.at(-2);
+    const replace=ch=>keys.map((s,i)=>i===middle?s.slice(0,pos)+ch+s.slice(pos+1):s).join('');
+    const add=(group,code)=>output.push([group,'',code,target].join('\t'));
+    add('sentence',keys.join(''));
+    add('abbrOne',keys.map((s,i)=>i===middle?s[0]:s).join(''));
+    add('alt',keys.map((s,i)=>i%2?s[0]:s).join(''));
+    add('abbr',keys.map(s=>s[0]).join(''));
+    add('repeat_middle',replace(letter+letter));
+    add('near_middle',replace(neighbor));
+}
 for(const file of ['tests/quality.tsv','tests/validation.tsv','tests/segments.tsv']) {
     const parts=new Set();
     for(const row of rows(file)) {
@@ -60,6 +74,7 @@ for(const file of ['tests/quality.tsv','tests/validation.tsv','tests/segments.ts
             if(file==='tests/validation.tsv') validation.add(target);
             const keys=splitKeys(target,code);
             assert(keys,row);
+            if(validation.has(target)) perturb(keys,target);
             for(let i=1;i<target.length;++i) parts.add(['char',target.slice(0,i),keys[i],target[i]].join('\t'));
         }
     }
@@ -70,21 +85,54 @@ for(const file of ['tests/quality.tsv','tests/validation.tsv','tests/segments.ts
         console.log(path+'  '+parts.size+' unique next-character tasks');
     }
 }
+const independent=[];
+for(const row of rows('tests/generalization.tsv')) {
+    const [reading,target]=row.split('\t');
+    const keys=reading.split(' ');
+    assert(!sentences.has(target) && keys.length===target.length,'duplicate or misaligned target '+target);
+    keys.forEach((key,i)=>assert(sounds.get(target[i])?.includes(key),row));
+    sentences.add(target);
+    validation.add(target);
+    perturb(keys,target,independent);
+}
+if(process.argv.includes('--mixed')) {
+    mkdirSync('build',{recursive:true});
+    // The same rows work with both versions. Only --verify applies the
+    // 0.9.1 floors (top one, three and five) to each type of input.
+    function emit(file,rows,count,minimum) {
+        const header=Object.entries(minimum).map(([group,hits])=>
+            ['# min',group,count,...hits].join(' '));
+        assert.equal(rows.length,count*header.length);
+        writeFileSync('build/'+file+'.tsv',[...header,...rows].join('\n')+'\n');
+    }
+    emit('spelling-variants',mixedCases,100,{
+        sentence:[77,94,97], abbrOne:[66,84,86], alt:[39,52,59],
+        abbr:[8,10,14], repeat_middle:[60,73,77], near_middle:[34,61,67]
+    });
+    emit('independent',independent,20,{
+        sentence:[18,19,19], abbrOne:[14,17,18], alt:[9,13,14],
+        abbr:[3,5,6], repeat_middle:[16,18,18], near_middle:[12,14,15]
+    });
+    console.log('build/independent.tsv  '+independent.length+' new variants');
+    console.log('build/spelling-variants.tsv  '+mixedCases.length+' sentence variants');
+}
 
 // Check every possible template combination, even those not drawn by the
 // deterministic sampler. Walk only prefixes of the evaluation targets.
-const sets=new Map();
-for(const row of rows('data/phrasing.tsv')) {
-    if(row.includes('\t')) {
-        const [name,words]=row.split('\t');
-        sets.set(name,words.split(' '));
-        continue;
-    }
-    const fields=row.split(' ').map(name=>sets.get(name)||[name]);
-    for(const target of sentences) {
-        const reaches=(index,rest)=>index===fields.length ? !rest :
-            fields[index].some(word=>rest.startsWith(word) && reaches(index+1,rest.slice(word.length)));
-        assert(!reaches(0,target),'template contains full evaluation sentence '+target+' in '+row);
+for(const source of ['data/phrasing.tsv','data/composition.tsv']) {
+    const sets=new Map();
+    for(const row of rows(source)) {
+        if(row.includes('\t')) {
+            const [name,words]=row.split('\t');
+            sets.set(name,words.split(' '));
+            continue;
+        }
+        const fields=row.split(' ').map(name=>sets.get(name)||[name]);
+        for(const target of sentences) {
+            const reaches=(index,rest)=>index===fields.length ? !rest :
+                fields[index].some(word=>rest.startsWith(word) && reaches(index+1,rest.slice(word.length)));
+            assert(!reaches(0,target),'template contains full evaluation sentence '+target+' in '+source+' '+row);
+        }
     }
 }
 for(const file of ['data/topics.tsv','data/trends.tsv','data/terms.tsv','data/conversation.tsv','data/dialogues.tsv','engine/predictions.tsv']) {

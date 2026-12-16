@@ -56,7 +56,7 @@ void index(const wchar_t* path,const Lexicon& indexed) {
     check(data && size>=sizeof(Header),"dictionary mapping");
     const auto& h=*reinterpret_cast<const Header*>(data);
     const auto extra=indexOffset(h.bytes);
-    check(size==extra+sizeof(Index)+4*lookupSlots+sizeof(sequence::Weights)+sizeof(correction::EditFilter),
+    check(size==extra+sizeof(Index)+4*lookupSlots+sizeof(sequence::Bundle)+sizeof(correction::EditFilter),
           "exact model and spelling index extent");
     check(h.start[buckets]==h.groups && h.groups>600000 && h.bytes==indexed.size(),"record identity");
     fixture::Profile sample;
@@ -141,6 +141,10 @@ void scores(const Lexicon& lex) {
         return n;
     };
     auto active=verify(model->phrasing),lexical=verify(model->lexical);
+    check(lex.usage() && verify(*lex.usage())>40000,"missing composition priors");
+    auto speech=lex.spoken();
+    check(speech && verify(speech->gains)>300000,"missing spoken backoff coefficients");
+    check(speech->score(L"你什么时候回来")>speech->score(L"来回候时么什你"),"spoken order");
     check(active>40000 && lexical>300000,"missing learned features");
     int covered=0;
     for(std::wstring_view text:{L"我们一起去吃饭",L"大家明天早上好",L"你什么时候有空",L"妈妈刚回家",L"出门记得关灯"}) {

@@ -154,6 +154,7 @@ struct Session::State {
     unsigned group{};
     std::string beforeEmoji;
     uint32_t readingRecord{};
+    bool pathReading{};
     uint16_t readingTrend=UINT16_MAX,readingTopic=UINT16_MAX;
     bool latinReading{};
     bool initialized{}, startEnglish{};
@@ -220,20 +221,22 @@ struct Session::State {
         const bool latin=choice && !record && choice->used==raw.size() && vocabulary::latin(choice->text);
         const auto trend=choice ? choice->trendOffset : UINT16_MAX;
         const auto topic=choice ? choice->topicId : UINT16_MAX;
-        if (latin!=latinReading || record!=readingRecord || trend!=readingTrend || topic!=readingTopic) {
+        const bool path=choice && choice->path && !choice->path->display.empty();
+        if (path || pathReading || latin!=latinReading || record!=readingRecord || trend!=readingTrend || topic!=readingTopic) {
             if (trend!=UINT16_MAX) v.reading=trend_data::reading(trend,raw);
             else if (topic!=UINT16_MAX) v.reading=topics::reading(topic);
             else if (latin) v.reading=v.preedit;
             else {
-                auto exact=record ? candidateReading(lex,*choice,raw) : std::wstring{};
+                auto exact=record || path ? candidateReading(lex,*choice,raw) : std::wstring{};
                 v.reading=exact.empty() ? spaced(lex,raw) : std::move(exact);
             }
             readingRecord=record;
+            pathReading=path;
             readingTrend=trend;
             readingTopic=topic;
             latinReading=latin;
         }
-        if (record && choice->corrected) markEdit(v);
+        if ((record || path) && choice->corrected) markEdit(v);
         else if (v.inlineMode) v.inlinePreedit=v.preedit;
     }
     std::wstring display(const Candidate& choice) const {
@@ -335,7 +338,8 @@ struct Session::State {
             .longSentences=!(options&Modes::NoLongSentences),
             .contextModel=!(options&(Modes::NoContext|Modes::NoNeural|Modes::NoAdaptive|Modes::Cautious)),
             .priorReading=previous.reading,
-            .model=model
+            .model=model,
+            .live=view.scheme?DecodeContext{}:brain.context(options)
         };
         readingRecord=0;
         readingTrend=readingTopic=UINT16_MAX;
@@ -357,6 +361,7 @@ struct Session::State {
             // Track the owner of the current reading before supplementary
             // words reorder the list. A new first choice needs its own split.
             readingRecord=!choices.empty() && choices.front().used==raw.size() ? choices.front().record : 0;
+            pathReading=!choices.empty() && choices.front().path && !choices.front().path->display.empty();
             supplement(raw,choices,!(options&Modes::NoEnglish));
             if (!(options&Modes::NoTrends))
                 addTrends(raw,choices,ranking,memory,prior,!(options&Modes::NoEmoji));

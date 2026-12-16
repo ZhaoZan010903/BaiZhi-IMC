@@ -87,4 +87,54 @@ struct Weights {
     }
 };
 static_assert(sizeof(Weights)==12*slots);
+
+// The homophone model learns to discriminate characters with the same
+// reading. Initials need a different prior: whole words and combinations
+// of words with completely different readings compete at each boundary.
+// Separate hashed feature spaces, log2(count+1) quantized in eighths.
+struct Usage : Bank<slots*2> {
+    static Key token(Text text) {
+        Key h=0x68b76f59u;
+        for(auto c:text) h=(h^c)*16777619u;
+        return mix(h);
+    }
+    static Key seam(Key l,Key r) {return mix(l*31u+r+0x6a0383a5u);}
+    static Key gram(wchar_t l,wchar_t r) {return pair(l,r)^0x35ad1b33u;}
+    static Key gram(wchar_t a,wchar_t b,wchar_t c) {return triple(a,b,c)^0xdaa80f45u;}
+    float evidence(Key key) const {return lookup(key)*.125f;}
+};
+// Preserve the existing record offsets, index and V0.9.0 model prefix.
+// Signed log probabilities for characters, conditional gain for bigrams
+// and trigrams, and the cost of backing off after an unseen continuation.
+// All logs and smoothing are computed once by the host trainer.
+struct Spoken {
+    int8_t unigram[65536],backoff[65536];
+    Bank<slots*2> gains;
+    static constexpr float scale=8.f;
+    static Key history(wchar_t a,wchar_t b) {return pair(a,b)^0xa2e9f51bu;}
+    float next(wchar_t a,wchar_t b,wchar_t c) const {
+        auto i=uint16_t(c),j=uint16_t(b);
+        int sum=unigram[i]?unigram[i]:-54;
+        sum+=backoff[j]+gains.lookup(pair(b,c));
+        if(a) sum+=gains.lookup(history(a,b))+gains.lookup(triple(a,b,c));
+        return std::clamp(sum/scale,-7.f,8.f);
+    }
+    // Only the first two transitions of a word depend on its predecessor.
+    float enter(wchar_t a,wchar_t b,Text word) const {
+        auto s=next(a,b,word[0]);
+        if(word.size()>1) s+=next(b,word[0],word[1]);
+        return s;
+    }
+    float rest(Text word) const {
+        float sum=0;
+        for(size_t i=2;i<word.size();++i) sum+=next(word[i-2],word[i-1],word[i]);
+        return sum;
+    }
+    float score(Text text) const {
+        if(text.empty()) return 0;
+        return enter(0,L'^',text)+rest(text)+.5f*next(text.size()>1?text[text.size()-2]:L'^',text.back(),L'$');
+    }
+};
+struct Bundle {Weights weights; Usage usage; Spoken spoken;};
+static_assert(sizeof(Bundle)==28*slots+131072);
 } // namespace baizhi::sequence

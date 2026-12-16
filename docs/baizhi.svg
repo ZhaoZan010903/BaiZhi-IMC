@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="402" viewBox="0 0 1200 402" role="img" aria-labelledby="title desc">
-  <title id="title">白纸输入法 · BaiZhi-IMC 0.9.0</title>
+  <title id="title">白纸输入法 · BaiZhi-IMC 0.9.1</title>
   <desc id="desc">纸飞机沿着按键的轨迹起飞。白纸在本机完成中文查词、纠错与预测，支持 Windows 和 Android。</desc>
   <defs>
     <clipPath id="trim"><rect width="1200" height="402" rx="28"/></clipPath>
@@ -54,7 +54,7 @@
     <path id="loop" d="M437 336C594 390 727 328 701 260C671 184 564 319 704 320Q772 321 845 262" fill="none" stroke="#a8dfff" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 12"/>
     <path class="fast" d="M790 202l-56 32m77-28-30 18m38 3-50 33" fill="none" stroke="#c5e9ff" stroke-linecap="round" stroke-width="4"/>
     <g id="flight"><use href="#wing" transform="translate(737 64) rotate(-3 194 142)"/></g>
-    <text class="mono ui" x="67" y="70">BAIZHI-IMC  /  V0.9.0</text>
+    <text class="mono ui" x="67" y="70">BAIZHI-IMC  /  V0.9.1</text>
     <text x="58" y="194" font-size="99" font-weight="800" letter-spacing="4">白纸输入法</text>
     <rect id="pen" x="592" y="110" width="6" height="91" rx="3" fill="#99ffe7"/>
     <text x="66" y="264" font-size="36" font-weight="500" letter-spacing="2">你定读音，白纸排词。</text>

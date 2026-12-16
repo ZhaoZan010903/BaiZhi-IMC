@@ -52,22 +52,26 @@ inline std::wstring given(const Lexicon& lex,Code code) {
     struct Given {Code code;Text word;};
     static constexpr Given common[]{
         {"wei",L"伟威维薇玮炜巍蔚微卫韦"},{"san",L"三"},{"jie",L"杰洁捷婕"},{"lei",L"雷磊蕾"},
-        {"fang",L"芳方坊"},{"hao",L"浩豪昊皓灏"},{"jun",L"军俊君骏钧"},{"ming",L"明铭茗"},
-        {"hua",L"华花桦"},{"xin",L"欣鑫新心昕馨辛"},{"qi",L"琪琦启奇绮祺"},{"yi",L"一怡艺依毅逸奕"},
+        {"fang",L"芳方坊"},{"hao",L"浩豪昊皓灏"},{"jun",L"军俊君骏钧"},{"ming",L"明鸣铭茗"},
+        {"han",L"涵翰晗寒菡瀚汉"},{"si",L"思斯司丝"},{"yuan",L"远源媛元圆渊"},
+        {"hang",L"航杭行"},{"jia",L"佳嘉家加"},{"tong",L"彤桐童同"},{"ke",L"可珂科柯"},
+        {"xuan",L"轩萱璇宣炫"},{"xin",L"欣鑫新心昕馨辛"},{"ze",L"泽则择"},
+        {"ning",L"宁凝柠"},{"yan",L"燕妍彦艳岩言颜炎"},{"zhe",L"哲喆者"},
+        {"hua",L"华花桦"},{"qi",L"琪琦启奇绮祺"},{"yi",L"一怡艺依毅逸奕"},
         {"yu",L"宇雨玉瑜羽昱煜渝钰"},{"wen",L"文雯闻温"},{"xiao",L"晓小潇笑筱萧"},
         {"nan",L"楠南男"},{"peng",L"鹏澎彭"},{"li",L"丽莉力立利黎理"},{"yang",L"洋阳扬杨"},
         {"zi",L"子梓紫姿"},{"chen",L"晨辰宸臣琛"},{"jing",L"静晶景菁婧京"},{"min",L"敏民珉"},
-        {"ting",L"婷庭霆"},{"na",L"娜纳"},{"bo",L"博波伯柏"},{"jia",L"佳嘉家加"},
+        {"ting",L"婷庭霆"},{"na",L"娜纳"},{"bo",L"博波伯柏"},
         {"yun",L"云芸韵允"},{"feng",L"峰锋枫丰凤"},{"ran",L"然冉燃"},{"shan",L"珊山善姗"},
         {"qiang",L"强蔷"},{"ying",L"英颖莹迎"},{"rui",L"睿瑞芮蕊"},{"long",L"龙隆"},
         {"hui",L"辉慧晖惠会"},{"hai",L"海"},{"fei",L"飞菲斐"},{"an",L"安岸"},{"lin",L"林琳霖麟"}
     };
-    for(auto& x:common) if(x.code==code) return std::wstring(x.word);
     std::wstring out;
+    for(auto& x:common) if(x.code==code) {out=x.word;break;}
     if(code.size()==1) for(auto& x:common) if(x.code.starts_with(code)) out+=x.word.front();
     lex.visit(code.size()==1?format::Short:format::Full,code,[&](Hit hit){
         if(hit.text.size()==1 && han(hit.text) && out.find(hit.text)==out.npos) out+=hit.text;
-        return out.size()<10;
+        return out.size()<12;
     });
     return out;
 }
@@ -78,22 +82,29 @@ inline std::vector<Name> names(const Lexicon& lex,Code raw,bool manual) {
     for(bool initials:{false,true}) for(auto& f:families) {
         const auto key=initials?f.abbr:f.code;
         if(!raw.starts_with(key) || key.size()==raw.size() ||
-           (initials && (!manual || raw.size()>key.size()+2)) || (!manual && raw.size()<4)) continue;
+           (initials && !manual) || (!manual && raw.size()<4)) continue;
         const auto tail=raw.substr(key.size());
         for(size_t step=0;step<tail.size();++step) {
             const size_t split=step?step:tail.size();
-            if(split>6 || tail.size()-split>6 || (!initials && split<2) || (initials && split>1)) continue;
+            if(split>6 || tail.size()-split>6 || (!manual && split<2)) continue;
             auto a=given(lex,tail.substr(0,split)),b=split==tail.size()?std::wstring{}:given(lex,tail.substr(split));
             if(a.empty() || (split<tail.size() && b.empty())) continue;
             std::string abbr(f.abbr); abbr+=tail.front();if(split<tail.size()) abbr+=tail[split];
             for(unsigned j=0;j<(f.abbr.size()==2?1:f.forms.size());++j) {
                 std::wstring surname(f.abbr.size()==2?f.forms:f.forms.substr(j,1));
-                for(size_t n=0;n<a.size()*(b.empty()?1:b.size());++n) {
-                    std::wstring name=surname+a[n%a.size()];
-                    if(!b.empty()) name+=b[n/a.size()];
-                    out.push_back({std::move(name),abbr});
-                    if(out.size()>=(manual?48u:1u)) return out;
-                    if(n>=(j?3:11)) break;
+                // Enumerate diagonals instead of exhausting the first final
+                // character before the second one gets a chance.
+                unsigned emitted=0,limit=j?6u:24u;
+                for(size_t sum=0;sum<a.size()+b.size() && emitted<limit;++sum) {
+                    for(size_t right=0;right<=sum && right<std::max<size_t>(1,b.size()) && emitted<limit;++right) {
+                        size_t left=sum-right;
+                        if(left>=a.size()) continue;
+                        std::wstring name=surname+a[left];
+                        if(!b.empty()) name+=b[right];
+                        out.push_back({std::move(name),abbr});
+                        if(out.size()>=(manual?64u:1u)) return out;
+                        ++emitted;
+                    }
                 }
             }
         }

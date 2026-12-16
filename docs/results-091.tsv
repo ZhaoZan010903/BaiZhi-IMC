@@ -1,0 +1,1217 @@
+sample	group	keys	target	rank090	rank091	first090	first091	next090	next091	reading090	reading091
+validation100	sentence	biewangleguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别忘了管窗户 / 别忘了官窗户 / 别忘了 / 别	别忘了 / 别 / 比 / 必	bie'wang'le'guan'chuang'hu	bie'wang'le'guan'chuang'hu
+validation100	sentence	wobayaoshilazaicheshangle	我把钥匙落在车上了	1	1	我把钥匙落在车上了	我把钥匙落在车上了	我吧钥匙落在车上了 / 我爸钥匙落在车上了 / 我 / 我把	我把钥匙啦在车上了 / 我把钥匙拉在车上了 / 我爸钥匙落在车上了 / 我	wo'ba'yao'shi'la'zai'che'shang'le	wo'ba'yao'shi'la'zai'che'shang'le
+validation100	sentence	xiaoqumenkoudezaocandiankaimenlema	小区门口的早餐店开门了吗	0	3	小区门口的早餐点开门了吗	小区门口的早餐点开门了吗	校区门口的早餐点开门了吗 / 小区门口得早餐点开门了吗 / 小区 / 下	校区门口的早餐点开门了吗 / 小区门口的早餐店开门了吗 / 小区门口地早餐点开门了吗 / 小区门口得早餐点开门了吗	xiao'qu'men'kou'de'zao'can'dian'kai'men'le'ma	xiao'qu'men'kou'de'zao'can'dian'kai'men'le'ma
+validation100	sentence	nichumendeshihoudaibasan	你出门的时候带把伞	1	1	你出门的时候带把伞	你出门的时候带把伞	你出门的时候带吧三 / 你出门的时候代把伞 / 你 / 拟出	你出门的时候代把伞 / 你出门的时候呆把伞 / 你出门的时候待把伞 / 你出门的时候袋把伞	ni'chu'men'de'shi'hou'dai'ba'san	ni'chu'men'de'shi'hou'dai'ba'san
+validation100	sentence	ruguolaibujijiusuanleba	如果来不及就算了吧	1	1	如果来不及就算了吧	如果来不及就算了吧	如果 / 如 / 入股 / 入	如果 / 如 / 入股 / 入	ru'guo'lai'bu'ji'jiu'suan'le'ba	ru'guo'lai'bu'ji'jiu'suan'le'ba
+validation100	sentence	mafannihuilaideshihoumaidianniunai	麻烦你回来的时候买点牛奶	2	1	麻烦你回来的时候卖点牛奶	麻烦你回来的时候买点牛奶	麻烦你回来的时候买点牛奶 / 麻烦你回来得时候卖点牛奶 / 麻烦 / 吗	麻烦你回来的时候买地阿牛奶 / 麻烦你回来的时候卖点牛奶 / 麻烦你会来的时候买点牛奶 / 麻烦	ma'fan'ni'hui'lai'de'shi'hou'mai'dian'niu'nai	ma'fan'ni'hui'lai'de'shi'hou'mai'dian'niu'nai
+validation100	sentence	wozheliturantingdianle	我这里突然停电了	1	1	我这里突然停电了	我这里突然停电了	我 / 我这 / 我这里 / 握着	我在河里突然停电了 / 我在合理突然停电了 / 我再合理突然停电了 / 我做合理突然停电了	wo'zhe'li'tu'ran'ting'dian'le	wo'zhe'li'tu'ran'ting'dian'le
+validation100	sentence	jinwanchiwanfanchuqusanbuma	今晚吃完饭出去散步吗	0	2	今晚吃晚饭出去散步吗	今晚吃晚饭出去散步吗	今晚吃晚饭除去散步吗 / 今晚吃晚饭出去散步马 / 今晚 / 级	今晚吃完饭出去散步吗 / 今晚吃晚饭除去散步吗 / 今晚吃晚饭出去散步嘛 / 今晚吃晚饭出去散步马	jin'wan'chi'wan'fan'chu'qu'san'bu'ma	jin'wan'chi'wan'fan'chu'qu'san'bu'ma
+validation100	sentence	bingxianglimianhaiyouyihejidan	冰箱里面还有一盒鸡蛋	1	2	冰箱里面还有一盒鸡蛋	冰箱里面还有一和鸡蛋	冰箱里面还有议和鸡蛋 / 冰箱里面还有一和鸡蛋 / 冰箱 / 并向	冰箱里面还有一盒鸡蛋 / 冰箱里面还有议和鸡蛋 / 冰箱里面还有一合鸡蛋 / 冰箱里面还有已和鸡蛋	bing'xiang'li'mian'hai'you'yi'he'ji'dan	bing'xiang'li'mian'hai'you'yi'he'ji'dan
+validation100	sentence	xiwanzaojidebatoufachuigan	洗完澡记得把头发吹干	1	1	洗完澡记得把头发吹干	洗完澡记得把头发吹干	洗完澡记得吧头发吹干 / 洗完澡记得拔头发吹干 / 洗 / 西	洗完澡记得把头发出会干 / 洗完澡记得把头发晨会感 / 洗完澡记得把头发晨会干 / 洗完澡记得把头发出会赶	xi'wan'zao'ji'de'ba'tou'fa'chui'gan	xi'wan'zao'ji'de'ba'tou'fa'chui'gan
+validation100	sentence	mamashuotawanshangbuhuilaichifanle	妈妈说她晚上不回来吃饭了	1	1	妈妈说她晚上不回来吃饭了	妈妈说她晚上不回来吃饭了	妈妈说他晚上不回来吃饭了 / 妈妈说它晚上不回来吃饭了 / 妈妈 / 吗	妈妈说他晚上不回来吃饭了 / 妈妈说她晚上不会来吃饭了 / 妈妈说它晚上不回来吃饭了 / 妈妈说他晚上不会来吃饭了	ma'ma'shuo'ta'wan'shang'bu'hui'lai'chi'fan'le	ma'ma'shuo'ta'wan'shang'bu'hui'lai'chi'fan'le
+validation100	sentence	woxialourenggelaji	我下楼扔个垃圾	1	1	我下楼扔个垃圾	我下楼扔个垃圾	我下楼仍个垃圾 / 我下楼仍哥垃圾 / 我 / 我下	我下楼人格垃圾 / 我下楼仍个垃圾 / 我 / 我下	wo'xia'lou'reng'ge'la'ji	wo'xia'lou'reng'ge'la'ji
+validation100	sentence	louxiahaoxiangyourenzaizhuangxiu	楼下好像有人在装修	1	1	楼下好像有人在装修	楼下好像有人在装修	楼下好像游人在装修 / 楼下好像诱人在装修 / 楼下 / 陋习	楼下好像诱人在装修 / 楼下 / 陋习 / 楼	lou'xia'hao'xiang'you'ren'zai'zhuang'xiu	lou'xia'hao'xiang'you'ren'zai'zhuang'xiu
+validation100	sentence	jialiyoumeiyouduoyudezhixiang	家里有没有多余的纸箱	3	3	家里有没有多余的只想	家里有没有多余的只想	家里有没有多余的指向 / 家里有没有多余的纸箱 / 家里 / 级	家里有没有多余的指向 / 家里有没有多余的纸箱 / 家里有没有多余的志向 / 家里	jia'li'you'mei'you'duo'yu'de'zhi'xiang	jia'li'you'mei'you'duo'yu'de'zhi'xiang
+validation100	sentence	zaozhidaojiubuaoyele	早知道就不熬夜了	1	1	早知道就不熬夜了	早知道就不熬夜了	早知道就不熬夜乐 / 早知道就不熬夜勒 / 造纸 / 早知道	早知道就不熬夜乐 / 造纸 / 早知道 / 早	zao'zhi'dao'jiu'bu'ao'ye'le	zao'zhi'dao'jiu'bu'ao'ye'le
+validation100	sentence	zhongwuxiangchiyiwanretangmian	中午想吃一碗热汤面	1	1	中午想吃一碗热汤面	中午想吃一碗热汤面	中午想吃一万热汤面 / 中午相持一碗热汤面 / 中午 / 中	中午想吃一碗热汤免 / 中午 / 中 / 种	zhong'wu'xiang'chi'yi'wan're'tang'mian	zhong'wu'xiang'chi'yi'wan're'tang'mian
+validation100	sentence	kuaidifangzaiqiantaijiukeyile	快递放在前台就可以了	1	1	快递放在前台就可以了	快递放在前台就可以了	快递 / 快 / 苦 / 块	快地方在前台就可以了 / 快递 / 快 / 苦	kuai'di'fang'zai'qian'tai'jiu'ke'yi'le	kuai'di'fang'zai'qian'tai'jiu'ke'yi'le
+validation100	sentence	xiacijianmianwoqingnichifan	下次见面我请你吃饭	1	1	下次见面我请你吃饭	下次见面我请你吃饭	下次减免我请你吃饭 / 瑕疵见面我请你吃饭 / 下次 / 下	下次 / 下 / 洗 / 瑕疵	xia'ci'jian'mian'wo'qing'ni'chi'fan	xia'ci'jian'mian'wo'qing'ni'chi'fan
+validation100	sentence	nijintianzenmeqidezhemezao	你今天怎么起得这么早	0	3	你今天怎么气的这么早	你今天怎么气得这么早	你今天怎么气得这么早 / 你今天怎么起的这么早 / 你 / 你进	你今天怎么气的这么早 / 你今天怎么起得这么早 / 你今天怎么起的这么早 / 你今天怎么其得这么早	ni'jin'tian'zen'me'qi'de'zhe'me'zao	ni'jin'tian'zen'me'qi'de'zhe'me'zao
+validation100	sentence	loushangdeshengyinyoudianda	楼上的声音有点大	1	1	楼上的声音有点大	楼上的声音有点大	楼上的声音优点大 / 楼上的声音有点打 / 楼上 / 楼	楼上的声音优点大 / 楼上的声音有点打 / 楼上 / 楼	lou'shang'de'sheng'yin'you'dian'da	lou'shang'de'sheng'yin'you'dian'da
+validation100	sentence	zhetangcheyaozuoduojiu	这趟车要坐多久	0	3	蔗糖车要做多久	这趟车要做多久	这趟车要做多久 / 蔗糖车要坐多久 / 这 / 蔗糖	这趟场合要做多久 / 这趟车要坐多久 / 这堂车要做多久 / 这趟彻要做多久	zhe'tang'che'yao'zuo'duo'jiu	zhe'tang'che'yao'zuo'duo'jiu
+validation100	sentence	womengangcongjichangchulai	我们刚从机场出来	1	1	我们刚从机场出来	我们刚从机场出来	我们刚从机场初来 / 我们 / 我 / 我么	我们刚从机场初来 / 我们刚从机场窗户来 / 我们刚从机场行出来 / 我们刚从机场称呼来	wo'meng'ang'cong'ji'chang'chu'lai	wo'meng'ang'cong'ji'chang'chu'lai
+validation100	sentence	chetingzaidixiaerceng	车停在地下二层	1	1	车停在地下二层	车停在地下二层	车停在底下二层 / 车停再低下二层 / 车体 / 车	车停在底下二层 / 场合停在地下二层 / 车体 / 车	che'ting'zai'di'xia'er'ceng	che'ting'zai'di'xia'er'ceng
+validation100	sentence	qianmianhaoxiangyouduchele	前面好像又堵车了	3	3	前面好像有堵车了	前面好像有堵车了	前面好像有毒撤了 / 前面好像又堵车了 / 前面 / 前	前面好像有毒吃喝了 / 前面好像又堵车了 / 前面好享有堵车了 / 前面好像有独创喝了	qian'mian'hao'xiang'you'du'che'le	qian'mian'hao'xiang'you'du'che'le
+validation100	sentence	wodaoleyihouzainalidengni	我到了以后在哪里等你	1	1	我到了以后在哪里等你	我到了以后在哪里等你	我到了以后在那里等你 / 我到了以后再那里等你 / 我 / 我到了	我到了以后在那里等你 / 我到了以后再那里等你 / 我 / 我到了	wo'dao'le'yi'hou'zai'na'li'deng'ni	wo'dao'le'yi'hou'zai'na'li'deng'ni
+validation100	sentence	qingwenfujinyoumeiyoutingchechang	请问附近有没有停车场	1	1	请问附近有没有停车场	请问附近有没有停车场	请问 / 请 / 起 / 气	请问附近有没有停车场行 / 请问 / 请 / 起	qing'wen'fu'jin'you'mei'you'ting'che'chang	qing'wen'fu'jin'you'mei'you'ting'che'chang
+validation100	sentence	congnagechukouchuqubijiaojin	从哪个出口出去比较近	1	1	从哪个出口出去比较近	从哪个出口出去比较近	从那个出口出去比较近 / 从哪个出口除去比较近 / 从 / 从那	从那个出口出去比较近 / 从哪个出口出去比较紧 / 从那个窗户口出去比较近 / 从那个出口出去比较紧	cong'na'ge'chu'kou'chu'qu'bi'jiao'jin	cong'na'ge'chu'kou'chu'qu'bi'jiao'jin
+validation100	sentence	woyijingshangchelenimanmanlai	我已经上车了你慢慢来	1	1	我已经上车了你慢慢来	我已经上车了你慢慢来	我已经 / 我 / 我已 / 我以	我已经上吃喝了你慢慢来 / 我已经上传喝了你慢慢来 / 我已经上次喝了你慢慢来 / 我已经上传和了你慢慢来	wo'yi'jing'shang'che'le'ni'man'man'lai	wo'yi'jing'shang'che'le'ni'man'man'lai
+validation100	sentence	lushangzhuyianquandaojiashuoyisheng	路上注意安全到家说一声	1	1	路上注意安全到家说一声	路上注意安全到家说一声	路上注意安全到家说医生 / 陆上注意安全到家说一声 / 路上 / 庐山	路上注意安全到家说医生 / 路上注意安全到家送货医生 / 路上行注意安全到家说一声 / 路上注意安全到家生活医生	lu'shang'zhu'yi'an'quan'dao'jia'shuo'yi'sheng	lu'shang'zhu'yi'an'quan'dao'jia'shuo'yi'sheng
+validation100	sentence	zhoumozhunbeiqupashan	周末准备去爬山	1	1	周末准备去爬山	周末准备去爬山	周末 / 周 / 州 / 皱	之后没准备去爬山 / 最后没准备去爬山 / 之后魔准备去爬山 / 最后魔准备去爬山	zhou'mo'zhun'bei'qu'pa'shan	zhou'mo'zhun'bei'qu'pa'shan
+validation100	sentence	nimendasuanzainabianzhujitian	你们打算在那边住几天	0	5	你们打算在哪编著几天	你们打算在那边账户几天	你们打算在那编著几天 / 你们大蒜在哪编著几天 / 你们 / 你	你们打算在那边招呼几天 / 你们打算在那边在乎几天 / 你们打算在哪编著几天 / 你们打算在那边住几天	ni'men'da'suan'zai'na'bian'zhu'ji'tian	ni'men'da'suan'zai'na'bian'z'hu'ji'tian
+validation100	sentence	mingtianyizaojiuyaoganfeiji	明天一早就要赶飞机	0	2	明天一早就遥感飞机	明天一早就要干飞机	明天一早就要干飞机 / 明天一早就要感飞机 / 明天 / 命题	明天一早就要赶飞机 / 明天一早就要感飞机 / 明天一早就遥感飞机 / 明天一早就要敢飞机	ming'tian'yi'zao'jiu'yao'gan'fei'ji	ming'tian'yi'zao'jiu'yao'gan'fei'ji
+validation100	sentence	womenzhaogedifangzuoyihuier	我们找个地方坐一会儿	3	2	我们找个地方做一会儿	我们找个地方做一会儿	我们找个地方作一会儿 / 我们找个地方坐一会儿 / 我们 / 我	我们找个地方坐一会儿 / 我们找个地方作一会儿 / 我们找个地方左一会儿 / 我们找个地方座一会儿	wo'men'zhao'ge'di'fang'zuo'yi'hui'er	wo'men'zhao'ge'di'fang'zuo'yi'hui'er
+validation100	sentence	zhetiaoluwanshangtebiepiaoliang	这条路晚上特别漂亮	1	1	这条路晚上特别漂亮	这条路晚上特别漂亮	这 / 这条 / 这条路 / 着	这 / 这条 / 这条路 / 着	zhe'tiao'lu'wan'shang'te'bie'piao'liang	zhe'tiao'lu'wan'shang'te'bie'piao'liang
+validation100	sentence	ganggangcuoguolezuihouyibanditie	刚刚错过了最后一班地铁	0	0	刚刚错过了最后一般地铁	刚刚错过了最后一般地铁	刚刚错过了最后已办地铁 / 刚刚 / 杠杆 / 感	感刚错过了最后一般地铁 / 刚刚 / 杠杆 / 感	gang'gang'cuo'guo'le'zui'hou'yi'ban'di'tie	gang'gang'cuo'guo'le'zui'hou'yi'ban'di'tie
+validation100	sentence	shoujikuaimeidianlewoxianguale	手机快没电了我先挂了	1	1	手机快没电了我先挂了	手机快没电了我先挂了	手机快没电了我先刮了 / 手机快没电了我西安挂了 / 手机 / 收集	手机快没电了我西安挂了 / 手机快没电了我先刮了 / 手机快没电了我现挂了 / 收集快没电了我先挂了	shou'ji'kuai'mei'dian'le'wo'xian'gua'le	shou'ji'kuai'mei'dian'le'wo'xian'gua'le
+validation100	sentence	bangwobazhaopianfadaoqunli	帮我把照片发到群里	1	1	帮我把照片发到群里	帮我把照片发到群里	帮我 / 把 / 吧 / 帮	帮我 / 把 / 吧 / 帮	bang'wo'ba'zhao'pian'fa'dao'qun'li	bang'wo'ba'zhao'pian'fa'dao'qun'li
+validation100	sentence	zhejiadiandedongxihaochima	这家店的东西好吃吗	1	1	这家店的东西好吃吗	这家店的东西好吃吗	这家点的东西好吃吗 / 折价点的东西好吃吗 / 这 / 这家	这家点的东西好吃吗 / 这 / 这家 / 折价	zhe'jia'dian'de'dong'xi'hao'chi'ma	zhe'jia'dian'de'dong'xi'hao'chi'ma
+validation100	sentence	wozaibianlidianmenkoudengzhe	我在便利店门口等着	2	2	我再便利店门口等着	我再便利店门口等着	我在便利店门口等着 / 我再便利店门口瞪着 / 我 / 我在	我在便利店门口等着 / 我再便利店门口等这 / 我在便利店门口等这 / 我在便利店门口等着和	wo'zai'bian'li'dian'men'kou'deng'zhe	wo'zai'bian'li'dian'men'kou'deng'zhe
+validation100	sentence	piaomaihaoledaoshihouzhijiequ	票买好了到时候直接去	3	3	飘买好了到时候直接去	飘买好了到时候直接去	漂买好了到时候直接去 / 票买好了到时候直接去 / 飘 / 皮	漂买好了到时候直接去 / 票买好了到时候直接去 / 瞟买好了到时候直接去 / 嫖买好了到时候直接去	piao'mai'hao'le'dao'shi'hou'zhi'jie'qu	piao'mai'hao'le'dao'shi'hou'zhi'jie'qu
+validation100	sentence	baobiaolideshuzihaoxiangduibushang	报表里的数字好像对不上	0	5	爆表离得数字好像对不上	保镖里的数字好像对不上	爆表里的数字好像对不上 / 爆表利得数字好像对不上 / 把 / 吧	爆表里的数字好像对不上 / 保镖立的数字好像对不上 / 保镖理的数字好像对不上 / 报表里的数字好像对不上	bao'biao'li'de'shu'zi'hao'xiang'dui'bu'shang	bao'biao'li'de'shu'zi'hao'xiang'dui'bu'shang
+validation100	sentence	zhegexuqiuhaixuyaoquerenma	这个需求还需要确认吗	1	1	这个需求还需要确认吗	这个需求还需要确认吗	这个需求还需要确认码 / 这个需求还需要确认马 / 这个 / 这	这个需求还需要确认码 / 这个需求还需要确认马 / 这个需求还需要确认妈 / 这个需求还需要确认麻	zhe'ge'xu'qiu'hai'xu'yao'que'ren'ma	zhe'ge'xu'qiu'hai'xu'yao'que'ren'ma
+validation100	sentence	jintiandehuinengbunengwanghoutuibangexiaoshi	今天的会能不能往后推半个小时	0	0	今天的会能不能往后退半个小时	今天的会能不能往后退半个小时	今天的回能不能往后退半个小时 / 今天地回能不能往后退半个小时 / 今天 / 级	今天的回能不能往后退半个小时 / 今天的挥能不能往后退半个小时 / 今天得回能不能往后退半个小时 / 今天	jin'tian'de'hui'neng'bu'neng'wang'hou'tui'bang'e'xiao'shi	jin'tian'de'hui'neng'bu'neng'wang'hou'tui'bang'e'xiao'shi
+validation100	sentence	bazuixindelianjiefawoyixia	把最新的链接发我一下	2	1	把嘴新的链接发我一下	把最新的链接发我一下	把最新的链接发我一下 / 吧最新的链接发我一下 / 把 / 吧	爸最新的链接发我一下 / 八最新的链接发我一下 / 吧最新的链接发我一下 / 巴最新的链接发我一下	ba'zui'xin'de'lian'jie'fa'wo'yi'xia	ba'zui'xin'de'lian'jie'fa'wo'yi'xia
+validation100	sentence	woshaoweizhengliyixiazaifageidajia	我稍微整理一下再发给大家	1	1	我稍微整理一下再发给大家	我稍微整理一下再发给大家	我稍微整理一下载发给大家 / 我少尉整理一下再发给大家 / 我 / 我杀	我稍微整理一下载发给大家 / 我说号为整理一下再发给大家 / 我睡好为整理一下再发给大家 / 我是号为整理一下再发给大家	wo'shao'wei'zheng'li'yi'xia'zai'fa'gei'da'jia	wo'shao'wei'zheng'li'yi'xia'zai'fa'gei'da'jia
+validation100	sentence	wendangwofangzaigongxiangwenjianjialile	文档我放在共享文件夹里了	2	1	文档我放在共享文件夹离了	文档我放在共享文件夹里了	文档我放在共享文件夹里了 / 文档我放在共享文件夹立了 / 文档 / 问答	文档我放在共享文件夹立了 / 文档我放在共享文件夹离了 / 文档我放在共享文件夹理了 / 文档我放在共享文件夹里乐	wen'dang'wo'fang'zai'gong'xiang'wen'jian'jia'li'le	wen'dang'wo'fang'zai'gong'xiang'wen'jian'jia'li'le
+validation100	sentence	xiangmushenmeshihoukeyishangxian	项目什么时候可以上线	1	1	项目什么时候可以上线	项目什么时候可以上线	项目什么时候可以上限 / 项目什么时候刻意上线 / 项目 / 想	项目什么时候可以说航线 / 项目什么时候可以上限 / 项目什么时候可以使航线 / 项目什么时候可以试航线	xiang'mu'shen'me'shi'hou'ke'yi'shang'xian	xiang'mu'shen'me'shi'hou'ke'yi'shang'xian
+validation100	sentence	ceshihuanjingyoulianbushangle	测试环境又连不上了	0	2	测试环境有连不上了	测试环境有连不上了	测试环境有脸不上了 / 测试环境右脸不上了 / 测试 / 测试环境	测试环境又连不上了 / 测试环境有脸不上了 / 测试环境由连不上了 / 测试环境友连不上了	ce'shi'huan'jing'you'lian'bu'shang'le	ce'shi'huan'jing'you'lian'bu'shang'le
+validation100	sentence	zhegewentizhiqianyechuxianguo	这个问题之前也出现过	1	1	这个问题之前也出现过	这个问题之前也出现过	这个问题之前夜出现过 / 这个问题之前业出现过 / 这个问题 / 这个	这个问题之前夜出现过 / 这个问题之前爷出现过 / 这个问题之前叶出现过 / 这个问题之前业出现过	zhe'ge'wen'ti'zhi'qian'ye'chu'xian'guo	zhe'ge'wen'ti'zhi'qian'ye'chu'xian'guo
+validation100	sentence	gaihaolemafanzaibangwokanyixia	改好了麻烦再帮我看一下	2	2	改好了麻烦在帮我看一下	改好了麻烦在帮我看一下	改好了麻烦再帮我看一下 / 改好了吗凡在帮我看一下 / 该 / 盖好	改好了麻烦再帮我看一下 / 改好了吗凡在帮我看一下 / 盖好了麻烦在帮我看一下 / 该好了麻烦在帮我看一下	gai'hao'le'ma'fan'zai'bang'wo'kan'yi'xia	gai'hao'le'ma'fan'zai'bang'wo'kan'yi'xia
+validation100	sentence	zheduandaimakeyishandiaoma	这段代码可以删掉吗	1	1	这段代码可以删掉吗	这段代码可以删掉吗	这段代码可以删掉马 / 这段代码可以删掉妈 / 这 / 这段	折断代码可以删掉吗 / 这段代码可以删掉马 / 这段代码可以删掉妈 / 这段代码可以说函调吗	zhe'duan'dai'ma'ke'yi'shan'diao'ma	zhe'duan'dai'ma'ke'yi'shan'diao'ma
+validation100	sentence	wozhelimeiyouquanxiandakai	我这里没有权限打开	1	1	我这里没有权限打开	我这里没有权限打开	我这里没有全县打开 / 我这里没有全线打开 / 我 / 我这	我这里没有全县打开 / 我这里没有全线打开 / 我在河里没有权限打开 / 我在合理没有权限打开	wo'zhe'li'mei'you'quan'xian'da'kai	wo'zhe'li'mei'you'quan'xian'da'kai
+validation100	sentence	shoudaoxiaoxiqingjinkuaihuifu	收到消息请尽快回复	1	1	收到消息请尽快回复	收到消息请尽快回复	收到消息轻尽快回复 / 收到消息清尽快回复 / 收到 / 手	时候到消息请尽快回复 / 收到消息轻尽快回复 / 收到消息清尽快回复 / 收到消息青尽快回复	shou'dao'xiao'xi'qing'jin'kuai'hui'fu	shou'dao'xiao'xi'qing'jin'kuai'hui'fu
+validation100	sentence	diannaochongqizhihoujiuhaole	电脑重启之后就好了	1	1	电脑重启之后就好了	电脑重启之后就好了	电脑重启滞后就好了 / 电脑充气之后就好了 / 电脑 / 地	点傲重启之后就好了 / 电脑彩虹旗之后就好了 / 电脑彩虹起之后就好了 / 电脑	dian'nao'chong'qi'zhi'hou'jiu'hao'le	dian'nao'chong'qi'zhi'hou'jiu'hao'le
+validation100	sentence	zheliangtianyizhizaichulibiedeshiqing	这两天一直在处理别的事情	1	1	这两天一直在处理别的事情	这两天一直在处理别的事情	这两天一直再处理别的事情 / 这两天一致在处理别的事情 / 这里 / 这	这两天一直再处理别的事情 / 这两天一直在窗户离别的事情 / 这两天一直在窗户里别的事情 / 这里	zhe'liang'tian'yi'zhi'zai'chu'li'bie'de'shi'qing	zhe'liang'tian'yi'zhi'zai'chu'li'bie'de'shi'qing
+validation100	sentence	woyijinggentongshishuoguole	我已经跟同事说过了	1	1	我已经跟同事说过了	我已经跟同事说过了	我已经根同事说过了 / 我已经跟同时说过了 / 我已经 / 我	我已经嗯同事说过了 / 我已经跟同时说过了 / 我已经根同事说过了 / 我已经跟同事生活过了	wo'yi'jing'gen'tong'shi'shuo'guo'le	wo'yi'jing'gen'tong'shi'shuo'guo'le
+validation100	sentence	mafanzaifayibiangangcaidedizhi	麻烦再发一遍刚才的地址	1	1	麻烦再发一遍刚才的地址	麻烦再发一遍刚才的地址	麻烦再发一边刚才的地址 / 麻烦再发以便刚才的地址 / 麻烦 / 吗	麻烦再发一边刚才的地址 / 麻烦 / 吗 / 马	ma'fan'zai'fa'yi'biang'ang'cai'de'di'zhi	ma'fan'zai'fa'yi'biang'ang'cai'de'di'zhi
+validation100	sentence	mingtianshangwuhaiyoubiedeanpaima	明天上午还有别的安排吗	1	1	明天上午还有别的安排吗	明天上午还有别的安排吗	明天上午还有别的安排马 / 明天上午还有别的安排妈 / 明天 / 明天上午	明天上午还有别的安排马 / 明天上午还有别的安排妈 / 明天 / 明天上午	ming'tian'shang'wu'hai'you'bie'de'an'pai'ma	ming'tian'shang'wu'hai'you'bie'de'an'pai'ma
+validation100	sentence	xiawudekegaidaoxingqiwule	下午的课改到星期五了	1	1	下午的课改到星期五了	下午的课改到星期五了	下午的课改到星期五乐 / 下午的可改到星期五了 / 下午 / 下	下午的可改到星期五了 / 下午的刻改到星期五了 / 下午 / 下	xia'wu'de'ke'gai'dao'xing'qi'wu'le	xia'wu'de'ke'gai'dao'xing'qi'wu'le
+validation100	sentence	jinwanyaojiaodezuoyexiewanlema	今晚要交的作业写完了吗	1	1	今晚要交的作业写完了吗	今晚要交的作业写完了吗	今晚要叫的作业写完了吗 / 今晚要教的作业写完了吗 / 今晚 / 级	今晚要叫的作业写完了吗 / 今晚要教的作业写完了吗 / 今晚要脚的作业写完了吗 / 今晚	jin'wan'yao'jiao'de'zuo'ye'xie'wan'le'ma	jin'wan'yao'jiao'de'zuo'ye'xie'wan'le'ma
+validation100	sentence	tingshuonabiandefengjingtebiehao	听说那边的风景特别好	1	1	听说那边的风景特别好	听说那边的风景特别好	听说那变的风景特别好 / 听说哪边的风景特别好 / 听说 / 听	听说那变的风景特别好 / 听说 / 听 / 提	ting'shuo'na'bian'de'feng'jing'te'bie'hao	ting'shuo'na'bian'de'feng'jing'te'bie'hao
+validation100	sentence	haojiubujianzuijinzenmeyang	好久不见最近怎么样	1	1	好久不见最近怎么样	好久不见最近怎么样	好 / 好久 / 好几 / 好久不见	好 / 好久 / 好几 / 好久不见	hao'jiu'bu'jian'zui'jin'zen'me'yang	hao'jiu'bu'jian'zui'jin'zen'me'yang
+validation100	sentence	gangcaizaixiyifumeikandaoxiaoxi	刚才在洗衣服没看到消息	1	1	刚才在洗衣服没看到消息	刚才在洗衣服没看到消息	刚才再洗衣服没看到消息 / 刚才在洗衣服美看到消息 / 刚才 / 感	刚才 / 感 / 刚 / 刚才在	gang'cai'zai'xi'yi'fu'mei'kan'dao'xiao'xi	gang'cai'zai'xi'yi'fu'mei'kan'dao'xiao'xi
+validation100	sentence	jintianxinkunilezaodianxiuxi	今天辛苦你了早点休息	1	1	今天辛苦你了早点休息	今天辛苦你了早点休息	今天 / 级 / 集 / 进	今天 / 级 / 集 / 进	jin'tian'xin'ku'ni'le'zao'dian'xiu'xi	jin'tian'xin'ku'ni'le'zao'dian'xiu'xi
+validation100	sentence	buzhaojidengnimangwanzaishuo	不着急等你忙完再说	1	1	不着急等你忙完再说	不着急等你忙完再说	部着急等你忙完再说 / 步着急等你忙完再说 / 不 / 部	不只好几等你忙完再说 / 不再好几等你忙完再说 / 部着急等你忙完再说 / 不做好几等你忙完再说	bu'zhao'ji'deng'ni'mang'wan'zai'shuo	bu'zhao'ji'deng'ni'mang'wan'zai'shuo
+validation100	sentence	nishuodenagewoxiangqilaile	你说的那个我想起来了	0	2	你说得那个我想起来了	你说得那个我想起来了	你说的哪个我想起来了 / 你说得哪个我想起来了 / 你说 / 你	你说的那个我想起来了 / 你说得哪个我想起来了 / 你说的哪个我想起来了 / 你说	ni'shuo'den'a'ge'wo'xiang'qi'lai'le	ni'shuo'den'a'ge'wo'xiang'qi'lai'le
+validation100	sentence	zhejianshikeyiwandianzailiaoma	这件事可以晚点再聊吗	1	1	这件事可以晚点再聊吗	这件事可以晚点再聊吗	这件是可以晚点再聊吗 / 这件事可以晚点再聊马 / 这件事 / 这	这件事可以晚点在聊吗 / 这件是可以晚点再聊吗 / 这件事可以晚点再聊马 / 这件事可以晚点再聊妈	zhe'jian'shi'ke'yi'wan'dian'zai'liao'ma	zhe'jian'shi'ke'yi'wan'dian'zai'liao'ma
+validation100	sentence	yuanlaishizhemehuishi	原来是这么回事	1	1	原来是这么回事	原来是这么回事	原来是这么会使 / 原来是这么会是 / 原来 / 原来是	原来是这么会是 / 原来是这么会使 / 原来 / 原来是	yuan'lai'shi'zhe'me'hui'shi	yuan'lai'shi'zhe'me'hui'shi
+validation100	sentence	wohaiyiweiniyijingzoule	我还以为你已经走了	1	1	我还以为你已经走了	我还以为你已经走了	我 / 我还 / 我还以为 / 握	我 / 我还 / 我还以为 / 握	wo'hai'yi'wei'ni'yi'jing'zou'le	wo'hai'yi'wei'ni'yi'jing'zou'le
+validation100	sentence	ruguoyoushijianjiuyiqiquba	如果有时间就一起去吧	1	1	如果有时间就一起去吧	如果有时间就一起去吧	如果有时间九一起去吧 / 如果有时间酒一起去吧 / 如果有 / 如果	如果有时间酒一起去吧 / 如果有时间究一起去吧 / 如果有时间九一起去吧 / 如果有	ru'guo'you'shi'jian'jiu'yi'qi'qu'ba	ru'guo'you'shi'jian'jiu'yi'qi'qu'ba
+validation100	sentence	zhebudianyingwokanguohaojicile	这部电影我看过好几次了	1	1	这部电影我看过好几次了	这部电影我看过好几次了	这部电影我看过好几次乐 / 这部电影我看过好几次勒 / 这 / 这部电影	这部电影我看过好几次乐 / 这部电影我看过好几次勒 / 这 / 这部电影	zhe'bu'dian'ying'wo'kan'guo'hao'ji'ci'le	zhe'bu'dian'ying'wo'kan'guo'hao'ji'ci'le
+validation100	sentence	youkonggeiwodagedianhua	有空给我打个电话	1	1	有空给我打个电话	有空给我打个电话	有 / 有空 / 又 / 由	有空欸我打个电话 / 有 / 有空 / 又	you'kong'gei'wo'da'ge'dian'hua	you'kong'gei'wo'da'ge'dian'hua
+validation100	sentence	wozaitingnijiezheshuo	我在听你接着说	2	2	我再听你接着说	我再听你接着说	我在听你接着说 / 我再听腻接着说 / 我 / 我在	我在听你接着说 / 我在听你接着生活 / 我再听你接着生活 / 我再听腻接着说	wo'zai'ting'ni'jie'zhe'shuo	wo'zai'ting'ni'jie'zhe'shuo
+validation100	sentence	ganggangcaikandaobuhaoyisi	刚刚才看到不好意思	1	1	刚刚才看到不好意思	刚刚才看到不好意思	刚刚 / 杠杆 / 感 / 刚	感刚才看到不好意思 / 刚刚才砍刀不好意思 / 刚刚 / 杠杆	gang'gang'cai'kan'dao'bu'hao'yi'si	gang'gang'cai'kan'dao'bu'hao'yi'si
+validation100	sentence	chadianwanglejintianshixingqitian	差点忘了今天是星期天	1	1	差点忘了今天是星期天	差点忘了今天是星期天	茶点忘了今天是星期天 / 插电忘了今天是星期天 / 差点 / 茶点	差点 / 茶点 / 差 / 查	cha'dian'wang'le'jin'tian'shi'xing'qi'tian	cha'dian'wang'le'jin'tian'shi'xing'qi'tian
+validation100	sentence	dengtianqihaoyidianzaichumen	等天气好一点再出门	2	4	等天气好一点在出门	等天气好一点在出门	等天气好一点再出门 / 灯天气好一点在出门 / 的 / 地	登天气好一点在出门 / 灯天气好一点在出门 / 等天气好一点再出门 / 瞪天气好一点在出门	deng'tian'qi'hao'yi'dian'zai'chu'men	deng'tian'qi'hao'yi'dian'zai'chu'men
+validation100	sentence	nengtingjianwoshuohuama	能听见我说话吗	1	1	能听见我说话吗	能听见我说话吗	能听见我说话马 / 能听见我说话妈 / 能听 / 呢	能听 / 呢 / 能 / 嫩	neng'ting'jian'wo'shuo'hua'ma	neng'ting'jian'wo'shuo'hua'ma
+validation100	sentence	xiaciyidingjidetiqiangaosuwo	下次一定记得提前告诉我	1	1	下次一定记得提前告诉我	下次一定记得提前告诉我	下次已定记得提前告诉我 / 瑕疵一定记得提前告诉我 / 下次 / 下	下次一顶记得提前告诉我 / 下次 / 下 / 洗	xia'ci'yi'ding'ji'de'ti'qiang'ao'su'wo	xia'ci'yi'ding'ji'de'ti'qiang'ao'su'wo
+validation100	sentence	womeitingqingchunizaishuoyibian	我没听清楚你再说一遍	2	1	我没挺清楚你再说一遍	我没听清楚你再说一遍	我没听清楚你再说一遍 / 我没挺清楚你再说一边 / 我 / 我没	我没挺清楚你再说一遍 / 我 / 我没 / 我么	wo'mei'ting'qing'chu'ni'zai'shuo'yi'bian	wo'mei'ting'qing'chu'ni'zai'shuo'yi'bian
+validation100	sentence	jintianzhendetaikaixinle	今天真的太开心了	1	1	今天真的太开心了	今天真的太开心了	今天震得太开心了 / 今天针的太开心了 / 今天 / 级	今天在恨得太开心了 / 今天在恨的太开心了 / 今天 / 级	jin'tian'zhen'de'tai'kai'xin'le	jin'tian'zhen'de'tai'kai'xin'le
+validation100	sentence	youxigengxinwanlejiaowoyixia	游戏更新完了叫我一下	1	1	游戏更新完了叫我一下	游戏更新完了叫我一下	游戏更新玩了叫我一下 / 游戏更新完了教我一下 / 游戏 / 有	游戏更新玩了叫我一下 / 游戏更新玩乐叫我一下 / 游戏更新玩了教我一下 / 游戏更新晚了叫我一下	you'xi'geng'xin'wan'le'jiao'wo'yi'xia	you'xi'geng'xin'wan'le'jiao'wo'yi'xia
+validation100	sentence	dengwoliangfenzhongmashanghuilai	等我两分钟马上回来	1	1	等我两分钟马上回来	等我两分钟马上回来	的 / 等我 / 地 / 得	等我两分钟红马上回来 / 的 / 等我 / 地	deng'wo'liang'fen'zhong'ma'shang'hui'lai	deng'wo'liang'fen'zhong'ma'shang'hui'lai
+validation100	sentence	gangcaiwangluoyoudianbuwending	刚才网络有点不稳定	1	1	刚才网络有点不稳定	刚才网络有点不稳定	刚才网络优点不稳定 / 刚才网络邮电不稳定 / 刚才 / 感	刚才网络优点不稳定 / 刚才 / 感 / 刚	gang'cai'wang'luo'you'dian'bu'wen'ding	gang'cai'wang'luo'you'dian'bu'wen'ding
+validation100	sentence	nixiankaiyijubuyongdengwo	你先开一局不用等我	3	2	你先开依据不用等我	你先开一句不用等我	你先开一句不用等我 / 你先开一局不用等我 / 你先 / 你	你先开一局不用等我 / 你先开依据不用等我 / 你先开一举不用等我 / 你掀开一句不用等我	ni'xian'kai'yi'ju'bu'yong'deng'wo	ni'xian'kai'yi'ju'bu'yong'deng'wo
+validation100	sentence	yourenyiqidapaiweima	有人一起打排位吗	2	1	有人仪器打排位吗	有人一起打排位吗	有人一起打排位吗 / 有人仪器打牌为嘛 / 有人 / 有	有人一起打牌为嘛 / 有人仪器打排位吗 / 有人一起大排位吗 / 诱人一起打排位吗	you'ren'yi'qi'da'pai'wei'ma	you'ren'yi'qi'da'pai'wei'ma
+validation100	sentence	wozhebiantingbudaonideshengyin	我这边听不到你的声音	1	1	我这边听不到你的声音	我这边听不到你的声音	我这边挺不到你的声音 / 我 / 我这 / 握着	我在河边听不到你的声音 / 我做河边听不到你的声音 / 我再河边听不到你的声音 / 我走河边听不到你的声音	wo'zhe'bian'ting'bu'dao'ni'de'sheng'yin	wo'zhe'bian'ting'bu'dao'ni'de'sheng'yin
+validation100	sentence	zhegerenwuyaozenmewancheng	这个任务要怎么完成	1	1	这个任务要怎么完成	这个任务要怎么完成	这个任务腰怎么完成 / 这个任务摇怎么完成 / 这个 / 这	这个任务腰怎么完成 / 这个 / 这 / 这个人	zhe'ge'ren'wu'yao'zen'me'wan'cheng	zhe'ge'ren'wu'yao'zen'me'wan'cheng
+validation100	sentence	zhongyukeyixiabanle	终于可以下班了	1	1	终于可以下班了	终于可以下班了	忠于可以下班了 / 重于可以下班了 / 终于 / 中	忠于可以下班了 / 重于可以下班了 / 终于 / 中	zhong'yu'ke'yi'xia'ban'le	zhong'yu'ke'yi'xia'ban'le
+validation100	sentence	zhecibisaishenmeshihoukaishi	这次比赛什么时候开始	1	1	这次比赛什么时候开始	这次比赛什么时候开始	这次鼻塞什么时候开始 / 这次 / 这 / 着	这次 / 这 / 着 / 者	zhe'ci'bi'sai'shen'me'shi'hou'kai'shi	zhe'ci'bi'sai'shen'me'shi'hou'kai'shi
+validation100	sentence	zhegejianpanyongqilaihenshufu	这个键盘用起来很舒服	1	1	这个键盘用起来很舒服	这个键盘用起来很舒服	这个键盘勇气来很舒服 / 这个键盘用其来很舒服 / 这个 / 这	这个 / 这 / 这个家 / 着	zhe'ge'jian'pan'yong'qi'lai'hen'shu'fu	zhe'ge'jian'pan'yong'qi'lai'hen'shu'fu
+validation100	sentence	woxianghuanyitaixindeshouji	我想换一台新的手机	1	1	我想换一台新的手机	我想换一台新的手机	我想缓一台新的手机 / 我想还一台新的手机 / 我想 / 我	我想环一台新的手机 / 我想还一台新的手机 / 我想缓一台新的手机 / 我想幻一台新的手机	wo'xiang'huan'yi'tai'xin'de'shou'ji	wo'xiang'huan'yi'tai'xin'de'shou'ji
+validation100	sentence	weishenmeyizhixianshizhengzaijiazai	为什么一直显示正在加载	1	1	为什么一直显示正在加载	为什么一直显示正在加载	为什么一直西安市正在加载 / 为什么一致显示正在加载 / 为什么 / 为	为什么一直西安市正在加载 / 为什么一只显示正在加载 / 为什么一致显示正在加载 / 为什么抑制显示正在加载	wei'shen'me'yi'zhi'xian'shi'zheng'zai'jia'zai	wei'shen'me'yi'zhi'xian'shi'zheng'zai'jia'zai
+validation100	sentence	zhegeruanjianzhichilixianshiyongma	这个软件支持离线使用吗	1	1	这个软件支持离线使用吗	这个软件支持离线使用吗	这个软件支持离线使用马 / 这个软件支持离线使用妈 / 这个 / 这	这个软件支持历险使用吗 / 这个软件支持立宪使用吗 / 这个软件支持离线使用马 / 这个软件支持离线使用妈	zhe'ge'ruan'jian'zhi'chi'li'xian'shi'yong'ma	zhe'ge'ruan'jian'zhi'chi'li'xian'shi'yong'ma
+validation100	sentence	dakaiyihoupingmujiuheile	打开以后屏幕就黑了	1	1	打开以后屏幕就黑了	打开以后屏幕就黑了	打开以后屏幕九黑了 / 打开以后屏幕酒黑了 / 打开 / 大	打开以后屏幕酒黑了 / 打开以后屏幕九黑了 / 打开以后屏幕久黑了 / 打开以后屏幕旧黑了	da'kai'yi'hou'ping'mu'jiu'hei'le	da'kai'yi'hou'ping'mu'jiu'hei'le
+validation100	sentence	nikeyibazititiaodayidian	你可以把字体调大一点	1	1	你可以把字体调大一点	你可以把字体调大一点	你可以把字体条大一点 / 你可以把字体跳大一点 / 你可以 / 你可	你可以把字体条大一点 / 你可以把字体跳大一点 / 你可以把字体挑大一点 / 你可以八字体调大一点	ni'ke'yi'ba'zi'ti'tiao'da'yi'dian	ni'ke'yi'ba'zi'ti'tiao'da'yi'dian
+validation100	sentence	xiazaisuduzenmezhememan	下载速度怎么这么慢	1	1	下载速度怎么这么慢	下载速度怎么这么慢	下载速度怎么这么满 / 下载 / 下载速度 / 下	下载 / 下载速度 / 下 / 洗	xia'zai'su'du'zen'me'zhe'me'man	xia'zai'su'du'zen'me'zhe'me'man
+validation100	sentence	mimashucuolezenmeban	密码输错了怎么办	0	0	密码书错了怎么办	密码似乎错了怎么办	密码数错了怎么办 / 密码术错了怎么办 / 密码 / 密	密码书错了怎么办 / 密码疏忽错了怎么办 / 密码珊瑚错了怎么办 / 密码守护错了怎么办	mi'ma'shu'cuo'le'zen'me'ban	mi'ma's'hu'cuo'le'zen'me'ban
+validation100	sentence	nengbunengbayinyueguanxiaoyidian	能不能把音乐关小一点	1	1	能不能把音乐关小一点	能不能把音乐关小一点	能不能吧音乐关小一点 / 能不能把音乐管小一点 / 能不能 / 能不	能不能把音乐观小一点 / 能不能把音乐官小一点 / 能不能把音乐管小一点 / 能不能吧音乐关小一点	neng'bu'neng'ba'yin'yue'guan'xiao'yi'dian	neng'bu'neng'ba'yin'yue'guan'xiao'yi'dian
+validation100	sentence	xiageyuejiuyaobanjiale	下个月就要搬家了	1	1	下个月就要搬家了	下个月就要搬家了	下个月就要半加了 / 下个月就要办加了 / 下 / 洗	下个月就要半加了 / 下 / 洗 / 下个月	xia'ge'yue'jiu'yao'ban'jia'le	xia'ge'yue'jiu'yao'ban'jia'le
+validation100	sentence	xiaciyoujihuiyidingzailai	下次有机会一定再来	1	2	下次有机会一定再来	下次有机会议定再来	下次有机会议定再来 / 下次有机会已定再来 / 下次 / 下	下次有机会一定再来 / 下次有机会已定再来 / 下次有机会议顶再来 / 下次有机会一顶再来	xia'ci'you'ji'hui'yi'ding'zai'lai	xia'ci'you'ji'hui'yi'ding'zai'lai
+validation100	abbrOne	biewanglegchuanghu	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'wang'le'g'chuang'hu	bie'wang'le'g'chuang'hu
+validation100	alt	biewlegchuangh	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 毕	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'w'le'g'chuang'h	bie'w'le'g'chuang'h
+validation100	abbr	bwlgch	别忘了关窗户	0	1	搬完了工程	别忘了关窗户	-	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	b'w'l'g'ch	b'w'l'g'c'h
+validation100	repeat_middle	biewangleguaanchuanghu	别忘了关窗户	0	1	别忘了挂按窗户	别忘了关窗户	别忘了瓜按窗户 / 别忘了挂安窗户 / 别忘了 / 别	别忘了挂按窗户 / 别忘了瓜按窗户 / 别忘了寡按窗户 / 别忘了挂暗窗户	bie'wang'le'gua'an'chuang'hu	bie'wang'le'guan'chuang'hu
+validation100	near_middle	biewanglegusnchuanghu	别忘了关窗户	0	1	别忘了故事那窗户	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了故事你窗户 / 别忘了故事那窗户 / 别忘了股市那窗户 / 别忘了估算你窗户	bie'wang'le'gu's'n'chuang'hu	bie'wang'le'guan'chuang'hu
+validation100	abbrOne	wobayaoshilzaicheshangle	我把钥匙落在车上了	0	3	我把要是留在车上了	我把钥匙留在车上了	我 / 我把 / 我吧 / 我爸	我把钥匙啦爱车上了 / 我把钥匙落在车上了 / 我把钥匙了在车上了 / 我爸钥匙留在车上了	wo'ba'yao'shi'l'zai'che'shang'le	wo'ba'yao'shi'l'zai'che'shang'le
+validation100	alt	wobyaoslazchesle	我把钥匙落在车上了	0	0	我不要沙拉整车说了	我不要说落在车上了	我不要沙拉整车少了 / 我 / 握 / 窝	我不要说蜡烛车上了 / 我不要说啦在车上了 / 我不要沙拉在车上了 / 我不要说拉在车上了	wo'b'yao's'la'z'che's'le	wo'b'yao's'la'z'che's'le
+validation100	abbr	wbyslzcsl	我把钥匙落在车上了	0	0	我不予受理支持数量	我不要说留在超市了	我不予受理支持设立	我不要说落在超市了 / 我不用说了再尝试了 / 我不要说了再尝试了 / 我不用说了这次顺利	w'b'y's'l'z'c's'l	w'b'y's'l'z'c's'l
+validation100	repeat_middle	wobayaoshilaazaicheshangle	我把钥匙落在车上了	0	1	我把钥匙啦啊在车上了	我把钥匙落在车上了	我吧钥匙啦啊在车上了 / 我把钥匙啦阿在车上了 / 我 / 我把	我把钥匙啦啊在车上了 / 我把钥匙啦阿在车上了 / 我把钥匙辣啊在车上了 / 我把钥匙啦吖在车上了	wo'ba'yao'shi'la'a'zai'che'shang'le	wo'ba'yao'shi'la'zai'che'shang'le
+validation100	near_middle	wobayaoshilszaicheshangle	我把钥匙落在车上了	0	0	我把要是来说在车上了	我把钥匙落实在车上了	我 / 我把 / 我吧 / 我爸	我把钥匙老师在车上了 / 我把钥匙了在车上了 / 我把钥匙了实在车上了 / 我把钥匙历史在车上了	wo'ba'yao'shi'l's'zai'che'shang'le	wo'ba'yao'shi'l's'zai'che'shang'le
+validation100	abbrOne	xiaoqumenkoudezaocdiankaimenlema	小区门口的早餐店开门了吗	0	0	小区门口的造成点开门了吗	小区门口的早晨点开门了吗	小区 / 下 / 小 / 校区	小区门口的早餐点开门了吗 / 小区门口的早𤭢按开门了吗 / 小区门口的早吃点开门了吗 / 校区门口的早晨点开门了吗	xiao'qu'men'kou'de'zao'c'dian'kai'men'le'ma	xiao'qu'men'kou'de'zao'c'dian'kai'men'le'ma
+validation100	alt	xiaoqmenkdezcandkaimlem	小区门口的早餐店开门了吗	0	0	小区门口的早餐打开门了么	小区门口的早餐打开门了吗	下 / 小 / 笑 / 洗	小区门口的支持安打开门了吗 / 小区门口的支持按打开门了吗 / 小区门口的早餐点开门了吗 / 消遣门口的早餐打开门了吗	xiao'q'men'k'de'z'can'd'kai'm'le'm	xiao'q'men'k'de'z'can'd'kai'm'le'm
+validation100	abbr	xqmkdzcdkmlm	小区门口的早餐店开门了吗	0	0	需求模块电子词典科目里面	想去门口的支持打开门了吗	需求模块电子词典科目联盟	小区门口的支持打开门了吗 / 星期门口的支持打开门了吗 / 想去门口的支持的开门了吗 / 想去门口的支持到开门了吗	x'q'm'k'd'z'c'd'k'm'l'm	x'q'm'k'd'z'c'd'k'm'l'm
+validation100	repeat_middle	xiaoqumenkoudezaocaandiankaimenlema	小区门口的早餐店开门了吗	0	0	小区门口的早擦暗点开门了吗	小区门口的早餐点开门了吗	小区门口的造擦暗点开门了吗 / 校区门口的早擦暗点开门了吗 / 小区 / 下	小区门口的早擦暗点开门了吗 / 小区门口的早嚓暗点开门了吗 / 小区门口的造擦暗点开门了吗 / 小区门口的遭擦暗点开门了吗	xiao'qu'men'kou'de'zao'ca'an'dian'kai'men'le'ma	xiao'qu'men'kou'de'zao'can'dian'kai'men'le'ma
+validation100	near_middle	xiaoqumenkoudezaocsndiankaimenlema	小区门口的早餐店开门了吗	0	0	小区门口的造成是难点开门了吗	小区门口的早餐是难点开门了吗	小区 / 下 / 小 / 校区	小区门口的早晨三年点开门了吗 / 小区门口的早晨十年点开门了吗 / 小区门口的早餐是你点开门了吗 / 小区门口的早餐点开门了吗	xiao'qu'men'kou'de'zao'c's'n'dian'kai'men'le'ma	xiao'qu'men'kou'de'zao'c's'n'dian'kai'men'le'ma
+validation100	abbrOne	nichumendeshoudaibasan	你出门的时候带把伞	0	1	你出门的手袋把伞	你出门的时候带把伞	你出门的手袋八三 / 尼出门的手袋把伞 / 你 / 拟出	你出门的时候代把伞 / 你出门的时候呆把伞 / 你出门的时候待把伞 / 你出门的手袋把伞	ni'chu'men'de'shou'dai'ba'san	ni'chu'men'de's'hou'dai'ba'san
+validation100	alt	nicmendshihdaibsan	你出门的时候带把伞	0	1	昵称门店时候代表三	你出门的时候带把伞	你 / 尼 / 泥 / 逆	你出门的时候代表三 / 你出门的时候逮捕三 / 你出门的时候代表散 / 你出门的时候逮捕散	ni'c'men'd'shi'h'dai'b'san	ni'c'men'd'shi'h'dai'b'san
+validation100	abbr	ncmdshdbs	你出门的时候带把伞	0	0	农村目的是都不是	你出门的时候都不是	-	拿出门的时候都不是 / 你出门的时候到不是 / 你出门的时候到本书 / 你出门的时候到比赛	n'c'm'd'sh'd'b's	n'c'm'd's'h'd'b's
+validation100	repeat_middle	nichumendeshhihoudaibasan	你出门的时候带把伞	0	1	你	你出门的时候带把伞	拟出 / 你处 / 尼 / 泥	你 / 拟出 / 你处 / 尼	ni'chu'men'de'sh'h'i'hou'dai'ba'san	ni'chu'men'de'shi'hou'dai'ba'san
+validation100	near_middle	nichumendesjihoudaibasan	你出门的时候带把伞	0	1	你出门的手机后代把伞	你出门的时候带把伞	你 / 拟出 / 你处 / 尼	你出门的手机后代把伞 / 你出门的设计后代把伞 / 你出门的手机后带把伞 / 你出门的手机后代把三	ni'chu'men'de's'ji'hou'dai'ba'san	ni'chu'men'de'shi'hou'dai'ba'san
+validation100	abbrOne	ruguolaibujjiusuanleba	如果来不及就算了吧	1	1	如果来不及就算了吧	如果来不及就算了吧	如果 / 如 / 入股 / 入	如果来不久就算了吧 / 如果来不就算了吧 / 如果来不仅就算了吧 / 如果来不见就算了吧	ru'guo'lai'bu'j'jiu'suan'le'ba	ru'guo'lai'bu'j'jiu'suan'le'ba
+validation100	alt	ruglaibjijsuanlba	如果来不及就算了吧	0	1	如果来不及计算了吧	如果来不及就算了吧	如 / 入 / 辱 / 乳	如果来不及计算了吧 / 如果来不及结算了吧 / 如果来编辑就算了吧 / 如果来编辑计算了吧	ru'g'lai'b'ji'j'suan'l'ba	ru'g'lai'b'ji'j'suan'l'ba
+validation100	abbr	rglbjjslb	如果来不及就算了吧	0	0	如果了吧仅仅是了吧	如果老板就结束了吧	如果了吧仅仅是类别	如果来不及结束了吧 / 如果老板就结束了呗 / 如果老板就结束了半 / 如果老板就结束了把	r'g'l'b'j'j's'l'b	r'g'l'b'j'j's'l'b
+validation100	repeat_middle	ruguolaibujiijiusuanleba	如果来不及就算了吧	0	1	如果	如果来不及就算了吧	如 / 入股 / 入 / 如故	如果 / 如 / 入股 / 入	ru'guo'lai'bu'ji'i'jiu'suan'le'ba	ru'guo'lai'bu'ji'jiu'suan'le'ba
+validation100	near_middle	ruguolaibujojiusuanleba	如果来不及就算了吧	0	1	如果来不及哦就算了吧	如果来不及就算了吧	如果 / 如 / 入股 / 入	如果来不及哦就算了吧 / 如果来不及噢就算了吧 / 如果来不见哦就算了吧 / 如果来不仅哦就算了吧	ru'guo'lai'bu'j'o'jiu'suan'le'ba	ru'guo'lai'bu'ji'jiu'suan'le'ba
+validation100	abbrOne	mafannihuilaideshoumaidianniunai	麻烦你回来的时候买点牛奶	0	1	麻烦你回来得手卖点牛奶	麻烦你回来的时候买点牛奶	麻烦你回来得手买点牛奶 / 麻烦你回来的手卖点牛奶 / 麻烦 / 吗	麻烦你会来的时候买点牛奶 / 麻烦你回来得手买点牛奶 / 麻烦你回来得手卖点牛奶 / 麻烦你回来的时候卖点牛奶	ma'fan'ni'hui'lai'de'shou'mai'dian'niu'nai	ma'fan'ni'hui'lai'de's'hou'mai'dian'niu'nai
+validation100	alt	mafnihlaidshihmaidniun	麻烦你回来的时候买点牛奶	0	2	麻烦你后来董事会买的牛奶	麻烦你回来的时候买的牛奶	吗 / 马 / 妈 / 麻	麻烦你回来的时候买点牛奶 / 麻烦你会来的时候买的牛奶 / 麻烦你会来的时候买点牛奶 / 麻烦你回来的时候卖点牛奶	ma'f'ni'h'lai'd'shi'h'mai'd'niu'n	ma'f'ni'h'lai'd'shi'h'mai'd'niu'n
+validation100	abbr	mfnhldshmdnn	麻烦你回来的时候买点牛奶	0	2	麻烦你合理的什么的牛奶	麻烦你回来的时候买的牛奶	麻烦你合理的什么的男女	麻烦你回来的时候买点牛奶 / 麻烦你喝了点什么的牛奶 / 麻烦你会来的时候买的牛奶 / 麻烦你回来得什么的牛奶	m'f'n'h'l'd'sh'm'd'n'n	m'f'n'h'l'd's'h'm'd'n'n
+validation100	repeat_middle	mafannihuilaideshhihoumaidianniunai	麻烦你回来的时候买点牛奶	0	1	麻烦	麻烦你回来的时候买点牛奶	吗 / 马 / 麻烦你 / 妈	麻烦 / 吗 / 马 / 麻烦你	ma'fan'ni'hui'lai'de'sh'h'i'hou'mai'dian'niu'nai	ma'fan'ni'hui'lai'de'shi'hou'mai'dian'niu'nai
+validation100	near_middle	mafannihuilaidesjihoumaidianniunai	麻烦你回来的时候买点牛奶	0	1	麻烦你回来的手机后卖点牛奶	麻烦你回来的时候买点牛奶	麻烦 / 吗 / 马 / 麻烦你	麻烦你回来的手机候买点牛奶 / 麻烦你回来的手机后买点牛奶 / 麻烦你回来的设计候买点牛奶 / 麻烦你回来的手机厚买点牛奶	ma'fan'ni'hui'lai'de's'ji'hou'mai'dian'niu'nai	ma'fan'ni'hui'lai'de'shi'hou'mai'dian'niu'nai
+validation100	abbrOne	wozheliturtingdianle	我这里突然停电了	1	1	我这里突然停电了	我这里突然停电了	我 / 我这 / 我这里 / 握着	我在河里突然停电了 / 我在合理突然停电了 / 我这里土壤停电了 / 我这里突然听电了	wo'zhe'li'tu'r'ting'dian'le	wo'zhe'li'tu'r'ting'dian'le
+validation100	alt	wozlitrantdianl	我这里突然停电了	1	3	我这里突然停电了	我整理突然停电了	我 / 握 / 窝 / 卧	我在里突然停电了 / 我这里突然停电了 / 我整理天然停电了 / 我整理突然他点了	wo'z'li't'ran't'dian'l	wo'z'li't'ran't'dian'l
+validation100	abbr	wzltrtdl	我这里突然停电了	0	0	我这里投入太多了	我再来突然听到了	我这里投入推动了	我整理突然听到了 / 我这两天人听到了 / 屋子里突然听到了 / 我这两天然听到了	w'z'l't'r't'd'l	w'z'l't'r't'd'l
+validation100	repeat_middle	wozhelituraantingdianle	我这里突然停电了	0	1	我这里突然啊按停电了	我这里突然停电了	我 / 我这 / 我这里 / 握着	我这里突然啊按停电了 / 我这里突然啊安停电了 / 我这里突然啊暗停电了 / 我这里突然啊案停电了	wo'zhe'li'tu'ra'an'ting'dian'le	wo'zhe'li'tu'ran'ting'dian'le
+validation100	near_middle	wozhelitursntingdianle	我这里突然停电了	0	1	我这里突然三年停电了	我这里突然停电了	我 / 我这 / 我这里 / 握着	我这里突然酸奶停电了 / 我这里突然是你停电了 / 我这里土壤酸奶停电了 / 我这里突然所能停电了	wo'zhe'li'tu'r's'n'ting'dian'le	wo'zhe'li'tu'ran'ting'dian'le
+validation100	abbrOne	jinwanchiwanfancqusanbuma	今晚吃完饭出去散步吗	0	2	今晚吃完饭采取散步吗	今晚吃晚饭出去散步吗	今晚 / 级 / 集 / 进	今晚吃完饭出去散步吗 / 今晚吃晚饭辞去散步吗 / 今晚吃晚饭常去散步吗 / 今晚吃晚饭采取散步吗	jin'wan'chi'wan'fan'c'qu'san'bu'ma	jin'wan'chi'wan'fan'c'qu'san'bu'ma
+validation100	alt	jinwchiwfancqusbum	今晚吃完饭出去散步吗	0	0	仅为吃完饭采取是部门	今晚吃午饭出去散步吗	级 / 集 / 进 / 几	今晚吃晚饭出去散步吗 / 今晚吃午饭辞去散步吗 / 今晚吃午饭出去是不满 / 今晚吃午饭出去是部门	jin'w'chi'w'fan'c'qu's'bu'm	jin'w'chi'w'fan'c'qu's'bu'm
+validation100	abbr	jwcwfcqsbm	今晚吃完饭出去散步吗	0	0	教务处违法重庆市部门	今晚吃午饭出去散步吗	-	今晚吃晚饭出去散步吗 / 今晚吃午饭重启设备吗 / 今晚吃晚饭重启设备吗 / 今晚吃午饭重启设备明	j'w'c'w'f'c'q's'b'm	j'w'c'w'f'c'q's'b'm
+validation100	repeat_middle	jinwanchiwanfanchhuqusanbuma	今晚吃完饭出去散步吗	0	0	今晚吃完饭窗户去散步吗	今晚吃晚饭窗户去散步吗	今晚 / 级 / 集 / 进	今晚吃晚饭出去散步吗 / 今晚吃晚饭称呼去散步吗 / 今晚吃晚饭茶壶去散步吗 / 今晚吃晚饭窗户驱散步吗	jin'wan'chi'wan'fan'ch'hu'qu'san'bu'ma	jin'wan'chi'wan'fan'ch'hu'qu'san'bu'ma
+validation100	near_middle	jinwanchiwanfancjuqusanbuma	今晚吃完饭出去散步吗	0	0	今晚吃完饭差距去散步吗	今晚吃晚饭出去散步吗	今晚 / 级 / 集 / 进	今晚吃晚饭差距去散步吗 / 今晚吃晚饭餐具去散步吗 / 今晚吃晚饭出具去散步吗 / 今晚吃晚饭此举去散步吗	jin'wan'chi'wan'fan'c'ju'qu'san'bu'ma	jin'wan'chi'wan'fan'chu'qu'san'bu'ma
+validation100	abbrOne	bingxianglimianhaiyyihejidan	冰箱里面还有一盒鸡蛋	1	2	冰箱里面还有一盒鸡蛋	冰箱里面还有一和鸡蛋	冰箱 / 并向 / 冰箱里 / 并	冰箱里面还有一盒鸡蛋 / 冰箱里面还以和鸡蛋 / 冰箱里面还要一和鸡蛋 / 冰箱里面还要一盒鸡蛋	bing'xiang'li'mian'hai'y'yi'he'ji'dan	bing'xiang'li'mian'hai'y'yi'he'ji'dan
+validation100	alt	bingxlimhaiyyihjid	冰箱里面还有一盒鸡蛋	0	0	冰箱里面还有以后基地	冰箱里面还有以后记得	冰箱里面还有以后记得 / 并 / 比 / 兵	冰箱里面还要以后记得 / 冰箱里面还有一会记得 / 冰箱里面还要一会记得 / 冰箱里面还有一还记得	bing'x'li'm'hai'y'yi'h'ji'd	bing'x'li'm'hai'y'yi'h'ji'd
+validation100	abbr	bxlmhyyhjd	冰箱里面还有一盒鸡蛋	0	0	表现了美好音乐很简单	冰箱里面还有以后记得	-	冰箱里面还要以后记得 / 冰箱里面还要用户进度 / 冰箱里面还有要回家的 / 冰箱里面还有用户进度	b'x'l'm'h'y'y'h'j'd	b'x'l'm'h'y'y'h'j'd
+validation100	repeat_middle	bingxianglimianhaiyoouyihejidan	冰箱里面还有一盒鸡蛋	0	0	冰箱里面嗨哟偶一和鸡蛋	冰箱里面还有一和鸡蛋	冰箱里面嗨哟偶一何鸡蛋 / 冰箱里面嗨哟偶一合鸡蛋 / 冰箱 / 并向	冰箱里面嗨哟偶一和鸡蛋 / 冰箱里面嗨哟欧一和鸡蛋 / 冰箱里面嗨哟欧一盒鸡蛋 / 冰箱里面嗨哟欧议和鸡蛋	bing'xiang'li'mian'hai'yo'ou'yi'he'ji'dan	bing'xiang'li'mian'hai'you'yi'he'ji'dan
+validation100	near_middle	bingxianglimianhaiypuyihejidan	冰箱里面还有一盒鸡蛋	0	0	冰箱里面还有仆役和鸡蛋	冰箱里面还有一和鸡蛋	冰箱 / 并向 / 冰箱里 / 并	冰箱里面还有铺以和鸡蛋 / 冰箱里面还有谱一和鸡蛋 / 冰箱里面还要铺以和鸡蛋 / 冰箱里面还有谱一盒鸡蛋	bing'xiang'li'mian'hai'y'pu'yi'he'ji'dan	bing'xiang'li'mian'hai'you'yi'he'ji'dan
+validation100	abbrOne	xiwanzaojidebtoufachuigan	洗完澡记得把头发吹干	0	1	洗完澡记得白头发吹干	洗完澡记得把头发吹干	洗 / 西 / 洗碗 / 洗完澡	洗完澡记得把头发出会干 / 洗完澡记得把头发晨会感 / 洗完澡记得不头发吹干 / 洗完澡记得把头发晨会干	xi'wan'zao'ji'de'b'tou'fa'chui'gan	xi'wan'zao'ji'de'b'tou'fa'chui'gan
+validation100	alt	xiwzaojdebtoufchuig	洗完澡记得把头发吹干	0	0	希望早就的呗头发吹过	洗完澡记得把头发吹过	洗 / 西 / 喜 / 系	洗完澡觉得不透风吹过 / 洗完澡记得把头风吹过 / 洗完澡记得把头发出会给 / 洗完澡记得不透风吹过	xi'w'zao'j'de'b'tou'f'chui'g	xi'w'zao'j'de'b'tou'f'chui'g
+validation100	abbr	xwzjdbtfcg	洗完澡记得把头发吹干	0	0	学无止境第八条非常贵	下午在酒店吧他非常高	-	下午在酒店吧她非常高 / 下午在酒店吧他非常感 / 下午在酒店吧她非常感 / 下午在酒店标题非常高	x'w'z'j'd'b't'f'c'g	x'w'z'j'd'b't'f'c'g
+validation100	repeat_middle	xiwanzaojidebaatoufachuigan	洗完澡记得把头发吹干	0	1	洗完澡记得吧啊头发吹干	洗完澡记得把头发吹干	洗完澡记得爸啊头发吹干 / 洗完澡记得把啊头发吹干 / 洗 / 西	洗完澡记得把啊头发吹干 / 洗完澡记得吧啊头发吹干 / 洗完澡记得把阿头发吹干 / 洗完澡记得爸啊头发吹干	xi'wan'zao'ji'de'ba'a'tou'fa'chui'gan	xi'wan'zao'ji'de'ba'tou'fa'chui'gan
+validation100	near_middle	xiwanzaojidebstoufachuigan	洗完澡记得把头发吹干	0	1	洗完澡记得白色头发吹干	洗完澡记得把头发吹干	洗 / 西 / 洗碗 / 洗完澡	洗完澡记得不是头发吹干 / 洗完澡记得比赛头发吹干 / 洗完澡记得不是头发晨会感 / 洗完澡记得不是头发晨会干	xi'wan'zao'ji'de'b's'tou'fa'chui'gan	xi'wan'zao'ji'de'ba'tou'fa'chui'gan
+validation100	abbrOne	mamashuotawanshangbhuilaichifanle	妈妈说她晚上不回来吃饭了	0	1	妈妈说他晚上不回来吃饭了	妈妈说她晚上不回来吃饭了	妈妈 / 吗 / 马 / 妈	妈妈说他晚上不回来吃饭了 / 妈妈说她晚上不会来吃饭了 / 妈妈说他晚上不会来吃饭了 / 妈妈送货他晚上不回来吃饭了	ma'ma'shuo'ta'wan'shang'b'hui'lai'chi'fan'le	ma'ma'shuo'ta'wan'shang'b'hui'lai'chi'fan'le
+validation100	alt	mamshuotwansbuhlaicfanl	妈妈说她晚上不回来吃饭了	0	2	妈妈说他完善不回来吃饭了	妈妈说天晚上不回来吃饭了	妈妈说他完善不回来触犯了 / 吗 / 马 / 妈	妈妈说她晚上不回来吃饭了 / 妈妈说太晚上不回来吃饭了 / 妈妈说他晚上不回来吃饭了 / 妈妈说天晚上不会来吃饭了	ma'm'shuo't'wan's'bu'h'lai'c'fan'l	ma'm'shuo't'wan's'bu'h'lai'c'fan'l
+validation100	abbr	mmstwsbhlcfl	妈妈说她晚上不回来吃饭了	0	4	眉毛上挑猥琐不合理采访了	妈妈说她晚上不合理厨房里	-	妈妈说她晚上不好了厨房里 / 妈妈说她晚上不好了吃饭了 / 妈妈说她晚上不回来吃饭了 / 妈妈说她晚上不合理吃饭了	m'm's't'w's'b'h'l'c'f'l	m'm's't'w's'b'h'l'c'f'l
+validation100	repeat_middle	mamashuotawanshangbuuhuilaichifanle	妈妈说她晚上不回来吃饭了	0	1	妈妈	妈妈说她晚上不回来吃饭了	吗 / 马 / 妈 / 麻	妈妈 / 吗 / 马 / 妈	ma'ma'shuo'ta'wan'shang'bu'u'hui'lai'chi'fan'le	ma'ma'shuo'ta'wan'shang'bu'hui'lai'chi'fan'le
+validation100	near_middle	mamashuotawanshangbihuilaichifanle	妈妈说她晚上不回来吃饭了	0	0	妈妈说她晚上比回来吃饭了	妈妈说她晚上必回来吃饭了	妈妈说她晚上必回来吃饭了 / 妈妈说他晚上比回来吃饭了 / 妈妈 / 吗	妈妈说她晚上比回来吃饭了 / 妈妈说他晚上必回来吃饭了 / 妈妈说她晚上毕回来吃饭了 / 妈妈说她晚上避回来吃饭了	ma'ma'shuo'ta'wan'shang'bi'hui'lai'chi'fan'le	ma'ma'shuo'ta'wan'shang'bi'hui'lai'chi'fan'le
+validation100	abbrOne	woxialourgelaji	我下楼扔个垃圾	0	5	我下楼人格垃圾	我下楼人格垃圾	我 / 我下 / 我系 / 握	我下楼人个垃圾 / 我下楼乳鸽垃圾 / 我下楼然个垃圾 / 我下楼扔个垃圾	wo'xia'lou'r'ge'la'ji	wo'xia'lou'r'ge'la'ji
+validation100	alt	woxlourgelji	我下楼扔个垃圾	0	0	我下楼人格立即	我想露乳个垃圾	我下楼人格累计 / 我 / 握 / 窝	我想楼人格垃圾 / 我想搂入个垃圾 / 我想楼人格逻辑 / 我想楼人格雷击	wo'x'lou'r'ge'l'ji	wo'x'lou'r'ge'l'ji
+validation100	abbr	wxlrglj	我下楼扔个垃圾	0	0	微信例如管理局	我想了如果理解	-	我想了如果了解 / 我想来如果理解 / 我想了如果链接 / 我想了如果垃圾	w'x'l'r'g'l'j	w'x'l'r'g'l'j
+validation100	repeat_middle	woxialourennggelaji	我下楼扔个垃圾	0	3	我下楼人呢改革垃圾	我下楼任你哥哥垃圾	我 / 我下 / 我系 / 握	我下楼忍耐哥哥垃圾 / 我下楼扔个垃圾 / 我下楼人呢哥哥垃圾 / 我下楼任你改革垃圾	wo'xia'lou'ren'n'g'ge'la'ji	wo'xia'lou'ren'n'g'ge'la'ji
+validation100	near_middle	woxialouremggelaji	我下楼扔个垃圾	0	2	我下楼热门改革垃圾	我下楼热门哥哥垃圾	我 / 我下 / 我系 / 握	我下楼扔个垃圾 / 我下楼热门各个垃圾 / 我下楼热门改革垃圾 / 我下楼热门个个垃圾	wo'xia'lou're'm'g'ge'la'ji	wo'xia'lou're'm'g'ge'la'ji
+validation100	abbrOne	louxiahaoxiangyrenzaizhuangxiu	楼下好像有人在装修	1	1	楼下好像有人在装修	楼下好像有人在装修	楼下 / 陋习 / 楼 / 漏下	楼下好像也嗯在装修 / 楼下好像一人在装修 / 楼下好像要人在装修 / 楼下好享有人在装修	lou'xia'hao'xiang'y'ren'zai'zhuang'xiu	lou'xia'hao'xiang'y'ren'zai'zhuang'xiu
+validation100	alt	louxhaoxyourzaizxiu	楼下好像有人在装修	1	1	楼下好像有人在装修	楼下好像有人在装修	楼 / 搂 / 漏 / 髅	楼下好像有人在这修 / 楼下好像有人在主修 / 楼下好像有人在这秀 / 楼下好像有如在装修	lou'x'hao'x'you'r'zai'z'xiu	lou'x'hao'x'you'r'zai'z'xiu
+validation100	abbr	lxhxyrzzx	楼下好像有人在装修	0	0	离线还需要认真执行	联系好像有人正在想	离线还需要认证中心	联系好像有人在这些 / 练习好像有人正在想 / 楼下好像有人正在想 / 连续好像有人正在想	l'x'h'x'y'r'z'z'x	l'x'h'x'y'r'z'z'x
+validation100	repeat_middle	louxiahaoxiangyoourenzaizhuangxiu	楼下好像有人在装修	0	1	楼下好像哟欧人在装修	楼下好像有人在装修	楼下好像哟欧仁在装修 / 楼下好像哟偶人在装修 / 楼下 / 陋习	楼下好像哟欧人在装修 / 楼下好像哟偶人在装修 / 楼下好像哟欧仁在装修 / 楼下好像哟呕人在装修	lou'xia'hao'xiang'yo'ou'ren'zai'zhuang'xiu	lou'xia'hao'xiang'you'ren'zai'zhuang'xiu
+validation100	near_middle	louxiahaoxiangypurenzaizhuangxiu	楼下好像有人在装修	0	1	楼下好像杨浦人在装修	楼下好像有人在装修	楼下 / 陋习 / 楼 / 漏下	楼下好像有仆人在装修 / 楼下好像有谱人在装修 / 楼下好像要仆人在装修 / 楼下好像一仆人在装修	lou'xia'hao'xiang'y'pu'ren'zai'zhuang'xiu	lou'xia'hao'xiang'you'ren'zai'zhuang'xiu
+validation100	abbrOne	jialiyoumeiyoudyudezhixiang	家里有没有多余的纸箱	0	1	家里有没有多余的只想	家里有没有多余的纸箱	家里有没有多余的指向 / 家里 / 级 / 家	家里有没有多余的只想 / 家里有没有多余的指向 / 家里有没有多余的志向 / 家里有没有地狱的纸箱	jia'li'you'mei'you'd'yu'de'zhi'xiang	jia'li'you'mei'you'd'yu'de'zhi'xiang
+validation100	alt	jialyoumyoudyudzhix	家里有没有多余的纸箱	0	4	家里有没有多余的执行	家里有没有多余的执行	家里有没有多余的只需 / 级 / 家 / 集	家里有没有多余的之下 / 家里有没有多余的秩序 / 家里有没有多余的纸箱 / 家里有没有多余的直线	jia'l'you'm'you'd'yu'd'zhi'x	jia'l'you'm'you'd'yu'd'zhi'x
+validation100	abbr	jlymydydzx	家里有没有多余的纸箱	0	0	纪律严明一定要大中小	家里有没有打印的资讯	-	家里有没有电影的资讯 / 家里有没有得有点自行 / 家里有没有地阅读这些 / 家里有没有得有点自信	j'l'y'm'y'd'y'd'z'x	j'l'y'm'y'd'y'd'z'x
+validation100	repeat_middle	jialiyoumeiyouduuoyudezhixiang	家里有没有多余的纸箱	0	0	家里	家里有没有多余的只想	级 / 家 / 集 / 几	家里 / 级 / 家 / 集	jia'li'you'mei'you'du'u'o'yu'de'zhi'xiang	jia'li'you'mei'you'duo'yu'de'zhi'xiang
+validation100	near_middle	jialiyoumeiyoudioyudezhixiang	家里有没有多余的纸箱	0	0	家里有没有地哦雨的只想	家里有没有地哦雨的只想	家里有没有地哦鱼的只想 / 家里有没有地哦雨的指向 / 家里 / 级	家里有没有地哦鱼的只想 / 家里有没有地哦雨的指向 / 家里有没有地哦鱼的指向 / 家里有没有地哦鱼的纸箱	jia'li'you'mei'you'di'o'yu'de'zhi'xiang	jia'li'you'mei'you'di'o'yu'de'zhi'xiang
+validation100	abbrOne	zaozhidaojiubaoyele	早知道就不熬夜了	0	0	早知道酒保也了	早知道就把哦耶了	早知道就把哦耶了 / 早知道就包夜了 / 造纸 / 早知道	早知道就报业了 / 早知道就包夜了 / 早知道酒保也了 / 早知道酒保业了	zao'zhi'dao'jiu'bao'ye'le	zao'zhi'dao'jiu'bao'ye'le
+validation100	alt	zaozdaojbuayel	早知道就不熬夜了	0	0	早知道进步啊夜里	早知道就不啊夜里	早知道进步啊冶炼 / 早 / 造 / 遭	早知道就不啊也来 / 早知道就不阿夜里 / 早知道就不啊夜来 / 早知道就不吖夜里	zao'z'dao'j'bu'a'ye'l	zao'z'dao'j'bu'a'ye'l
+validation100	abbr	zzdjbayl	早知道就不熬夜了	0	0	资质等级把原来	再做的就把饮料	资质等级八一路	再做得就把饮料 / 再做的就把压力 / 再做的就把眼泪 / 再做的就把医疗	z'z'd'j'ba'y'l	z'z'd'j'ba'y'l
+validation100	repeat_middle	zaozhidaojiubuuaoyele	早知道就不熬夜了	0	1	造纸	早知道就不熬夜了	早知道 / 早 / 早知 / 造	造纸 / 早知道 / 早 / 早知	zao'zhi'dao'jiu'bu'u'ao'ye'le	zao'zhi'dao'jiu'bu'ao'ye'le
+validation100	near_middle	zaozhidaojiubiaoyele	早知道就不熬夜了	0	0	早知道就比熬夜了	早知道就比熬夜了	早知道酒标也了 / 早知道就比熬夜乐 / 造纸 / 早知道	早知道就比熬夜乐 / 造纸 / 早知道 / 早	zao'zhi'dao'jiu'biao'ye'le	zao'zhi'dao'jiu'biao'ye'le
+validation100	abbrOne	zhongwuxiangchiywanretangmian	中午想吃一碗热汤面	0	1	中午想吃夜晚热汤面	中午想吃一碗热汤面	中午 / 中 / 种 / 重	中午想吃雅安热汤面 / 中午想吃一碗热汤免 / 中午想吃一碗热汤勉 / 中午想吃一碗热汤眠	zhong'wu'xiang'chi'y'wan're'tang'mian	zhong'wu'xiang'chi'y'wan're'tang'mian
+validation100	alt	zhongwxiangcyiwretmian	中午想吃一碗热汤面	0	1	中文乡村义务热汤面	中午想吃一碗热汤面	中 / 种 / 重 / 终	中我想吃一碗热汤面 / 中午想吃一碗热台面 / 中午想吃一碗热体面 / 中午想吃一碗热天面	zhong'w'xiang'c'yi'w're't'mian	zhong'w'xiang'c'yi'w're't'mian
+validation100	abbr	zwxcywrtm	中午想吃一碗热汤面	0	0	只为新车因为让他们	中午想吃一碗让他们	-	在我想吃一碗让他们 / 自我想吃一碗让他们 / 中午想参与我让他们 / 中午想吃一位让他们	z'w'x'c'y'w'r't'm	z'w'x'c'y'w'r't'm
+validation100	repeat_middle	zhongwuxiangchiyiiwanretangmian	中午想吃一碗热汤面	0	1	中午	中午想吃一碗热汤面	中 / 种 / 重 / 重物	中午 / 中 / 种 / 重	zhong'wu'xiang'chi'yi'i'wan're'tang'mian	zhong'wu'xiang'chi'yi'wan're'tang'mian
+validation100	near_middle	zhongwuxiangchiyowanretangmian	中午想吃一碗热汤面	0	0	中午想吃哟完热汤面	中午想吃哟完热汤面	中午想吃哟万热汤面 / 中午想吃哟晚热汤面 / 中午 / 中	中午想吃哟万热汤面 / 中午想吃哟晚热汤面 / 中午想吃哟玩热汤面 / 中午想吃哟碗热汤面	zhong'wu'xiang'chi'yo'wan're'tang'mian	zhong'wu'xiang'chi'yo'wan're'tang'mian
+validation100	abbrOne	kuaidifangzaiqiantjiukeyile	快递放在前台就可以了	0	2	快递放在前提就可以了	快递放在前天就可以了	快递 / 快 / 苦 / 块	快递放在前台就可以了 / 快递放在前途就可以了 / 快递放在前提就可以了 / 快地方在前天就可以了	kuai'di'fang'zai'qian't'jiu'ke'yi'le	kuai'di'fang'zai'qian't'jiu'ke'yi'le
+validation100	alt	kuaidfangzqiantjiukyil	快递放在前台就可以了	0	0	快递放在前提就可以了	快到房子前天就可以了	快 / 苦 / 块 / 哭	快递房子前天就可以了 / 快到房子前天就可以来 / 快到放在前天就可以了 / 快点房子前天就可以了	kuai'd'fang'z'qian't'jiu'k'yi'l	kuai'd'fang'z'qian't'jiu'k'yi'l
+validation100	abbr	kdfzqtjkyl	快递放在前台就可以了	0	0	看到发展前途就可以了	看得分钟前天就可以了	-	看到房子前天就可以了 / 快到房子前天就可以了 / 看到分钟前天就可以了 / 看得分钟前天就可以来	k'd'f'z'q't'j'k'y'l	k'd'f'z'q't'j'k'y'l
+validation100	repeat_middle	kuaidifangzaiqiantaaijiukeyile	快递放在前台就可以了	0	3	快递放在前她爱就可以了	快递放在前她爱就可以了	快递放在前他爱就可以了 / 快递放在钱他爱就可以了 / 快递 / 快	快递放在前他爱就可以了 / 快递放在前台就可以了 / 快递放在钱他爱就可以了 / 快递放在千她爱就可以了	kuai'di'fang'zai'qian'ta'ai'jiu'ke'yi'le	kuai'di'fang'zai'qian'ta'ai'jiu'ke'yi'le
+validation100	near_middle	kuaidifangzaiqiantsijiukeyile	快递放在前台就可以了	0	4	快递放在前提死就可以了	快递放在前天似就可以了	快递 / 快 / 苦 / 块	快递放在前天四就可以了 / 快递放在前天死就可以了 / 快递放在前台就可以了 / 快递放在前天思就可以了	kuai'di'fang'zai'qian't'si'jiu'ke'yi'le	kuai'di'fang'zai'qian't'si'jiu'ke'yi'le
+validation100	abbrOne	xiacijianmianwqingnichifan	下次见面我请你吃饭	1	1	下次见面我请你吃饭	下次见面我请你吃饭	下次 / 下 / 洗 / 瑕疵	下次见面玩请你吃饭 / 下次见面无情你吃饭 / 下次见面温情你吃饭 / 下次见面为请你吃饭	xia'ci'jian'mian'w'qing'ni'chi'fan	xia'ci'jian'mian'w'qing'ni'chi'fan
+validation100	alt	xiacjianmwoqnicfan	下次见面我请你吃饭	1	1	下次见面我请你吃饭	下次见面我请你吃饭	下 / 洗 / 西 / 喜	下车见面我请你吃饭 / 下次健美我请你吃饭 / 下场见面我请你吃饭 / 下次见面我去你吃饭	xia'c'jian'm'wo'q'ni'c'fan	xia'c'jian'm'wo'q'ni'c'fan
+validation100	abbr	xcjmwqncf	下次见面我请你吃饭	0	1	新车节目我请你吃饭	下次见面我请你吃饭	-	现场见面我请你吃饭 / 下次居民我请你吃饭 / 下次节目我请你吃饭 / 下次寂寞我请你吃饭	x'c'j'm'w'q'n'c'f	x'c'j'm'w'q'n'c'f
+validation100	repeat_middle	xiacijianmianwooqingnichifan	下次见面我请你吃饭	0	2	下次见面我哦请你吃饭	下次见面我哦请你吃饭	下次减免我哦请你吃饭 / 瑕疵见面我哦请你吃饭 / 下次 / 下	下次见面我请你吃饭 / 下次见面我噢请你吃饭 / 下次 / 下	xia'ci'jian'mian'wo'o'qing'ni'chi'fan	xia'ci'jian'mian'wo'o'qing'ni'chi'fan
+validation100	near_middle	xiacijianmianwpqingnichifan	下次见面我请你吃饭	0	3	下次见面物品请你吃饭	下次见面我聘请你吃饭	下次 / 下 / 洗 / 瑕疵	下次见面物品请你吃饭 / 下次见面我请你吃饭 / 下次见面文凭请你吃饭 / 下次见面卧铺请你吃饭	xia'ci'jian'mian'w'p'qing'ni'chi'fan	xia'ci'jian'mian'w'p'qing'ni'chi'fan
+validation100	abbrOne	nijintianzenmeqdezhemezao	你今天怎么起得这么早	0	0	你今天怎么取得这么早	你今天怎么取得这么早	你 / 你进 / 你既 / 尼	你今天怎么去得这么早 / 你今天怎么去的这么早 / 你今天怎么强的这么早 / 你今天怎么群的这么早	ni'jin'tian'zen'me'q'de'zhe'me'zao	ni'jin'tian'zen'me'q'de'zhe'me'zao
+validation100	alt	nijtianzmeqdezmez	你今天怎么起得这么早	0	0	你就天怎么取得怎么做	你今天怎么取得怎么做	你就天怎么取得这么做 / 你 / 尼 / 泥	你今天怎么取得怎么走 / 你今天怎么去得怎么做 / 你今天这么取得怎么做 / 你今天怎么去得怎么走	ni'j'tian'z'me'q'de'z'me'z	ni'j'tian'z'me'q'de'z'me'z
+validation100	abbr	njtzmqdzmz	你今天怎么起得这么早	0	0	你就调整明确的怎么做	你今天怎么启动怎么做	你就调整明确的这么做	你今天怎么启动这么做 / 你今天怎么启动怎么走 / 你今天咱们确定怎么走 / 你今天怎么确定怎么走	n'j't'z'm'q'd'z'm'z	n'j't'z'm'q'd'z'm'z
+validation100	repeat_middle	nijintianzenmeqiidezhemezao	你今天怎么起得这么早	0	0	你	你今天怎么气得这么早	你进 / 你既 / 尼 / 泥	你 / 你进 / 你既 / 尼	ni'jin'tian'zen'me'qi'i'de'zhe'me'zao	ni'jin'tian'zen'me'qi'de'zhe'me'zao
+validation100	near_middle	nijintianzenmeqodezhemezao	你今天怎么起得这么早	0	0	你今天怎么请哦的这么早	你今天怎么去哦得这么早	你 / 你进 / 你既 / 尼	你今天怎么去哦的这么早 / 你今天怎么气得这么早 / 你今天怎么去噢得这么早 / 你今天怎么去噢的这么早	ni'jin'tian'zen'me'q'o'de'zhe'me'zao	ni'jin'tian'zen'me'q'o'de'zhe'me'zao
+validation100	abbrOne	loushangdeshengyyoudianda	楼上的声音有点大	1	1	楼上的声音有点大	楼上的声音有点大	楼上 / 楼 / 搂 / 搂上	楼上的声有点大 / 楼上的声誉有点大 / 楼上的生意有点大 / 楼上的剩余有点大	lou'shang'de'sheng'y'you'dian'da	lou'shang'de'sheng'y'you'dian'da
+validation100	alt	lousdesyinydiand	楼上的声音有点大	0	0	楼上的声音一点点	楼上的声音一点的	楼 / 搂 / 漏 / 髅	楼上的所以你一点的 / 楼上的所以你有点大 / 楼上的声音一点到 / 楼上的声音一点点	lou's'de's'yin'y'dian'd	lou's'de's'yin'y'dian'd
+validation100	abbr	lsdsyydd	楼上的声音有点大	0	0	历史的是一样的的	老师的使用一点的	-	老师的使用一点到 / 老师的使用一点点 / 老师的使用一点都 / 老师的使用一定的	l's'd's'y'y'd'd	l's'd's'y'y'd'd
+validation100	repeat_middle	loushangdeshengyiinyoudianda	楼上的声音有点大	0	1	楼上	楼上的声音有点大	楼 / 搂 / 搂上 / 漏	楼上 / 楼 / 搂 / 搂上	lou'shang'de'sheng'yi'i'n'you'dian'da	lou'shang'de'sheng'yin'you'dian'da
+validation100	near_middle	loushangdeshengyonyoudianda	楼上的声音有点大	0	2	楼上得胜哟你有电大	楼上的声音哦你有点大	楼上 / 楼 / 搂 / 搂上	楼上的声音有点大 / 楼上的生意哦你有点大 / 楼上的声音噢你有点大 / 楼上的声音哦那有点大	lou'shang'de'sheng'yon'you'dian'da	lou'shang'de'sheng'y'o'n'you'dian'da
+validation100	abbrOne	zhetangcheyzuoduojiu	这趟车要坐多久	0	0	蔗糖车运作多久	这趟车要做多久	这 / 蔗糖 / 着 / 者	这趟车一座多久 / 这趟吃喝一座多久 / 这趟从何运作多久 / 这趟车用做多久	zhe'tang'che'y'zuo'duo'jiu	zhe'tang'che'y'zuo'duo'jiu
+validation100	alt	zhetcheyzuodjiu	这趟车要坐多久	0	0	这停车运作多久	这停车要做的就	这 / 着 / 者 / 折	这停车要做多久 / 这条彻夜做的就 / 这台车要做的就 / 这停车一座多久	zhe't'che'y'zuo'd'jiu	zhe't'che'y'zuo'd'jiu
+validation100	abbr	ztcyzdj	这趟车要坐多久	0	0	昨天创业者等级	昨天参与者大家	昨天创业者大家	昨天参与祝大家 / 昨天参与者的家 / 昨天吃一只大家 / 昨天参与者多久	z't'c'y'z'd'j	z't'c'y'z'd'j
+validation100	repeat_middle	zhetangcheyaaozuoduojiu	这趟车要坐多久	0	0	蔗糖车亚奥做多久	这趟车要做多久	蔗糖车亚奥作多久 / 这趟车亚奥做多久 / 这 / 蔗糖	这趟车亚奥做多久 / 这趟车亚奥作多久 / 这趟场合亚奥做多久 / 这趟才和亚奥做多久	zhe'tang'che'ya'ao'zuo'duo'jiu	zhe'tang'che'yao'zuo'duo'jiu
+validation100	near_middle	zhetangcheysozuoduojiu	这趟车要坐多久	0	0	蔗糖车友是哦做多久	这趟车钥匙哦做多久	这 / 蔗糖 / 着 / 者	这趟车要做多久 / 这趟车钥匙噢做多久 / 这趟车钥匙哦作多久 / 这趟车有时哦做多久	zhe'tang'che'y'so'zuo'duo'jiu	zhe'tang'che'y's'o'zuo'duo'jiu
+validation100	abbrOne	womengangcongjchangchulai	我们刚从机场出来	0	2	我们刚从经常出来	我们刚从经常出来	我们 / 我 / 我么 / 握	我们刚从机场出来 / 我们刚从家常出来 / 我们刚从机场初来 / 我们刚从剧场出来	wo'meng'ang'cong'j'chang'chu'lai	wo'men'gang'cong'j'chang'chu'lai
+validation100	alt	womgangcjicchul	我们刚从机场出来	0	0	我们刚才基础处理	我们刚才机场处理	我们刚才基础出来 / 我 / 握 / 窝	我们刚才几次处理 / 我们刚才几次出来 / 我们刚才基础处理 / 我们刚才机场出来	wo'm'gang'c'ji'c'chu'l	wo'm'gang'c'ji'c'chu'l
+validation100	abbr	wmgcjccl	我们刚从机场出来	0	0	我们工程轿车处理	我们刚才检查材料	我们工程轿车材料	我们刚才检查出来 / 我们刚才检查处理 / 我们刚才检查吃了 / 我们工程轿车处理	w'm'g'c'j'c'c'l	w'm'g'c'j'c'c'l
+validation100	repeat_middle	womengangcongjiichangchulai	我们刚从机场出来	0	1	我们	我们刚从机场出来	我 / 我么 / 握 / 我盟	我们 / 我 / 我么 / 握	wo'meng'ang'cong'ji'i'chang'chu'lai	wo'meng'ang'cong'ji'chang'chu'lai
+validation100	near_middle	womengangcongjochangchulai	我们刚从机场出来	0	4	我们刚从接哦唱出来	我们刚从家哦长出来	我们 / 我 / 我么 / 握	我们刚从家哦唱出来 / 我们刚从家哦常出来 / 我们刚从机场出来 / 我们刚从今哦长出来	wo'meng'ang'cong'j'o'chang'chu'lai	wo'men'gang'cong'j'o'chang'chu'lai
+validation100	abbrOne	chetingzaidxiaerceng	车停在地下二层	1	1	车停在地下二层	车停在地下二层	车体 / 车 / 车停 / 彻	车停在大侠二层 / 车停在底下二层 / 车停在灯下二层 / 车停在当下二层	che'ting'zai'd'xia'er'ceng	che'ting'zai'd'xia'er'ceng
+validation100	alt	chetzaidxiaeceng	车停在地下二层	0	0	撤退在对下颚曾	车停在地下颚曾	车 / 彻 / 扯 / 撤	车停在地下颚层 / 车停在地下呃曾 / 车停在地下额曾 / 车停在地下饿曾	che't'zai'd'xia'e'ceng	che't'zai'd'xia'e'ceng
+validation100	abbr	ctzdxec	车停在地下二层	0	0	传统指导下恶臭	抽屉在东西恶臭	-	抽屉在地下恶臭 / 抽屉在大学恶臭 / 抽屉在担心恶臭 / 餐厅在大学恶臭	c't'z'd'x'e'c	c't'z'd'x'e'c
+validation100	repeat_middle	chetingzaidiixiaerceng	车停在地下二层	0	1	车体	车停在地下二层	车 / 车停 / 彻 / 扯	车体 / 车 / 车停 / 彻	che'ting'zai'di'i'xia'er'ceng	che'ting'zai'di'xia'er'ceng
+validation100	near_middle	chetingzaidoxiaerceng	车停在地下二层	0	1	车停在对哦下二层	车停在地下二层	车体 / 车 / 车停 / 彻	车停在地哦下二层 / 车停在对哦下二层 / 车停在读哦下二层 / 车停在大哦下二层	che'ting'zai'do'xia'er'ceng	che'ting'zai'di'xia'er'ceng
+validation100	abbrOne	qianmianhaoxiangyduchele	前面好像又堵车了	0	0	前面好像阅读撤了	前面好像要堵车了	前面 / 前 / 起 / 千米	前面好像阅读撤了 / 前面好像有堵车了 / 前面好像阅读车了 / 前面好像一堵车了	qian'mian'hao'xiang'y'du'che'le	qian'mian'hao'xiang'y'du'che'le
+validation100	alt	qianmhaoxyoudchel	前面好像又堵车了	0	0	前面好像有的车辆	签名好像有点车里	前 / 起 / 气 / 其	前面好像有点车里 / 签名好像有点车辆 / 前面好像有点车辆 / 签名好像有点撤离	qian'm'hao'x'you'd'che'l	qian'm'hao'x'you'd'che'l
+validation100	abbr	qmhxydcl	前面好像又堵车了	0	0	期满后新一代处理	期末会下雨的材料	期满后新一代材料	前面会下雨的材料 / 前面还需要的材料 / 全面会下雨的材料 / 全面还需要的材料	q'm'h'x'y'd'c'l	q'm'h'x'y'd'c'l
+validation100	repeat_middle	qianmianhaoxiangyoouduchele	前面好像又堵车了	0	0	前面好像哟欧堵车了	前面好像有堵车了	前面好像哟偶堵车了 / 前面好像哟呕堵车了 / 前面 / 前	前面好像哟欧堵车了 / 前面好像哟偶堵车了 / 前面好像哟呕堵车了 / 前面好像哟殴堵车了	qian'mian'hao'xiang'yo'ou'du'che'le	qian'mian'hao'xiang'you'du'che'le
+validation100	near_middle	qianmianhaoxiangypuduchele	前面好像又堵车了	0	0	前面好像杨浦堵车了	前面好像有堵车了	前面 / 前 / 起 / 千米	前面好像有谱堵车了 / 前面好像乐谱堵车了 / 前面好像一扑堵车了 / 前面好像有普堵车了	qian'mian'hao'xiang'y'pu'du'che'le	qian'mian'hao'xiang'you'du'che'le
+validation100	abbrOne	wodaoleyihouznalidengni	我到了以后在哪里等你	0	3	我到了以后在那里等你	我到了以后在那里等你	我 / 我到了 / 我到 / 我倒	我到了以后炸里等你 / 我到了以后在哪里等你 / 我到了以后再那里等你 / 我倒了以后在哪里等你	wo'dao'le'yi'hou'z'na'li'deng'ni	wo'dao'le'yi'hou'z'na'li'deng'ni
+validation100	alt	wodleyhouznaldengn	我到了以后在哪里等你	0	5	我到了以后在那里等你	我等了以后在那里等你	我 / 握 / 窝 / 卧	我等了以后在哪里等你 / 我到了以后在那里等你 / 我得了以后在那里等你 / 我到了以后在哪里等你	wo'd'le'y'hou'z'na'l'deng'n	wo'd'le'y'hou'z'na'l'deng'n
+validation100	abbr	wdlyhznldn	我到了以后在哪里等你	0	0	我到了用户组能力电脑	我等了以后在那里等你	我到了用户组能力多年	我等了一会在那里等你 / 我等了以后在哪里的女 / 我等了以后在哪里的那 / 我等了以后在哪里等你	w'd'l'y'h'z'n'l'd'n	w'd'l'y'h'z'n'l'd'n
+validation100	repeat_middle	wodaoleyihouzaainalidengni	我到了以后在哪里等你	0	1	我到了以后咋爱那里等你	我到了以后在哪里等你	我到了以后砸爱那里等你 / 我到了以后杂爱那里等你 / 我 / 我到了	我到了以后咋爱那里等你 / 我到了以后砸爱那里等你 / 我到了以后杂爱那里等你 / 我到了以后咋艾那里等你	wo'dao'le'yi'hou'za'ai'na'li'deng'ni	wo'dao'le'yi'hou'zai'na'li'deng'ni
+validation100	near_middle	wodaoleyihouzsinalidengni	我到了以后在哪里等你	0	1	我到了以后周四那里等你	我到了以后在哪里等你	我 / 我到了 / 我到 / 我倒	我到了以后走私那里等你 / 我到了以后周四那里等你 / 我到了以后自私那里等你 / 我到了以后再思那里等你	wo'dao'le'yi'hou'z'si'na'li'deng'ni	wo'dao'le'yi'hou'zai'na'li'deng'ni
+validation100	abbrOne	qingwenfujinyoumyoutingchechang	请问附近有没有停车场	1	1	请问附近有没有停车场	请问附近有没有停车场	请问 / 请 / 起 / 气	请问附近有木偶停车场 / 请问附近有没有停车场行 / 轻吻附近有没有停车场 / 请问	qing'wen'fu'jin'you'm'you'ting'che'chang	qing'wen'fu'jin'you'm'you'ting'che'chang
+validation100	alt	qingwfujyoumyoutchec	请问附近有没有停车场	0	1	请问附件有没有停车场	请问附近有没有停车场	请 / 起 / 气 / 轻	请勿附近有没有停车场 / 青蛙附近有没有停车场 / 请我附近有没有停车场 / 轻微附近有没有停车场	qing'w'fu'j'you'm'you't'che'c	qing'w'fu'j'you'm'you't'che'c
+validation100	abbr	qwfjymytcc	请问附近有没有停车场	0	1	请问附件也没有停车场	请问附近有没有停车场	-	气温附近有没有停车场 / 请勿附近有没有停车场 / 请问附近有没有她出差 / 请问附近有没有他出差	q'w'f'j'y'm'y't'c'c	q'w'f'j'y'm'y't'c'c
+validation100	repeat_middle	qingwenfujinyoumeeiyoutingchechang	请问附近有没有停车场	0	1	请问附近有么欸有停车场	请问附近有没有停车场	请问附近有么欸又停车场 / 请问附近有么欸由停车场 / 请问 / 请	请问附近有么欸有停车场 / 请问附近有么欸又停车场 / 请问附近有么欸由停车场 / 请问附近有么欸友停车场	qing'wen'fu'jin'you'me'ei'you'ting'che'chang	qing'wen'fu'jin'you'mei'you'ting'che'chang
+validation100	near_middle	qingwenfujinyoumriyoutingchechang	请问附近有没有停车场	0	1	请问附近幽默日游停车场	请问附近有没有停车场	请问 / 请 / 起 / 气	请问附近有没日游停车场 / 请问附近有每日有停车场 / 请问附近有明日有停车场 / 请问附近有美日有停车场	qing'wen'fu'jin'you'm'ri'you'ting'che'chang	qing'wen'fu'jin'you'mei'you'ting'che'chang
+validation100	abbrOne	congnagechukoucqubijiaojin	从哪个出口出去比较近	0	1	从那个出口采取比较近	从哪个出口出去比较近	从 / 从那 / 从哪 / 匆	从那个出口出去比较近 / 从哪个出口出去比较紧 / 从那个出口出去比较紧 / 从那个窗户口出去比较近	cong'na'ge'chu'kou'c'qu'bi'jiao'jin	cong'na'ge'chu'kou'c'qu'bi'jiao'jin
+validation100	alt	congngeckoucqubjiaoj	从哪个出口出去比较近	0	0	从你歌词扣除区别交际	从那个窗口出去吧焦急	从你歌词扣除区别交警 / 从 / 匆 / 聪	从那个窗口出去吧交际 / 从哪个窗口出去吧焦急 / 从哪个窗口出去吧交际 / 从哪个出口出去吧焦急	cong'n'ge'c'kou'c'qu'b'jiao'j	cong'n'ge'c'kou'c'qu'b'jiao'j
+validation100	abbr	cngckcqbjj	从哪个出口出去比较近	0	0	才能工程勘察全部经济	从你刚才开车去北京家	-	从你刚才开车去北京今 / 从你刚才开车去北京就 / 从你刚才开车去北京经 / 从你刚才开车去北京机	c'n'g'c'k'c'q'b'j'j	c'n'g'c'k'c'q'b'j'j
+validation100	repeat_middle	congnagechukouchhuqubijiaojin	从哪个出口出去比较近	0	5	从那个出口窗户去比较近	从哪个出口窗户去比较近	从 / 从那 / 从哪 / 匆	从那个出口窗户去比较近 / 从哪个出口茶壶去比较近 / 从那个出口茶壶去比较近 / 从哪个出口出去比较近	cong'na'ge'chu'kou'ch'hu'qu'bi'jiao'jin	cong'na'ge'chu'kou'ch'hu'qu'bi'jiao'jin
+validation100	near_middle	congnagechukoucjuqubijiaojin	从哪个出口出去比较近	0	4	从那个出口差距去比较近	从哪个出口出具去比较近	从 / 从那 / 从哪 / 匆	从那个出口出具去比较近 / 从哪个出口差距去比较近 / 从哪个出口出去比较近 / 从那个出口差距去比较近	cong'na'ge'chu'kou'c'ju'qu'bi'jiao'jin	cong'na'ge'chu'kou'c'ju'qu'bi'jiao'jin
+validation100	abbrOne	woyijingshangchelnimanmanlai	我已经上车了你慢慢来	1	1	我已经上车了你慢慢来	我已经上车了你慢慢来	我已经 / 我 / 我已 / 我以	我已经上车辆你慢慢来 / 我已经上车离你慢慢来 / 我已经上车令你慢慢来 / 我已经上车来你慢慢来	wo'yi'jing'shang'che'l'ni'man'man'lai	wo'yi'jing'shang'che'l'ni'man'man'lai
+validation100	alt	woyjingschelnimmanl	我已经上车了你慢慢来	0	1	我要精神车辆你们满脸	我已经上车了你慢慢来	我要精神车辆你们满了 / 我 / 握 / 窝	我已经上车了你慢慢了 / 我已经上车辆你们满了 / 我已经上车里你们满了 / 我已经上车来你们满了	wo'y'jing's'che'l'ni'm'man'l	wo'y'jing's'che'l'ni'm'man'l
+validation100	abbr	wyjsclnmml	我已经上车了你慢慢来	0	0	我已经生产力那么美丽	我已经上吃了你们买了	-	我已经上传了你们买了 / 我已经上次来你们买了 / 我已经收藏了你们买了 / 我已经删除了你们买了	w'y'j's'c'l'n'm'm'l	w'y'j's'c'l'n'm'm'l
+validation100	repeat_middle	woyijingshangcheleenimanmanlai	我已经上车了你慢慢来	0	2	我已经上车了讹你慢慢来	我已经上车了讹你慢慢来	我已经上车乐讹你慢慢来 / 我已经上撤了讹你慢慢来 / 我已经 / 我	我已经上车了你慢慢来 / 我已经上传喝了讹你慢慢来 / 我已经上次喝了讹你慢慢来 / 我已经上撤了讹你慢慢来	wo'yi'jing'shang'che'le'e'ni'man'man'lai	wo'yi'jing'shang'che'le'e'ni'man'man'lai
+validation100	near_middle	woyijingshangchelrnimanmanlai	我已经上车了你慢慢来	0	3	我已经上车辆让你慢慢来	我已经上车里让你慢慢来	我已经 / 我 / 我已 / 我以	我已经上车辆让你慢慢来 / 我已经上车了你慢慢来 / 我已经上车来让你慢慢来 / 我已经上车了让你慢慢来	wo'yi'jing'shang'che'l'r'ni'man'man'lai	wo'yi'jing'shang'che'l'r'ni'man'man'lai
+validation100	abbrOne	lushangzhuyianqdaojiashuoyisheng	路上注意安全到家说一声	1	1	路上注意安全到家说一声	路上注意安全到家说一声	路上 / 庐山 / 陆上 / 路	陆上注意安全到家说一声 / 路上注意安全到家说医生 / 路上注意安全到家说一生 / 路上注意安全道家说一声	lu'shang'zhu'yi'an'q'dao'jia'shuo'yi'sheng	lu'shang'zhu'yi'an'q'dao'jia'shuo'yi'sheng
+validation100	alt	luszhuyanqdaojshuoysheng	路上注意安全到家说一声	0	1	路上主演渠道据说医生	路上注意安全到家说一声	路上主演渠道据说一生 / 路 / 露 / 陆	路上注意安全刀剑说一声 / 路上注意安全道具说一声 / 芦笋注意安全到家说一声 / 陆上注意安全到家说一声	lu's'zhu'yan'q'dao'j'shuo'y'sheng	lu's'zhu'y'an'q'dao'j'shuo'y'sheng
+validation100	abbr	lszyaqdjsys	路上注意安全到家说一声	0	0	来说质押请点击实验室	老师在牙签大家说一声	-	老师镇压七点就是意思 / 老师镇压请大家说一声 / 老师在压强大家说一声 / 老师中亚七点就是意思	l's'z'ya'q'd'j's'y's	l's'z'ya'q'd'j's'y's
+validation100	repeat_middle	lushangzhuyianquaandaojiashuoyisheng	路上注意安全到家说一声	0	1	路上注意按去啊按到家说一声	路上注意安全到家说一声	路上注意安去啊按到家说一声 / 路上注意按去啊安到家说一声 / 路上 / 庐山	路上注意安去啊按到家说一声 / 路上注意按去啊按到家说一声 / 路上注意按去啊安到家说一声 / 路上注意按去啊暗到家说一声	lu'shang'zhu'yi'an'qu'a'an'dao'jia'shuo'yi'sheng	lu'shang'zhu'yi'an'quan'dao'jia'shuo'yi'sheng
+validation100	near_middle	lushangzhuyianqusndaojiashuoyisheng	路上注意安全到家说一声	0	1	路上注意按趋势难道假说医生	路上注意安全到家说一声	路上注意按趋势难道假说一生 / 路上 / 庐山 / 陆上	路上注意安趋势拿到家说一声 / 路上注意安去送你到家说一声 / 路上注意安趋势你到家说一声 / 路上注意安去世拿到家说一声	lu'shang'zhu'yi'an'qu's'n'dao'jia'shuo'yi'sheng	lu'shang'zhu'yi'an'quan'dao'jia'shuo'yi'sheng
+validation100	abbrOne	zhoumozhunbqupashan	周末准备去爬山	1	1	周末准备去爬山	周末准备去爬山	周末 / 周 / 州 / 皱	之后没准备去爬山 / 最后没准备去爬山 / 之后魔准备去爬山 / 最后魔准备去爬山	zhou'mo'zhun'b'qu'pa'shan	zhou'mo'zhun'b'qu'pa'shan
+validation100	alt	zhoumzhunbqupshan	周末准备去爬山	1	1	周末准备去爬山	周末准备去爬山	周 / 州 / 皱 / 洲	周末准备去平山 / 周密准备去爬山 / 之后没准备去爬山 / 之后面准备去爬山	zhou'm'zhun'b'qu'p'shan	zhou'm'zhun'b'qu'p'shan
+validation100	abbr	zmzbqps	周末准备去爬山	0	0	怎么做版权拍摄	怎么准备去平时	怎么做版权平时	怎么准备去评审 / 怎么准备去爬上 / 怎么准备去拍摄 / 咱们准备去平时	z'm'z'b'q'p's	z'm'z'b'q'p's
+validation100	repeat_middle	zhoumozhunbeeiqupashan	周末准备去爬山	0	1	周末准备饿欸去爬山	周末准备去爬山	周末 / 周 / 州 / 皱	周末准备饿欸去爬山 / 周末准备呃欸去爬山 / 周末准备恶欸去爬山 / 周末准备额欸去爬山	zhou'mo'zhun'be'ei'qu'pa'shan	zhou'mo'zhun'bei'qu'pa'shan
+validation100	near_middle	zhoumozhunbriqupashan	周末准备去爬山	0	1	周末准备日趋爬山	周末准备去爬山	周末 / 周 / 州 / 皱	周末准备日去爬山 / 周末准备日趋爬山 / 周末准备日区爬山 / 周末准本日去爬山	zhou'mo'zhun'b'ri'qu'pa'shan	zhou'mo'zhun'bei'qu'pa'shan
+validation100	abbrOne	nimendasuanzainbianzhujitian	你们打算在那边住几天	0	2	你们打算在你编著几天	你们打算在那边账户几天	你们 / 你 / 尼 / 泥	你们打算在那边住几天 / 你们打算在那边主机提案 / 你们打算在那边招呼几天 / 你们打算在那边在乎几天	ni'men'da'suan'zai'n'bian'zhu'ji'tian	ni'men'da'suan'zai'n'bian'z'hu'ji'tian
+validation100	alt	nimdaszainbianzjit	你们打算在那边住几天	0	0	你们大师在那边这几天	你们打算在那边这几天	你 / 尼 / 泥 / 逆	你们打算在那边在几天 / 你们打算在那边周几天 / 你们打算在那边杂技团 / 你们打算在那边做几天	ni'm'da's'zai'n'bian'z'ji't	ni'm'da's'zai'n'bian'z'ji't
+validation100	abbr	nmdsznbzjt	你们打算在那边住几天	0	0	你们董事长内部这几天	你们打算在你不在家庭	你们董事长内部在今天	你们打算怎能不在家庭 / 你们打算找你不在家庭 / 你们打算怎能不知今天 / 你们打算在你不在今天	n'm'd's'z'n'b'z'j't	n'm'd's'z'n'b'z'j't
+validation100	repeat_middle	nimendasuanzainaabianzhujitian	你们打算在那边住几天	0	0	你们打算在哪啊编著几天	你们打算在哪啊编著几天	你们打算在哪阿扁主机天 / 你们大蒜在哪啊编著几天 / 你们 / 你	你们打算在哪编著几天 / 你们打算在哪阿扁住几天 / 你们打算在哪阿鼻按住几天 / 你们打算在那啊编著几天	ni'men'da'suan'zai'na'a'bian'zhu'ji'tian	ni'men'da'suan'zai'na'a'bian'zhu'ji'tian
+validation100	near_middle	nimendasuanzainsbianzhujitian	你们打算在那边住几天	0	0	你们打算在你身边主机天	你们打算在你身边账户几天	你们 / 你 / 尼 / 泥	你们打算在你身边住几天 / 你们打算在哪编著几天 / 你们打算在你身边主机提案 / 你们打算在你身边招呼几天	ni'men'da'suan'zai'n's'bian'zhu'ji'tian	ni'men'da'suan'zai'n's'bian'z'hu'ji'tian
+validation100	abbrOne	mingtianyizaojyaoganfeiji	明天一早就要赶飞机	0	1	明天一早就遥感飞机	明天一早就要赶飞机	明天 / 命题 / 明 / 名	明天一早就要干飞机 / 明天一早倨傲感飞机 / 明天一早就要感飞机 / 明天一早就要敢飞机	ming'tian'yi'zao'j'yao'gan'fei'ji	ming'tian'yi'zao'j'yao'gan'fei'ji
+validation100	alt	mingtyizjiuyganfji	明天一早就要赶飞机	0	0	明天一这就勇敢飞机	明天一早就勇敢飞机	明 / 名 / 命 / 民	明天一早就有感飞机 / 明天一早就要干飞机 / 明天一早就预感飞机 / 明天一直就要干飞机	ming't'yi'z'jiu'y'gan'f'ji	ming't'yi'z'jiu'y'gan'f'ji
+validation100	abbr	mtyzjygfj	明天一早就要赶飞机	0	0	眉头一皱就应该附件	明天要自己一个房间	眉头一皱就应该附近	明天要自己一个飞机 / 明天要自己一个附近 / 明天有自己一个房间 / 明天要再见一个房间	m't'y'z'j'y'g'f'j	m't'y'z'j'y'g'f'j
+validation100	repeat_middle	mingtianyizaojiiuyaoganfeiji	明天一早就要赶飞机	0	0	明天	明天一早就要干飞机	命题 / 明 / 名 / 命	明天 / 命题 / 明 / 名	ming'tian'yi'zao'ji'i'u'yao'gan'fei'ji	ming'tian'yi'zao'jiu'yao'gan'fei'ji
+validation100	near_middle	mingtianyizaojouyaoganfeiji	明天一早就要赶飞机	0	0	明天一早奇偶遥感飞机	明天一早就要干飞机	明天 / 命题 / 明 / 名	明天一早就欧要干飞机 / 明天一早就偶要干飞机 / 明天一早就呕要干飞机 / 明天一早解耦要干飞机	ming'tian'yi'zao'j'ou'yao'gan'fei'ji	ming'tian'yi'zao'jiu'yao'gan'fei'ji
+validation100	abbrOne	womenzhaogedifzuoyihuier	我们找个地方坐一会儿	0	2	我们找个地方做一会儿	我们找个地方做一会儿	我们 / 我 / 我么 / 握	我们找个地方坐一会儿 / 我们只好个地方做一会儿 / 我们只好各地方做一会儿 / 我们找个地方作一会儿	wo'men'zhao'ge'di'f'zuo'yi'hui'er	wo'men'zhao'ge'di'f'zuo'yi'hui'er
+validation100	alt	womzhaogdifzuoyhuie	我们找个地方坐一会儿	0	0	我们找个地方作用灰鹅	我们找个地方做一会饿	我 / 握 / 窝 / 卧	我们找个地方左右会饿 / 我们找个地方坐一会饿 / 我们找个地方做一会恶 / 我们找个地方做一会呃	wo'm'zhao'g'di'f'zuo'y'hui'e	wo'm'zhao'g'di'f'zuo'y'hui'e
+validation100	abbr	wmzgdfzyhe	我们找个地方坐一会儿	0	0	我们这个的发展有何	我们这个地方周一和	我们这个的发展要和	我们做过的房子要和 / 我们这个地方注意和 / 我们做过得复制一盒 / 我们走过得复制一盒	w'm'z'g'd'f'z'y'he	w'm'z'g'd'f'z'y'he
+validation100	repeat_middle	womenzhaogedifanngzuoyihuier	我们找个地方坐一会儿	0	0	我们找个地烦恼工作一会儿	我们找个地方按钮工作一会儿	我们 / 我 / 我么 / 握	我们找个地方做一会儿 / 我们只好各地烦恼工作一会儿 / 我们找个地烦恼工作一会儿 / 我们找个地方安娜工作一会儿	wo'men'zhao'ge'di'fan'n'g'zuo'yi'hui'er	wo'men'zhao'ge'di'f'an'n'g'zuo'yi'hui'er
+validation100	near_middle	womenzhaogedifamgzuoyihuier	我们找个地方坐一会儿	0	0	我们找个地发明工作一会儿	我们找个地方做一会儿	我们 / 我 / 我么 / 握	我们只好各地发明工作一会儿 / 我们找个地发明工作一会儿 / 我们找各地发明工作一会儿 / 我们最好各地发明工作一会儿	wo'men'zhao'ge'di'fa'm'g'zuo'yi'hui'er	wo'men'zhao'ge'di'fang'zuo'yi'hui'er
+validation100	abbrOne	zhetiaoluwanstebiepiaoliang	这条路晚上特别漂亮	0	1	这条路完善特别漂亮	这条路晚上特别漂亮	这 / 这条 / 这条路 / 着	这条路完善特别漂亮 / 这条路玩耍特别漂亮 / 这条路万岁特别漂亮 / 这条路万事特别漂亮	zhe'tiao'lu'wan's'te'bie'piao'liang	zhe'tiao'lu'wan's'te'bie'piao'liang
+validation100	alt	zhetluwshangtbiepliang	这条路晚上特别漂亮	0	1	这条路网上特别漂亮	这条路晚上特别漂亮	这 / 着 / 者 / 折	这条路网上特别漂亮 / 这条路往上特别漂亮 / 这透露晚上特别漂亮 / 这条路我上特别漂亮	zhe't'lu'w'shang't'bie'p'liang	zhe't'lu'w'shang't'bie'p'liang
+validation100	abbr	ztlwstbpl	这条路晚上特别漂亮	0	0	增添了猥琐特别披露	再讨论晚上特别漂亮	增添了猥琐特别评论	昨天来晚上特别漂亮 / 再讨论完善特别漂亮 / 再讨论我说特别漂亮 / 再讨论晚上他背叛了	z't'l'w's't'b'p'l	z't'l'w's't'b'p'l
+validation100	repeat_middle	zhetiaoluwanshaangtebiepiaoliang	这条路晚上特别漂亮	0	1	这条路玩啥昂特别漂亮	这条路晚上特别漂亮	这条路玩啥肮特别漂亮 / 这条路玩啥盎特别漂亮 / 这 / 这条	这条路玩啥昂特别漂亮 / 这条路晚上哈昂特别漂亮 / 这条路玩啥肮特别漂亮 / 这条路完杀昂特别漂亮	zhe'tiao'lu'wan'sha'ang'te'bie'piao'liang	zhe'tiao'lu'wan'shang'te'bie'piao'liang
+validation100	near_middle	zhetiaoluwanshsngtebiepiaoliang	这条路晚上特别漂亮	0	3	这条路完善是那个特别漂亮	这条路晚上是哪个特别漂亮	这 / 这条 / 这条路 / 着	这条路晚上还是那个特别漂亮 / 这条路晚上特别漂亮 / 这条路晚上说那个特别漂亮 / 这条路晚上睡哪个特别漂亮	zhe'tiao'lu'wan'sh's'n'g'te'bie'piao'liang	zhe'tiao'lu'wan'sh's'n'g'te'bie'piao'liang
+validation100	abbrOne	ganggangcuoguolezhouyibanditie	刚刚错过了最后一班地铁	0	3	刚刚错过了周一般地铁	刚刚错过了最后一般地铁	刚刚错过了州一般地铁 / 刚刚错过了周一办地铁 / 刚刚 / 杠杆	刚刚错过了之后一般地铁 / 刚刚错过了最后一班地铁 / 刚刚错过了最后一半地铁 / 刚刚错过了周一般地铁	gang'gang'cuo'guo'le'zhou'yi'ban'di'tie	gang'gang'cuo'guo'le'z'hou'yi'ban'di'tie
+validation100	alt	ganggcuoglezhouybandtie	刚刚错过了最后一班地铁	0	0	刚刚错过了周一般地铁	刚刚错过了最后一般地铁	感 / 刚 / 干 / 敢	刚过错过了最后一般地铁 / 刚刚错过了之后一般地铁 / 刚过错过了之后一般地铁 / 刚刚错过了周一般地铁	gang'g'cuo'g'le'zhou'y'ban'd'tie	gang'g'cuo'g'le'z'hou'y'ban'd'tie
+validation100	abbr	ggcglzhybdt	刚刚错过了最后一班地铁	0	0	改革超过了这样半导体	哥哥成功了之后一遍地铁	-	哥哥成功了主意不到他 / 哥哥唱歌了之后一遍地铁 / 哥哥唱歌了主意不到他 / 哥哥成功了之后一遍地图	g'g'c'g'l'zh'y'b'd't	g'g'c'g'l'z'h'y'b'd't
+validation100	repeat_middle	ganggangcuoguolezuuihouyibanditie	刚刚错过了最后一班地铁	0	0	刚刚	刚刚错过了最后一般地铁	杠杆 / 感 / 刚 / 干	刚刚 / 杠杆 / 感 / 刚	gang'gang'cuo'guo'le'zu'u'i'hou'yi'ban'di'tie	gang'gang'cuo'guo'le'zui'hou'yi'ban'di'tie
+validation100	near_middle	ganggangcuoguoleziihouyibanditie	刚刚错过了最后一班地铁	0	0	刚刚	刚刚错过了最后一般地铁	杠杆 / 感 / 刚 / 干	刚刚 / 杠杆 / 感 / 刚	gang'gang'cuo'guo'le'zi'i'hou'yi'ban'di'tie	gang'gang'cuo'guo'le'zui'hou'yi'ban'di'tie
+validation100	abbrOne	shoujikuaimeidianlwoxianguale	手机快没电了我先挂了	1	2	手机快没电了我先挂了	手机快没电了我西安挂了	手机 / 收集 / 手 / 受	手机快没电了我先挂了 / 手机快没电了哦西安挂了 / 手机快没电了我西安刮了 / 手机快没电了我先刮了	shou'ji'kuai'mei'dian'l'wo'xian'gua'le	shou'ji'kuai'mei'dian'l'wo'xi'an'gua'le
+validation100	alt	shoujkuaimdianlwoxgual	手机快没电了我先挂了	0	0	手机快门电力我想挂了	手机快没电了我想挂了	手 / 受 / 收 / 首	手机快没电了我想刮了 / 手机快没电了我想挂历 / 手机快没电了我想刮脸 / 手机快没电了我悬挂了	shou'j'kuai'm'dian'l'wo'x'gua'l	shou'j'kuai'm'dian'l'wo'x'gua'l
+validation100	abbr	sjkmdlwxgl	手机快没电了我先挂了	0	0	数据库麦当劳微信管理	数据库买的礼物修改了	数据库麦当劳微信各类	数据库麦当劳我修改了 / 数据库买的礼物习惯了 / 手机快没电了我想过来 / 数据库没电了我想过来	s'j'k'm'd'l'w'x'g'l	s'j'k'm'd'l'w'x'g'l
+validation100	repeat_middle	shoujikuaimeidianleewoxianguale	手机快没电了我先挂了	0	4	手机快没电了饿我先挂了	手机快没电了呃我先挂了	手机快没电了呃我先挂了 / 手机快没电了恶我先挂了 / 手机 / 收集	手机快没电了恶我先挂了 / 手机快没电了饿我先挂了 / 手机快没电了我先挂了 / 手机快没电了额我先挂了	shou'ji'kuai'mei'dian'le'e'wo'xian'gua'le	shou'ji'kuai'mei'dian'le'e'wo'xian'gua'le
+validation100	near_middle	shoujikuaimeidianlrwoxianguale	手机快没电了我先挂了	0	3	手机快没电了人我先挂了	手机快没电了让我先挂了	手机 / 收集 / 手 / 受	手机快没电了让我西安挂了 / 手机快没电了我先挂了 / 手机快没电了让我先刮了 / 手机快没电了让我西安刮了	shou'ji'kuai'mei'dian'l'r'wo'xian'gua'le	shou'ji'kuai'mei'dian'l'r'wo'xian'gua'le
+validation100	abbrOne	bangwobazhaopfadaoqunli	帮我把照片发到群里	1	1	帮我把照片发到群里	帮我把照片发到群里	帮我 / 把 / 吧 / 帮	帮我把照片发到去哪里 / 帮我把照片发到去那里 / 办公我把照片发到群里 / 帮我	bang'wo'ba'zhao'p'fa'dao'qun'li	bang'wo'ba'zhao'p'fa'dao'qun'li
+validation100	alt	bangwbazpianfdaoqli	帮我把照片发到群里	0	1	帮我把照片辅导权利	帮我把照片发到群里	把 / 吧 / 帮 / 半	傍晚把照片发到群里 / 帮我把照片发到清理 / 帮我把照片发到权利 / 帮我把照片发到千里	bang'w'ba'z'pian'f'dao'q'li	bang'w'ba'z'pian'f'dao'q'li
+validation100	abbr	bwbzpfdql	帮我把照片发到群里	0	1	部委办作品反对权利	帮我把照片发到群里	-	把我把照片发到群里 / 帮我把照片发到去了 / 帮我把照片发到清理 / 帮我把照片发到权利	b'w'b'z'p'f'd'q'l	b'w'b'z'p'f'd'q'l
+validation100	repeat_middle	bangwobazhaopiaanfadaoqunli	帮我把照片发到群里	0	1	帮我把照皮啊按发到群里	帮我把照片发到群里	帮我吧找皮啊按发到群里 / 帮我把找皮啊按发到群里 / 帮我 / 把	帮我把自豪皮啊案发到群里 / 帮我把最好皮啊案发到群里 / 帮我把账号皮啊案发到群里 / 帮我把照皮啊按发到群里	bang'wo'ba'zhao'pi'a'an'fa'dao'qun'li	bang'wo'ba'zhao'pian'fa'dao'qun'li
+validation100	near_middle	bangwobazhaopisnfadaoqunli	帮我把照片发到群里	0	4	帮我把找毗湿奴发到群里	帮我把自豪皮是你发到群里	帮我 / 把 / 吧 / 帮	帮我把最好皮是你发到群里 / 帮我把账号皮是你发到群里 / 帮我把照片发到群里 / 帮我把最好披上你发到群里	bang'wo'ba'zhao'pi's'n'fa'dao'qun'li	bang'wo'ba'z'hao'pi's'n'fa'dao'qun'li
+validation100	abbrOne	zhejiadiandedxihaochima	这家店的东西好吃吗	0	1	这家点的东西好吃吗	这家店的东西好吃吗	这 / 这家 / 折价 / 这几	这家店的东西好尺码 / 这家店的东西好吃马 / 这家店的东西好吃嘛 / 这家店的东西好吃妈	zhe'jia'dian'de'd'xi'hao'chi'ma	zhe'jia'dian'de'd'xi'hao'chi'ma
+validation100	alt	zhejdianddongxhaocma	这家店的东西好吃吗	0	1	浙江点的东西好吃吗	这家店的东西好吃吗	这 / 着 / 者 / 折	这酒店的东西好吃吗 / 这九点的东西好吃吗 / 这家店的东西好处吗 / 这家店的东西号称吗	zhe'j'dian'd'dong'x'hao'c'ma	zhe'j'dian'd'dong'x'hao'c'ma
+validation100	abbr	zjdddxhcm	这家店的东西好吃吗	0	0	最简单的都喜欢充满	自己的地点喜欢吃面	最简单的都喜欢村民	最近的地点喜欢吃面 / 自己的地点喜欢吃吗 / 自己的地点喜欢出门 / 在酒店的东西火车吗	z'j'd'd'd'x'h'c'm	z'j'd'd'd'x'h'c'm
+validation100	repeat_middle	zhejiadiandedonngxihaochima	这家店的东西好吃吗	0	1	这家店得到哦男女关系好吃吗	这家店的东西好吃吗	这 / 这家 / 折价 / 这几	这家店的地哦牛奶关系好吃吗 / 这家店的灯哦牛奶关系好吃吗 / 这家店的地哦你能关系好吃吗 / 这家店的灯哦你能关系好吃吗	zhe'jia'dian'de'don'n'g'xi'hao'chi'ma	zhe'jia'dian'de'dong'xi'hao'chi'ma
+validation100	near_middle	zhejiadiandedomgxihaochima	这家店的东西好吃吗	0	3	这家店得到哦没关系好吃吗	这家店的地哦没关系好吃吗	这 / 这家 / 折价 / 这几	这家店的灯哦没关系好吃吗 / 这家店的东西好吃吗 / 这家店的对哦没关系好吃吗 / 这家店的地噢没关系好吃吗	zhe'jia'dian'de'do'm'g'xi'hao'chi'ma	zhe'jia'dian'de'd'o'm'g'xi'hao'chi'ma
+validation100	abbrOne	wozaibianlidmenkoudengzhe	我在便利店门口等着	1	1	我在便利店门口等着	我在便利店门口等着	我 / 我在 / 我再 / 握在	我再便利店门口等着 / 我在便利的门口等着 / 我再便利的门口等着 / 我再便里的门口等着	wo'zai'bian'li'd'men'kou'deng'zhe	wo'zai'bian'li'd'men'kou'deng'zhe
+validation100	alt	wozbianldianmkoudzhe	我在便利店门口等着	0	1	我在便利店门口读者	我在便利店门口等着	我在便利店门口带着 / 我 / 握 / 窝	我再便利店门口等着 / 我做便利店门口等着 / 我这边来电门口等着 / 我真便利店门口等着	wo'z'bian'l'dian'm'kou'd'zhe	wo'z'bian'l'dian'm'kou'd'zhe
+validation100	abbr	wzbldmkdz	我在便利店门口等着	0	0	文章便利店模块地址	我准备了代码看得真	文章便利店模块导致	我准备里的门口袋子 / 我准备了的门口袋子 / 我准备来的门口袋子 / 我准备里的门口地址	w'z'b'l'd'm'k'd'z	w'z'b'l'd'm'k'd'z
+validation100	repeat_middle	wozaibianlidiaanmenkoudengzhe	我在便利店门口等着	0	0	我再便利地啊按门口等着	我再便利店门口等着	我再便利地啊安门口等着 / 我在便利地啊按门口等着 / 我 / 我在	我再便利地啊按门口等着 / 我再便利地啊安门口等着 / 我在便利地啊按门口等着 / 我在便利地啊安门口等着	wo'zai'bian'li'dia'an'men'kou'deng'zhe	wo'zai'bian'li'dian'men'kou'deng'zhe
+validation100	near_middle	wozaibianlidisnmenkoudengzhe	我在便利店门口等着	0	0	我在便利迪士尼门口等着	我在便利地说你门口等着	我 / 我在 / 我再 / 握在	我再便利地说你门口等着 / 我在便利迪士尼门口等着 / 我再便利店门口等着 / 我再便利迪士尼门口等着	wo'zai'bian'li'di's'n'men'kou'deng'zhe	wo'zai'bian'li'di's'n'men'kou'deng'zhe
+validation100	abbrOne	piaomaihaoledaoshouzhijiequ	票买好了到时候直接去	0	3	飘买好了到手直接去	飘买好了到时候直接去	漂买好了到手直接去 / 票买好了到手直接去 / 飘 / 皮	漂买好了到时候直接去 / 票买好了到时候直接去 / 瞟买好了到时候直接去 / 飘买好了到手直接去	piao'mai'hao'le'dao'shou'zhi'jie'qu	piao'mai'hao'le'dao's'hou'zhi'jie'qu
+validation100	alt	piaomhaoldaoshouzjieq	票买好了到时候直接去	0	0	缥缈好了到手转接器	票面好了到时候直接去	飘 / 皮 / 漂 / 批	缥缈好了到时候直接去 / 飘美好了到时候直接去 / 票面好了到手直接去 / 漂美好了到时候直接去	piao'm'hao'l'dao'shou'z'jie'q	piao'm'hao'l'dao's'hou'z'jie'q
+validation100	abbr	pmhldshzjq	票买好了到时候直接去	0	0	排名葫芦岛市这就去	屏幕好了的时候最近去	-	碰面好了的时候最近去 / 屏幕回来的时候最近去 / 屏幕好了的时候再加强 / 拼命回来的时候最近去	p'm'h'l'd'sh'z'j'q	p'm'h'l'd's'h'z'j'q
+validation100	repeat_middle	piaomaihaoledaoshhihouzhijiequ	票买好了到时候直接去	0	0	飘	飘买好了到时候直接去	皮 / 漂 / 批 / 票	飘 / 皮 / 漂 / 批	piao'mai'hao'le'dao'sh'h'i'hou'zhi'jie'qu	piao'mai'hao'le'dao'shi'hou'zhi'jie'qu
+validation100	near_middle	piaomaihaoledaosjihouzhijiequ	票买好了到时候直接去	0	0	飘买好了到手机后置街区	飘买好了到手机后直接去	飘买好了到手机后置截取 / 飘 / 皮 / 漂	漂买好了到手机后直接去 / 飘买好了到时候直接去 / 票买好了到手机后直接去 / 瞟买好了到手机后直接去	piao'mai'hao'le'dao's'ji'hou'zhi'jie'qu	piao'mai'hao'le'dao's'ji'hou'zhi'jie'qu
+validation100	abbrOne	baobiaolideshuzhaoxiangduibushang	报表里的数字好像对不上	0	0	爆表离得数招相对不上	保镖里的书在好像对不上	爆表里的数招相对不上 / 爆表利得数招相对不上 / 把 / 吧	爆表里的书在好像对不上 / 报表里的书在好像对不上 / 保镖里的书中好像对不上 / 保镖里的书桌好像对不上	bao'biao'li'de'shu'zhao'xiang'dui'bu'shang	bao'biao'li'de'shu'z'hao'xiang'dui'bu'shang
+validation100	alt	baoblidshuzhaoxduibshang	报表里的数字好像对不上	0	0	宝宝力度数招相对不上	包包里的书在好像对不上	宝宝力度数招相对悲伤 / 把 / 吧 / 保	包包里的书在好像对比上 / 宝宝里的书在好像对不上 / 包包里的书在好像对本上 / 宝宝里的书在好像对比上	bao'b'li'd'shu'zhao'x'dui'b'shang	bao'b'li'd'shu'z'hao'x'dui'b'shang
+validation100	abbr	bbldszhxdbs	报表里的数字好像对不上	0	0	颁布了董事长许多不是	爸爸来得设置相当不是	颁布了董事长许多表示	爸爸来的设置相当不是 / 爸爸来得苏州相当不是 / 爸爸来董事长相当不是 / 爸爸来得设置相当不少	b'b'l'd's'zh'x'd'b's	b'b'l'd's'zh'x'd'b's
+validation100	repeat_middle	baobiaolideshuziihaoxiangduibushang	报表里的数字好像对不上	0	0	把	保镖里的数字好像对不上	吧 / 保 / 包庇 / 报	把 / 吧 / 保 / 包庇	bao'biao'li'de'shu'zi'i'hao'xiang'dui'bu'shang	bao'biao'li'de'shu'zi'hao'xiang'dui'bu'shang
+validation100	near_middle	baobiaolideshuzohaoxiangduibushang	报表里的数字好像对不上	0	0	爆表里的数字哦好像对不上	保镖里的书在哦好像对不上	把 / 吧 / 保 / 包庇	保镖里的数字好像对不上 / 爆表里的书在哦好像对不上 / 保镖里的书在噢好像对不上 / 报表里的书在哦好像对不上	bao'biao'li'de'shu'zo'hao'xiang'dui'bu'shang	bao'biao'li'de'shu'z'o'hao'xiang'dui'bu'shang
+validation100	abbrOne	zhegexuqiuhaixyaoquerenma	这个需求还需要确认吗	1	1	这个需求还需要确认吗	这个需求还需要确认吗	这个 / 这 / 着 / 者	这个需求还想要确认吗 / 这个需求还需傲确认吗 / 这个需求还需要确认码 / 这个需求还需要确认马	zhe'ge'xu'qiu'hai'x'yao'que'ren'ma	zhe'ge'xu'qiu'hai'x'yao'que'ren'ma
+validation100	alt	zhegxuqhaixyaoqrenm	这个需求还需要确认吗	0	2	这个需求还需要去人们	这个需求还需要去人们	这个需求还需要去人民 / 这 / 着 / 者	这个需求还需要确认吗 / 这个需求还需要去人民 / 这个需求还想要确认吗 / 这个需求还需要确认没	zhe'g'xu'q'hai'x'yao'q'ren'm	zhe'g'xu'q'hai'x'yao'q'ren'm
+validation100	abbr	zgxqhxyqrm	这个需求还需要确认吗	0	0	最感兴趣还需要去人们	这个想去还需要确认吗	最感兴趣还需要去人民	这个想去还需要确认没 / 这个想去还需要确认面 / 这个想去还需要确认命 / 这个想去还需要去热门	z'g'x'q'h'x'y'q'r'm	z'g'x'q'h'x'y'q'r'm
+validation100	repeat_middle	zhegexuqiuhaixuuyaoquerenma	这个需求还需要确认吗	0	1	这个	这个需求还需要确认吗	这 / 着 / 者 / 这歌	这个 / 这 / 着 / 者	zhe'ge'xu'qiu'hai'xu'u'yao'que'ren'ma	zhe'ge'xu'qiu'hai'xu'yao'que'ren'ma
+validation100	near_middle	zhegexuqiuhaixiyaoquerenma	这个需求还需要确认吗	0	0	这个需求还西药确认吗	这个需求还吸要确认吗	这个需求还西药确认码 / 这个需求海西药确认吗 / 这个 / 这	这个需求还洗要确认吗 / 这个需求还西要确认吗 / 这个需求还西药确认吗 / 这个需求海西要确认吗	zhe'ge'xu'qiu'hai'xi'yao'que'ren'ma	zhe'ge'xu'qiu'hai'xi'yao'que'ren'ma
+validation100	abbrOne	jintiandehuinengbunengwhoutuibangexiaoshi	今天的会能不能往后推半个小时	0	0	今天的会能不能往后退半个小时	今天的会能不能往后退半个小时	今天 / 级 / 集 / 进	今天的会能不能无欧推半个小时 / 今天的会能不能玩后退半个小时 / 今天的会能不能我后退半个小时 / 今天的会能不能完后退半个小时	jin'tian'de'hui'neng'bu'neng'w'hou'tui'bang'e'xiao'shi	jin'tian'de'hui'neng'bu'neng'w'hou'tui'ban'ge'xiao'shi
+validation100	alt	jintdehnengbnengwhoutbangxiaos	今天的会能不能往后推半个小时	0	0	今天的还能不能问候铁棒小时	今天的还能不能我后天半个小时	今天的还能不能问候铁棒销售 / 级 / 集 / 进	今天的核能不能我后天半个小时 / 今天的还能不能完后天半个小时 / 今天的还能不能忘后天半个小时 / 今天的还能不能完后他半个小时	jin't'de'h'neng'b'neng'w'hou't'bang'xiao's	jin't'de'h'neng'b'neng'w'hou't'ban'g'xiao's
+validation100	abbr	jtdhnbnwhtbgxs	今天的会能不能往后推半个小时	0	0	接听电话能不能我和他半个小时	今天的还能不能我后天半个小时	接听电话能不能我和他报告显示	今天的核能不能我后天半个小时 / 今天的还能不能武汉他半个小时 / 今天的还能不能维护他半个小时 / 今天的还能不能完后天半个小时	j't'd'h'n'b'n'w'h't'b'g'x's	j't'd'h'n'b'n'w'h't'b'g'x's
+validation100	repeat_middle	jintiandehuinengbunengwannghoutuibangexiaoshi	今天的会能不能往后推半个小时	0	0	今天的会能不能万能个后退半个小时	今天的会能不能往后退半个小时	今天 / 级 / 集 / 进	今天的会能不能玩那个后退半个小时 / 今天的会能不能玩能够后退半个小时 / 今天的会能不能完那个后退半个小时 / 今天的会能不能玩哪个后退半个小时	jin'tian'de'hui'neng'bu'neng'wan'n'g'hou'tui'bang'e'xiao'shi	jin'tian'de'hui'neng'bu'neng'wang'hou'tui'bang'e'xiao'shi
+validation100	near_middle	jintiandehuinengbunengwamghoutuibangexiaoshi	今天的会能不能往后推半个小时	0	0	今天的会能不能哇美国后退半个小时	今天的会能不能往后退半个小时	今天 / 级 / 集 / 进	今天的会能不能哇美国后退半个小时 / 今天的会能不能哇目光后退半个小时 / 今天的会能不能哇每个后退半个小时 / 今天的会能不能哇玫瑰后退半个小时	jin'tian'de'hui'neng'bu'neng'wa'm'g'hou'tui'bang'e'xiao'shi	jin'tian'de'hui'neng'bu'neng'wang'hou'tui'bang'e'xiao'shi
+validation100	abbrOne	bazuixindelianjfawoyixia	把最新的链接发我一下	0	1	把嘴新的连接发我一下	把最新的链接发我一下	把 / 吧 / 八 / 把嘴	爸最新的链接发我一下 / 吧最新的链接发我一下 / 八最新的链接发我一下 / 巴最新的链接发我一下	ba'zui'xin'de'lian'j'fa'wo'yi'xia	ba'zui'xin'de'lian'j'fa'wo'yi'xia
+validation100	alt	bazxindlianjfawyix	把最新的链接发我一下	0	5	把这新的连接发文一些	把最新的链接发问一下	把这新的连接发文一下 / 把 / 吧 / 八	把这新的链接发问一下 / 爸最新的链接发问一下 / 把最新的链接发问一些 / 把最新的链接发我一下	ba'z'xin'd'lian'j'fa'w'yi'x	ba'z'xin'd'lian'j'fa'w'yi'x
+validation100	abbr	bzxdljfwyx	把最新的链接发我一下	0	0	标注相对路径分为以下	不再想到了解服务原型	标注相对路径服务营销	不在写的链接服务原型 / 不在写的链接访问一下 / 不在写的理解服务原型 / 把这些都了解服务原型	b'z'x'd'l'j'f'w'y'x	b'z'x'd'l'j'f'w'y'x
+validation100	repeat_middle	bazuixindelianjiiefawoyixia	把最新的链接发我一下	0	1	把	把最新的链接发我一下	吧 / 八 / 把嘴 / 爸	把 / 吧 / 八 / 把嘴	ba'zui'xin'de'lian'ji'i'e'fa'wo'yi'xia	ba'zui'xin'de'lian'jie'fa'wo'yi'xia
+validation100	near_middle	bazuixindelianjoefawoyixia	把最新的链接发我一下	0	1	把嘴新的连接哦恶法我一下	把最新的链接发我一下	把 / 吧 / 八 / 把嘴	把最新的链接哦恶法我一下 / 把最新的链接噢恶法我一下 / 爸最新的链接哦恶法我一下 / 吧最新的链接哦恶法我一下	ba'zui'xin'de'lian'j'o'e'fa'wo'yi'xia	ba'zui'xin'de'lian'jie'fa'wo'yi'xia
+validation100	abbrOne	woshaoweizhengliyixzaifageidajia	我稍微整理一下再发给大家	1	1	我稍微整理一下再发给大家	我稍微整理一下再发给大家	我 / 我杀 / 握 / 我傻	我说号为整理一下再发给大家 / 我睡好为整理一下再发给大家 / 我是号为整理一下再发给大家 / 我少为整理一下再发给大家	wo'shao'wei'zheng'li'yi'x'zai'fa'gei'da'jia	wo'shao'wei'zheng'li'yi'x'zai'fa'gei'da'jia
+validation100	alt	wosweizliyxiazfagdaj	我稍微整理一下再发给大家	0	2	我所谓整理一下执法给大家	我是为整理一下再发给大家	我 / 握 / 窝 / 卧	我稍微整理一下再发给大家 / 我是为整理一下转发给大家 / 我是为整理一下这发给大家 / 我稍微整理一下转发给大家	wo's'wei'z'li'y'xia'z'fa'g'da'j	wo's'wei'z'li'y'xia'z'fa'g'da'j
+validation100	abbr	wswzlyxzfgdj	我稍微整理一下再发给大家	0	0	猥琐文章来源行政法规等级	晚上我整理一下再发给大家	猥琐文章来源行政法规大家	晚上我整理一下转发给大家 / 晚上我再来一下再发给大家 / 晚上我整理一下这发给大家 / 晚上我再来一下转发给大家	w's'w'z'l'y'x'z'f'g'd'j	w's'w'z'l'y'x'z'f'g'd'j
+validation100	repeat_middle	woshaoweizhengliyixiiazaifageidajia	我稍微整理一下再发给大家	0	1	我	我稍微整理一下再发给大家	我杀 / 握 / 我傻 / 窝	我 / 我杀 / 握 / 我傻	wo'shao'wei'zheng'li'yi'xi'i'a'zai'fa'gei'da'jia	wo'shao'wei'zheng'li'yi'xia'zai'fa'gei'da'jia
+validation100	near_middle	woshaoweizhengliyixoazaifageidajia	我稍微整理一下再发给大家	0	1	我稍微整理一下哦啊再发给大家	我稍微整理一下再发给大家	我 / 我杀 / 握 / 我傻	我稍微整理一下哦啊再发给大家 / 我稍微整理一下噢啊再发给大家 / 我稍微整理一下哦阿再发给大家 / 我稍微整理一下哦啊在发给大家	wo'shao'wei'zheng'li'yi'x'o'a'zai'fa'gei'da'jia	wo'shao'wei'zheng'li'yi'xia'zai'fa'gei'da'jia
+validation100	abbrOne	wendangwofangzaigongxwenjianjialile	文档我放在共享文件夹里了	0	1	文档我放在共享文件夹离了	文档我放在共享文件夹里了	文档我放在共享文件夹立了 / 文档 / 问答 / 问	文档我放在共享文件家里了 / 问当我放在共享文件夹里了 / 稳当我放在共享文件夹里了 / 文档我放在贡献文件夹里了	wen'dang'wo'fang'zai'gong'x'wen'jian'jia'li'le	wen'dang'wo'fang'zai'gong'x'wen'jian'jia'li'le
+validation100	alt	wendwofzaigxiangwjianjlil	文档我放在共享文件夹里了	0	2	稳定我放在共享文件夹理论	温度我放在共享文件夹里了	稳定我放在共享文件夹力量 / 问 / 文 / 温	文档我放在共享文件夹里了 / 温度我放在共享文件夹里来 / 文档我放在共享文件夹里来 / 稳定我放在共享文件夹里了	wen'd'wo'f'zai'g'xiang'w'jian'j'li'l	wen'd'wo'f'zai'g'xiang'w'jian'j'li'l
+validation100	abbr	wdwfzgxwjjll	文档我放在共享文件夹里了	0	0	我的违法中国显微镜建立了	我等我放在共享文件夹里了	-	我等我复制感谢我解决了了 / 我等我放在感谢我解决了了 / 我等我放在共享文件夹里来 / 我等我复制感谢我解决了啦	w'd'w'f'z'g'x'w'j'j'l'l	w'd'w'f'z'g'x'w'j'j'l'l
+validation100	repeat_middle	wendangwofangzaigongxiaangwenjianjialile	文档我放在共享文件夹里了	0	1	文档我放在恭喜啊昂文件夹里了	文档我放在共享文件夹里了	文档我放在攻下昂文件夹里了 / 文档我放在恭喜啊昂文件夹里乐 / 文档 / 问答	文档我放在恭喜啊昂文件夹里了 / 文档我放在攻下昂文件夹里了 / 文档我放在恭喜啊肮文件夹里了 / 文档我放在攻下肮文件夹里了	wen'dang'wo'fang'zai'gong'xia'ang'wen'jian'jia'li'le	wen'dang'wo'fang'zai'gong'xiang'wen'jian'jia'li'le
+validation100	near_middle	wendangwofangzaigongxisngwenjianjialile	文档我放在共享文件夹里了	0	2	文档我放在恭喜是那个文件夹离了	文档我放在恭喜是哪个文件夹里了	文档我放在恭喜是那个文件夹立了 / 文档 / 问答 / 问	文档我放在共享文件夹里了 / 文档我放在恭喜是那个文件夹里了 / 文档我放在工细是哪个文件夹里了 / 文档我放在恭喜说哪个文件夹里了	wen'dang'wo'fang'zai'gong'xi's'n'g'wen'jian'jia'li'le	wen'dang'wo'fang'zai'gong'xi's'n'g'wen'jian'jia'li'le
+validation100	abbrOne	xiangmushenmeshihkeyishangxian	项目什么时候可以上线	1	1	项目什么时候可以上线	项目什么时候可以上线	项目什么时候可以上限 / 项目 / 想 / 下	项目什么时候可以说航线 / 项目什么时候可以上限 / 项目什么时候可以使航线 / 项目什么时候可以试航线	xiang'mu'shen'me'shi'h'ke'yi'shang'xian	xiang'mu'shen'me'shi'h'ke'yi'shang'xian
+validation100	alt	xiangmshenmshihkeyshangx	项目什么时候可以上线	0	4	项目什么时候可以上下	想买什么时候可以上学	想 / 下 / 向 / 先	项目什么时候可以上学 / 想买什么时候可以上线 / 项目什么时候可以上线 / 想买什么时候可以伤心	xiang'm'shen'm'shi'h'ke'y'shang'x	xiang'm'shen'm'shi'h'ke'y'shang'x
+validation100	abbr	xmsmshkysx	项目什么时候可以上线	0	0	厦门市模式可以实现	想买什么时候可以数学	-	项目什么时候可以数学 / 下面什么时候可以数学 / 熊猫什么时候可以数学 / 想买什么时候可以实现	x'm's'm'sh'k'y's'x	x'm's'm's'h'k'y's'x
+validation100	repeat_middle	xiangmushenmeshihooukeyishangxian	项目什么时候可以上线	0	1	项目什么时候哦偶可以上线	项目什么时候可以上线	项目什么时候哦偶可以上限 / 项目 / 想 / 下	项目什么时候哦偶可以上线 / 项目什么时候噢偶可以上线 / 项目什么时候哦欧可以上线 / 项目什么时候噢欧可以上线	xiang'mu'shen'me'shi'ho'ou'ke'yi'shang'xian	xiang'mu'shen'me'shi'hou'ke'yi'shang'xian
+validation100	near_middle	xiangmushenmeshihpukeyishangxian	项目什么时候可以上线	0	1	项目什么是惠普可以上线	项目什么时候可以上线	项目什么是惠普可以上限 / 项目 / 想 / 下	项目什么时候扑可以上线 / 项目什么时候普可以上线 / 项目什么时候铺可以上线 / 项目什么时候扑克一上线	xiang'mu'shen'me'shi'h'pu'ke'yi'shang'xian	xiang'mu'shen'me'shi'hou'ke'yi'shang'xian
+validation100	abbrOne	ceshihuanjingylianbushangle	测试环境又连不上了	0	0	测试环境一脸不上了	测试环境一连不上了	测试 / 测试环境 / 测 / 侧	测试环境要连不上了 / 测试环境有连不上了 / 测试环境以连不上了 / 测试环境一脸不上了	ce'shi'huan'jing'y'lian'bu'shang'le	ce'shi'huan'jing'y'lian'bu'shang'le
+validation100	alt	ceshuanjyoulbusle	测试环境又连不上了	0	0	测栓就有了不说了	测试环境有了不少了	测栓就有了部署了 / 册数 / 测 / 侧	测试环境又来不说了 / 测试环境游览不上了 / 测试环境游览不说了 / 测试环节有了不少了	ce'shuan'j'you'l'bu's'le	ce's'huan'j'you'l'bu's'le
+validation100	abbr	cshjylbsl	测试环境又连不上了	0	0	长时间一览表数量	超市建议了吧顺利	长时间一览表设立	长时间有两本书了 / 长时间有了不少了 / 测试就要来不说了 / 长时间依赖别说了	c'sh'j'y'l'b's'l	c'sh'j'y'l'b's'l
+validation100	repeat_middle	ceshihuanjingyooulianbushangle	测试环境又连不上了	0	0	测试环境哟偶联不上了	测试环境哟欧连不上了	测试环境哟耦联不上了 / 测试环境哟欧连不上了 / 测试 / 测试环境	测试环境哟偶联不上了 / 测试环境哟偶连不上了 / 测试环境有连不上了 / 测试环境哟耦联不上了	ce'shi'huan'jing'yo'ou'lian'bu'shang'le	ce'shi'huan'jing'yo'ou'lian'bu'shang'le
+validation100	near_middle	ceshihuanjingypulianbushangle	测试环境又连不上了	0	0	测试环境杨浦连不上了	测试环境乐谱连不上了	测试 / 测试环境 / 测 / 侧	测试环境有连不上了 / 测试环境有谱连不上了 / 测试环境一扑连不上了 / 测试环境杨浦连不上了	ce'shi'huan'jing'y'pu'lian'bu'shang'le	ce'shi'huan'jing'y'pu'lian'bu'shang'le
+validation100	abbrOne	zhegewentizhiqyechuxianguo	这个问题之前也出现过	1	1	这个问题之前也出现过	这个问题之前也出现过	这个问题 / 这个 / 这 / 着	这个问题知却出现过 / 这个问题之前夜出现过 / 这个问题只企业出现过 / 这个问题之前爷出现过	zhe'ge'wen'ti'zhi'q'ye'chu'xian'guo	zhe'ge'wen'ti'zhi'q'ye'chu'xian'guo
+validation100	alt	zhegwentzhiqyecxiang	这个问题之前也出现过	0	0	这个问题之前也城乡	这个问题之前页次想	这 / 着 / 者 / 折	这个问题之前野餐想 / 这个问题之前也才想 / 这个问题只企业城乡 / 这个问题之前也抽象	zhe'g'wen't'zhi'q'ye'c'xiang	zhe'g'wen't'zhi'q'ye'c'xiang
+validation100	abbr	zgwtzqycxg	这个问题之前也出现过	0	0	这个问题债券与此相关	这个问题再去一次性格	-	这个问题再去一次性感 / 这个问题再去一次修改 / 这个问题之前一次性格 / 这个问题之前一次性感	z'g'w't'z'q'y'c'x'g	z'g'w't'z'q'y'c'x'g
+validation100	repeat_middle	zhegewentizhiqiaanyechuxianguo	这个问题之前也出现过	0	1	这个问题之气啊暗夜出现过	这个问题之前也出现过	这个问题之气啊俺也出现过 / 这个问题知其啊暗夜出现过 / 这个问题 / 这个	这个问题之气啊俺也出现过 / 这个问题之气啊暗夜出现过 / 这个问题稚气啊俺也出现过 / 这个问题志气啊俺也出现过	zhe'ge'wen'ti'zhi'qia'an'ye'chu'xian'guo	zhe'ge'wen'ti'zhi'qian'ye'chu'xian'guo
+validation100	near_middle	zhegewentizhiqisnyechuxianguo	这个问题之前也出现过	0	2	这个问题之气是农业出现过	这个问题知其实你也出现过	这个问题 / 这个 / 这 / 着	这个问题之前也出现过 / 这个问题只其实你也出现过 / 这个问题知其实那也出现过 / 这个问题直其实你也出现过	zhe'ge'wen'ti'zhi'qi's'n'ye'chu'xian'guo	zhe'ge'wen'ti'zhi'qi's'n'ye'chu'xian'guo
+validation100	abbrOne	gaihaolemafanzbangwokanyixia	改好了麻烦再帮我看一下	0	1	盖好了麻烦最棒我看一下	改好了麻烦再帮我看一下	该 / 盖好 / 改 / 改好	改好了麻烦在帮我看一下 / 改好了麻烦掌握看一下 / 改好了吗反正帮我看一下 / 改好了吗犯罪帮我看一下	gai'hao'le'ma'fan'z'bang'wo'kan'yi'xia	gai'hao'le'ma'fan'z'bang'wo'kan'yi'xia
+validation100	alt	gaihlemfanzbangwkanyxia	改好了麻烦再帮我看一下	0	1	盖好了么犯罪帮我看一下	改好了麻烦再帮我看一下	该 / 改 / 盖 / 概	改好了麻烦在帮我看一下 / 改好了吗反正帮我看一下 / 改好了吗犯罪帮我看一下 / 改好了吗繁殖帮我看一下	gai'h'le'm'fan'z'bang'w'kan'y'xia	gai'h'le'm'fan'z'bang'w'kan'y'xia
+validation100	abbr	ghlmfzbwkyx	改好了麻烦再帮我看一下	0	0	规划里面法制办我看一下	改好了吗复制帮我看一下	-	更好了吗复制帮我看一下 / 改好了吗放在帮我看一下 / 改好了吗负责帮我看一下 / 更好了吗放在帮我看一下	g'h'l'm'f'z'b'w'k'y'x	g'h'l'm'f'z'b'w'k'y'x
+validation100	repeat_middle	gaihaolemafanzaaibangwokanyixia	改好了麻烦再帮我看一下	0	0	改好了吗繁杂爱帮我看一下	改好了麻烦在帮我看一下	改好了吗繁杂艾帮我看一下 / 改好了吗繁杂哎帮我看一下 / 该 / 盖好	改好了吗繁杂爱帮我看一下 / 改好了麻烦咋爱帮我看一下 / 改好了吗繁杂艾帮我看一下 / 改好了吗繁杂哎帮我看一下	gai'hao'le'ma'fan'za'ai'bang'wo'kan'yi'xia	gai'hao'le'ma'fan'zai'bang'wo'kan'yi'xia
+validation100	near_middle	gaihaolemafanzsibangwokanyixia	改好了麻烦再帮我看一下	0	0	盖好了麻烦周四帮我看一下	改好了麻烦在帮我看一下	该 / 盖好 / 改 / 改好	改好了麻烦周四帮我看一下 / 改好了麻烦自私帮我看一下 / 改好了麻烦再思帮我看一下 / 改好了麻烦走私帮我看一下	gai'hao'le'ma'fan'z'si'bang'wo'kan'yi'xia	gai'hao'le'ma'fan'zai'bang'wo'kan'yi'xia
+validation100	abbrOne	zheduandaimakyishandiaoma	这段代码可以删掉吗	1	1	这段代码可以删掉吗	这段代码可以删掉吗	这 / 这段 / 折断 / 着	这段代码亏删掉吗 / 折断代码可以删掉吗 / 这段代码可以删掉马 / 这段代码可以删掉妈	zhe'duan'dai'ma'k'yi'shan'diao'ma	zhe'duan'dai'ma'k'yi'shan'diao'ma
+validation100	alt	zheddaimkeyshandma	这段代码可以删掉吗	0	3	这对代码可以山东吗	这对代码可以删掉吗	这 / 着 / 者 / 折	这对代码可以删代码 / 这段代码可以删掉吗 / 再核对代码可以删掉吗 / 这点代码可以删掉吗	zhe'd'dai'm'ke'y'shan'd'ma	zhe'd'dai'm'ke'y'shan'd'ma
+validation100	abbr	zddmkysdm	这段代码可以删掉吗	0	0	指定的模块颜色代码	做的代码可以说的吗	-	真的代码可以说的吗 / 做的代码可以说得没 / 知道的门口有收到吗 / 做的代码可以说的门	z'd'd'm'k'y's'd'm	z'd'd'm'k'y's'd'm
+validation100	repeat_middle	zheduandaimakeeyishandiaoma	这段代码可以删掉吗	0	1	这段代码可恶意删掉吗	这段代码可以删掉吗	这段代码刻恶意删掉吗 / 这段代码克恶意删掉吗 / 这 / 这段	这段代码可恶意删掉吗 / 这段代码刻恶意删掉吗 / 这段代码克恶意删掉吗 / 这段代码客恶意删掉吗	zhe'duan'dai'ma'ke'e'yi'shan'diao'ma	zhe'duan'dai'ma'ke'yi'shan'diao'ma
+validation100	near_middle	zheduandaimakryishandiaoma	这段代码可以删掉吗	0	1	这段代码块容易删掉吗	这段代码可以删掉吗	这 / 这段 / 折断 / 着	这段代码块容易删掉吗 / 这段代码看容易删掉吗 / 这段代码可容易删掉吗 / 这段代码库容易删掉吗	zhe'duan'dai'ma'k'r'yi'shan'diao'ma	zhe'duan'dai'ma'ke'yi'shan'diao'ma
+validation100	abbrOne	wozhelimeiyquanxiandakai	我这里没有权限打开	1	1	我这里没有权限打开	我这里没有权限打开	我 / 我这 / 我这里 / 握着	我这里没有全县打开 / 我这里没有权先打开 / 我这里没有权西安打开 / 我这里没有全线打开	wo'zhe'li'mei'y'quan'xian'da'kai	wo'zhe'li'mei'y'quan'xian'da'kai
+validation100	alt	wozlimyouqxiandkai	我这里没有权限打开	0	0	我这里没有缺陷打开	我在里面有去西安打开	我 / 握 / 窝 / 卧	我在里面有缺陷打开 / 我在里面有请先打开 / 我在里面有权限打开 / 我在里面有期限打开	wo'z'li'm'you'q'xian'd'kai	wo'z'li'm'you'q'xi'an'd'kai
+validation100	abbr	wzlmyqxdk	我这里没有权限打开	0	0	我这里没有缺陷打开	我在里面有情绪打开	我这里没有缺陷贷款	我在里面有缺陷打开 / 我在里面有取消打开 / 我在里面有情形打开 / 我在里面有权限打开	w'z'l'm'y'q'x'd'k	w'z'l'm'y'q'x'd'k
+validation100	repeat_middle	wozhelimeiyoouquanxiandakai	我这里没有权限打开	0	1	我这里没哟欧权限打开	我这里没有权限打开	我这里没哟欧全县打开 / 我这里没哟偶权限打开 / 我 / 我这	我这里没哟欧权限打开 / 我这里没哟偶权限打开 / 我这里没哟欧全县打开 / 我这里美哟欧权限打开	wo'zhe'li'mei'yo'ou'quan'xian'da'kai	wo'zhe'li'mei'you'quan'xian'da'kai
+validation100	near_middle	wozhelimeiypuquanxiandakai	我这里没有权限打开	0	1	我这里没有普权限打开	我这里没有权限打开	我 / 我这 / 我这里 / 握着	我这里没有谱权限打开 / 我这里没有普权限打开 / 我这里没有扑权限打开 / 我这里没有铺权限打开	wo'zhe'li'mei'y'pu'quan'xian'da'kai	wo'zhe'li'mei'you'quan'xian'da'kai
+validation100	abbrOne	shoudaoxiaoxiqjinkuaihuifu	收到消息请尽快回复	1	1	收到消息请尽快回复	收到消息请尽快回复	收到 / 手 / 受到 / 受	收到消息却尽快回复 / 收到消息气尽快回复 / 收到消息去尽快回复 / 收到消息起尽快回复	shou'dao'xiao'xi'q'jin'kuai'hui'fu	shou'dao'xiao'xi'q'jin'kuai'hui'fu
+validation100	alt	shoudxiaoxqingjkuaihfu	收到消息请尽快回复	0	3	收短消息请尽快回复	时候的消息请尽快回复	手 / 受 / 收 / 首	随后的消息请尽快回复 / 收到消息请尽快回复 / 稍后的消息请尽快回复 / 时候的消息清尽快回复	shou'd'xiao'x'qing'j'kuai'h'fu	s'hou'd'xiao'x'qing'j'kuai'h'fu
+validation100	abbr	sdxxqjkhf	收到消息请尽快回复	0	0	收到肖像权尽快恢复	十点下星期几口回复	收到肖像权尽快回复	三点下星期几口回复 / 收到下星期几口回复 / 四点下星期几口回复 / 稍等下星期几口回复	s'd'x'x'q'j'k'h'f	s'd'x'x'q'j'k'h'f
+validation100	repeat_middle	shoudaoxiaoxiqinngjinkuaihuifu	收到消息请尽快回复	0	3	收到消息亲能够尽快回复	收到消息亲那个尽快回复	收到 / 手 / 受到 / 受	收到消息亲能够尽快回复 / 收到消息请尽快回复 / 收到消息秦那个尽快回复 / 收到消息秦能够尽快回复	shou'dao'xiao'xi'qin'n'g'jin'kuai'hui'fu	shou'dao'xiao'xi'qin'n'g'jin'kuai'hui'fu
+validation100	near_middle	shoudaoxiaoxiqimgjinkuaihuifu	收到消息请尽快回复	0	3	收到消息起美国尽快回复	收到消息起美国尽快回复	收到 / 手 / 受到 / 受	收到消息起码给尽快回复 / 收到消息请尽快回复 / 收到消息气每个尽快回复 / 收到消息期末过尽快回复	shou'dao'xiao'xi'qi'm'g'jin'kuai'hui'fu	shou'dao'xiao'xi'qi'm'g'jin'kuai'hui'fu
+validation100	abbrOne	diannaochongqizhoujiuhaole	电脑重启之后就好了	0	1	电脑重启周就好了	电脑重启之后就好了	电脑重启州就好了 / 电脑重启啁啾好了 / 电脑 / 地	电脑重启最后就好了 / 电脑重启在后就好了 / 电脑重启周就好了 / 电脑充气之后就好了	dian'nao'chong'qi'zhou'jiu'hao'le	dian'nao'chong'qi'z'hou'jiu'hao'le
+validation100	alt	diannchongqzhihjiuhle	电脑重启之后就好了	0	2	电脑重庆只会就好了	电脑重庆之后就好了	地 / 点 / 第 / 电	电脑重启之后就好了 / 电脑重庆只好就好了 / 电脑重庆只会就好了 / 电脑重启只好就好了	dian'n'chong'q'zhi'h'jiu'h'le	dian'n'chong'q'zhi'h'jiu'h'le
+validation100	abbr	dncqzhjhl	电脑重启之后就好了	0	0	电脑城欺诈就好了	电脑重庆这就回来	电脑城欺诈结婚了	电脑出去之后就回来 / 电脑出去之后就好了 / 当你出去之后就回来 / 电脑出去之间回来	d'n'c'q'zh'j'h'l	d'n'c'q'zh'j'h'l
+validation100	repeat_middle	diannaochongqizhhihoujiuhaole	电脑重启之后就好了	0	1	电脑	电脑重启之后就好了	地 / 点 / 第 / 电	电脑 / 地 / 点 / 第	dian'nao'chong'qi'zh'h'i'hou'jiu'hao'le	dian'nao'chong'qi'zhi'hou'jiu'hao'le
+validation100	near_middle	diannaochongqizjihoujiuhaole	电脑重启之后就好了	0	2	电脑重启自己后就好了	电脑重启自己后就好了	电脑 / 地 / 点 / 第	电脑重启之后就好了 / 电脑重启自己候就好了 / 电脑重启着急后就好了 / 电脑重启着急候就好了	dian'nao'chong'qi'z'ji'hou'jiu'hao'le	dian'nao'chong'qi'z'ji'hou'jiu'hao'le
+validation100	abbrOne	zheliangtianyizhizaiclibiedeshiqing	这两天一直在处理别的事情	1	2	这两天一直在处理别的事情	这两天一直在车里别的事情	这里 / 这 / 这两天 / 这辆	这两天一直在处理别的事情 / 这两天一直再处理别的事情 / 这两天一直在城里别的事情 / 这两天一直在村里别的事情	zhe'liang'tian'yi'zhi'zai'c'li'bie'de'shi'qing	zhe'liang'tian'yi'zhi'zai'c'li'bie'de'shi'qing
+validation100	alt	zheltianyzhizchulbiedshiq	这两天一直在处理别的事情	1	1	这两天一直在处理别的事情	这两天一直在处理别的事情	这两天一直在处理别的时期 / 这 / 着 / 者	这两天一直做出了别的事情 / 这两天一直走出了别的事情 / 这两天一直站出来别的事情 / 这两天一直在出来别的事情	zhe'l'tian'y'zhi'z'chu'l'bie'd'shi'q	zhe'l'tian'y'zhi'z'chu'l'bie'd'shi'q
+validation100	abbr	zltyzzclbdsq	这两天一直在处理别的事情	0	0	专利统一组织从来不多少钱	这两天要再做从来不多少钱	-	这两天要再做处理表单事情 / 这两天要再做从来不打算去 / 这两天要正在处理表单事情 / 这两天要再找从来不多少钱	z'l't'y'z'z'c'l'b'd's'q	z'l't'y'z'z'c'l'b'd's'q
+validation100	repeat_middle	zheliangtianyizhizaichhulibiedeshiqing	这两天一直在处理别的事情	0	3	这两天一直在窗户离别的事情	这两天一直在窗户离别的事情	这里 / 这 / 这两天 / 这辆	这两天一直在窗户里别的事情 / 这两天一直在处理别的事情 / 这两天一直在窗户理别的事情 / 这两天一直在窗户狐狸别的事情	zhe'liang'tian'yi'zhi'zai'ch'hu'li'bie'de'shi'qing	zhe'liang'tian'yi'zhi'zai'ch'hu'li'bie'de'shi'qing
+validation100	near_middle	zheliangtianyizhizaicjulibiedeshiqing	这两天一直在处理别的事情	0	2	这两天一直在长距离别的事情	这两天一直在差距离别的事情	这里 / 这 / 这两天 / 这辆	这两天一直在处理别的事情 / 这两天一直在餐具离别的事情 / 这两天一直在长距离别的事情 / 这两天一直在车距离别的事情	zhe'liang'tian'yi'zhi'zai'c'ju'li'bie'de'shi'qing	zhe'liang'tian'yi'zhi'zai'c'ju'li'bie'de'shi'qing
+validation100	abbrOne	woyijinggentshishuoguole	我已经跟同事说过了	0	1	我已经跟他是说过了	我已经跟同事说过了	我已经 / 我 / 我已 / 我以	我已经跟他是说过了 / 我已经跟他师说过了 / 我已经跟她是说过了 / 我已经跟她师说过了	wo'yi'jing'gen't'shi'shuo'guo'le	wo'yi'jing'gen't'shi'shuo'guo'le
+validation100	alt	woyjinggtongsshuogle	我已经跟同事说过了	0	3	我已经共同所说过了	我已经给同事说过了	我已经共同所说给了 / 我 / 握 / 窝	我已经过同事说过了 / 我已经跟同事说过了 / 我已经工同事说过了 / 我已经给同事说给了	wo'y'jing'g'tong's'shuo'g'le	wo'y'jing'g'tong's'shuo'g'le
+validation100	abbr	wyjgtssgl	我已经跟同事说过了	0	5	我已经共同税收管理	我已经给同事说过了	-	我已经给同事说过来 / 我已经跟他说苏格兰 / 我已经过同事说过了 / 我已经跟同事说过了	w'y'j'g't's's'g'l	w'y'j'g't's's'g'l
+validation100	repeat_middle	woyijinggentonngshishuoguole	我已经跟同事说过了	0	3	我已经跟他哦牛奶故事说过了	我已经跟他哦牛奶格式说过了	我已经 / 我 / 我已 / 我以	我已经跟他哦牛奶故事说过了 / 我已经跟同事说过了 / 我已经跟她哦牛奶格式说过了 / 我已经跟他哦牛奶更是说过了	wo'yi'jing'gen'ton'n'g'shi'shuo'guo'le	wo'yi'jing'gen't'o'n'n'g'shi'shuo'guo'le
+validation100	near_middle	woyijinggentomgshishuoguole	我已经跟同事说过了	0	3	我已经跟他哦美国是说过了	我已经跟他哦美国是说过了	我已经 / 我 / 我已 / 我以	我已经跟她哦美国是说过了 / 我已经跟同事说过了 / 我已经跟他哦玫瑰是说过了 / 我已经跟他噢美国是说过了	wo'yi'jing'gen'to'm'g'shi'shuo'guo'le	wo'yi'jing'gen't'o'm'g'shi'shuo'guo'le
+validation100	abbrOne	mafanzaifayibgangcaidedizhi	麻烦再发一遍刚才的地址	0	1	麻烦再发一般刚才的地址	麻烦再发一遍刚才的地址	麻烦 / 吗 / 马 / 妈	麻烦再发一般刚才的地址 / 麻烦再发一杯刚才的地址 / 麻烦再发一本刚才的地址 / 麻烦再发一边刚才的地址	ma'fan'zai'fa'yi'b'gang'cai'de'di'zhi	ma'fan'zai'fa'yi'b'gang'cai'de'di'zhi
+validation100	alt	mafzaifyibgangcdedzhi	麻烦再发一遍刚才的地址	0	1	麻烦再放一般刚才的地址	麻烦再发一遍刚才的地址	麻烦再放一般刚才的导致 / 吗 / 马 / 妈	麻烦再发一般刚才的地址 / 麻烦再发一杯刚才的地址 / 麻烦再发一本刚才的地址 / 麻烦再发一边刚才的地址	ma'f'zai'f'yi'b'gang'c'de'd'zhi	ma'f'zai'f'yi'b'gang'c'de'd'zhi
+validation100	abbr	mfzfybgcddz	麻烦再发一遍刚才的地址	0	4	免费政府有不共产党地址	麻烦再发一遍工厂的地址	-	麻烦再发一般工厂的地址 / 麻烦再发一部工厂的地址 / 麻烦再发一遍刚才的地址 / 麻烦再发一边工厂的地址	m'f'z'f'y'b'g'c'd'd'z	m'f'z'f'y'b'g'c'd'd'z
+validation100	repeat_middle	mafanzaifayibiaangangcaidedizhi	麻烦再发一遍刚才的地址	0	1	麻烦再发一笔啊按刚才的地址	麻烦再发一遍刚才的地址	麻烦再发一笔啊安刚才的地址 / 麻烦再发一笔啊暗刚才的地址 / 麻烦 / 吗	麻烦再发一笔啊按刚才的地址 / 麻烦再发一笔啊安刚才的地址 / 麻烦再发一笔啊暗刚才的地址 / 麻烦再发一笔阿按刚才的地址	ma'fan'zai'fa'yi'bi'a'ang'ang'cai'de'di'zhi	ma'fan'zai'fa'yi'biang'ang'cai'de'di'zhi
+validation100	near_middle	mafanzaifayibisngangcaidedizhi	麻烦再发一遍刚才的地址	0	2	麻烦在法医比上年刚才的地址	麻烦再发一笔是你刚才的地址	麻烦 / 吗 / 马 / 妈	麻烦再发一遍刚才的地址 / 麻烦再发一笔说你刚才的地址 / 麻烦再发一闭上你刚才的地址 / 麻烦再发一比赛你刚才的地址	ma'fan'zai'fa'yi'bi's'n'gang'cai'de'di'zhi	ma'fan'zai'fa'yi'bi's'n'gang'cai'de'di'zhi
+validation100	abbrOne	mingtianshangwuhaiybiedeanpaima	明天上午还有别的安排吗	1	1	明天上午还有别的安排吗	明天上午还有别的安排吗	明天 / 明天上午 / 命题 / 明	明天上午还要别的安排吗 / 明天上午还要憋的安排吗 / 明天上午还有别的安排马 / 明天上午还要别的安排马	ming'tian'shang'wu'hai'y'bie'de'an'pai'ma	ming'tian'shang'wu'hai'y'bie'de'an'pai'ma
+validation100	alt	mingtshangwhaiybiedanpma	明天上午还有别的安排吗	0	1	明天上午还有别单品吗	明天上午还有别的安排吗	明 / 名 / 命 / 民	明天上午还要别的安排吗 / 明天上午还有别的安排马 / 明天上午还要别的安排马 / 明天上午还有别的安排妈	ming't'shang'w'hai'y'bie'dan'p'ma	ming't'shang'w'hai'y'bie'd'an'p'ma
+validation100	abbr	mtswhybdapm	明天上午还有别的安排吗	0	0	明天上午行业表达排名	明天上午喝一杯大屏幕	-	明天上午喝一杯打排名 / 明天上午喝一杯打破吗 / 明天上午喝一杯搭配吗 / 明天上午喝一杯大批吗	m't's'w'h'y'b'da'p'm	m't's'w'h'y'b'da'p'm
+validation100	repeat_middle	mingtianshangwuhaiyooubiedeanpaima	明天上午还有别的安排吗	0	1	明天上午嗨哟欧别的安排吗	明天上午还有别的安排吗	明天上午嗨哟偶别的安排吗 / 明天上午嗨哟欧别的安排马 / 明天 / 明天上午	明天上午嗨哟欧别的安排吗 / 明天上午嗨哟偶别的安排吗 / 明天上午嗨哟呕别的安排吗 / 明天上午嗨哟殴别的安排吗	ming'tian'shang'wu'hai'yo'ou'bie'de'an'pai'ma	ming'tian'shang'wu'hai'you'bie'de'an'pai'ma
+validation100	near_middle	mingtianshangwuhaiypubiedeanpaima	明天上午还有别的安排吗	0	1	明天上午还杨浦别的安排吗	明天上午还有别的安排吗	明天 / 明天上午 / 命题 / 明	明天上午还要扑别的安排吗 / 明天上午还要普别的安排吗 / 明天上午还要铺别的安排吗 / 明天上午还要朴别的安排吗	ming'tian'shang'wu'hai'y'pu'bie'de'an'pai'ma	ming'tian'shang'wu'hai'you'bie'de'an'pai'ma
+validation100	abbrOne	xiawudekegaidxingqiwule	下午的课改到星期五了	0	3	下午的课改的星期五了	下午的课改的星期五了	下午 / 下 / 洗 / 西	下午的可改的星期五了 / 下午的课改到星期五了 / 下午的课改大星期五了 / 下午的课改多星期五了	xia'wu'de'ke'gai'd'xing'qi'wu'le	xia'wu'de'ke'gai'd'xing'qi'wu'le
+validation100	alt	xiawdekgaidxingqwul	下午的课改到星期五了	0	3	下午的课改大兴区无论	下午的课改的星期五了	下午的课改大兴区物流 / 下 / 洗 / 西	下午的可改的星期五了 / 下午的课改到星期五了 / 下午的开盖的星期五了 / 下午的口盖的星期五了	xia'w'de'k'gai'd'xing'q'wu'l	xia'w'de'k'gai'd'xing'q'wu'l
+validation100	abbr	xwdkgdxqwl	下午的课改到星期五了	0	0	谢文东客观的需求网络	下午的看过的需求我来	谢文东客观的需求未来	下午的客观的需求我来 / 下午的看过的需求完了 / 下午的客观的需求完了 / 下午的可观的需求我来	x'w'd'k'g'd'x'q'w'l	x'w'd'k'g'd'x'q'w'l
+validation100	repeat_middle	xiawudekegaidaaoxingqiwule	下午的课改到星期五了	0	1	下午的课改大袄星期五了	下午的课改到星期五了	下午的课改大澳星期五了 / 下午的课改大袄星期五乐 / 下午 / 下	下午的课改大袄星期五了 / 下午的课改大奥星期五了 / 下午的课改大澳星期五了 / 下午的课改大傲星期五了	xia'wu'de'ke'gai'da'ao'xing'qi'wu'le	xia'wu'de'ke'gai'dao'xing'qi'wu'le
+validation100	near_middle	xiawudekegaidsoxingqiwule	下午的课改到星期五了	0	4	下午的课改但是哦星期五了	下午的课改电视哦星期五了	下午 / 下 / 洗 / 西	下午的课改的事哦星期五了 / 下午的课改打算哦星期五了 / 下午的课改到星期五了 / 下午的课改的书哦星期五了	xia'wu'de'ke'gai'd'so'xing'qi'wu'le	xia'wu'de'ke'gai'd's'o'xing'qi'wu'le
+validation100	abbrOne	jinwanyaojiaodezyexiewanlema	今晚要交的作业写完了吗	0	1	今晚要交的专业写完了吗	今晚要交的作业写完了吗	今晚 / 级 / 集 / 进	今晚要叫的作业写完了吗 / 今晚要交的这写完了吗 / 今晚要教的作业写完了吗 / 今晚要脚的作业写完了吗	jin'wan'yao'jiao'de'z'ye'xie'wan'le'ma	jin'wan'yao'jiao'de'z'ye'xie'wan'le'ma
+validation100	alt	jinwyaojdezyexwanlma	今晚要交的作业写完了吗	0	5	仅为要将的专业性万辆吗	今晚要加的作业写完了吗	级 / 集 / 进 / 几	今晚要讲的作业写完了吗 / 今晚要记得作业写完了吗 / 今晚要紧的作业写完了吗 / 今晚要交的作业写完了吗	jin'w'yao'j'de'z'ye'x'wan'l'ma	jin'w'yao'j'de'z'ye'x'wan'l'ma
+validation100	abbr	jwyjdzyxwlm	今晚要交的作业写完了吗	0	0	均为邮件地址也希望里面	就我已经到周一下午两名	均为邮件地址也希望联盟	就我已经到周一下午两面 / 就我已经到周一下午来吗 / 就我已经到周一下午了吗 / 就我已经到周一下午里面	j'w'y'j'd'z'y'x'w'l'm	j'w'y'j'd'z'y'x'w'l'm
+validation100	repeat_middle	jinwanyaojiaodezuuoyexiewanlema	今晚要交的作业写完了吗	0	1	今晚	今晚要交的作业写完了吗	级 / 集 / 进 / 几	今晚 / 级 / 集 / 进	jin'wan'yao'jiao'de'zu'u'o'ye'xie'wan'le'ma	jin'wan'yao'jiao'de'zuo'ye'xie'wan'le'ma
+validation100	near_middle	jinwanyaojiaodezioyexiewanlema	今晚要交的作业写完了吗	0	0	今晚要交的子哦耶写完了吗	今晚要交的自哦耶写完了吗	今晚要交的自哦耶写完了吗 / 今晚要叫的子哦耶写完了吗 / 今晚 / 级	今晚要叫的自哦耶写完了吗 / 今晚要交的字哦耶写完了吗 / 今晚要交的子哦耶写完了吗 / 今晚要叫的字哦耶写完了吗	jin'wan'yao'jiao'de'zi'o'ye'xie'wan'le'ma	jin'wan'yao'jiao'de'zi'o'ye'xie'wan'le'ma
+validation100	abbrOne	tingshuonabiandefjingtebiehao	听说那边的风景特别好	1	1	听说那边的风景特别好	听说那边的风景特别好	听说 / 听 / 提 / 停	听说那便的风景特别好 / 听说那变的风景特别好 / 听说哪边的风景特别好 / 听说那编的风景特别好	ting'shuo'na'bian'de'f'jing'te'bie'hao	ting'shuo'na'bian'de'f'jing'te'bie'hao
+validation100	alt	tingsnabdefjingtbieh	听说那边的风景特别好	1	1	听说那边的风景特别好	听说那边的风景特别好	听 / 提 / 停 / 题	听说那杯的风景特别好 / 听说那本的风景特别好 / 听说那部的风景特别好 / 听说那般的风景特别好	ting's'na'b'de'f'jing't'bie'h	ting's'na'b'de'f'jing't'bie'h
+validation100	abbr	tsnbdfjtbh	听说那边的风景特别好	0	0	提升内部豆腐今天保护	听说那边的飞机特别好	提升内部豆腐今天变化	听说那边的附件特别好 / 听说那边的附近特别好 / 听说你不到附近特别好 / 他是你不到附近特别好	t's'n'b'd'f'j't'b'h	t's'n'b'd'f'j't'b'h
+validation100	repeat_middle	tingshuonabiandefenngjingtebiehao	听说那边的风景特别好	0	2	听说那边的愤怒干净特别好	听说那边的愤怒干净特别好	听说 / 听 / 提 / 停	听说那边的风景特别好 / 听说那边的愤怒恭敬特别好 / 听说那边的愤怒国境特别好 / 听说那边的愤怒光景特别好	ting'shuo'na'bian'de'fen'n'g'jing'te'bie'hao	ting'shuo'na'bian'de'fen'n'g'jing'te'bie'hao
+validation100	near_middle	tingshuonabiandefemgjingtebiehao	听说那边的风景特别好	0	1	听说那边得分恶魔干净特别好	听说那边的风景特别好	听说 / 听 / 提 / 停	听说那边的风恶魔干净特别好 / 听说那边的风噩梦干净特别好 / 听说那边的风恶梦干净特别好 / 听说那边的风噩梦恭敬特别好	ting'shuo'na'bian'de'fe'm'g'jing'te'bie'hao	ting'shuo'na'bian'de'feng'jing'te'bie'hao
+validation100	abbrOne	haojiubujianzjinzenmeyang	好久不见最近怎么样	1	1	好久不见最近怎么样	好久不见最近怎么样	好 / 好久 / 好几 / 好久不见	好久不见租金怎么样 / 好久不见资金怎么样 / 好久不见至今怎么样 / 好久不见抓紧怎么样	hao'jiu'bu'jian'z'jin'zen'me'yang	hao'jiu'bu'jian'z'jin'zen'me'yang
+validation100	alt	haojbujzuijzenmyang	好久不见最近怎么样	1	1	好久不见最近怎么样	好久不见最近怎么样	好 / 哈 / 号 / 毫	好久不仅最近怎么样 / 好久不禁最近怎么样 / 好久不久最近怎么样 / 好久不解最近怎么样	hao'j'bu'j'zui'j'zen'm'yang	hao'j'bu'j'zui'j'zen'm'yang
+validation100	abbr	hjbjzjzmy	好久不见最近怎么样	0	2	好久不见自己怎么样	回家吧家最近怎么样	-	好久不见最近怎么样 / 回家比较早就怎么样 / 回家比较着急怎么样 / 回家吧就在家怎么样	h'j'b'j'z'j'z'm'y	h'j'b'j'z'j'z'm'y
+validation100	repeat_middle	haojiubujianzuuijinzenmeyang	好久不见最近怎么样	0	1	好	好久不见最近怎么样	好久 / 好几 / 好久不见 / 好就	好 / 好久 / 好几 / 好久不见	hao'jiu'bu'jian'zu'u'i'jin'zen'me'yang	hao'jiu'bu'jian'zui'jin'zen'me'yang
+validation100	near_middle	haojiubujianziijinzenmeyang	好久不见最近怎么样	0	0	好	好久不见资金怎么样	好久 / 好几 / 好久不见 / 好就	好 / 好久 / 好几 / 好久不见	hao'jiu'bu'jian'zi'i'jin'zen'me'yang	hao'jiu'bu'jian'zi'jin'zen'me'yang
+validation100	abbrOne	gangcaizaixiyifmeikandaoxiaoxi	刚才在洗衣服没看到消息	0	1	刚才在洗衣粉没看到消息	刚才在洗衣服没看到消息	刚才 / 感 / 刚 / 刚才在	刚才在洗衣粉没看到消息 / 刚才在洗衣房没看到消息 / 刚才在洗一份没看到消息 / 刚才在西衣服没看到消息	gang'cai'zai'xi'yi'f'mei'kan'dao'xiao'xi	gang'cai'zai'xi'yi'f'mei'kan'dao'xiao'xi
+validation100	alt	gangczaixyifmeikdaoxxi	刚才在洗衣服没看到消息	0	1	刚才在线依法没看到信息	刚才在洗衣服没看到消息	刚才在线依法没看到学习 / 感 / 刚 / 干	刚才在洗衣粉没看到消息 / 刚才在洗衣服没看到学习 / 刚才在新衣服没看到消息 / 刚才在洗衣服没看到休息	gang'c'zai'x'yi'f'mei'k'dao'x'xi	gang'c'zai'x'yi'f'mei'k'dao'x'xi
+validation100	abbr	gczxyfmkdxx	刚才在洗衣服没看到消息	0	0	贯彻执行一方面看到谢谢	刚才在洗衣服门口的消息	贯彻执行一方面看到学校	刚才在洗衣房门口的消息 / 刚才在洗衣粉门口的消息 / 刚才在新衣服门口的消息 / 刚才在洗衣服门口的学校	g'c'z'x'y'f'm'k'd'x'x	g'c'z'x'y'f'm'k'd'x'x
+validation100	repeat_middle	gangcaizaixiyifuumeikandaoxiaoxi	刚才在洗衣服没看到消息	0	1	刚才	刚才在洗衣服没看到消息	感 / 刚 / 刚才在 / 干	刚才 / 感 / 刚 / 刚才在	gang'cai'zai'xi'yi'fu'u'mei'kan'dao'xiao'xi	gang'cai'zai'xi'yi'fu'mei'kan'dao'xiao'xi
+validation100	near_middle	gangcaizaixiyifimeikandaoxiaoxi	刚才在洗衣服没看到消息	0	1	刚才	刚才在洗衣服没看到消息	感 / 刚 / 刚才在 / 干	刚才 / 感 / 刚 / 刚才在	gang'cai'zai'xi'yi'fi'mei'kan'dao'xiao'xi	gang'cai'zai'xi'yi'fu'mei'kan'dao'xiao'xi
+validation100	abbrOne	jintianxinkunilzaodianxiuxi	今天辛苦你了早点休息	1	1	今天辛苦你了早点休息	今天辛苦你了早点休息	今天 / 级 / 集 / 进	今天辛苦你啦傲点休息 / 今天辛苦你来早点休息 / 今天辛苦你聊早点休息 / 今天辛苦你俩早点休息	jin'tian'xin'ku'ni'l'zao'dian'xiu'xi	jin'tian'xin'ku'ni'l'zao'dian'xiu'xi
+validation100	alt	jintxinknilzaodxiux	今天辛苦你了早点休息	1	1	今天辛苦你了早点休息	今天辛苦你了早点休息	级 / 集 / 进 / 几	今天辛苦你来早点休息 / 今天辛苦你聊早点休息 / 今天辛苦你了造的休息 / 今天辛苦你了遭到休息	jin't'xin'k'ni'l'zao'd'xiu'x	jin't'xin'k'ni'l'zao'd'xiu'x
+validation100	abbr	jtxknlzdxx	今天辛苦你了早点休息	1	0	今天辛苦你了早点休息	今天想看哪里找到消息	-	今天想看哪里找到学校 / 今天想看哪里做的消息 / 今天想开哪里找到消息 / 今天想看那里找到消息	j't'x'k'n'l'z'd'x'x	j't'x'k'n'l'z'd'x'x
+validation100	repeat_middle	jintianxinkunileezaodianxiuxi	今天辛苦你了早点休息	0	3	今天辛苦你了饿早点休息	今天辛苦你了呃早点休息	今天辛苦你了呃早点休息 / 今天辛苦你了恶早点休息 / 今天 / 级	今天辛苦你了饿早点休息 / 今天辛苦你了早点休息 / 今天辛苦你了恶早点休息 / 今天辛苦你了额早点休息	jin'tian'xin'ku'ni'le'e'zao'dian'xiu'xi	jin'tian'xin'ku'ni'le'e'zao'dian'xiu'xi
+validation100	near_middle	jintianxinkunilrzaodianxiuxi	今天辛苦你了早点休息	0	3	今天辛苦你了人早点休息	今天辛苦你了人早点休息	今天 / 级 / 集 / 进	今天辛苦你了日早点休息 / 今天辛苦你了早点休息 / 今天辛苦你来人早点休息 / 今天辛苦你了然早点休息	jin'tian'xin'ku'ni'l'r'zao'dian'xiu'xi	jin'tian'xin'ku'ni'l'r'zao'dian'xiu'xi
+validation100	abbrOne	buzhaojidengnmangwanzaishuo	不着急等你忙完再说	1	1	不着急等你忙完再说	不着急等你忙完再说	不 / 部 / 不找 / 步	不只好几等你忙完再说 / 不再好几等你忙完再说 / 不做好几等你忙完再说 / 部着急等你忙完再说	bu'zhao'ji'deng'n'mang'wan'zai'shuo	bu'zhao'ji'deng'n'mang'wan'zai'shuo
+validation100	alt	buzjidnimwanzshuo	不着急等你忙完再说	0	0	不足基地你们完整说	不知记得你们玩再说	不 / 部 / 步 / 布	不在记得你们玩再说 / 不只记得你们玩再说 / 不足记得你们玩再说 / 不知记得你们玩在说	bu'z'ji'd'ni'm'wan'z'shuo	bu'z'ji'd'ni'm'wan'z'shuo
+validation100	abbr	bzjdnmwzs	不着急等你忙完再说	0	0	不自觉的你们我只是	帮助觉得你们我早上	不自觉的你们温州市	帮助记得你们我早上 / 帮助觉得你们为这是 / 帮助觉得你们我总是 / 帮助觉得你们为早上	b'z'j'd'n'm'w'z's	b'z'j'd'n'm'w'z's
+validation100	repeat_middle	buzhaojidengniimangwanzaishuo	不着急等你忙完再说	0	1	不	不着急等你忙完再说	部 / 不找 / 步 / 不着急	不 / 部 / 不找 / 步	bu'zhao'ji'deng'ni'i'mang'wan'zai'shuo	bu'zhao'ji'deng'ni'mang'wan'zai'shuo
+validation100	near_middle	buzhaojidengnomangwanzaishuo	不着急等你忙完再说	0	1	不着急等你哦忙完再说	不着急等你忙完再说	不 / 部 / 不找 / 步	不着急等你哦忙完再说 / 不着急等你噢忙完再说 / 不只好几等你哦忙完再说 / 不再好几等你哦忙完再说	bu'zhao'ji'deng'no'mang'wan'zai'shuo	bu'zhao'ji'deng'ni'mang'wan'zai'shuo
+validation100	abbrOne	nishuodenagewxiangqilaile	你说的那个我想起来了	1	2	你说的那个我想起来了	你说得那个我想起来了	你说 / 你 / 尼 / 你说的	你说的那个我想起来了 / 你说得哪个我想起来了 / 你说得那个妄想起来了 / 你说得那个问想起来了	ni'shuo'den'a'ge'w'xiang'qi'lai'le	ni'shuo'de'na'ge'w'xiang'qi'lai'le
+validation100	alt	nisdengewxiangqlail	你说的那个我想起来了	0	3	你是扽各位想起来了	你说得那个我想起来了	你 / 尼 / 泥 / 逆	你说得那个我想去来了 / 你说的那个我想起来了 / 你睡得那个我想起来了 / 你说得那个我想去来临	ni's'deng'e'w'xiang'q'lai'l	ni's'de'n'ge'w'xiang'q'lai'l
+validation100	abbr	nsdngwxqll	你说的那个我想起来了	0	0	您是都能够我想起来了	你说得那个我想去了啦	-	你收到那个我想去了啦 / 你说得那个我想去了了 / 你说得那个我想去浏览 / 你说得那个我想去理论	n's'd'n'g'w'x'q'l'l	n's'd'n'g'w'x'q'l'l
+validation100	repeat_middle	nishuodenagewooxiangqilaile	你说的那个我想起来了	0	0	你说得那个我哦想起来了	你说得那个我想起来了	你说的哪个我哦想起来了 / 你说得哪个我哦想起来了 / 你说 / 你	你说得那个我哦想起来了 / 你说的那个我哦想起来了 / 你说得那个我噢想起来了 / 你说得哪个我哦想起来了	ni'shuo'den'a'ge'wo'o'xiang'qi'lai'le	ni'shuo'den'a'ge'wo'xiang'qi'lai'le
+validation100	near_middle	nishuodenagewpxiangqilaile	你说的那个我想起来了	0	0	你说的那个物品想起来了	你说得那个我想起来了	你说 / 你 / 尼 / 你说的	你说得那个物品想起来了 / 你说得那个外婆想起来了 / 你说得那个我跑想起来了 / 你说得那个我拍想起来了	ni'shuo'den'a'ge'w'p'xiang'qi'lai'le	ni'shuo'den'a'ge'wo'xiang'qi'lai'le
+validation100	abbrOne	zhejianshikeyiwdianzailiaoma	这件事可以晚点再聊吗	0	1	这件事可以网点在聊吗	这件事可以晚点再聊吗	这件事 / 这 / 这家 / 这件	这件事可以为按在聊吗 / 这件是可以晚点再聊吗 / 这件事可以晚点再聊马 / 这件事可以五点在聊吗	zhe'jian'shi'ke'yi'w'dian'zai'liao'ma	zhe'jian'shi'ke'yi'w'dian'zai'liao'ma
+validation100	alt	zhejshikyiwdianzliaom	这件事可以晚点再聊吗	0	0	这就是可以网点资料吗	这就是可以晚点资料吗	这 / 着 / 者 / 折	这件事可以晚点资料吗 / 这就是可以五点资料吗 / 这件事可以五点资料吗 / 这就是可以五点整理澳门	zhe'j'shi'k'yi'w'dian'z'liao'm	zhe'j'shi'k'yi'w'dian'z'liao'm
+validation100	abbr	zjskywdzlm	这件事可以晚点再聊吗	0	0	这就是可以我的在里面	这就是可以我的资料吗	这就是可以我的这里面	这件事可以我的资料吗 / 在教室可以我的资料吗 / 自己是可以我的资料吗 / 浙江省可以我的资料吗	z'j's'k'y'w'd'z'l'm	z'j's'k'y'w'd'z'l'm
+validation100	repeat_middle	zhejianshikeyiwaandianzailiaoma	这件事可以晚点再聊吗	0	1	这件事可以哇暗点再聊吗	这件事可以晚点再聊吗	这件事可以哇暗点再聊马 / 这件事可以瓦暗点再聊吗 / 这件事 / 这	这件事可以哇暗点再聊吗 / 这件事可以哇暗点在聊吗 / 这件事可以瓦暗点再聊吗 / 这件事可以哇按点再聊吗	zhe'jian'shi'ke'yi'wa'an'dian'zai'liao'ma	zhe'jian'shi'ke'yi'wan'dian'zai'liao'ma
+validation100	near_middle	zhejianshikeyiwsndianzailiaoma	这件事可以晚点再聊吗	0	3	这件事可以猥琐难点在聊吗	这件事可以晚上你点在聊吗	这件事 / 这 / 这家 / 这件	这件事可以晚上你点再聊吗 / 这件事可以晚点再聊吗 / 这件事可以为是难点在聊吗 / 这件事可以为是你点在聊吗	zhe'jian'shi'ke'yi'w's'n'dian'zai'liao'ma	zhe'jian'shi'ke'yi'w's'n'dian'zai'liao'ma
+validation100	abbrOne	yuanlaishizmehuishi	原来是这么回事	0	3	原来是怎么回事	原来是怎么回事	原来 / 原来是 / 原 / 与	原来是怎么会是 / 原来是这么回事 / 原来是怎么会使 / 原来是怎么会时	yuan'lai'shi'z'me'hui'shi	yuan'lai'shi'z'me'hui'shi
+validation100	alt	yuanlshizmehshi	原来是这么回事	0	0	原来是怎么回事	原来是怎么回事	原 / 与 / 远 / 于	原来是怎么还是 / 原来是怎么会是 / 原谅是怎么回事 / 原料是怎么回事	yuan'l'shi'z'me'h'shi	yuan'l'shi'z'me'h'shi
+validation100	abbr	ylszmhs	原来是这么回事	0	0	原来是怎么回事	原来是怎么回事	-	饮料是怎么回事 / 原来是怎么还是 / 原来是怎么回收 / 饮料是怎么还是	y'l's'z'm'h's	y'l's'z'm'h's
+validation100	repeat_middle	yuanlaishizhhemehuishi	原来是这么回事	0	1	原来是指喝么会使	原来是这么回事	原来是指喝么会是 / 原来 / 原来是 / 原	原来是这喝么回事 / 原来是这喝么会是 / 原来是最后喝么回事 / 原来是最好喝么回事	yuan'lai'shi'zh'he'me'hui'shi	yuan'lai'shi'zhe'me'hui'shi
+validation100	near_middle	yuanlaishizjemehuishi	原来是这么回事	0	1	原来是自己饿么会使	原来是这么回事	原来是自己饿么会是 / 原来 / 原来是 / 原	原来是自己饿么回事 / 原来是自己饿么会是 / 原来是在家饿么回事 / 原来是这件饿么回事	yuan'lai'shi'z'j'e'me'hui'shi	yuan'lai'shi'zhe'me'hui'shi
+validation100	abbrOne	wohaiyiweinyijingzoule	我还以为你已经走了	1	1	我还以为你已经走了	我还以为你已经走了	我 / 我还 / 我还以为 / 握	我还以为那已经走了 / 我还以为您已经走了 / 我还以为能已经走了 / 我还以为内已经走了	wo'hai'yi'wei'n'yi'jing'zou'le	wo'hai'yi'wei'n'yi'jing'zou'le
+validation100	alt	wohyiwniyjingzle	我还以为你已经走了	2	4	我还以为你已经做了	我和以为你已经走了	我还以为你已经走了 / 我 / 握 / 窝	我会以为你已经走了 / 我喝一碗你已经走了 / 我还以为你已经走了 / 我很以为你已经走了	wo'h'yi'w'ni'y'jing'z'le	wo'h'yi'w'ni'y'jing'z'le
+validation100	abbr	whywnyjzl	我还以为你已经走了	0	1	我还以为农业竞争力	我还以为你已经走了	-	我还要为你已经走了 / 我还有为你已经走了 / 我还要问你已经走了 / 我还以为你已经走路	w'h'y'w'n'y'j'z'l	w'h'y'w'n'y'j'z'l
+validation100	repeat_middle	wohaiyiweiniiyijingzoule	我还以为你已经走了	0	1	我	我还以为你已经走了	我还 / 我还以为 / 握 / 窝	我 / 我还 / 我还以为 / 握	wo'hai'yi'wei'ni'i'yi'jing'zou'le	wo'hai'yi'wei'ni'yi'jing'zou'le
+validation100	near_middle	wohaiyiweinoyijingzoule	我还以为你已经走了	0	1	我还以为你哦已经走了	我还以为你已经走了	我 / 我还 / 我还以为 / 握	我还以为你哦已经走了 / 我还以为你噢已经走了 / 我还以为那哦已经走了 / 我还以为那噢已经走了	wo'hai'yi'wei'no'yi'jing'zou'le	wo'hai'yi'wei'ni'yi'jing'zou'le
+validation100	abbrOne	ruguoyoushijianjyiqiquba	如果有时间就一起去吧	0	1	如果有是简介一起去吧	如果有时间就一起去吧	如果有 / 如果 / 如 / 入股	如果有时间家一起去吧 / 如果有时间解一起去吧 / 如果有时间接一起去吧 / 如果有时间距一起去吧	ru'guo'you'shi'jian'j'yi'qi'qu'ba	ru'guo'you'shi'jian'j'yi'qi'qu'ba
+validation100	alt	rugyousjianjyiqqub	如果有时间就一起去吧	0	1	如果有是简介一起去吧	如果有时间就一起去吧	如 / 入 / 辱 / 乳	如果有时间家一起去吧 / 如果有时间解一起去吧 / 如果有时间接一起去吧 / 如果有时间距一起去吧	ru'g'you's'jian'j'yi'q'qu'b	ru'g'you's'jian'j'yi'q'qu'b
+validation100	abbr	rgysjjyqqb	如果有时间就一起去吧	0	1	如果有实践经验请确保	如果有时间就一起去吧	如果有实践经验轻骑兵	如果有时间家一起去吧 / 如果有时间解一起去吧 / 如果有时间接一起去吧 / 如果有时间就要去钱包	r'g'y's'j'j'y'q'q'b	r'g'y's'j'j'y'q'q'b
+validation100	repeat_middle	ruguoyoushijianjiiuyiqiquba	如果有时间就一起去吧	0	1	如果有	如果有时间就一起去吧	如果 / 如 / 入股 / 入	如果有 / 如果 / 如 / 入股	ru'guo'you'shi'jian'ji'i'u'yi'qi'qu'ba	ru'guo'you'shi'jian'jiu'yi'qi'qu'ba
+validation100	near_middle	ruguoyoushijianjouyiqiquba	如果有时间就一起去吧	0	1	如果有时间奇偶一起去吧	如果有时间就一起去吧	如果有 / 如果 / 如 / 入股	如果有时间解耦一起去吧 / 如果有时间奇偶一起去吧 / 如果有时间建瓯一起去吧 / 如果有时间佳偶一起去吧	ru'guo'you'shi'jian'j'ou'yi'qi'qu'ba	ru'guo'you'shi'jian'jiu'yi'qi'qu'ba
+validation100	abbrOne	zhebudianyingwokguohaojicile	这部电影我看过好几次了	1	1	这部电影我看过好几次了	这部电影我看过好几次了	这 / 这部电影 / 这不 / 着	这部电影我看过好几次乐 / 这部电影我看过号几次了 / 这部电影我看过好几辞了 / 这部电影我看果好几次了	zhe'bu'dian'ying'wo'k'guo'hao'ji'ci'le	zhe'bu'dian'ying'wo'k'guo'hao'ji'ci'le
+validation100	alt	zhebdianywokguohjicle	这部电影我看过好几次了	0	0	这部电影我看过后继承了	这部电影我看过后机场了	这 / 着 / 者 / 折	这部电影我看过火机场了 / 这部电影我看过会机场了 / 这部电影我看过红机场了 / 这部电影我看过会继承了	zhe'b'dian'y'wo'k'guo'h'ji'c'le	zhe'b'dian'y'wo'k'guo'h'ji'c'le
+validation100	abbr	zbdywkghjcl	这部电影我看过好几次了	0	0	这部电影我看规划就成了	这部电影我看过会检查了	-	这部电影我看过后检查了 / 这部电影我看过回家吃了 / 这部电影我看过后机场了 / 这部电影我看过很久材料	z'b'd'y'w'k'g'h'j'c'l	z'b'd'y'w'k'g'h'j'c'l
+validation100	repeat_middle	zhebudianyingwokaanguohaojicile	这部电影我看过好几次了	0	1	这部电影我卡安国好几次了	这部电影我看过好几次了	这部电影我卡按过好几次了 / 这部电影我卡安国好几次乐 / 这 / 这部电影	这部电影我卡安国好几次了 / 这部电影我卡按过好几次了 / 这部电影我卡按果好几次了 / 这部电影我卡安过好几次了	zhe'bu'dian'ying'wo'ka'an'guo'hao'ji'ci'le	zhe'bu'dian'ying'wo'kan'guo'hao'ji'ci'le
+validation100	near_middle	zhebudianyingwoksnguohaojicile	这部电影我看过好几次了	0	3	这部电影我看圣女果好几次了	这部电影我可是你过好几次了	这 / 这部电影 / 这不 / 着	这部电影我考试拿过好几次了 / 这部电影我看过好几次了 / 这部电影我考试难过好几次了 / 这部电影我开始难过好几次了	zhe'bu'dian'ying'wo'k's'n'guo'hao'ji'ci'le	zhe'bu'dian'ying'wo'k's'n'guo'hao'ji'ci'le
+validation100	abbrOne	youkonggeiwodgedianhua	有空给我打个电话	1	1	有空给我打个电话	有空给我打个电话	有 / 有空 / 又 / 由	有空给我点个电话 / 有空给我的个电话 / 有空给我多个电话 / 有空给我的哥电话	you'kong'gei'wo'd'ge'dian'hua	you'kong'gei'wo'd'ge'dian'hua
+validation100	alt	youkgeiwdagdianh	有空给我打个电话	0	1	游客给我打个电话	有空给我打个电话	有 / 又 / 由 / 友	有空给我打过电话 / 游客给我打个电话 / 游客给我打过电话 / 有可给我打个电话	you'k'gei'w'da'g'dian'h	you'k'gei'w'da'g'dian'h
+validation100	abbr	ykgwdgdh	有空给我打个电话	0	1	游客国外打个电话	有空给我打个电话	-	一块给我打个电话 / 游客给我打个电话 / 也可给我打个电话 / 一口给我打个电话	y'k'g'w'd'g'd'h	y'k'g'w'd'g'd'h
+validation100	repeat_middle	youkonggeiwodaagedianhua	有空给我打个电话	0	1	有空给我大阿哥电话	有空给我打个电话	有空给我打啊个电话 / 有空给我打阿哥电话 / 有 / 有空	有空给我打啊个电话 / 有空给我打阿哥电话 / 有空给我大阿哥电话 / 有空给我大啊个电话	you'kong'gei'wo'da'a'ge'dian'hua	you'kong'gei'wo'da'ge'dian'hua
+validation100	near_middle	youkonggeiwodsgedianhua	有空给我打个电话	0	4	有空给我第三个电话	有空给我打算个电话	有 / 有空 / 又 / 由	有空给我打扫个电话 / 有空给我的三个电话 / 有空给我打个电话 / 有空给我多少个电话	you'kong'gei'wo'd's'ge'dian'hua	you'kong'gei'wo'd's'ge'dian'hua
+validation100	abbrOne	wozaitingnjiezheshuo	我在听你接着说	1	1	我在听你接着说	我在听你接着说	我 / 我在 / 我再 / 握在	我再听你接着说 / 我再听那接着说 / 我再听年接着说 / 我再听您接着说	wo'zai'ting'n'jie'zhe'shuo	wo'zai'ting'n'jie'zhe'shuo
+validation100	alt	woztingnjiezshuo	我在听你接着说	1	1	我在听你接着说	我在听你接着说	我 / 握 / 窝 / 卧	我再听你接着说 / 我再听你接再说 / 我再听你姐再说 / 我再听那接着说	wo'z'ting'n'jie'z'shuo	wo'z'ting'n'jie'z'shuo
+validation100	abbr	wztnjzs	我在听你接着说	0	0	为主题南京中商	我昨天你就只是	-	我昨天那就这是 / 我昨天那家早上 / 我昨天你家早上 / 我昨天那件早上	w'z't'n'j'z's	w'z't'n'j'z's
+validation100	repeat_middle	wozaitingniijiezheshuo	我在听你接着说	0	0	我	我再听你接着说	我在 / 我再 / 握在 / 握	我 / 我在 / 我再 / 握在	wo'zai'ting'ni'i'jie'zhe'shuo	wo'zai'ting'ni'jie'zhe'shuo
+validation100	near_middle	wozaitingnojiezheshuo	我在听你接着说	0	0	我在听你哦接着说	我再听你接着说	我 / 我在 / 我再 / 握在	我再听你哦接着说 / 我再听你哦接着生活 / 我在听你哦接着说 / 我再听你哦接着收获	wo'zai'ting'no'jie'zhe'shuo	wo'zai'ting'ni'jie'zhe'shuo
+validation100	abbrOne	ganggangcaikandbuhaoyisi	刚刚才看到不好意思	1	2	刚刚才看到不好意思	刚刚才看得不好意思	刚刚 / 杠杆 / 感 / 刚	刚刚才看到不好意思 / 刚刚才看的不好意思 / 刚刚才看待不好意思 / 刚刚	gang'gang'cai'kan'd'bu'hao'yi'si	gang'gang'cai'kan'd'bu'hao'yi'si
+validation100	alt	ganggcaikdaobhaoysi	刚刚才看到不好意思	1	1	刚刚才看到不好意思	刚刚才看到不好意思	感 / 刚 / 干 / 敢	刚刚才可到不好意思 / 刚刚才开到不好意思 / 刚刚才快到不好意思 / 刚刚才开刀不好意思	gang'g'cai'k'dao'b'hao'y'si	gang'g'cai'k'dao'b'hao'y'si
+validation100	abbr	ggckdbhys	刚刚才看到不好意思	0	4	改革残酷的不好意思	哥哥查看得不好意思	-	刚刚才肯定不好意思 / 刚刚查看得不好意思 / 刚刚才看到不好意思 / 公共查看得不好意思	g'g'c'k'd'b'h'y's	g'g'c'k'd'b'h'y's
+validation100	repeat_middle	ganggangcaikandaaobuhaoyisi	刚刚才看到不好意思	0	1	刚刚才看大袄不好意思	刚刚才看到不好意思	刚刚才看大澳不好意思 / 刚刚才看大傲不好意思 / 刚刚 / 杠杆	刚刚才看大袄不好意思 / 刚刚才看大奥不好意思 / 刚刚才看大澳不好意思 / 刚刚才看大傲不好意思	gang'gang'cai'kan'da'ao'bu'hao'yi'si	gang'gang'cai'kan'dao'bu'hao'yi'si
+validation100	near_middle	ganggangcaikandsobuhaoyisi	刚刚才看到不好意思	0	2	刚刚才看电视哦不好意思	刚刚才看电视哦不好意思	刚刚 / 杠杆 / 感 / 刚	刚刚才看到不好意思 / 刚刚才看电视噢不好意思 / 刚刚才看的书哦不好意思 / 刚刚才看到说哦不好意思	gang'gang'cai'kan'd'so'bu'hao'yi'si	gang'gang'cai'kan'd's'o'bu'hao'yi'si
+validation100	abbrOne	chadianwanglejintshixingqitian	差点忘了今天是星期天	1	1	差点忘了今天是星期天	差点忘了今天是星期天	差点 / 茶点 / 差 / 查	茶点忘了今天是星期天 / 差点望了今天是星期天 / 差点 / 茶点	cha'dian'wang'le'jin't'shi'xing'qi'tian	cha'dian'wang'le'jin't'shi'xing'qi'tian
+validation100	alt	chadwangljintshixqit	差点忘了今天是星期天	0	1	差点网络今天是星期天	差点忘了今天是星期天	差 / 查 / 察 / 茶	差的网络今天是星期天 / 查的网络今天是星期天 / 差点网络今天是星期天 / 查到网络今天是星期天	cha'd'wang'l'jin't'shi'x'qi't	cha'd'wang'l'jin't'shi'x'qi't
+validation100	abbr	cdwljtsxqt	差点忘了今天是星期天	0	0	承担网络今天是星期天	吃得我理解他说星期天	-	吃的网络今天是星期天 / 菜单我理解他说星期天 / 成都我理解他说星期天 / 吃得我理解她说星期天	c'd'w'l'j't's'x'q't	c'd'w'l'j't's'x'q't
+validation100	repeat_middle	chadianwanglejintiaanshixingqitian	差点忘了今天是星期天	0	1	差点忘了浸提啊按时星期天	差点忘了今天是星期天	差点忘了近体啊按时星期天 / 差点忘了浸提啊暗示星期天 / 差点 / 茶点	差点忘了浸提啊暗示星期天 / 差点忘了浸提啊按时星期天 / 差点忘了近体啊暗示星期天 / 差点忘了近体啊按时星期天	cha'dian'wang'le'jin'ti'a'an'shi'xing'qi'tian	cha'dian'wang'le'jin'tian'shi'xing'qi'tian
+validation100	near_middle	chadianwanglejintisnshixingqitian	差点忘了今天是星期天	0	1	差点忘了近体诗您是星期天	差点忘了今天是星期天	差点 / 茶点 / 差 / 查	差点忘了今提升你是星期天 / 差点忘了今提升那是星期天 / 差点忘了今提升您是星期天 / 差点忘了今提示您是星期天	cha'dian'wang'le'jin'ti's'n'shi'xing'qi'tian	cha'dian'wang'le'jin'tian'shi'xing'qi'tian
+validation100	abbrOne	dengtianqihaoydianzaichumen	等天气好一点再出门	0	0	等天气好一点在出门	等天气好一点在出门	的 / 地 / 得 / 等	灯天气好一点在出门 / 登天气好一点在出门 / 瞪天气好一点在出门 / 邓天气好一点在出门	deng'tian'qi'hao'y'dian'zai'chu'men	deng'tian'qi'hao'y'dian'zai'chu'men
+validation100	alt	dengtqihyidzaicmen	等天气好一点再出门	0	0	等他期货一定在出门	等天气好一点在出门	等他期货一定在车门 / 的 / 地 / 得	等天气会议的在出门 / 等天气会议都在出门 / 灯天气会议的在出门 / 等他气候一点在出门	deng't'qi'h'yi'd'zai'c'men	deng't'qi'h'yi'd'zai'c'men
+validation100	abbr	dtqhydzcm	等天气好一点再出门	0	0	独特强化阅读者充满	的天气会议的支持吗	独特强化阅读者村民	的天气会议的支持没 / 的天气会议的支持面 / 的天气会议的支持民 / 的天气会议的支持明	d't'q'h'y'd'z'c'm	d't'q'h'y'd'z'c'm
+validation100	repeat_middle	dengtianqihaoyiidianzaichumen	等天气好一点再出门	0	0	的	等天气好一点在出门	地 / 得 / 等 / 登天	的 / 地 / 得 / 等	deng'tian'qi'hao'yi'i'dian'zai'chu'men	deng'tian'qi'hao'yi'dian'zai'chu'men
+validation100	near_middle	dengtianqihaoyodianzaichumen	等天气好一点再出门	0	0	等天气好哟点在出门	等天气好哟点在出门	灯天气好哟点在出门 / 登天气好哟点在出门 / 的 / 地	登天气好哟点在出门 / 灯天气好哟点在出门 / 瞪天气好哟点在出门 / 邓天气好哟点在出门	deng'tian'qi'hao'yo'dian'zai'chu'men	deng'tian'qi'hao'yo'dian'zai'chu'men
+validation100	abbrOne	nengtingjianwshuohuama	能听见我说话吗	1	1	能听见我说话吗	能听见我说话吗	能听 / 呢 / 能 / 嫩	能听见哇火花吗 / 能听见闻说话吗 / 能听见外说话吗 / 能听见我说话马	neng'ting'jian'w'shuo'hua'ma	neng'ting'jian'w'shuo'hua'ma
+validation100	alt	nengtjianwshuohma	能听见我说话吗	1	1	能听见我说话吗	能听见我说话吗	呢 / 能 / 嫩 / 讷	能听见闻说话吗 / 能推荐我说话吗 / 能听见我说好吗 / 能听见我说谎吗	neng't'jian'w'shuo'h'ma	neng't'jian'w'shuo'h'ma
+validation100	abbr	ntjwshm	能听见我说话吗	0	0	那天见危授命	那天今晚睡眠	-	那天今晚上面 / 那天降温什么 / 那天今晚上门 / 那天今晚什么	n't'j'w'sh'm	n't'j'w'sh'm
+validation100	repeat_middle	nengtingjianwooshuohuama	能听见我说话吗	0	2	能听见我哦说话吗	能听见我哦说话吗	能听间我哦说话吗 / 能听见我噢说话吗 / 能听 / 呢	能听见我说话吗 / 能听见我噢说话吗 / 能听 / 呢	neng'ting'jian'wo'o'shuo'hua'ma	neng'ting'jian'wo'o'shuo'hua'ma
+validation100	near_middle	nengtingjianwpshuohuama	能听见我说话吗	0	1	能听见物品说话吗	能听见我说话吗	能听 / 呢 / 能 / 嫩	能听见外婆说话吗 / 能听见物品说话吗 / 能听见我怕说话吗 / 能听见我跑说话吗	neng'ting'jian'w'p'shuo'hua'ma	neng'ting'jian'wo'shuo'hua'ma
+validation100	abbrOne	xiaciyidingjidtiqiangaosuwo	下次一定记得提前告诉我	0	1	下次一定基地提前告诉我	下次一定记得提前告诉我	下次 / 下 / 洗 / 瑕疵	下次一定鸡蛋提前告诉我 / 下次一定激动提前告诉我 / 下次一定几点提前告诉我 / 下次一定基地提前告诉我	xia'ci'yi'ding'ji'd'ti'qiang'ao'su'wo	xia'ci'yi'ding'ji'd'ti'qian'gao'su'wo
+validation100	alt	xiacyidjidtiqgaoswo	下次一定记得提前告诉我	0	4	下次一定基地提前告诉我	下次一点鸡蛋提前告诉我	下 / 洗 / 西 / 喜	下次一点鸡蛋提取告诉我 / 下次一点鸡蛋提起告诉我 / 下次一定记得提前告诉我 / 下次一定记得提取告诉我	xia'c'yi'd'ji'd'ti'q'gao's'wo	xia'c'yi'd'ji'd'ti'q'gao's'wo
+validation100	abbr	xcydjdtqgsw	下次一定记得提前告诉我	0	0	新成员大家都天气告诉我	现场有点简单他去公司玩	-	现场有大家的天气告诉我 / 现场有点简单他去公司为 / 下次要大家的天气告诉我 / 想吃一大家的天气告诉我	x'c'y'd'j'd't'q'g's'w	x'c'y'd'j'd't'q'g's'w
+validation100	repeat_middle	xiaciyidingjideetiqiangaosuwo	下次一定记得提前告诉我	0	3	下次一定记得饿提前告诉我	下次一定记得饿提前告诉我	下次一定记得呃提前告诉我 / 下次一定记得恶提前告诉我 / 下次 / 下	下次一定记得呃提前告诉我 / 下次一定记得提前告诉我 / 下次一定记得恶提前告诉我 / 下次一定记得额提前告诉我	xia'ci'yi'ding'ji'de'e'ti'qiang'ao'su'wo	xia'ci'yi'ding'ji'de'e'ti'qiang'ao'su'wo
+validation100	near_middle	xiaciyidingjidrtiqiangaosuwo	下次一定记得提前告诉我	0	3	下次一定几代人提前告诉我	下次一定鸡蛋人提前告诉我	下次 / 下 / 洗 / 瑕疵	下次一定记得人提前告诉我 / 下次一定记得提前告诉我 / 下次一定级的人提前告诉我 / 下次一顶级的人提前告诉我	xia'ci'yi'ding'ji'd'r'ti'qiang'ao'su'wo	xia'ci'yi'ding'ji'd'r'ti'qian'gao'su'wo
+validation100	abbrOne	womeitingqingchunzaishuoyibian	我没听清楚你再说一遍	0	0	我没听青春再说一遍	我没听青春再说一遍	我没停青春再说一遍 / 我没听清纯再说一遍 / 我 / 我没	我没听清纯再说一遍 / 我没听清醇再说一遍 / 我没听清春再说一遍 / 我没停青春再说一遍	wo'mei'ting'qing'chun'zai'shuo'yi'bian	wo'mei'ting'qing'chun'zai'shuo'yi'bian
+validation100	alt	womtingqchunzaisyib	我没听清楚你再说一遍	0	0	我们听青春再说一般	我们挺清楚你再说一遍	我们听青春再说一边 / 我 / 握 / 窝	我们听清楚你再说一遍 / 我们挺清楚能再说一遍 / 我们挺清楚你再试一遍 / 我们听清楚你再试一遍	wo'm'ting'q'chun'zai's'yi'b	wo'm'ting'q'chu'n'zai's'yi'b
+validation100	abbr	wmtqcnzsyb	我没听清楚你再说一遍	0	0	我们天气处女座事业部	我明天清晨你再说一遍	-	我明天清晨你再试一遍 / 我明天清晨你再试一般 / 我明天清晨你再说一般 / 我明天清晨你再试一杯	w'm't'q'c'n'z's'y'b	w'm't'q'c'n'z's'y'b
+validation100	repeat_middle	womeitingqingchuniizaishuoyibian	我没听清楚你再说一遍	0	1	我	我没听清楚你再说一遍	我没 / 我么 / 握 / 窝	我 / 我没 / 我么 / 握	wo'mei'ting'qing'chu'ni'i'zai'shuo'yi'bian	wo'mei'ting'qing'chu'ni'zai'shuo'yi'bian
+validation100	near_middle	womeitingqingchunozaishuoyibian	我没听清楚你再说一遍	0	0	我没听青春哦再说一遍	我没听青春哦再说一遍	我没停青春哦再说一遍 / 我没听清纯哦再说一遍 / 我 / 我没	我没听青春噢再说一遍 / 我没听清纯哦再说一遍 / 我没停青春哦再说一遍 / 我没听清春哦再说一遍	wo'mei'ting'qing'chun'o'zai'shuo'yi'bian	wo'mei'ting'qing'chun'o'zai'shuo'yi'bian
+validation100	abbrOne	jintianzhendetkaixinle	今天真的太开心了	1	1	今天真的太开心了	今天真的太开心了	今天 / 级 / 集 / 进	今天真的题爱心了 / 今天真的他开心了 / 今天真的她开心了 / 今天真的天开心了	jin'tian'zhen'de't'kai'xin'le	jin'tian'zhen'de't'kai'xin'le
+validation100	alt	jintzhendtaikxinl	今天真的太开心了	0	1	今天针对太开心了	今天真的太开心了	级 / 集 / 进 / 几	今天真的太开心里 / 今天真的太空心里 / 今天真的太空心灵 / 今天真的太开心来	jin't'zhen'd'tai'k'xin'l	jin't'zhen'd'tai'k'xin'l
+validation100	abbr	jtzdtkxl	今天真的太开心了	0	0	今天制度太可惜了	今天做得太快下来	-	今天做得太快写了 / 今天做得太快行李 / 今天做得太快下了 / 今天做得太快训练	j't'z'd't'k'x'l	j't'z'd't'k'x'l
+validation100	repeat_middle	jintianzhendetaaikaixinle	今天真的太开心了	0	1	今天真的他爱开心了	今天真的太开心了	今天真的她爱开心了 / 今天真的他爱开心乐 / 今天 / 级	今天真的她爱开心了 / 今天真的他爱开心了 / 今天在恨得她爱开心了 / 今天	jin'tian'zhen'de'ta'ai'kai'xin'le	jin'tian'zhen'de'tai'kai'xin'le
+validation100	near_middle	jintianzhendetsikaixinle	今天真的太开心了	0	1	今天真的铁丝开心了	今天真的太开心了	今天 / 级 / 集 / 进	今天真的吐司开心了 / 今天真的铁丝开心了 / 今天真的土司开心了 / 今天真的苔丝开心了	jin'tian'zhen'de't'si'kai'xin'le	jin'tian'zhen'de'tai'kai'xin'le
+validation100	abbrOne	youxigengxinwanljiaowoyixia	游戏更新完了叫我一下	0	1	游戏更新万辆叫我一下	游戏更新完了叫我一下	游戏 / 有 / 又 / 由	游戏更新完了教我一下 / 游戏更新玩了叫我一下 / 游戏更新万里叫我一下 / 游戏更新万辆叫我一下	you'xi'geng'xin'wan'l'jiao'wo'yi'xia	you'xi'geng'xin'wan'l'jiao'wo'yi'xia
+validation100	alt	youxgengxwanljiaowyix	游戏更新完了叫我一下	0	1	游戏更新万辆较为一些	游戏更新完了叫我一下	游戏更新万辆较为一下 / 有 / 又 / 由	游戏更新完了叫我一些 / 游戏更新完了较为一些 / 有些更新完了叫我一下 / 游戏更新完了较为一下	you'x'geng'x'wan'l'jiao'w'yi'x	you'x'geng'x'wan'l'jiao'w'yi'x
+validation100	abbr	yxgxwljwyx	游戏更新完了叫我一下	0	0	有相关喜闻乐见玩游戏	游戏感谢我理解我一下	有相关喜闻乐见问一下	游戏感谢我理解我要写 / 游戏感谢我理解我一些 / 一些感谢我理解我一下 / 游戏感谢我理解我游戏	y'x'g'x'w'l'j'w'y'x	y'x'g'x'w'l'j'w'y'x
+validation100	repeat_middle	youxigengxinwanleejiaowoyixia	游戏更新完了叫我一下	0	4	游戏更新完了阿胶我一下	游戏更新完了额角我一下	游戏更新完了额角我一下 / 游戏更新玩了阿胶我一下 / 游戏 / 有	游戏更新完了呃叫我一下 / 游戏更新玩了额角我一下 / 游戏更新完了叫我一下 / 游戏更新玩了呃叫我一下	you'xi'geng'xin'wan'le'e'jiao'wo'yi'xia	you'xi'geng'xin'wan'le'e'jiao'wo'yi'xia
+validation100	near_middle	youxigengxinwanlrjiaowoyixia	游戏更新完了叫我一下	0	3	游戏更新万辆任教我一下	游戏更新完了人叫我一下	游戏 / 有 / 又 / 由	游戏更新完了任教我一下 / 游戏更新完了叫我一下 / 游戏更新完了然叫我一下 / 游戏更新完了嚷叫我一下	you'xi'geng'xin'wan'l'r'jiao'wo'yi'xia	you'xi'geng'xin'wan'l'r'jiao'wo'yi'xia
+validation100	abbrOne	dengwoliangfenzmashanghuilai	等我两分钟马上回来	1	1	等我两分钟马上回来	等我两分钟马上回来	的 / 等我 / 地 / 得	等我两份在马上回来 / 瞪我两分钟马上回来 / 灯我两分钟马上回来 / 等我两分子马上回来	deng'wo'liang'fen'z'ma'shang'hui'lai	deng'wo'liang'fen'z'ma'shang'hui'lai
+validation100	alt	dengwliangfzhongmshanghlai	等我两分钟马上回来	2	1	等我两分钟马上后来	等我两分钟马上回来	等我两分钟马上回来 / 的 / 地 / 得	等我两分钟面上回来 / 等我两分钟马上后来 / 等我两分钟蒙上回来 / 的	deng'w'liang'f'zhong'm'shang'h'lai	deng'w'liang'f'zhong'm'shang'h'lai
+validation100	abbr	dwlfzmshl	等我两分钟马上回来	0	0	的未来发展没事了	的网络放在马上回来	的未来发展迷上了	的网络分钟马上回来 / 的网络负责马上回来 / 的网络复制马上回来 / 的网络房子没事了	d'w'l'f'z'm'sh'l	d'w'l'f'z'm's'h'l
+validation100	repeat_middle	dengwoliangfenzhoongmashanghuilai	等我两分钟马上回来	0	3	等我两分钟哦哦能够马上回来	等我两分钟哦哦那个马上回来	的 / 等我 / 地 / 得	等我两分钟哦哦哪个马上回来 / 等我两分钟马上回来 / 等我两分钟哦哦你过马上回来 / 等我两分钟哦哦难过马上回来	deng'wo'liang'fen'zho'o'n'g'ma'shang'hui'lai	deng'wo'liang'fen'zh'o'o'n'g'ma'shang'hui'lai
+validation100	near_middle	dengwoliangfenzhpngmashanghuilai	等我两分钟马上回来	0	3	等我两份照片能够马上回来	等我两分钟跑哪个马上回来	的 / 等我 / 地 / 得	等我两分钟害怕那个马上回来 / 等我两分钟马上回来 / 等我两分钟陪你给马上回来 / 等我两分钟和平能够马上回来	deng'wo'liang'fen'zh'p'n'g'ma'shang'hui'lai	deng'wo'liang'fen'zh'p'n'g'ma'shang'hui'lai
+validation100	abbrOne	gangcaiwangluoydianbuwending	刚才网络有点不稳定	0	1	刚才网络一点不稳定	刚才网络有点不稳定	刚才 / 感 / 刚 / 干	刚才网络一点不稳定 / 刚才网络要点不稳定 / 刚才网络优点不稳定 / 刚才网络用电不稳定	gang'cai'wang'luo'y'dian'bu'wen'ding	gang'cai'wang'luo'y'dian'bu'wen'ding
+validation100	alt	gangcwanglyoudbuwding	刚才网络有点不稳定	0	1	刚才网络有的不稳定	刚才网络有点不稳定	感 / 刚 / 干 / 敢	刚从网络有点不稳定 / 刚才往里有点不稳定 / 刚才往来有点不稳定 / 刚才网络有多不稳定	gang'c'wang'l'you'd'bu'w'ding	gang'c'wang'l'you'd'bu'w'ding
+validation100	abbr	gcwlydbwd	刚才网络有点不稳定	0	0	工程网络应当不稳定	广场玩了一点半我的	-	广场玩了一点帮我的 / 广场玩了一点傍晚的 / 刚才我来一点半我的 / 刚才我来一点帮我的	g'c'w'l'y'd'b'w'd	g'c'w'l'y'd'b'w'd
+validation100	repeat_middle	gangcaiwangluoyooudianbuwending	刚才网络有点不稳定	0	1	刚才网络哟欧点不稳定	刚才网络有点不稳定	刚才网络哟偶点不稳定 / 刚才网络哟欧电不稳定 / 刚才 / 感	刚才网络哟欧点不稳定 / 刚才网络哟偶点不稳定 / 刚才网络哟欧电不稳定 / 刚才网络哟呕点不稳定	gang'cai'wang'luo'yo'ou'dian'bu'wen'ding	gang'cai'wang'luo'you'dian'bu'wen'ding
+validation100	near_middle	gangcaiwangluoypudianbuwending	刚才网络有点不稳定	0	1	刚才网络一铺垫不稳定	刚才网络有点不稳定	刚才 / 感 / 刚 / 干	刚才网络一铺垫不稳定 / 刚才网络乐谱点不稳定 / 刚才网络有铺垫不稳定 / 刚才网络有谱点不稳定	gang'cai'wang'luo'y'pu'dian'bu'wen'ding	gang'cai'wang'luo'you'dian'bu'wen'ding
+validation100	abbrOne	nixiankaiyijbuyongdengwo	你先开一局不用等我	0	0	你先开一家不用等我	你先开已经不用等我	你先 / 你 / 逆袭 / 尼	你先开一家不用等我 / 你先可爱已经不用等我 / 你先开一件不用等我 / 你掀开一家不用等我	ni'xian'kai'yi'j'bu'yong'deng'wo	ni'xian'kai'yi'j'bu'yong'deng'wo
+validation100	alt	nixkaiyjubyongdwo	你先开一局不用等我	0	0	你想开业举办用的我	你想开一句不用等我	你 / 尼 / 泥 / 逆	你想开一举不用等我 / 你想开一局不用等我 / 你想开一具不用等我 / 你想开邮局不用等我	ni'x'kai'y'ju'b'yong'd'wo	ni'x'kai'y'ju'b'yong'd'wo
+validation100	abbr	nxkyjbydw	你先开一局不用等我	0	0	那些可以就不要单位	你想看已经不要等我	那些可以就不要地位	你想看已经不用等我 / 你想看眼睛不要等我 / 你想看邮件不要等我 / 你想看已经不要动物	n'x'k'y'j'b'y'd'w	n'x'k'y'j'b'y'd'w
+validation100	repeat_middle	nixiankaiyijuubuyongdengwo	你先开一局不用等我	0	0	你先	你先开一句不用等我	你 / 逆袭 / 尼 / 泥	你先 / 你 / 逆袭 / 尼	ni'xian'kai'yi'ju'u'bu'yong'deng'wo	ni'xian'kai'yi'ju'bu'yong'deng'wo
+validation100	near_middle	nixiankaiyijibuyongdengwo	你先开一局不用等我	0	0	你先开以及不用等我	你先开以及不用等我	你先开一级不用等我 / 你先开遗迹不用等我 / 你先 / 你	你先开一级不用等我 / 你先开遗迹不用等我 / 你掀开以及不用等我 / 你掀开一级不用等我	ni'xian'kai'yi'ji'bu'yong'deng'wo	ni'xian'kai'yi'ji'bu'yong'deng'wo
+validation100	abbrOne	yourenyiqidpaiweima	有人一起打排位吗	0	1	有人一起打牌为嘛	有人一起打排位吗	有人 / 有 / 游人 / 又	有人一起打牌为吗 / 有人一起打牌为嘛 / 有人一起的排位吗 / 有人一起打牌位吗	you'ren'yi'qi'd'pai'wei'ma	you'ren'yi'qi'd'pai'wei'ma
+validation100	alt	youryiqdapweim	有人一起打排位吗	0	0	有人一切搭配为民	有人一起打破为民	有人一切搭配未满 / 有 / 又 / 由	有人一起打破为名 / 有人一起打破微妙 / 有人一起打破未满 / 有人一起打牌为民	you'r'yi'q'da'p'wei'm	you'r'yi'q'da'p'wei'm
+validation100	abbr	yryqdpwm	有人一起打排位吗	0	0	有人要求点评我们	有人一起打破我们	-	一人一起打破我们 / 与人一起打破我们 / 有人一起打牌我们 / 有人要去打破我们	y'r'y'q'd'p'w'm	y'r'y'q'd'p'w'm
+validation100	repeat_middle	yourenyiqidaapaiweima	有人一起打排位吗	0	5	有人仪器打啊排位吗	有人一起打啊排位吗	有人一起打啊排位吗 / 游人仪器打啊排位吗 / 有人 / 有	有人仪器打啊排位吗 / 诱人一起打啊排位吗 / 有人一起大啊排位吗 / 有人一起打排位吗	you'ren'yi'qi'da'a'pai'wei'ma	you'ren'yi'qi'da'a'pai'wei'ma
+validation100	near_middle	yourenyiqidspaiweima	有人一起打排位吗	0	3	有人一起第三排为嘛	有人一起打扫排位吗	有人 / 有 / 游人 / 又	有人一起打算排位吗 / 有人一起打排位吗 / 有人一起打扫牌位吗 / 有人一起打算牌位吗	you'ren'yi'qi'd's'pai'wei'ma	you'ren'yi'qi'd's'pai'wei'ma
+validation100	abbrOne	wozhebiantingbudnideshengyin	我这边听不到你的声音	0	1	我这边听不懂你的声音	我这边听不到你的声音	我 / 我这 / 握着 / 我这边	我这边听不懂你的声音 / 我在河边听不到你的声音 / 我这边听不对你的声音 / 我在河边听不懂你的声音	wo'zhe'bian'ting'bu'd'ni'de'sheng'yin	wo'zhe'bian'ting'bu'd'ni'de'sheng'yin
+validation100	alt	wozbiantbudnidshengy	我这边听不到你的声音	0	1	我在变态不得你的声音	我这边听不到你的声音	我在变态不得你的生意 / 我 / 握 / 窝	我这边听不到你的生意 / 我这边听不懂你的声音 / 我这边听不懂你的生意 / 我这边听不到你的声誉	wo'z'bian't'bu'd'ni'd'sheng'y	wo'z'bian't'bu'd'ni'd'sheng'y
+validation100	abbr	wzbtbdndsy	我这边听不到你的声音	0	0	我招标投标电脑对所有	我准备同步电脑的使用	我招标投标电脑但是有	我准备同步电脑的声音 / 我准备同步对你的使用 / 我准备同步电脑的商业 / 我准备同步对你的声音	w'z'b't'b'd'n'd's'y	w'z'b't'b'd'n'd's'y
+validation100	repeat_middle	wozhebiantingbudaaonideshengyin	我这边听不到你的声音	0	1	我这边听不大袄你的声音	我这边听不到你的声音	我这边听不大傲你的声音 / 我这边听不大澳你的声音 / 我 / 我这	我这边听不大袄你的声音 / 我这边听不大奥你的声音 / 我这边停不大奥你的声音 / 我这边挺不大袄你的声音	wo'zhe'bian'ting'bu'da'ao'ni'de'sheng'yin	wo'zhe'bian'ting'bu'dao'ni'de'sheng'yin
+validation100	near_middle	wozhebiantingbudsonideshengyin	我这边听不到你的声音	0	1	我这边听不懂是哦你的声音	我这边听不到你的声音	我 / 我这 / 握着 / 我这边	我这边听不懂说哦你的声音 / 我这边听不懂是哦你的声音 / 我这边听不打算哦你的声音 / 我这边听不到十哦你的声音	wo'zhe'bian'ting'bu'd'so'ni'de'sheng'yin	wo'zhe'bian'ting'bu'dao'ni'de'sheng'yin
+validation100	abbrOne	zhegerenwuyzenmewancheng	这个任务要怎么完成	0	1	这个任务又怎么完成	这个任务要怎么完成	这个 / 这 / 这个人 / 这个任务	这个任务呀嗯么完成 / 这个任务有怎么完成 / 这个任务以怎么完成 / 这个任务已怎么完成	zhe'ge'ren'wu'y'zen'me'wan'cheng	zhe'ge'ren'wu'y'zen'me'wan'cheng
+validation100	alt	zhegrenwyaozmewcheng	这个任务要怎么完成	0	1	这个人我要怎么完成	这个任务要怎么完成	这 / 着 / 者 / 折	这个人我要怎么完成 / 这个任务腰怎么完成 / 这个任务要这么完成 / 这个任务摇怎么完成	zhe'g'ren'w'yao'z'me'w'cheng	zhe'g'ren'w'yao'z'me'w'cheng
+validation100	abbr	zgrwyzmwc	这个任务要怎么完成	0	1	中国人我要怎么完成	这个任务要怎么完成	中国人我要怎么为此	这个任务有怎么完成 / 这个任务以怎么完成 / 这个任务有这么完成 / 这个任务要再买完成	z'g'r'w'y'z'm'w'c	z'g'r'w'y'z'm'w'c
+validation100	repeat_middle	zhegerenwuyaaozenmewancheng	这个任务要怎么完成	0	1	这个任务亚奥怎么完成	这个任务要怎么完成	这个 / 这 / 这个人 / 这个任务	这个任务亚奥怎么完成 / 这个任务压啊哦怎么完成 / 这个 / 这	zhe'ge'ren'wu'ya'ao'zen'me'wan'cheng	zhe'ge'ren'wu'yao'zen'me'wan'cheng
+validation100	near_middle	zhegerenwuysozenmewancheng	这个任务要怎么完成	0	2	这个人无疑是哦怎么完成	这个任务有时哦怎么完成	这个 / 这 / 这个人 / 这个任务	这个任务要怎么完成 / 这个任务有事哦怎么完成 / 这个任务有时噢怎么完成 / 这个任务有所哦怎么完成	zhe'ge'ren'wu'y'so'zen'me'wan'cheng	zhe'ge'ren'wu'y's'o'zen'me'wan'cheng
+validation100	abbrOne	zhongyukeyxiabanle	终于可以下班了	1	1	终于可以下班了	终于可以下班了	终于 / 中 / 种 / 重	忠于可以下班了 / 终于可用下班了 / 终于可要下班了 / 重于可以下班了	zhong'yu'ke'y'xia'ban'le	zhong'yu'ke'y'xia'ban'le
+validation100	alt	zhongykeyxiable	终于可以下班了	0	1	重要可以下班了	终于可以下班了	中 / 种 / 重 / 终	重要可以下班了 / 中药可以下班了 / 中央可以下班了 / 中有可以下班了	zhong'y'ke'y'xia'b'le	zhong'y'ke'y'xia'b'le
+validation100	abbr	zykyxbl	终于可以下班了	0	0	资源可以向办理	这样看一下班里	资源可以向比例	这样看一下包里 / 左右看一下班里 / 左右看一下包里 / 这要看一下班里	z'y'k'y'x'b'l	z'y'k'y'x'b'l
+validation100	repeat_middle	zhongyukeyiixiabanle	终于可以下班了	0	1	终于	终于可以下班了	中 / 种 / 重 / 忠于	终于 / 中 / 种 / 重	zhong'yu'ke'yi'i'xia'ban'le	zhong'yu'ke'yi'xia'ban'le
+validation100	near_middle	zhongyukeyoxiabanle	终于可以下班了	0	0	终于可哟下班了	终于可哟下班了	终于刻哟下班了 / 终于克哟下班了 / 终于 / 中	终于科哟下班了 / 终于刻哟下班了 / 终于克哟下班了 / 终于客哟下班了	zhong'yu'ke'yo'xia'ban'le	zhong'yu'ke'yo'xia'ban'le
+validation100	abbrOne	zhecibisaishenmshihoukaishi	这次比赛什么时候开始	1	1	这次比赛什么时候开始	这次比赛什么时候开始	这次 / 这 / 着 / 者	这词比赛什么时候开始 / 这次比赛什么时候开市 / 这次比赛什么时候开是 / 这次	zhe'ci'bi'sai'shen'm'shi'hou'kai'shi	zhe'ci'bi'sai'shen'm'shi'hou'kai'shi
+validation100	alt	zhecbisshenmshihkais	这次比赛什么时候开始	1	1	这次比赛什么时候开始	这次比赛什么时候开始	这 / 着 / 者 / 折	这场比赛什么时候开始 / 这次比是什么时候开始 / 这次比萨什么时候开始 / 这次比说什么时候开始	zhe'c'bi's'shen'm'shi'h'kai's	zhe'c'bi's'shen'm'shi'h'kai's
+validation100	abbr	zcbssmshks	这次比赛什么时候开始	0	0	支持不是什么是开始	这次不是什么时候开始	支持不是什么是考试	早晨不是什么时候开始 / 支持不是什么时候开始 / 最初不是什么时候开始 / 自从不是什么时候开始	z'c'b's's'm'sh'k's	z'c'b's's'm's'h'k's
+validation100	repeat_middle	zhecibisaishenmeeshihoukaishi	这次比赛什么时候开始	0	1	这次比赛什么饿时候开始	这次比赛什么时候开始	这次比赛什么呃时候开始 / 这次比赛什么恶时候开始 / 这次 / 这	这次比赛什么呃时候开始 / 这次比赛什么饿时候开始 / 这次比赛什么恶时候开始 / 这次比赛什么额时候开始	zhe'ci'bi'sai'shen'me'e'shi'hou'kai'shi	zhe'ci'bi'sai'shen'me'shi'hou'kai'shi
+validation100	near_middle	zhecibisaishenmrshihoukaishi	这次比赛什么时候开始	0	1	这次比赛什么人时候开始	这次比赛什么时候开始	这次 / 这 / 着 / 者	这次比赛什么人时候开始 / 这次比赛什么让时候开始 / 这次比赛什么日时候开始 / 这次比赛什么任时候开始	zhe'ci'bi'sai'shen'm'r'shi'hou'kai'shi	zhe'ci'bi'sai'shen'me'shi'hou'kai'shi
+validation100	abbrOne	zhegejianpanyongqlaihenshufu	这个键盘用起来很舒服	1	1	这个键盘用起来很舒服	这个键盘用起来很舒服	这个 / 这 / 这个家 / 着	这个键盘勇气来很舒服 / 这个键盘涌起来很舒服 / 这个键盘用前来很舒服 / 这个键盘永起来很舒服	zhe'ge'jian'pan'yong'q'lai'hen'shu'fu	zhe'ge'jian'pan'yong'q'lai'hen'shu'fu
+validation100	alt	zhegjianpyongqlaihshuf	这个键盘用起来很舒服	1	1	这个键盘用起来很舒服	这个键盘用起来很舒服	这 / 着 / 者 / 折	这个机安排用起来很舒服 / 这个建平用起来很舒服 / 这个键盘用起来好舒服 / 这个建萍用起来很舒服	zhe'g'jian'p'yong'q'lai'h'shu'f	zhe'g'jian'p'yong'q'lai'h'shu'f
+validation100	abbr	zgjpyqlhsf	这个键盘用起来很舒服	0	0	在国际朋友圈联合守法	这个机票一起来很舒服	-	这个奖品一起来很舒服 / 这个机票引起了很舒服 / 这个机票一起来好舒服 / 这个机票一起了很舒服	z'g'j'p'y'q'l'h's'f	z'g'j'p'y'q'l'h's'f
+validation100	repeat_middle	zhegejianpanyongqiilaihenshufu	这个键盘用起来很舒服	0	1	这个	这个键盘用起来很舒服	这 / 这个家 / 着 / 者	这个 / 这 / 这个家 / 着	zhe'ge'jian'pan'yong'qi'i'lai'hen'shu'fu	zhe'ge'jian'pan'yong'qi'lai'hen'shu'fu
+validation100	near_middle	zhegejianpanyongqolaihenshufu	这个键盘用起来很舒服	0	1	这个键盘勇气哦来很舒服	这个键盘用起来很舒服	这个 / 这 / 这个家 / 着	这个键盘勇气哦来很舒服 / 这个键盘勇气噢来很舒服 / 这个键盘用去哦来很舒服 / 这个键盘用钱哦来很舒服	zhe'ge'jian'pan'yong'q'o'lai'hen'shu'fu	zhe'ge'jian'pan'yong'qi'lai'hen'shu'fu
+validation100	abbrOne	woxianghuanyitxindeshouji	我想换一台新的手机	0	3	我想换衣通信的手机	我想换一条新的时候见面	我想换衣通信的收集 / 我想 / 我 / 我先	我想换一条新的手机 / 我想换一台新的手机 / 我想换一套新的手机 / 我想换一趟新的手机	wo'xiang'huan'yi't'xin'de'shou'ji	wo'xiang'huan'yi't'xin'de'shou'ji
+validation100	alt	woxhuanytaixdesji	我想换一台新的手机	0	0	我喜欢一台新的手机	我喜欢一台新的手机	我喜欢一台新的设计 / 我 / 握 / 窝	我喜欢一台新的设计 / 我喜欢阳台新的手机 / 我喜欢一台想的手机 / 我喜欢一台下的手机	wo'x'huan'y'tai'x'de's'ji	wo'x'huan'y'tai'x'de's'ji
+validation100	abbr	wxhytxdsj	我想换一台新的手机	0	0	我喜欢有弹性的时间	我想喝一同学的时间	我喜欢有弹性的手机	我想喝一条新的时间 / 我喜欢有同学的时间 / 我想喝一台新的时间 / 我想喝一套新的时间	w'x'h'y't'x'd's'j	w'x'h'y't'x'd's'j
+validation100	repeat_middle	woxianghuanyitaaixindeshouji	我想换一台新的手机	0	1	我想换衣他爱新的手机	我想换一台新的手机	我想环艺他爱新的手机 / 我想换衣她爱新的手机 / 我想 / 我	我想换衣他爱心的手机 / 我想换衣他爱新的手机 / 我想换以他爱心的手机 / 我想环艺他爱心的手机	wo'xiang'huan'yi'ta'ai'xin'de'shou'ji	wo'xiang'huan'yi'tai'xin'de'shou'ji
+validation100	near_middle	woxianghuanyitsixindeshouji	我想换一台新的手机	0	1	我想换衣铁丝新的手机	我想换一台新的手机	我想换衣铁丝新的收集 / 我想 / 我 / 我先	我想换一条死心的时候见面 / 我想换一条私信的手机 / 我想换一条死心的手机 / 我想换一天私信的手机	wo'xiang'huan'yi't'si'xin'de'shou'ji	wo'xiang'huan'yi'tai'xin'de'shou'ji
+validation100	abbrOne	weishenmeyizhixshizhengzaijiazai	为什么一直显示正在加载	0	5	为什么一直辖市正在加载	为什么一只小时正在加载	为什么 / 为 / 位 / 威慑	为什么一直想是正在加载 / 为什么一直小时正在加载 / 为什么一直形式正在加载 / 为什么一直显示正在加载	wei'shen'me'yi'zhi'x'shi'zheng'zai'jia'zai	wei'shen'me'yi'zhi'x'shi'zheng'zai'jia'zai
+validation100	alt	weismeyzhixshizzaijzai	为什么一直显示正在加载	0	0	为什么要直辖市正在加载	为什么一只小时正在就在	为 / 位 / 微 / 未	为什么一只小时正在加载 / 为什么一只小时正在将在 / 为什么一直消失在在家在 / 为什么一直想是正在就在	wei's'me'y'zhi'x'shi'z'zai'j'zai	wei's'me'y'zhi'x'shi'z'zai'j'zai
+validation100	abbr	wsmyzxszzjz	为什么一直显示正在加载	0	0	为什么要直辖市正在加载	为什么要这些是在自己做	为什么要直辖市自助建站	晚上没有这些是在自己做 / 为什么要在学生正在进展 / 为什么要在学生正在建筑 / 晚上没有在学生正在进展	w's'm'y'z'x's'z'z'j'z	w's'm'y'z'x's'z'z'j'z
+validation100	repeat_middle	weishenmeyizhixiaanshizhengzaijiazai	为什么一直显示正在加载	0	2	为什么一直下按时正在加载	为什么一直下按时正在加载	为什么一直下暗示正在加载 / 为什么一之下按时正在加载 / 为什么 / 为	为什么一直显示正在加载 / 为什么一直下暗示正在加载 / 为什么一之下按时正在加载 / 为什么一致下按时正在加载	wei'shen'me'yi'zhi'xia'an'shi'zheng'zai'jia'zai	wei'shen'me'yi'zhi'xia'an'shi'zheng'zai'jia'zai
+validation100	near_middle	weishenmeyizhixisnshizhengzaijiazai	为什么一直显示正在加载	0	2	为什么一直牺牲您是正在加载	为什么一直牺牲那时正在加载	为什么 / 为 / 位 / 威慑	为什么一直显示正在加载 / 为什么一直牺牲那时正在家在 / 为什么一直牺牲你是正在加载 / 为什么一直牺牲女士正在加载	wei'shen'me'yi'zhi'xi's'n'shi'zheng'zai'jia'zai	wei'shen'me'yi'zhi'xi's'n'shi'zheng'zai'jia'zai
+validation100	abbrOne	zhegeruanjianzhiclixianshiyongma	这个软件支持离线使用吗	1	2	这个软件支持离线使用吗	这个软件支持历险使用吗	这个 / 这 / 这个软件 / 着	这个软件支持离线使用吗 / 这个软件支持里现实用吗 / 这个软件之处理现实用吗 / 这个软件之处理西安使用吗	zhe'ge'ruan'jian'zhi'c'li'xian'shi'yong'ma	zhe'ge'ruan'jian'zhi'c'li'xian'shi'yong'ma
+validation100	alt	zhegruanjzhiclixshiyma	这个软件支持离线使用吗	1	0	这个软件支持离线使用吗	这个软件之处理性使用吗	这 / 着 / 者 / 折	这个软件之处理想使用吗 / 这个软件支持理性使用吗 / 这个软件支持理想使用吗 / 这个软件之处理想实验吗	zhe'g'ruan'j'zhi'c'li'x'shi'y'ma	zhe'g'ruan'j'zhi'c'li'x'shi'y'ma
+validation100	abbr	zgrjzclxsym	这个软件支持离线使用吗	0	0	中国人建筑材料协商页面	这个软件在车里学生一名	中国人建筑材料协商域名	这个软件在车里享受一名 / 这个软件在车里学生一面 / 这个软件在车里学生页面 / 这个软件在车里享受一面	z'g'r'j'z'c'l'x's'y'm	z'g'r'j'z'c'l'x's'y'm
+validation100	repeat_middle	zhegeruanjianzhichhilixianshiyongma	这个软件支持离线使用吗	0	1	这个	这个软件支持离线使用吗	这 / 这个软件 / 着 / 者	这个 / 这 / 这个软件 / 着	zhe'ge'ruan'jian'zhi'ch'h'i'li'xian'shi'yong'ma	zhe'ge'ruan'jian'zhi'chi'li'xian'shi'yong'ma
+validation100	near_middle	zhegeruanjianzhicjilixianshiyongma	这个软件支持离线使用吗	0	2	这个软件支持激励显示用吗	这个软件支持激励现实用吗	这个 / 这 / 这个软件 / 着	这个软件支持离线使用吗 / 这个软件支持极力现实用吗 / 这个软件支持激励西安使用吗 / 这个软件支持吉利现实用吗	zhe'ge'ruan'jian'zhi'c'ji'li'xian'shi'yong'ma	zhe'ge'ruan'jian'zhi'c'ji'li'xian'shi'yong'ma
+validation100	abbrOne	dakaiyihoupmujiuheile	打开以后屏幕就黑了	1	1	打开以后屏幕就黑了	打开以后屏幕就黑了	打开 / 大 / 打 / 大开	打开以后屏幕酒黑了 / 打开以后屏幕九黑了 / 打开以后屏幕旧黑了 / 打开以后屏幕久黑了	da'kai'yi'hou'p'mu'jiu'hei'le	da'kai'yi'hou'p'mu'jiu'hei'le
+validation100	alt	dakyihpingmjiuhle	打开以后屏幕就黑了	0	0	打开以后屏幕就好了	打开一会屏幕就好了	大 / 打 / 答 / 达	打开一会平面就好了 / 打开一海平面就好了 / 打开一行屏幕就好了 / 打开一回屏幕就好了	da'k'yi'h'ping'm'jiu'h'le	da'k'yi'h'ping'm'jiu'h'le
+validation100	abbr	dkyhpmjhl	打开以后屏幕就黑了	0	0	都可以海平面就好了	都可以后碰面就回来	-	都可以后碰面就好了 / 打开一会碰面就回来 / 打开一会屏幕就回来 / 打开一会拼命就回来	d'k'y'h'p'm'j'h'l	d'k'y'h'p'm'j'h'l
+validation100	repeat_middle	dakaiyihoupinngmujiuheile	打开以后屏幕就黑了	0	1	打开以后贫农灌木就黑了	打开以后屏幕就黑了	打开 / 大 / 打 / 大开	打开以后贫农灌木就黑了 / 打开以后贫农古墓就黑了 / 打开以后品那个目就黑了 / 打开以后贫农过目就黑了	da'kai'yi'hou'pin'n'g'mu'jiu'hei'le	da'kai'yi'hou'ping'mu'jiu'hei'le
+validation100	near_middle	dakaiyihoupimgmujiuheile	打开以后屏幕就黑了	0	1	打开以后皮毛灌木就黑了	打开以后屏幕就黑了	打开 / 大 / 打 / 大开	打开以后皮毛灌木就黑了 / 打开以后皮毛古墓就黑了 / 打开以后皮毛过目就黑了 / 打开以后媲美灌木就黑了	da'kai'yi'hou'pi'm'g'mu'jiu'hei'le	da'kai'yi'hou'ping'mu'jiu'hei'le
+validation100	abbrOne	nikeyibazittiaodayidian	你可以把字体调大一点	0	0	你可以八字头条大一点	你可以把字条条大一点	你可以 / 你可 / 你 / 尼	你可以把自条条大一点 / 你可以把字条大一点 / 你可以把字体条大一点 / 你可以把自跳跳大一点	ni'ke'yi'ba'zi't'tiao'da'yi'dian	ni'ke'yi'ba'zi't'tiao'da'yi'dian
+validation100	alt	nikyibzittiaodyid	你可以把字体调大一点	0	0	你可以包子头条多一点	你可以把字体调低一点	你可以包子头条第一代 / 你 / 尼 / 泥	你可以把自她跳得一点 / 你可以把自他跳得一点 / 你可以把资他跳得一点 / 你可以把字体跳得一点	ni'k'yi'b'zi't'tiao'd'yi'd	ni'k'yi'b'zi't'tiao'd'yi'd
+validation100	abbr	nkybzttdyd	你可以把字体调大一点	0	0	你可以标注探讨多余的	你可以帮助她跳得有点	你可以标注探讨多一点	你可以帮助他跳得有点 / 你可以帮助她听到一点 / 你可以帮助他听到一点 / 你可以帮助她听到有点	n'k'y'b'z't't'd'y'd	n'k'y'b'z't't'd'y'd
+validation100	repeat_middle	nikeyibazitiitiaodayidian	你可以把字体调大一点	0	1	你可以	你可以把字体调大一点	你可 / 你 / 尼 / 泥	你可以 / 你可 / 你 / 尼	ni'ke'yi'ba'zi'ti'i'tiao'da'yi'dian	ni'ke'yi'ba'zi'ti'tiao'da'yi'dian
+validation100	near_middle	nikeyibazitotiaodayidian	你可以把字体调大一点	0	2	你可以八字帖哦调大一点	你可以把字体哦条大一点	你可以 / 你可 / 你 / 尼	你可以把字体调大一点 / 你可以把字体哦调大一点 / 你可以把字体噢条大一点 / 你可以把字体哦跳大一点	ni'ke'yi'ba'zi'to'tiao'da'yi'dian	ni'ke'yi'ba'zi't'o'tiao'da'yi'dian
+validation100	abbrOne	xiazaisuduzmezhememan	下载速度怎么这么慢	1	1	下载速度怎么这么慢	下载速度怎么这么慢	下载 / 下载速度 / 下 / 洗	下载速度这么这么慢 / 下载速度怎么这么满 / 下载速度怎么这么漫 / 下载速度怎么这么曼	xia'zai'su'du'z'me'zhe'me'man	xia'zai'su'du'z'me'zhe'me'man
+validation100	alt	xiazsudzenmzhemman	下载速度怎么这么慢	0	1	下载速度怎么着慢慢	下载速度怎么这么慢	下 / 洗 / 西 / 喜	下周速度怎么这么慢 / 下周素的怎么这么慢 / 狭窄速度怎么这么慢 / 下周苏丹怎么这么慢	xia'z'su'd'zen'm'zhe'm'man	xia'z'su'd'zen'm'zhe'm'man
+validation100	abbr	xzsdzmzmm	下载速度怎么这么慢	0	0	下载速度怎么做密码	现在睡得怎么这么慢	下载速度怎么做妈妈	现在睡得怎么做妈妈 / 现在睡得怎么做妹妹 / 现在睡得怎么这么忙 / 现在睡得怎么走妈妈	x'z's'd'z'm'z'm'm	x'z's'd'z'm'z'm'm
+validation100	repeat_middle	xiazaisuduzeenmezhememan	下载速度怎么这么慢	0	1	下载速度则嗯么这么慢	下载速度怎么这么慢	下载速度责嗯么这么慢 / 下载速度择嗯么这么慢 / 下载 / 下载速度	下载速度则嗯么这么慢 / 下载速度责嗯么这么慢 / 下载速度择嗯么这么慢 / 下载速度泽嗯么这么慢	xia'zai'su'du'ze'en'me'zhe'me'man	xia'zai'su'du'zen'me'zhe'me'man
+validation100	near_middle	xiazaisuduzrnmezhememan	下载速度怎么这么慢	0	2	下载速度责任那么这么慢	下载速度责任那么这么慢	下载 / 下载速度 / 下 / 洗	下载速度怎么这么慢 / 下载速度昨日那么这么慢 / 下载速度自然那么这么慢 / 下载速度周日那么这么慢	xia'zai'su'du'z'r'n'me'zhe'me'man	xia'zai'su'du'z'r'n'me'zhe'me'man
+validation100	abbrOne	mimashucuolzenmeban	密码输错了怎么办	0	0	密码书错漏怎么办	密码似乎错了怎么办	密码 / 密 / 米 / 迷	密码似乎错漏怎么办 / 密码似乎错乱怎么办 / 密码书错啦嗯么办 / 密码似乎错啦怎么办	mi'ma'shu'cuo'l'zen'me'ban	mi'ma's'hu'cuo'l'zen'me'ban
+validation100	alt	mimshuclezmeb	密码输错了怎么办	0	0	密码输出了怎么办	密码蔬菜了怎么办	密 / 米 / 迷 / 秘	秘密蔬菜了怎么办 / 密码输出了怎么办 / 秘密输出了怎么办 / 密码似乎吃了怎么办	mi'm'shu'c'le'z'me'b	mi'm'shu'c'le'z'me'b
+validation100	abbr	mmsclzmb	密码输错了怎么办	0	0	密码生产力怎么办	妈妈说出来怎么办	-	妈妈说处理怎么办 / 妈妈说材料在面包 / 妈妈说材料怎么办 / 妈妈上传了怎么办	m'm's'c'l'z'm'b	m'm's'c'l'z'm'b
+validation100	repeat_middle	mimashucuoleezenmeban	密码输错了怎么办	0	0	密码书错了饿怎么办	密码似乎错了呃怎么办	密码数错了饿怎么办 / 密码书错了呃怎么办 / 密码 / 密	密码似乎错了饿怎么办 / 密码似乎错了恶怎么办 / 密码似乎错了额怎么办 / 密码似乎错了俄怎么办	mi'ma'shu'cuo'le'e'zen'me'ban	mi'ma's'hu'cuo'le'e'zen'me'ban
+validation100	near_middle	mimashucuolrzenmeban	密码输错了怎么办	0	0	密码数错例如怎么办	密码似乎错漏人怎么办	密码 / 密 / 米 / 迷	密码似乎错了人怎么办 / 密码书错了怎么办 / 密码似乎错乱人怎么办 / 密码似乎错老人怎么办	mi'ma'shu'cuo'l'r'zen'me'ban	mi'ma's'hu'cuo'l'r'zen'me'ban
+validation100	abbrOne	nengbunengbayinyguanxiaoyidian	能不能把音乐关小一点	0	1	能不能八音有关小一点	能不能把音乐关小一点	能不能 / 能不 / 能补 / 呢	能不能把一年有关小一点 / 能不能把音乐观小一点 / 能不能把音有关小一点 / 能不能把音乐官小一点	neng'bu'neng'ba'yin'y'guan'xiao'yi'dian	neng'bu'neng'ba'yin'y'guan'xiao'yi'dian
+validation100	alt	nengbnengbyinyguanxyid	能不能把音乐关小一点	0	0	能不能不因有关新一代	能不能不因有关系一点	能不能不因有关下一代 / 呢 / 能 / 嫩	能不能不音乐关系一点 / 能不能不音乐关心一点 / 能不能把音乐关系一点 / 能不能把音乐关心一点	neng'b'neng'b'yin'y'guan'x'yi'd	neng'b'neng'b'yin'y'guan'x'yi'd
+validation100	abbr	nbnbyygxyd	能不能把音乐关小一点	0	0	能不能不一样管弦乐队	能不能不要一个小一点	-	你不能不要一个小一点 / 能不能不要一个下雨的 / 你不能不要一个下雨的 / 能不能不要一个新一代	n'b'n'b'y'y'g'x'y'd	n'b'n'b'y'y'g'x'y'd
+validation100	repeat_middle	nengbunengbayinyuueguanxiaoyidian	能不能把音乐关小一点	0	1	能不能	能不能把音乐关小一点	能不 / 能补 / 呢 / 能	能不能 / 能不 / 能补 / 呢	neng'bu'neng'ba'yin'yu'u'e'guan'xiao'yi'dian	neng'bu'neng'ba'yin'yue'guan'xiao'yi'dian
+validation100	near_middle	nengbunengbayinyieguanxiaoyidian	能不能把音乐关小一点	0	0	能不能八音一愕关小一点	能不能八音一愕关小一点	能不能八音一愕管小一点 / 能不能八音一愕官小一点 / 能不能 / 能不	能不能把音译饿关小一点 / 能不能把音译呃关小一点 / 能不能把音译恶关小一点 / 能不能把因一愕关小一点	neng'bu'neng'ba'yin'yi'e'guan'xiao'yi'dian	neng'bu'neng'ba'yin'yi'e'guan'xiao'yi'dian
+validation100	abbrOne	xiageyuejiuybanjiale	下个月就要搬家了	0	1	下个月就业办加了	下个月就要搬家了	下 / 洗 / 下个月 / 下个	下个月就有搬家了 / 下个月就业搬家了 / 下个月就一般家了 / 下个月就以搬家了	xia'ge'yue'jiu'y'ban'jia'le	xia'ge'yue'jiu'y'ban'jia'le
+validation100	alt	xiagyuejyaobjial	下个月就要搬家了	0	1	下个月就要把家里	下个月就要搬家了	下 / 洗 / 西 / 喜	下个月就要绑架了 / 下个月就要搬家里 / 下个月就要把家里 / 下个月将要搬家了	xia'g'yue'j'yao'b'jia'l	xia'g'yue'j'yao'b'jia'l
+validation100	abbr	xgyjybjl	下个月就要搬家了	0	0	相关要进一步建立	下个月就要北京来	相关要进一步交流	下个月就要不见了 / 下个月将于北京来 / 修改邮件已被家里 / 下个月建议不见了	x'g'y'j'y'b'j'l	x'g'y'j'y'b'j'l
+validation100	repeat_middle	xiageyuejiuyaaobanjiale	下个月就要搬家了	0	1	下个月就亚奥搬家了	下个月就要搬家了	下个月就亚奥半加了 / 下个月就亚奥办加了 / 下 / 洗	下个月就亚奥搬家了 / 下个月九亚奥搬家了 / 下个月酒亚奥搬家了 / 下个月旧亚奥搬家了	xia'ge'yue'jiu'ya'ao'ban'jia'le	xia'ge'yue'jiu'yao'ban'jia'le
+validation100	near_middle	xiageyuejiuysobanjiale	下个月就要搬家了	0	1	下个月就业是哦搬家了	下个月就要搬家了	下 / 洗 / 下个月 / 下个	下个月就要是哦搬家了 / 下个月就要说哦搬家了 / 下个月就要是喔搬家了 / 下个月就要上哦搬家了	xia'ge'yue'jiu'y'so'ban'jia'le	xia'ge'yue'jiu'yao'ban'jia'le
+validation100	abbrOne	xiaciyoujihyidingzailai	下次有机会一定再来	1	0	下次有机会一定再来	下次有计划一定再来	下次 / 下 / 洗 / 瑕疵	下次有机会定再来 / 下次有机会议定再来 / 下次有计划一顶再来 / 下次有计划一定在来	xia'ci'you'ji'h'yi'ding'zai'lai	xia'ci'you'ji'h'yi'ding'zai'lai
+validation100	alt	xiacyoujhuiydingzlai	下次有机会一定再来	1	3	下次有机会一定再来	下次有机会议定再来	下次有机会一定中来 / 下 / 洗 / 西	下次有机会约定再来 / 下次有机会一定再来 / 下车有机会议定再来 / 下次有机会议盯着来	xia'c'you'j'hui'y'ding'z'lai	xia'c'you'j'hui'y'ding'z'lai
+validation100	abbr	xcyjhydzl	下次有机会一定再来	0	0	新车一句话应当专利	下次已经会议的资料	-	现场有机会有点整理 / 现场有计划有点整理 / 现场有计划一点整理 / 现场有计划要的资料	x'c'y'j'h'y'd'z'l	x'c'y'j'h'y'd'z'l
+validation100	repeat_middle	xiaciyoujihuuiyidingzailai	下次有机会一定再来	0	0	下次	下次有机会议定再来	下 / 洗 / 瑕疵 / 西	下次 / 下 / 洗 / 瑕疵	xia'ci'you'ji'hu'u'i'yi'ding'zai'lai	xia'ci'you'ji'hui'yi'ding'zai'lai
+validation100	near_middle	xiaciyoujihiiyidingzailai	下次有机会一定再来	0	0	下次	下次有机会议定再来	下 / 洗 / 瑕疵 / 西	下次 / 下 / 洗 / 瑕疵	xia'ci'you'ji'h'i'i'yi'ding'zai'lai	xia'ci'you'ji'hui'yi'ding'zai'lai
+short20	variants	woxianzaibuyong	我现在不用	1	1	我现在不用	我现在不用	我现在 / 我 / 我先 / 我下	我现在不同 / 我现在 / 我 / 我先	wo'xian'zai'bu'yong	wo'xian'zai'bu'yong
+short20	variants	wxianzaibuyong	我现在不用	1	1	我现在不用	我现在不用	-	-	w'xian'zai'bu'yong	w'xian'zai'bu'yong
+short20	variants	woxzaibuyong	我现在不用	1	1	我现在不用	我现在不用	我 / 握 / 窝 / 卧	我想再不用 / 我 / 握 / 窝	wo'x'zai'bu'yong	wo'x'zai'bu'yong
+short20	variants	wxzaibuyong	我现在不用	1	1	我现在不用	我现在不用	-	我想再不用	w'x'zai'bu'yong	w'x'zai'bu'yong
+short20	variants	woxianzbuyong	我现在不用	2	1	我先不用	我现在不用	我现在不用 / 我 / 我先 / 我下	我先不用 / 我 / 我先 / 我下	wo'xian'bu'yong	wo'xian'z'bu'yong
+short20	variants	wxianzbuyong	我现在不用	1	1	我现在不用	我现在不用	-	-	w'xian'z'bu'yong	w'xian'z'bu'yong
+short20	variants	woxzbuyong	我现在不用	1	1	我现在不用	我现在不用	我 / 握 / 窝 / 卧	我想再不用 / 我 / 握 / 窝	wo'x'z'bu'yong	wo'x'z'bu'yong
+short20	variants	wxzbuyong	我现在不用	1	1	我现在不用	我现在不用	-	我想再不用	w'x'z'bu'yong	w'x'z'bu'yong
+short20	variants	woxianzaibyong	我现在不用	1	1	我现在不用	我现在不用	我现在 / 我 / 我先 / 我下	我现在 / 我 / 我先 / 我下	wo'xian'zai'bu'yong	wo'xian'zai'b'yong
+short20	variants	wxianzaibyong	我现在不用	1	1	我现在不用	我现在不用	-	-	w'xian'zai'b'yong	w'xian'zai'b'yong
+short20	variants	woxzaibyong	我现在不用	1	1	我现在不用	我现在不用	我 / 握 / 窝 / 卧	我想再不用 / 我 / 握 / 窝	wo'x'zai'b'yong	wo'x'zai'b'yong
+short20	variants	wxzaibyong	我现在不用	1	1	我现在不用	我现在不用	-	我想再不用	w'x'zai'b'yong	w'x'zai'b'yong
+short20	variants	woxianzbyong	我现在不用	1	1	我现在不用	我现在不用	我 / 我先 / 我下 / 我系	我 / 我先 / 我下 / 我系	wo'xian'z'b'yong	wo'xian'z'b'yong
+short20	variants	wxianzbyong	我现在不用	1	1	我现在不用	我现在不用	-	-	w'xian'z'b'yong	w'xian'z'b'yong
+short20	variants	woxzbyong	我现在不用	1	1	我现在不用	我现在不用	我 / 握 / 窝 / 卧	我想再不用 / 我 / 握 / 窝	wo'x'z'b'yong	wo'x'z'b'yong
+short20	variants	wxzbyong	我现在不用	1	1	我现在不用	我现在不用	-	我想再不用	w'x'z'b'yong	w'x'z'b'yong
+short20	variants	woxianzaibuy	我现在不用	0	1	我现在不与	我现在不用	我现在 / 我 / 我先 / 我下	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	wo'xian'zai'bu'y	wo'xian'zai'bu'y
+short20	variants	wxianzaibuy	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	w'xian'zai'bu'y	w'xian'zai'bu'y
+short20	variants	woxzaibuy	我现在不用	0	1	我现在不与	我现在不用	我 / 握 / 窝 / 卧	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	wo'x'zai'bu'y	wo'x'zai'bu'y
+short20	variants	wxzaibuy	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	w'x'zai'bu'y	w'x'zai'bu'y
+short20	variants	woxianzbuy	我现在不用	0	1	我现在不与	我现在不用	我 / 我先 / 我下 / 我系	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	wo'xian'z'bu'y	wo'xian'z'bu'y
+short20	variants	wxianzbuy	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	w'xian'z'bu'y	w'xian'z'bu'y
+short20	variants	woxzbuy	我现在不用	0	1	我现在不与	我现在不用	我 / 握 / 窝 / 卧	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	wo'x'z'bu'y	wo'x'z'bu'y
+short20	variants	wxzbuy	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我现在不一 / 我现在不愿 / 我现在不应	w'x'z'bu'y	w'x'z'bu'y
+short20	variants	woxianzaiby	我现在不用	0	1	我现在不与	我现在不用	我现在 / 我 / 我先 / 我下	我现在不要 / 我现在编译 / 我现在必要 / 我现在不愿	wo'xian'zai'b'y	wo'xian'zai'b'y
+short20	variants	wxianzaiby	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我现在编译 / 我现在必要 / 我现在不愿	w'xian'zai'b'y	w'xian'zai'b'y
+short20	variants	woxzaiby	我现在不用	0	1	我现在不与	我现在不用	我 / 握 / 窝 / 卧	我现在不要 / 我想再便宜 / 我现在编译 / 我现在必要	wo'x'zai'b'y	wo'x'zai'b'y
+short20	variants	wxzaiby	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我想再便宜 / 我现在编译 / 我现在必要	w'x'zai'b'y	w'x'zai'b'y
+short20	variants	woxianzby	我现在不用	0	1	我现在不与	我现在不用	我 / 我先 / 我下 / 我系	我现在不要 / 我现在编译 / 我现在必要 / 我现在不愿	wo'xian'z'b'y	wo'xian'z'b'y
+short20	variants	wxianzby	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我现在编译 / 我现在必要 / 我现在不愿	w'xian'z'b'y	w'xian'z'b'y
+short20	variants	woxzby	我现在不用	0	1	我现在不与	我现在不用	我 / 握 / 窝 / 卧	我现在不要 / 我想再便宜 / 我现在编译 / 我现在必要	wo'x'z'b'y	wo'x'z'b'y
+short20	variants	wxzby	我现在不用	0	1	我现在不与	我现在不用	-	我现在不要 / 我想再便宜 / 我现在编译 / 我现在必要	w'x'z'b'y	w'x'z'b'y
+short20	variants	xiangmuchanpin	项目产品	1	1	项目产品	项目产品	项目 / 想 / 下 / 向	项目 / 想 / 下 / 向	xiang'mu'chan'pin	xiang'mu'chan'pin
+short20	variants	xmuchanpin	项目产品	1	1	项目产品	项目产品	畜产品	羡慕产品 / 畜产品 / 醒目产品 / 谢幕产品	x'mu'chan'pin	x'mu'chan'pin
+short20	variants	xiangmchanpin	项目产品	1	1	项目产品	项目产品	想 / 下 / 向 / 先	想买产品 / 相貌产品 / 橡木产品 / 乡民产品	xiang'm'chan'pin	xiang'm'chan'pin
+short20	variants	xmchanpin	项目产品	0	1	熊猫产品	项目产品	-	下面产品 / 熊猫产品 / 厦门产品 / 小猫产品	x'm'chan'pin	x'm'chan'pin
+short20	variants	xiangmucpin	项目产品	1	1	项目产品	项目产品	项目 / 想 / 下 / 向	项目藏品 / 橡木产品 / 项目成品 / 项目出品	xiang'mu'c'pin	xiang'mu'c'pin
+short20	variants	xmucpin	项目产品	1	1	项目产品	项目产品	-	羡慕产品 / 项目藏品 / 醒目产品 / 谢幕产品	x'mu'c'pin	x'mu'c'pin
+short20	variants	xiangmcpin	项目产品	1	1	项目产品	项目产品	想 / 下 / 向 / 先	想买产品 / 项目藏品 / 相貌产品 / 橡木产品	xiang'm'c'pin	xiang'm'c'pin
+short20	variants	xmcpin	项目产品	0	1	熊猫产品	项目产品	-	下面产品 / 熊猫产品 / 厦门产品 / 小猫产品	x'm'c'pin	x'm'c'pin
+short20	variants	xiangmuchanp	项目产品	1	1	项目产品	项目产品	项目 / 想 / 下 / 向	橡木产品 / 项目 / 想 / 下	xiang'mu'chan'p	xiang'mu'chan'p
+short20	variants	xmuchanp	项目产品	1	1	项目产品	项目产品	-	羡慕产品 / 醒目产品 / 谢幕产品 / 橡木产品	x'mu'chan'p	x'mu'chan'p
+short20	variants	xiangmchanp	项目产品	1	1	项目产品	项目产品	想 / 下 / 向 / 先	想买产品 / 相貌产品 / 橡木产品 / 乡民产品	xiang'm'chan'p	xiang'm'chan'p
+short20	variants	xmchanp	项目产品	0	1	熊猫产品	项目产品	-	下面产品 / 熊猫产品 / 厦门产品 / 小猫产品	x'm'chan'p	x'm'chan'p
+short20	variants	xiangmucp	项目产品	1	1	项目产品	项目产品	项目 / 想 / 下 / 向	项目彩票 / 项目唱片 / 项目裁判 / 项目车票	xiang'mu'c'p	xiang'mu'c'p
+short20	variants	xmucp	项目产品	1	1	项目产品	项目产品	-	项目彩票 / 项目唱片 / 羡慕产品 / 项目裁判	x'mu'c'p	x'mu'c'p
+short20	variants	xiangmcp	项目产品	1	1	项目产品	项目产品	想 / 下 / 向 / 先	项目彩票 / 项目唱片 / 项目裁判 / 项目车票	xiang'm'c'p	xiang'm'c'p
+short20	variants	xmcp	项目产品	0	1	熊猫产品	项目产品	-	下面产品 / 熊猫产品 / 厦门产品 / 小猫产品	x'm'c'p	x'm'c'p
+short20	variants	xiangmujindu	项目进度	1	1	项目进度	项目进度	项目 / 想 / 下 / 向	项目 / 想 / 下 / 向	xiang'mu'jin'du	xiang'mu'jin'du
+short20	variants	xmujindu	项目进度	1	1	项目进度	项目进度	-	-	x'mu'jin'du	x'mu'jin'du
+short20	variants	xiangmjindu	项目进度	1	1	项目进度	项目进度	想 / 下 / 向 / 先	想 / 下 / 向 / 先	xiang'm'jin'du	xiang'm'jin'du
+short20	variants	xmjindu	项目进度	1	1	项目进度	项目进度	-	-	x'm'jin'du	x'm'jin'du
+short20	variants	xiangmujdu	项目进度	1	1	项目进度	项目进度	项目 / 想 / 下 / 向	项目 / 想 / 下 / 向	xiang'mu'j'du	xiang'mu'j'du
+short20	variants	xmujdu	项目进度	1	1	项目进度	项目进度	-	-	x'mu'j'du	x'mu'j'du
+short20	variants	xiangmjdu	项目进度	1	1	项目进度	项目进度	想 / 下 / 向 / 先	想 / 下 / 向 / 先	xiang'm'j'du	xiang'm'j'du
+short20	variants	xmjdu	项目进度	1	1	项目进度	项目进度	-	-	x'm'j'du	x'm'j'du
+short20	variants	xiangmujind	项目进度	2	1	项目金额	项目进度	项目进度 / 项目 / 想 / 下	项目金额 / 项目 / 想 / 下	xiang'mu'jin'e	xiang'mu'jin'd
+short20	variants	xmujind	项目进度	1	1	项目进度	项目进度	-	-	x'mu'jin'd	x'mu'jin'd
+short20	variants	xiangmjind	项目进度	1	1	项目进度	项目进度	想 / 下 / 向 / 先	想 / 下 / 向 / 先	xiang'm'jin'd	xiang'm'jin'd
+short20	variants	xmjind	项目进度	1	1	项目进度	项目进度	-	-	x'm'jin'd	x'm'jin'd
+short20	variants	xiangmujd	项目进度	1	1	项目进度	项目进度	项目 / 想 / 下 / 向	项目记得 / 项目九点 / 项目简单 / 项目决定	xiang'mu'j'd	xiang'mu'j'd
+short20	variants	xmujd	项目进度	1	1	项目进度	项目进度	项目节点	项目记得 / 项目九点 / 项目简单 / 项目决定	x'mu'j'd	x'mu'j'd
+short20	variants	xiangmjd	项目进度	1	1	项目进度	项目进度	想 / 下 / 向 / 先	项目记得 / 项目九点 / 项目简单 / 项目决定	xiang'm'j'd	xiang'm'j'd
+short20	variants	xmjd	项目进度	2	1	小命交待	项目进度	项目进度 / 熊猫基地 / 项目节点 / 休门街道	项目记得 / 项目九点 / 厦门简单 / 项目简单	x'm'j'd	x'm'j'd
+short20	variants	chanpinxuqiu	产品需求	1	1	产品需求	产品需求	产品 / 产 / 差 / 查	产品 / 产 / 差 / 查	chan'pin'xu'qiu	chan'pin'xu'qiu
+short20	variants	cpinxuqiu	产品需求	1	1	产品需求	产品需求	-	藏品需求 / 成品需求 / 出品需求	c'pin'xu'qiu	c'pin'xu'qiu
+short20	variants	chanpxuqiu	产品需求	1	1	产品需求	产品需求	产 / 差 / 查 / 察	产 / 差 / 查 / 察	chan'p'xu'qiu	chan'p'xu'qiu
+short20	variants	cpxuqiu	产品需求	1	1	产品需求	产品需求	-	裁判需求 / 车票需求 / 彩票需求 / 草坪需求	c'p'xu'qiu	c'p'xu'qiu
+short20	variants	chanpinxqiu	产品需求	1	1	产品需求	产品需求	产品 / 产 / 差 / 查	产品寻求 / 产品星球 / 产品 / 产	chan'pin'xu'qiu	chan'pin'x'qiu
+short20	variants	cpinxqiu	产品需求	1	1	产品需求	产品需求	-	产品寻求 / 产品星球 / 藏品需求 / 成品需求	c'pin'x'qiu	c'pin'x'qiu
+short20	variants	chanpxqiu	产品需求	1	1	产品需求	产品需求	产 / 差 / 查 / 察	产品寻求 / 产品星球 / 产 / 差	chan'p'x'qiu	chan'p'x'qiu
+short20	variants	cpxqiu	产品需求	1	1	产品需求	产品需求	-	裁判需求 / 车票需求 / 产品寻求 / 彩票需求	c'p'x'qiu	c'p'x'qiu
+short20	variants	chanpinxuq	产品需求	1	1	产品需求	产品需求	产品 / 产 / 差 / 查	产品 / 产 / 差 / 查	chan'pin'xu'q	chan'pin'xu'q
+short20	variants	cpinxuq	产品需求	1	1	产品需求	产品需求	-	藏品需求 / 成品需求 / 出品需求	c'pin'xu'q	c'pin'xu'q
+short20	variants	chanpxuq	产品需求	1	1	产品需求	产品需求	产 / 差 / 查 / 察	产 / 差 / 查 / 察	chan'p'xu'q	chan'p'xu'q
+short20	variants	cpxuq	产品需求	1	1	产品需求	产品需求	-	裁判需求 / 车票需求 / 彩票需求 / 草坪需求	c'p'xu'q	c'p'xu'q
+short20	variants	chanpinxq	产品需求	1	1	产品需求	产品需求	产品 / 产 / 差 / 查	产品想去 / 产品详情 / 产品兴趣 / 产品星期	chan'pin'x'q	chan'pin'x'q
+short20	variants	cpinxq	产品需求	0	1	翠屏小区	产品需求	-	产品想去 / 产品详情 / 产品兴趣 / 产品星期	c'pin'x'q	c'pin'x'q
+short20	variants	chanpxq	产品需求	1	1	产品需求	产品需求	产 / 差 / 查 / 察	产品想去 / 产品详情 / 产品兴趣 / 产品星期	chan'p'x'q	chan'p'x'q
+short20	variants	cpxq	产品需求	0	1	翠屏小区	产品需求	-	产品想去 / 产品详情 / 裁判想去 / 产品兴趣	c'p'x'q	c'p'x'q
+short20	variants	huiyijiyao	会议纪要	1	1	会议纪要	会议纪要	会议 / 回忆 / 会 / 回	会议 / 回忆 / 会 / 回	hui'yi'ji'yao	hui'yi'ji'yao
+short20	variants	hyijiyao	会议纪要	1	1	会议纪要	会议纪要	-	-	h'yi'ji'yao	h'yi'ji'yao
+short20	variants	huiyjiyao	会议纪要	1	1	会议纪要	会议纪要	会 / 回 / 乎 / 呼	会 / 回 / 乎 / 呼	hui'y'ji'yao	hui'y'ji'yao
+short20	variants	hyjiyao	会议纪要	1	1	会议纪要	会议纪要	-	-	h'y'ji'yao	h'y'ji'yao
+short20	variants	huiyijyao	会议纪要	1	1	会议纪要	会议纪要	会议 / 回忆 / 会 / 回	会议就要 / 会议将要 / 会议 / 回忆	hui'yi'j'yao	hui'yi'j'yao
+short20	variants	hyijyao	会议纪要	1	1	会议纪要	会议纪要	-	会议就要 / 会议将要	h'yi'j'yao	h'yi'j'yao
+short20	variants	huiyjyao	会议纪要	1	1	会议纪要	会议纪要	会 / 回 / 乎 / 呼	会议就要 / 会议将要 / 会 / 回	hui'y'j'yao	hui'y'j'yao
+short20	variants	hyjyao	会议纪要	1	1	会议纪要	会议纪要	-	会议就要 / 会议将要 / 还要就要 / 还有就要	h'y'j'yao	h'y'j'yao
+short20	variants	huiyijiy	会议纪要	1	1	会议纪要	会议纪要	会议 / 回忆 / 会 / 回	会议记忆 / 会议给予 / 会议 / 回忆	hui'yi'ji'y	hui'yi'ji'y
+short20	variants	hyijiy	会议纪要	1	1	会议纪要	会议纪要	何以解忧	会议记忆 / 会议给予 / 何以解忧	h'yi'ji'y	h'yi'ji'y
+short20	variants	huiyjiy	会议纪要	1	1	会议纪要	会议纪要	会 / 回 / 乎 / 呼	会议记忆 / 会议给予 / 会 / 回	hui'y'ji'y	hui'y'ji'y
+short20	variants	hyjiy	会议纪要	1	1	会议纪要	会议纪要	行业经验 / 何以解忧 / 华裕家园 / 韩娱家园	行业经验 / 会议记忆 / 还有记忆 / 还要记忆	h'y'ji'y	h'y'ji'y
+short20	variants	huiyijy	会议纪要	1	1	会议纪要	会议纪要	会议 / 回忆 / 会 / 回	会议就要 / 会议建议 / 会议将于 / 会议就有	hui'yi'j'y	hui'yi'j'y
+short20	variants	hyijy	会议纪要	1	1	会议纪要	会议纪要	何以解忧	会议就要 / 会议建议 / 会议将于 / 会议就有	h'yi'j'y	h'yi'j'y
+short20	variants	huiyjy	会议纪要	1	1	会议纪要	会议纪要	会 / 回 / 乎 / 呼	会议就要 / 会议建议 / 会有建议 / 会议将于	hui'y'j'y	hui'y'j'y
+short20	variants	hyjy	会议纪要	1	1	会议纪要	会议纪要	行业经验 / 何以解忧 / 华裕家园 / 韩娱家园	行业经验 / 还有建议 / 还有经验 / 还要加油	h'y'j'y	h'y'j'y
+short20	variants	biewangleguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别忘了管窗户 / 别忘了官窗户 / 别忘了 / 别	别忘了 / 别 / 比 / 必	bie'wang'le'guan'chuang'hu	bie'wang'le'guan'chuang'hu
+short20	variants	bwangleguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	-	-	b'wang'le'guan'chuang'hu	b'wang'le'guan'chuang'hu
+short20	variants	biewleguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别 / 比 / 必 / 毕	别我饿关窗户 / 别 / 比 / 必	bie'w'le'guan'chuang'hu	bie'w'le'guan'chuang'hu
+short20	variants	bwleguanchuanghu	别忘了关窗户	0	1	搬完了关窗户	别忘了关窗户	-	搬完了关窗户	b'w'le'guan'chuang'hu	b'w'le'guan'chuang'hu
+short20	variants	biewanglguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别 / 比 / 必 / 别忘	别 / 比 / 必 / 别忘	bie'wang'l'guan'chuang'hu	bie'wang'l'guan'chuang'hu
+short20	variants	bwanglguanchuanghu	别忘了关窗户	0	1	备忘录关窗户	别忘了关窗户	-	备忘录关窗户	b'wang'l'guan'chuang'hu	b'wang'l'guan'chuang'hu
+short20	variants	biewlguanchuanghu	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别 / 比 / 必 / 毕	别我关窗户 / 别 / 比 / 必	bie'w'l'guan'chuang'hu	bie'w'l'guan'chuang'hu
+short20	variants	bwlguanchuanghu	别忘了关窗户	0	1	搬完了关窗户	别忘了关窗户	-	搬完了关窗户	b'w'l'guan'chuang'hu	b'w'l'guan'chuang'hu
+short20	variants	biewanglegchuanghu	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'wang'le'g'chuang'hu	bie'wang'le'g'chuang'hu
+short20	variants	bwanglegchuanghu	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'wang'le'g'chuang'hu	b'wang'le'g'chuang'hu
+short20	variants	biewlegchuanghu	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 毕	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'w'le'g'chuang'hu	bie'w'le'g'chuang'hu
+short20	variants	bwlegchuanghu	别忘了关窗户	0	1	搬完了个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'w'le'g'chuang'hu	b'w'le'g'chuang'hu
+short20	variants	biewanglgchuanghu	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 别忘	别忘率窗户 / 别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户	bie'wang'l'g'chuang'hu	bie'wang'l'g'chuang'hu
+short20	variants	bwanglgchuanghu	别忘了关窗户	0	1	备忘录个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'wang'l'g'chuang'hu	b'wang'l'g'chuang'hu
+short20	variants	biewlgchuanghu	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 毕	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'w'l'g'chuang'hu	bie'w'l'g'chuang'hu
+short20	variants	bwlgchuanghu	别忘了关窗户	0	1	本文两个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'w'l'g'chuang'hu	b'w'l'g'chuang'hu
+short20	variants	biewangleguanchu	别忘了关窗户	0	1	别忘了远处	别忘了关窗户	别忘了关出 / 别忘了关处 / 别忘了管出 / 别忘了	别忘了远处 / 别忘了关出 / 别忘了关处 / 别忘了关称呼	bie'wang'le'yuan'chu	bie'wang'le'guan'c'hu
+short20	variants	bwangleguanchu	别忘了关窗户	0	1	不忘乐观出	别忘了关窗户	-	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	b'wang'le'guan'chu	b'wang'le'guan'c'hu
+short20	variants	biewleguanchu	别忘了关窗户	0	1	别忘了关出	别忘了关窗户	别 / 比 / 必 / 毕	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	bie'w'le'guan'chu	bie'w'le'guan'c'hu
+short20	variants	bwleguanchu	别忘了关窗户	0	1	本文乐观出	别忘了关窗户	-	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	b'w'le'guan'chu	b'w'le'guan'c'hu
+short20	variants	biewanglguanchu	别忘了关窗户	0	1	别忘了关出	别忘了关窗户	别 / 比 / 必 / 别忘	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	bie'wang'l'guan'chu	bie'wang'l'guan'c'hu
+short20	variants	bwanglguanchu	别忘了关窗户	0	1	不忘乐观出	别忘了关窗户	-	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	b'wang'l'guan'chu	b'wang'l'guan'c'hu
+short20	variants	biewlguanchu	别忘了关窗户	0	1	别忘了关出	别忘了关窗户	别 / 比 / 必 / 毕	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	bie'w'l'guan'chu	bie'w'l'guan'c'hu
+short20	variants	bwlguanchu	别忘了关窗户	0	1	本文乐观出	别忘了关窗户	-	别忘了关出 / 别忘了关处 / 别忘了关称呼 / 别忘了关楚	b'w'l'guan'chu	b'w'l'guan'c'hu
+short20	variants	biewanglegchu	别忘了关窗户	0	1	别忘了给出	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	bie'wang'le'g'chu	bie'wang'le'g'c'hu
+short20	variants	bwanglegchu	别忘了关窗户	0	1	别忘了给出	别忘了关窗户	-	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	b'wang'le'g'chu	b'wang'le'g'c'hu
+short20	variants	biewlegchu	别忘了关窗户	0	1	别忘了给出	别忘了关窗户	别 / 比 / 必 / 毕	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	bie'w'le'g'chu	bie'w'le'g'c'hu
+short20	variants	bwlegchu	别忘了关窗户	0	1	搬完了给出	别忘了关窗户	-	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	b'w'le'g'chu	b'w'le'g'c'hu
+short20	variants	biewanglgchu	别忘了关窗户	0	1	别忘了给出	别忘了关窗户	别 / 比 / 必 / 别忘	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	bie'wang'l'g'chu	bie'wang'l'g'c'hu
+short20	variants	bwanglgchu	别忘了关窗户	0	1	备忘录给出	别忘了关窗户	-	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	b'wang'l'g'chu	b'wang'l'g'c'hu
+short20	variants	biewlgchu	别忘了关窗户	0	1	别忘了给出	别忘了关窗户	别 / 比 / 必 / 毕	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	bie'w'l'g'chu	bie'w'l'g'c'hu
+short20	variants	bwlgchu	别忘了关窗户	0	1	搬完了给出	别忘了关窗户	-	别忘了给出 / 别忘了过窗户 / 别忘了高出 / 别忘了刚出	b'w'l'g'chu	b'w'l'g'c'hu
+short20	variants	biewangleguanchuangh	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了 / 别 / 比 / 必	bie'wang'le'guan'chuang'h	bie'wang'le'guan'chuang'h
+short20	variants	bwangleguanchuangh	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	-	-	b'wang'le'guan'chuang'h	b'wang'le'guan'chuang'h
+short20	variants	biewleguanchuangh	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别 / 比 / 必 / 毕	别 / 比 / 必 / 毕	bie'w'le'guan'chuang'h	bie'w'le'guan'chuang'h
+short20	variants	bwleguanchuangh	别忘了关窗户	0	1	搬完了关窗户	别忘了关窗户	-	搬完了关窗户	b'w'le'guan'chuang'h	b'w'le'guan'chuang'h
+short20	variants	biewanglguanchuangh	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别 / 比 / 必 / 别忘	别 / 比 / 必 / 别忘	bie'wang'l'guan'chuang'h	bie'wang'l'guan'chuang'h
+short20	variants	bwanglguanchuangh	别忘了关窗户	0	1	备忘录关窗户	别忘了关窗户	-	备忘录关窗户	b'wang'l'guan'chuang'h	b'wang'l'guan'chuang'h
+short20	variants	biewlguanchuangh	别忘了关窗户	1	1	别忘了关窗户	别忘了关窗户	别 / 比 / 必 / 毕	别 / 比 / 必 / 毕	bie'w'l'guan'chuang'h	bie'w'l'guan'chuang'h
+short20	variants	bwlguanchuangh	别忘了关窗户	0	1	搬完了关窗户	别忘了关窗户	-	搬完了关窗户	b'w'l'guan'chuang'h	b'w'l'guan'chuang'h
+short20	variants	biewanglegchuangh	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'wang'le'g'chuang'h	bie'wang'le'g'chuang'h
+short20	variants	bwanglegchuangh	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'wang'le'g'chuang'h	b'wang'le'g'chuang'h
+short20	variants	biewlegchuangh	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 毕	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'w'le'g'chuang'h	bie'w'le'g'chuang'h
+short20	variants	bwlegchuangh	别忘了关窗户	0	1	搬完了个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'w'le'g'chuang'h	b'w'le'g'chuang'h
+short20	variants	biewanglgchuangh	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 别忘	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'wang'l'g'chuang'h	bie'wang'l'g'chuang'h
+short20	variants	bwanglgchuangh	别忘了关窗户	0	1	备忘录个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'wang'l'g'chuang'h	b'wang'l'g'chuang'h
+short20	variants	biewlgchuangh	别忘了关窗户	0	1	别忘了个窗户	别忘了关窗户	别 / 比 / 必 / 毕	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	bie'w'l'g'chuang'h	bie'w'l'g'chuang'h
+short20	variants	bwlgchuangh	别忘了关窗户	0	1	本文两个窗户	别忘了关窗户	-	别忘了过窗户 / 别忘了个窗户 / 别忘了跟窗户 / 别忘了给窗户	b'w'l'g'chuang'h	b'w'l'g'chuang'h
+short20	variants	biewangleguanch	别忘了关窗户	0	1	别忘了观察	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	bie'wang'le'guan'ch	bie'wang'le'guan'c'h
+short20	variants	bwangleguanch	别忘了关窗户	0	1	别忘了观察	别忘了关窗户	-	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	b'wang'le'guan'ch	b'wang'le'guan'c'h
+short20	variants	biewleguanch	别忘了关窗户	0	1	别忘了观察	别忘了关窗户	别 / 比 / 必 / 毕	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	bie'w'le'guan'ch	bie'w'le'guan'c'h
+short20	variants	bwleguanch	别忘了关窗户	0	1	搬完了观察	别忘了关窗户	-	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	b'w'le'guan'ch	b'w'le'guan'c'h
+short20	variants	biewanglguanch	别忘了关窗户	0	1	别忘了观察	别忘了关窗户	别 / 比 / 必 / 别忘	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	bie'wang'l'guan'ch	bie'wang'l'guan'c'h
+short20	variants	bwanglguanch	别忘了关窗户	0	1	备忘录观察	别忘了关窗户	-	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	b'wang'l'guan'ch	b'wang'l'guan'c'h
+short20	variants	biewlguanch	别忘了关窗户	0	1	别忘了观察	别忘了关窗户	别 / 比 / 必 / 毕	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	bie'w'l'guan'ch	bie'w'l'guan'c'h
+short20	variants	bwlguanch	别忘了关窗户	0	1	搬完了观察	别忘了关窗户	-	别忘了观察 / 别忘了关窗 / 别忘了贯彻 / 别忘了关葱花	b'w'l'guan'ch	b'w'l'guan'c'h
+short20	variants	biewanglegch	别忘了关窗户	0	1	别忘了工程	别忘了关窗户	别忘了 / 别 / 比 / 必	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	bie'wang'le'g'ch	bie'wang'le'g'c'h
+short20	variants	bwanglegch	别忘了关窗户	0	1	别忘了工程	别忘了关窗户	-	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	b'wang'le'g'ch	b'wang'le'g'c'h
+short20	variants	biewlegch	别忘了关窗户	0	1	别忘了工程	别忘了关窗户	别 / 比 / 必 / 毕	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	bie'w'le'g'ch	bie'w'le'g'c'h
+short20	variants	bwlegch	别忘了关窗户	0	1	搬完了工程	别忘了关窗户	-	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	b'w'le'g'ch	b'w'le'g'c'h
+short20	variants	biewanglgch	别忘了关窗户	0	1	别忘了工程	别忘了关窗户	别 / 比 / 必 / 别忘	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	bie'wang'l'g'ch	bie'wang'l'g'c'h
+short20	variants	bwanglgch	别忘了关窗户	0	1	备忘录工程	别忘了关窗户	-	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	b'wang'l'g'ch	b'wang'l'g'c'h
+short20	variants	biewlgch	别忘了关窗户	0	1	别忘了工程	别忘了关窗户	别 / 比 / 必 / 毕	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	bie'w'l'g'ch	bie'w'l'g'c'h
+short20	variants	bwlgch	别忘了关窗户	0	1	搬完了工程	别忘了关窗户	-	别忘了工厂 / 别忘了广场 / 别忘了给出 / 别忘了工程	b'w'l'g'ch	b'w'l'g'c'h
+short20	variants	baizhishurufa	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 把 / 白	bai'zhi'shu'ru'fa	bai'zhi'shu'ru'fa
+short20	variants	bzhishurufa	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi'shu'ru'fa	b'zhi'shu'ru'fa
+short20	variants	baizshurufa	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z'shu'ru'fa	bai'z'shu'ru'fa
+short20	variants	bzshurufa	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z'shu'ru'fa	b'z'shu'ru'fa
+short20	variants	baizhisrufa	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 柏枝输入法	bai'zhi's'ru'fa	bai'zhi's'ru'fa
+short20	variants	bzhisrufa	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi's'ru'fa	b'zhi's'ru'fa
+short20	variants	baizsrufa	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z's'ru'fa	bai'z's'ru'fa
+short20	variants	bzsrufa	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z's'ru'fa	b'z's'ru'fa
+short20	variants	baizhishurfa	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 柏枝输入法	bai'zhi'shu'r'fa	bai'zhi'shu'r'fa
+short20	variants	bzhishurfa	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi'shu'r'fa	b'zhi'shu'r'fa
+short20	variants	baizshurfa	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z'shu'r'fa	bai'z'shu'r'fa
+short20	variants	bzshurfa	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z'shu'r'fa	b'z'shu'r'fa
+short20	variants	baizhisrfa	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 柏枝输入法	bai'zhi's'r'fa	bai'zhi's'r'fa
+short20	variants	bzhisrfa	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi's'r'fa	b'zhi's'r'fa
+short20	variants	baizsrfa	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z's'r'fa	bai'z's'r'fa
+short20	variants	bzsrfa	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z's'r'fa	b'z's'r'fa
+short20	variants	baizhishuruf	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 柏枝输入法	bai'zhi'shu'ru'f	bai'zhi'shu'ru'f
+short20	variants	bzhishuruf	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi'shu'ru'f	b'zhi'shu'ru'f
+short20	variants	baizshuruf	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z'shu'ru'f	bai'z'shu'ru'f
+short20	variants	bzshuruf	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z'shu'ru'f	b'z'shu'ru'f
+short20	variants	baizhisruf	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 柏枝输入法	bai'zhi's'ru'f	bai'zhi's'ru'f
+short20	variants	bzhisruf	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi's'ru'f	b'zhi's'ru'f
+short20	variants	baizsruf	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z's'ru'f	bai'z's'ru'f
+short20	variants	bzsruf	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z's'ru'f	b'z's'ru'f
+short20	variants	baizhishurf	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 柏枝输入法	bai'zhi'shu'r'f	bai'zhi'shu'r'f
+short20	variants	bzhishurf	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi'shu'r'f	b'zhi'shu'r'f
+short20	variants	baizshurf	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z'shu'r'f	bai'z'shu'r'f
+short20	variants	bzshurf	白纸输入法	1	1	白纸输入法	白纸输入法	标注输入法	标注输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z'shu'r'f	b'z'shu'r'f
+short20	variants	baizhisrf	白纸输入法	1	1	白纸输入法	白纸输入法	把 / 白 / 吧 / 白纸	白芷输入法 / 摆置输入法 / 白汁输入法 / 白纸双人房	bai'zhi's'r'f	bai'zhi's'r'f
+short20	variants	bzhisrf	白纸输入法	1	1	白纸输入法	白纸输入法	不知输入法	报纸输入法 / 不知输入法 / 布置输入法 / 标志输入法	b'zhi's'r'f	b'zhi's'r'f
+short20	variants	baizsrf	白纸输入法	1	1	白纸输入法	白纸输入法	摆在输入法 / 把 / 白 / 吧	白昼输入法 / 摆在输入法 / 摆着输入法 / 百种输入法	bai'z's'r'f	bai'z's'r'f
+short20	variants	bzsrf	白纸输入法	2	2	标注输入法	标注输入法	白纸输入法	白纸输入法 / 帮助输入法 / 报纸输入法 / 不知输入法	b'z's'r'f	b'z's'r'f
+short20	variants	nizaiganma	你在干嘛	1	1	你在干嘛	你在干嘛	你在 / 你再 / 你 / 拟在	你在 / 你再 / 你 / 拟在	ni'zai'gan'ma	ni'zai'gan'ma
+short20	variants	nzaiganma	你在干嘛	1	1	你在干嘛	你在干嘛	在干嘛	在干嘛 / 能在干嘛 / 你在干吗 / 内在干嘛	n'zai'gan'ma	n'zai'gan'ma
+short20	variants	nizganma	你在干嘛	1	1	你在干嘛	你在干嘛	你干嘛 / 你 / 尼 / 泥	你干嘛 / 你在干吗 / 你真干嘛 / 你再干嘛	ni'z'gan'ma	ni'z'gan'ma
+short20	variants	nzganma	你在干嘛	1	1	你在干嘛	你在干嘛	-	能在干嘛 / 你在干吗 / 你真干嘛 / 那在干嘛	n'z'gan'ma	n'z'gan'ma
+short20	variants	nizaigma	你在干嘛	1	1	你在干嘛	你在干嘛	你在吗 / 你在 / 你再 / 你	你在吗 / 你在干吗 / 你再干嘛 / 你在干妈	ni'zai'g'ma	ni'zai'g'ma
+short20	variants	nzaigma	你在干嘛	1	1	你在干嘛	你在干嘛	-	能在干嘛 / 你在干吗 / 内在干嘛 / 您在干嘛	n'zai'g'ma	n'zai'g'ma
+short20	variants	nizgma	你在干嘛	1	1	你在干嘛	你在干嘛	你 / 尼 / 泥 / 逆	你这个吗 / 你在干吗 / 你真干嘛 / 你做过吗	ni'z'g'ma	ni'z'g'ma
+short20	variants	nzgma	你在干嘛	1	1	你在干嘛	你在干嘛	-	你这个吗 / 能在干嘛 / 你在干吗 / 你真干嘛	n'z'g'ma	n'z'g'ma
+short20	variants	nizaiganm	你在干嘛	1	1	你在干嘛	你在干嘛	你在 / 你再 / 你 / 拟在	你在干吗 / 你再干嘛 / 你在干妈 / 你在感冒	ni'zai'gan'm	ni'zai'gan'm
+short20	variants	nzaiganm	你在干嘛	1	1	你在干嘛	你在干嘛	-	能在干嘛 / 你在干吗 / 内在干嘛 / 您在干嘛	n'zai'gan'm	n'zai'gan'm
+short20	variants	nizganm	你在干嘛	1	1	你在干嘛	你在干嘛	你 / 尼 / 泥 / 逆	你在干吗 / 你真干嘛 / 你再干嘛 / 你在干妈	ni'z'gan'm	ni'z'gan'm
+short20	variants	nzganm	你在干嘛	1	1	你在干嘛	你在干嘛	-	能在干嘛 / 你在干吗 / 你真干嘛 / 那在干嘛	n'z'gan'm	n'z'gan'm
+short20	variants	nizaigm	你在干嘛	1	1	你在干嘛	你在干嘛	你在 / 你再 / 你 / 拟在	你在公民 / 你在关门 / 你在革命 / 你在干吗	ni'zai'g'm	ni'zai'g'm
+short20	variants	nzaigm	你在干嘛	1	1	你在干嘛	你在干嘛	-	能在干嘛 / 你在公民 / 你在关门 / 内在干嘛	n'zai'g'm	n'zai'g'm
+short20	variants	nizgm	你在干嘛	1	1	你在干嘛	你在干嘛	你 / 尼 / 泥 / 逆	你这个吗 / 你这个面 / 你这个门 / 你在公民	ni'z'g'm	ni'z'g'm
+short20	variants	nzgm	你在干嘛	1	1	你在干嘛	你在干嘛	-	你这个吗 / 能在干嘛 / 你这个面 / 你这个门	n'z'g'm	n'z'g'm
+short20	variants	womashangjiudao	我马上就到	1	1	我马上就到	我马上就到	我马上就道 / 我 / 我马上 / 我吗	我马上就道 / 我 / 我马上 / 我吗	wo'ma'shang'jiu'dao	wo'ma'shang'jiu'dao
+short20	variants	wmashangjiudao	我马上就到	1	1	我马上就到	我马上就到	-	我马上就倒 / 我马上就道 / 我马上就刀 / 我马上就导	w'ma'shang'jiu'dao	w'ma'shang'jiu'dao
+short20	variants	womshangjiudao	我马上就到	1	1	我马上就到	我马上就到	我 / 握 / 窝 / 卧	我么行就到 / 我马上就倒 / 我马上就道 / 我马上就刀	wo'm'shang'jiu'dao	wo'm'shang'jiu'dao
+short20	variants	wmshangjiudao	我马上就到	1	1	我马上就到	我马上就到	-	我马上就倒 / 我马上就道 / 我马上就刀 / 我马上就导	w'm'shang'jiu'dao	w'm'shang'jiu'dao
+short20	variants	womasjiudao	我马上就到	1	1	我马上就到	我马上就到	我 / 我吗 / 握 / 我妈	我马上就倒 / 我马上就道 / 我马上就刀 / 我马上就导	wo'ma's'jiu'dao	wo'ma's'jiu'dao
+short20	variants	wmasjiudao	我马上就到	1	1	我马上就到	我马上就到	-	我马上就倒 / 我马上就道 / 我马上就刀 / 我马上就导	w'ma's'jiu'dao	w'ma's'jiu'dao
+short20	variants	womsjiudao	我马上就到	0	1	我们是就到	我马上就到	我 / 握 / 窝 / 卧	我马上就倒 / 我马上就道 / 我们说就到 / 我马上就刀	wo'm's'jiu'dao	wo'm's'jiu'dao
+short20	variants	wmsjiudao	我马上就到	0	1	我们是就到	我马上就到	-	我马上就倒 / 我马上就道 / 我们说就到 / 我马上就刀	w'm's'jiu'dao	w'm's'jiu'dao
+short20	variants	womashangjdao	我马上就到	0	1	我马上见到	我马上就到	我 / 我马上 / 我吗 / 握	我马上见到 / 我马上街道 / 我马上就倒 / 我马上就道	wo'ma'shang'j'dao	wo'ma'shang'j'dao
+short20	variants	wmashangjdao	我马上就到	0	1	我马上见到	我马上就到	-	我马上见到 / 我马上街道 / 我马上就倒 / 我马上就道	w'ma'shang'j'dao	w'ma'shang'j'dao
+short20	variants	womshangjdao	我马上就到	0	1	我马上见到	我马上就到	我 / 握 / 窝 / 卧	我马上见到 / 我马上街道 / 我马上就倒 / 我马上就道	wo'm'shang'j'dao	wo'm'shang'j'dao
+short20	variants	wmshangjdao	我马上就到	0	1	我马上见到	我马上就到	-	我马上见到 / 我马上街道 / 我马上就倒 / 我马上就道	w'm'shang'j'dao	w'm'shang'j'dao
+short20	variants	womasjdao	我马上就到	0	1	我马上见到	我马上就到	我 / 我吗 / 握 / 我妈	我马上见到 / 我马上街道 / 我马上就倒 / 我马上就道	wo'ma's'j'dao	wo'ma's'j'dao
+short20	variants	wmasjdao	我马上就到	0	1	我马上见到	我马上就到	-	我马上见到 / 我马上街道 / 我马上就倒 / 我马上就道	w'ma's'j'dao	w'ma's'j'dao
+short20	variants	womsjdao	我马上就到	0	1	我们涉及到	我马上就到	我 / 握 / 窝 / 卧	我们睡觉到 / 我们设计到 / 我们收集到 / 我们时间到	wo'm's'j'dao	wo'm's'j'dao
+short20	variants	wmsjdao	我马上就到	0	1	我们涉及到	我马上就到	-	我们睡觉到 / 我们设计到 / 我们收集到 / 我们时间到	w'm's'j'dao	w'm's'j'dao
+short20	variants	womashangjiud	我马上就到	0	1	我马上极度	我马上就到	我马上酒店 / 我 / 我马上 / 我吗	我马上就的 / 我马上极度 / 我马上九点 / 我马上就读	wo'ma'shang'ji'du	wo'ma'shang'jiu'd
+short20	variants	wmashangjiud	我马上就到	0	1	我马上酒店	我马上就到	-	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	w'ma'shang'jiu'd	w'ma'shang'jiu'd
+short20	variants	womshangjiud	我马上就到	0	1	我马上酒店	我马上就到	我 / 握 / 窝 / 卧	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	wo'm'shang'jiu'd	wo'm'shang'jiu'd
+short20	variants	wmshangjiud	我马上就到	0	1	我马上酒店	我马上就到	-	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	w'm'shang'jiu'd	w'm'shang'jiu'd
+short20	variants	womasjiud	我马上就到	0	1	我马上酒店	我马上就到	我 / 我吗 / 握 / 我妈	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	wo'ma's'jiu'd	wo'ma's'jiu'd
+short20	variants	wmasjiud	我马上就到	0	1	我马上酒店	我马上就到	-	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	w'ma's'jiu'd	w'ma's'jiu'd
+short20	variants	womsjiud	我马上就到	0	1	我们是酒店	我马上就到	我 / 握 / 窝 / 卧	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	wo'm's'jiu'd	wo'm's'jiu'd
+short20	variants	wmsjiud	我马上就到	0	1	我们是酒店	我马上就到	-	我马上就的 / 我马上九点 / 我马上就读 / 我马上就得	w'm's'jiu'd	w'm's'jiu'd
+short20	variants	womashangjd	我马上就到	0	1	我马上监督	我马上就到	我 / 我马上 / 我吗 / 握	我马上就的 / 我马上九点 / 我马上就大 / 我马上就打	wo'ma'shang'j'd	wo'ma'shang'j'd
+short20	variants	wmashangjd	我马上就到	0	1	我马上监督	我马上就到	-	我马上就的 / 我马上九点 / 我马上就大 / 我马上就打	w'ma'shang'j'd	w'ma'shang'j'd
+short20	variants	womshangjd	我马上就到	0	1	我马上监督	我马上就到	我 / 握 / 窝 / 卧	我马上就的 / 我马上九点 / 我马上就大 / 我马上就打	wo'm'shang'j'd	wo'm'shang'j'd
+short20	variants	wmshangjd	我马上就到	0	1	我马上监督	我马上就到	-	我马上就的 / 我马上九点 / 我马上就大 / 我马上就打	w'm'shang'j'd	w'm'shang'j'd
+short20	variants	womasjd	我马上就到	0	1	我马上监督	我马上就到	我 / 我吗 / 握 / 我妈	我马上就的 / 我马上九点 / 我马上就大 / 我马上就打	wo'ma's'j'd	wo'ma's'j'd
+short20	variants	wmasjd	我马上就到	0	1	我马上监督	我马上就到	-	我马上就的 / 我马上九点 / 我马上就大 / 我马上就打	w'ma's'j'd	w'ma's'j'd
+short20	variants	womsjd	我马上就到	0	3	我们是监督	我们设计得	我 / 握 / 窝 / 卧	我们设计的 / 我马上就到 / 我们睡觉的 / 我们睡觉得	wo'm's'j'd	wo'm's'j'd
+short20	variants	wmsjd	我马上就到	0	3	我们是监督	我们设计得	-	我们设计的 / 我马上就到 / 我们睡觉的 / 我们睡觉得	w'm's'j'd	w'm's'j'd
+short20	variants	xiabanlema	下班了吗	1	1	下班了吗	下班了吗	下 / 下班了 / 下班 / 洗	下 / 下班了 / 下班 / 洗	xia'ban'le'ma	xia'ban'le'ma
+short20	variants	xbanlema	下班了吗	1	1	下班了吗	下班了吗	-	小班了吗 / 下班了马	x'ban'le'ma	x'ban'le'ma
+short20	variants	xiablema	下班了吗	5	1	下	下班了吗	洗 / 西 / 喜 / 下班了吗	下班了马 / 下 / 洗 / 西	xia'b'le'ma	xia'b'le'ma
+short20	variants	xblema	下班了吗	1	1	下班了吗	下班了吗	-	宣布了吗 / 小白了吗 / 想不了吗 / 下班了马	x'b'le'ma	x'b'le'ma
+short20	variants	xiabanlma	下班了吗	0	1	下	下班了吗	下班 / 洗 / 西 / 下半	下班了马 / 下 / 下班 / 洗	xia'ban'l'ma	xia'ban'l'ma
+short20	variants	xbanlma	下班了吗	1	1	下班了吗	下班了吗	-	小班了吗 / 下班了马	x'ban'l'ma	x'ban'l'ma
+short20	variants	xiablma	下班了吗	0	1	下	下班了吗	洗 / 西 / 喜 / 系	下班了马 / 下 / 洗 / 西	xia'b'l'ma	xia'b'l'ma
+short20	variants	xblma	下班了吗	1	1	下班了吗	下班了吗	-	宣布了吗 / 小白了吗 / 想不了吗 / 下班了马	x'b'l'ma	x'b'l'ma
+short20	variants	xiabanlem	下班了吗	0	1	下班了	下班了吗	下 / 下班 / 洗 / 西	下班了 / 下班了没 / 下班了么 / 下班了面	xia'ban'le	xia'ban'le'm
+short20	variants	xbanlem	下班了吗	1	1	下班了吗	下班了吗	-	下班了没 / 下班了么 / 下班了面 / 小班了吗	x'ban'le'm	x'ban'le'm
+short20	variants	xiablem	下班了吗	0	1	下	下班了吗	洗 / 西 / 喜 / 系	下班了没 / 下班了么 / 下班了面 / 下班了马	xia'b'le'm	xia'b'le'm
+short20	variants	xblem	下班了吗	1	1	下班了吗	下班了吗	-	下班了没 / 下班了么 / 宣布了吗 / 下班了面	x'b'le'm	x'b'le'm
+short20	variants	xiabanlm	下班了吗	0	1	下	下班了吗	下班 / 洗 / 西 / 下半	下班里面 / 下班了没 / 下班了么 / 下班了面	xia'ban'l'm	xia'ban'l'm
+short20	variants	xbanlm	下班了吗	1	1	下班了吗	下班了吗	-	下班里面 / 下班了没 / 下班了么 / 下班了面	x'ban'l'm	x'ban'l'm
+short20	variants	xiablm	下班了吗	0	1	下	下班了吗	洗 / 西 / 喜 / 系	下班里面 / 下班了没 / 下班了么 / 下班了面	xia'b'l'm	xia'b'l'm
+short20	variants	xblm	下班了吗	1	1	下班了吗	下班了吗	西布罗姆	下班里面 / 下班了没 / 下班了么 / 宣布了吗	x'b'l'm	x'b'l'm
+short20	variants	feishuwendang	飞书文档	1	1	飞书文档	飞书文档	飞鼠文档 / 飞数文档 / 飞 / 非	飞鼠文档 / 飞数文档 / 非书文档 / 非数文档	fei'shu'wen'dang	fei'shu'wen'dang
+short20	variants	fshuwendang	飞书文档	0	1	分数文档	飞书文档	-	分数文档 / 附属文档 / 枫树文档 / 服输文档	f'shu'wen'dang	f'shu'wen'dang
+short20	variants	feiswendang	飞书文档	0	1	废水文档	飞书文档	飞 / 非 / 费 / 菲	废水文档 / 飞逝文档 / 沸水文档 / 飞上文档	fei's'wen'dang	fei's'wen'dang
+short20	variants	fswendang	飞书文档	0	2	方式文档	发送文档	-	飞书文档 / 发生文档 / 方式文档 / 放松文档	f's'wen'dang	f's'wen'dang
+short20	variants	feishuwdang	飞书文档	1	1	飞书文档	飞书文档	飞 / 非 / 费 / 菲	飞书我当 / 飞书我党 / 飞书我蛋糕 / 飞似乎文档	fei'shu'w'dang	fei'shu'w'dang
+short20	variants	fshuwdang	飞书文档	0	1	分数文档	飞书文档	-	分数文档 / 附属文档 / 枫树文档 / 服输文档	f'shu'w'dang	f'shu'w'dang
+short20	variants	feiswdang	飞书文档	0	1	废水文档	飞书文档	飞 / 非 / 费 / 菲	废水文档 / 飞逝文档 / 沸水文档 / 飞上文档	fei's'w'dang	fei's'w'dang
+short20	variants	fswdang	飞书文档	0	2	方式文档	发送文档	-	飞书文档 / 发生文档 / 方式文档 / 放松文档	f's'w'dang	f's'w'dang
+short20	variants	feishuwend	飞书文档	0	1	飞书稳定	飞书文档	飞 / 非 / 费 / 菲	飞书温度 / 飞书稳定 / 飞书温的 / 飞书闻到	fei'shu'wen'd	fei'shu'wen'd
+short20	variants	fshuwend	飞书文档	0	1	分数稳定	飞书文档	-	飞书温度 / 分数温度 / 分数文档 / 分数稳定	f'shu'wen'd	f'shu'wen'd
+short20	variants	feiswend	飞书文档	0	1	废水稳定	飞书文档	飞 / 非 / 费 / 菲	飞书温度 / 飞书稳定 / 飞上温度 / 飞逝温度	fei's'wen'd	fei's'wen'd
+short20	variants	fswend	飞书文档	0	2	方式稳定	发送文档	-	飞书文档 / 发生温度 / 凡是温度 / 发生文档	f's'wen'd	f's'wen'd
+short20	variants	feishuwd	飞书文档	0	2	飞书我的	飞书我的	飞 / 非 / 费 / 菲	飞书文档 / 飞书温度 / 飞书五点 / 飞书我都	fei'shu'w'd	fei'shu'w'd
+short20	variants	fshuwd	飞书文档	0	3	分数我的	分数我的	-	飞书我的 / 飞书文档 / 附属我的 / 枫树我的	f'shu'w'd	f'shu'w'd
+short20	variants	feiswd	飞书文档	0	2	废水我的	飞书我的	飞 / 非 / 费 / 菲	飞书文档 / 飞上午的 / 非上午的 / 飞上我的	fei's'w'd	fei's'w'd
+short20	variants	fswd	飞书文档	0	0	方式我的	凡是我的	-	发送文档 / 发送我的 / 放松我的 / 发生我的	f's'w'd	f's'w'd
+short20	variants	ceshibanben	测试版本	1	1	测试版本	测试版本	测试 / 测试版 / 测 / 侧	测试 / 测试版 / 测 / 侧	ce'shi'ban'ben	ce'shi'ban'ben
+short20	variants	cshibanben	测试版本	0	1	城市版本	测试版本	-	超市版本 / 尝试版本 / 城市版本 / 从事版本	c'shi'ban'ben	c'shi'ban'ben
+short20	variants	cesbanben	测试版本	1	1	测试版本	测试版本	测 / 侧 / 册 / 策	厕所版本 / 测 / 侧 / 册	ce's'ban'ben	ce's'ban'ben
+short20	variants	csbanben	测试版本	0	1	城市版本	测试版本	-	超市版本 / 尝试版本 / 城市版本 / 出生版本	c's'ban'ben	c's'ban'ben
+short20	variants	ceshibben	测试版本	1	1	测试版本	测试版本	测试 / 测 / 侧 / 侧视	测试标本 / 测试本本 / 测试 / 测	ce'shi'b'ben	ce'shi'b'ben
+short20	variants	cshibben	测试版本	0	1	城市版本	测试版本	-	超市版本 / 尝试版本 / 城市版本 / 从事版本	c'shi'b'ben	c'shi'b'ben
+short20	variants	cesbben	测试版本	1	1	测试版本	测试版本	测 / 侧 / 册 / 策	厕所版本 / 测试标本 / 测试本本 / 测	ce's'b'ben	ce's'b'ben
+short20	variants	csbben	测试版本	0	1	城市版本	测试版本	-	超市版本 / 尝试版本 / 城市版本 / 出生版本	c's'b'ben	c's'b'ben
+short20	variants	ceshibanb	测试版本	1	1	测试版本	测试版本	测试版 / 测试 / 测 / 侧	测试版 / 测试半边 / 测试 / 测	ce'shi'ban'b	ce'shi'ban'b
+short20	variants	cshibanb	测试版本	0	1	城市版本	测试版本	-	超市版本 / 尝试版本 / 城市版本 / 从事版本	c'shi'ban'b	c'shi'ban'b
+short20	variants	cesbanb	测试版本	1	1	测试版本	测试版本	测 / 侧 / 册 / 策	厕所版本 / 测试半边 / 测 / 侧	ce's'ban'b	ce's'ban'b
+short20	variants	csbanb	测试版本	0	1	城市版本	测试版本	-	超市版本 / 尝试版本 / 城市版本 / 车上班吧	c's'ban'b	c's'ban'b
+short20	variants	ceshibb	测试版本	0	1	测试并不	测试版本	测试 / 测 / 侧 / 侧视	测试爸爸 / 测试宝宝 / 测试不必 / 测试并不	ce'shi'b'b	ce'shi'b'b
+short20	variants	cshibb	测试版本	0	1	城市并不	测试版本	-	超市爸爸 / 测试爸爸 / 超市版本 / 尝试版本	c'shi'b'b	c'shi'b'b
+short20	variants	cesbb	测试版本	0	1	测试并不	测试版本	测 / 侧 / 册 / 策	测试爸爸 / 测试宝宝 / 测试不必 / 测试并不	ce's'b'b	ce's'b'b
+short20	variants	csbb	测试版本	0	1	城市并不	测试版本	-	超市爸爸 / 测试爸爸 / 超市版本 / 尝试版本	c's'b'b	c's'b'b
+short20	variants	woxianzaiyoukong	我现在有空	1	1	我现在有空	我现在有空	我现在 / 我 / 我先 / 我下	我现在 / 我 / 我先 / 我下	wo'xian'zai'you'kong	wo'xian'zai'you'kong
+short20	variants	wxianzaiyoukong	我现在有空	1	1	我现在有空	我现在有空	-	-	w'xian'zai'you'kong	w'xian'zai'you'kong
+short20	variants	woxzaiyoukong	我现在有空	1	1	我现在有空	我现在有空	我 / 握 / 窝 / 卧	我 / 握 / 窝 / 卧	wo'x'zai'you'kong	wo'x'zai'you'kong
+short20	variants	wxzaiyoukong	我现在有空	1	1	我现在有空	我现在有空	-	-	w'x'zai'you'kong	w'x'zai'you'kong
+short20	variants	woxianzyoukong	我现在有空	1	1	我现在有空	我现在有空	我 / 我先 / 我下 / 我系	我先祖欧空 / 我 / 我先 / 我下	wo'xian'z'you'kong	wo'xian'z'you'kong
+short20	variants	wxianzyoukong	我现在有空	1	1	我现在有空	我现在有空	-	-	w'xian'z'you'kong	w'xian'z'you'kong
+short20	variants	woxzyoukong	我现在有空	1	1	我现在有空	我现在有空	我 / 握 / 窝 / 卧	我 / 握 / 窝 / 卧	wo'x'z'you'kong	wo'x'z'you'kong
+short20	variants	wxzyoukong	我现在有空	1	1	我现在有空	我现在有空	-	-	w'x'z'you'kong	w'x'z'you'kong
+short20	variants	woxianzaiykong	我现在有空	0	1	我现在遥控	我现在有空	我现在 / 我 / 我先 / 我下	我现在遥控 / 我现在 / 我 / 我先	wo'xian'zai'y'kong	wo'xian'zai'y'kong
+short20	variants	wxianzaiykong	我现在有空	0	1	我现在遥控	我现在有空	-	我现在遥控	w'xian'zai'y'kong	w'xian'zai'y'kong
+short20	variants	woxzaiykong	我现在有空	0	1	我现在遥控	我现在有空	我 / 握 / 窝 / 卧	我现在遥控 / 我 / 握 / 窝	wo'x'zai'y'kong	wo'x'zai'y'kong
+short20	variants	wxzaiykong	我现在有空	0	1	我现在遥控	我现在有空	-	我现在遥控	w'x'zai'y'kong	w'x'zai'y'kong
+short20	variants	woxianzykong	我现在有空	0	1	我现在遥控	我现在有空	我 / 我先 / 我下 / 我系	我现在遥控 / 我 / 我先 / 我下	wo'xian'z'y'kong	wo'xian'z'y'kong
+short20	variants	wxianzykong	我现在有空	0	1	我现在遥控	我现在有空	-	我现在遥控	w'xian'z'y'kong	w'xian'z'y'kong
+short20	variants	woxzykong	我现在有空	0	1	我现在遥控	我现在有空	我 / 握 / 窝 / 卧	我现在遥控 / 我 / 握 / 窝	wo'x'z'y'kong	wo'x'z'y'kong
+short20	variants	wxzykong	我现在有空	0	1	我现在遥控	我现在有空	-	我现在遥控	w'x'z'y'kong	w'x'z'y'kong
+short20	variants	woxianzaiyouk	我现在有空	0	1	我现在游客	我现在有空	我现在 / 我 / 我先 / 我下	我现在游客 / 我现在 / 我 / 我先	wo'xian'zai'you'k	wo'xian'zai'you'k
+short20	variants	wxianzaiyouk	我现在有空	0	1	我现在游客	我现在有空	-	我现在游客	w'xian'zai'you'k	w'xian'zai'you'k
+short20	variants	woxzaiyouk	我现在有空	0	1	我现在游客	我现在有空	我 / 握 / 窝 / 卧	我现在游客 / 我 / 握 / 窝	wo'x'zai'you'k	wo'x'zai'you'k
+short20	variants	wxzaiyouk	我现在有空	0	1	我现在游客	我现在有空	-	我现在游客	w'x'zai'you'k	w'x'zai'you'k
+short20	variants	woxianzyouk	我现在有空	0	1	我现在游客	我现在有空	我 / 我先 / 我下 / 我系	我现在游客 / 我 / 我先 / 我下	wo'xian'z'you'k	wo'xian'z'you'k
+short20	variants	wxianzyouk	我现在有空	0	1	我现在游客	我现在有空	-	我现在游客	w'xian'z'you'k	w'xian'z'you'k
+short20	variants	woxzyouk	我现在有空	0	1	我现在游客	我现在有空	我 / 握 / 窝 / 卧	我现在游客 / 我 / 握 / 窝	wo'x'z'you'k	wo'x'z'you'k
+short20	variants	wxzyouk	我现在有空	0	1	我现在游客	我现在有空	-	我现在游客	w'x'z'you'k	w'x'z'you'k
+short20	variants	woxianzaiyk	我现在有空	0	1	我现在游客	我现在有空	我现在 / 我 / 我先 / 我下	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	wo'xian'zai'y'k	wo'xian'zai'y'k
+short20	variants	wxianzaiyk	我现在有空	0	1	我现在游客	我现在有空	-	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	w'xian'zai'y'k	w'xian'zai'y'k
+short20	variants	woxzaiyk	我现在有空	0	1	我现在游客	我现在有空	我 / 握 / 窝 / 卧	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	wo'x'zai'y'k	wo'x'zai'y'k
+short20	variants	wxzaiyk	我现在有空	0	1	我现在游客	我现在有空	-	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	w'x'zai'y'k	w'x'zai'y'k
+short20	variants	woxianzyk	我现在有空	0	1	我现在游客	我现在有空	我 / 我先 / 我下 / 我系	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	wo'xian'z'y'k	wo'xian'z'y'k
+short20	variants	wxianzyk	我现在有空	0	1	我现在游客	我现在有空	-	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	w'xian'z'y'k	w'xian'z'y'k
+short20	variants	woxzyk	我现在有空	0	1	我现在游客	我现在有空	我 / 握 / 窝 / 卧	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	wo'x'z'y'k	wo'x'z'y'k
+short20	variants	wxzyk	我现在有空	0	1	我现在游客	我现在有空	-	我现在要看 / 我现在要开 / 我现在一块 / 我现在依靠	w'x'z'y'k	w'x'z'y'k
+short20	variants	woxianzaimeikong	我现在没空	1	1	我现在没空	我现在没空	我现在 / 我 / 我先 / 我下	我现在 / 我 / 我先 / 我下	wo'xian'zai'mei'kong	wo'xian'zai'mei'kong
+short20	variants	wxianzaimeikong	我现在没空	1	1	我现在没空	我现在没空	-	-	w'xian'zai'mei'kong	w'xian'zai'mei'kong
+short20	variants	woxzaimeikong	我现在没空	1	1	我现在没空	我现在没空	我 / 握 / 窝 / 卧	我想再没空 / 我 / 握 / 窝	wo'x'zai'mei'kong	wo'x'zai'mei'kong
+short20	variants	wxzaimeikong	我现在没空	1	1	我现在没空	我现在没空	-	我想再没空	w'x'zai'mei'kong	w'x'zai'mei'kong
+short20	variants	woxianzmeikong	我现在没空	1	1	我现在没空	我现在没空	我 / 我先 / 我下 / 我系	我 / 我先 / 我下 / 我系	wo'xian'z'mei'kong	wo'xian'z'mei'kong
+short20	variants	wxianzmeikong	我现在没空	1	1	我现在没空	我现在没空	-	-	w'xian'z'mei'kong	w'xian'z'mei'kong
+short20	variants	woxzmeikong	我现在没空	1	1	我现在没空	我现在没空	我 / 握 / 窝 / 卧	我想再没空 / 我 / 握 / 窝	wo'x'z'mei'kong	wo'x'z'mei'kong
+short20	variants	wxzmeikong	我现在没空	1	1	我现在没空	我现在没空	-	我想再没空	w'x'z'mei'kong	w'x'z'mei'kong
+short20	variants	woxianzaimkong	我现在没空	0	1	我现在面孔	我现在没空	我现在 / 我 / 我先 / 我下	我现在面孔 / 我现在 / 我 / 我先	wo'xian'zai'm'kong	wo'xian'zai'm'kong
+short20	variants	wxianzaimkong	我现在没空	0	1	我现在面孔	我现在没空	-	我现在面孔	w'xian'zai'm'kong	w'xian'zai'm'kong
+short20	variants	woxzaimkong	我现在没空	0	1	我现在面孔	我现在没空	我 / 握 / 窝 / 卧	我想再没空 / 我现在面孔 / 我 / 握	wo'x'zai'm'kong	wo'x'zai'm'kong
+short20	variants	wxzaimkong	我现在没空	0	1	我现在面孔	我现在没空	-	我想再没空 / 我现在面孔	w'x'zai'm'kong	w'x'zai'm'kong
+short20	variants	woxianzmkong	我现在没空	0	1	我现在面孔	我现在没空	我 / 我先 / 我下 / 我系	我现在面孔 / 我 / 我先 / 我下	wo'xian'z'm'kong	wo'xian'z'm'kong
+short20	variants	wxianzmkong	我现在没空	0	1	我现在面孔	我现在没空	-	我现在面孔	w'xian'z'm'kong	w'xian'z'm'kong
+short20	variants	woxzmkong	我现在没空	0	1	我现在面孔	我现在没空	我 / 握 / 窝 / 卧	我想再没空 / 我现在面孔 / 我 / 握	wo'x'z'm'kong	wo'x'z'm'kong
+short20	variants	wxzmkong	我现在没空	0	1	我现在面孔	我现在没空	-	我想再没空 / 我现在面孔	w'x'z'm'kong	w'x'z'm'kong
+short20	variants	woxianzaimeik	我现在没空	0	1	我现在煤矿	我现在没空	我现在 / 我 / 我先 / 我下	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	wo'xian'zai'mei'k	wo'xian'zai'mei'k
+short20	variants	wxianzaimeik	我现在没空	0	1	我现在煤矿	我现在没空	-	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	w'xian'zai'mei'k	w'xian'zai'mei'k
+short20	variants	woxzaimeik	我现在没空	0	1	我现在煤矿	我现在没空	我 / 握 / 窝 / 卧	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	wo'x'zai'mei'k	wo'x'zai'mei'k
+short20	variants	wxzaimeik	我现在没空	0	1	我现在煤矿	我现在没空	-	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	w'x'zai'mei'k	w'x'zai'mei'k
+short20	variants	woxianzmeik	我现在没空	0	1	我现在煤矿	我现在没空	我 / 我先 / 我下 / 我系	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	wo'xian'z'mei'k	wo'xian'z'mei'k
+short20	variants	wxianzmeik	我现在没空	0	1	我现在煤矿	我现在没空	-	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	w'xian'z'mei'k	w'xian'z'mei'k
+short20	variants	woxzmeik	我现在没空	0	1	我现在煤矿	我现在没空	我 / 握 / 窝 / 卧	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	wo'x'z'mei'k	wo'x'z'mei'k
+short20	variants	wxzmeik	我现在没空	0	1	我现在煤矿	我现在没空	-	我现在没看 / 我现在煤矿 / 我现在没开 / 我现在没课	w'x'z'mei'k	w'x'z'mei'k
+short20	variants	woxianzaimk	我现在没空	0	1	我现在模块	我现在没空	我现在 / 我 / 我先 / 我下	我现在门口 / 我现在没看 / 我现在马克 / 我现在模块	wo'xian'zai'm'k	wo'xian'zai'm'k
+short20	variants	wxianzaimk	我现在没空	0	1	我现在模块	我现在没空	-	我现在门口 / 我现在没看 / 我现在马克 / 我现在模块	w'xian'zai'm'k	w'xian'zai'm'k
+short20	variants	woxzaimk	我现在没空	0	1	我现在模块	我现在没空	我 / 握 / 窝 / 卧	我现在门口 / 我想在门口 / 我现在没看 / 我现在马克	wo'x'zai'm'k	wo'x'zai'm'k
+short20	variants	wxzaimk	我现在没空	0	1	我现在模块	我现在没空	-	我现在门口 / 我想在门口 / 我现在没看 / 我现在马克	w'x'zai'm'k	w'x'zai'm'k
+short20	variants	woxianzmk	我现在没空	0	1	我现在模块	我现在没空	我 / 我先 / 我下 / 我系	我现在门口 / 我现在没看 / 我现在马克 / 我现在模块	wo'xian'z'm'k	wo'xian'z'm'k
+short20	variants	wxianzmk	我现在没空	0	1	我现在模块	我现在没空	-	我现在门口 / 我现在没看 / 我现在马克 / 我现在模块	w'xian'z'm'k	w'xian'z'm'k
+short20	variants	woxzmk	我现在没空	0	1	我现在模块	我现在没空	我 / 握 / 窝 / 卧	我现在门口 / 我想在门口 / 我想怎么看 / 我现在没看	wo'x'z'm'k	wo'x'z'm'k
+short20	variants	wxzmk	我现在没空	0	1	我现在模块	我现在没空	-	我现在门口 / 我想在门口 / 我想怎么看 / 我现在没看	w'x'z'm'k	w'x'z'm'k
+short20	variants	woxianzaibuqu	我现在不去	1	1	我现在不去	我现在不去	我现在不屈 / 我现在不取 / 我现在 / 我	我现在不屈 / 我现在不取 / 我现在不娶 / 我现在部曲	wo'xian'zai'bu'qu	wo'xian'zai'bu'qu
+short20	variants	wxianzaibuqu	我现在不去	1	1	我现在不去	我现在不去	-	我现在不屈 / 我现在不取	w'xian'zai'bu'qu	w'xian'zai'bu'qu
+short20	variants	woxzaibuqu	我现在不去	1	1	我现在不去	我现在不去	我 / 握 / 窝 / 卧	我想再不去 / 我现在不屈 / 我现在不取 / 我下载不去	wo'x'zai'bu'qu	wo'x'zai'bu'qu
+short20	variants	wxzaibuqu	我现在不去	1	1	我现在不去	我现在不去	-	我想再不去 / 我现在不屈 / 我现在不取 / 我下载不去	w'x'zai'bu'qu	w'x'zai'bu'qu
+short20	variants	woxianzbuqu	我现在不去	1	1	我现在不去	我现在不去	我 / 我先 / 我下 / 我系	我现在不屈 / 我现在不取 / 我 / 我先	wo'xian'z'bu'qu	wo'xian'z'bu'qu
+short20	variants	wxianzbuqu	我现在不去	1	1	我现在不去	我现在不去	-	我现在不屈 / 我现在不取	w'xian'z'bu'qu	w'xian'z'bu'qu
+short20	variants	woxzbuqu	我现在不去	1	1	我现在不去	我现在不去	我 / 握 / 窝 / 卧	我想再不去 / 我现在不屈 / 我现在不取 / 我下载不去	wo'x'z'bu'qu	wo'x'z'bu'qu
+short20	variants	wxzbuqu	我现在不去	1	1	我现在不去	我现在不去	-	我想再不去 / 我现在不屈 / 我现在不取 / 我下载不去	w'x'z'bu'qu	w'x'z'bu'qu
+short20	variants	woxianzaibqu	我现在不去	2	1	我先再去	我现在不去	我现在不去 / 我现在 / 我 / 我先	我先再去 / 我现在不屈 / 我现在别去 / 我现在必去	wo'xian'zai'qu	wo'xian'zai'b'qu
+short20	variants	wxianzaibqu	我现在不去	1	1	我现在不去	我现在不去	-	我现在不屈 / 我现在别去 / 我现在必去 / 我现在不取	w'xian'zai'b'qu	w'xian'zai'b'qu
+short20	variants	woxzaibqu	我现在不去	1	1	我现在不去	我现在不去	我 / 握 / 窝 / 卧	我想再不去 / 我现在不屈 / 我现在别去 / 我现在必去	wo'x'zai'b'qu	wo'x'zai'b'qu
+short20	variants	wxzaibqu	我现在不去	1	1	我现在不去	我现在不去	-	我想再不去 / 我现在不屈 / 我现在别去 / 我现在必去	w'x'zai'b'qu	w'x'zai'b'qu
+short20	variants	woxianzbqu	我现在不去	1	1	我现在不去	我现在不去	我 / 我先 / 我下 / 我系	我现在不屈 / 我现在别去 / 我现在必去 / 我现在不取	wo'xian'z'b'qu	wo'xian'z'b'qu
+short20	variants	wxianzbqu	我现在不去	1	1	我现在不去	我现在不去	-	我现在不屈 / 我现在别去 / 我现在必去 / 我现在不取	w'xian'z'b'qu	w'xian'z'b'qu
+short20	variants	woxzbqu	我现在不去	1	1	我现在不去	我现在不去	我 / 握 / 窝 / 卧	我想准备去 / 我想再不去 / 我现在不屈 / 我现在别去	wo'x'z'b'qu	wo'x'z'b'qu
+short20	variants	wxzbqu	我现在不去	1	1	我现在不去	我现在不去	-	我想准备去 / 我想再不去 / 我现在不屈 / 我现在别去	w'x'z'b'qu	w'x'z'b'qu
+short20	variants	woxianzaibuq	我现在不去	1	1	我现在不去	我现在不去	我现在 / 我 / 我先 / 我下	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	wo'xian'zai'bu'q	wo'xian'zai'bu'q
+short20	variants	wxianzaibuq	我现在不去	1	1	我现在不去	我现在不去	-	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	w'xian'zai'bu'q	w'xian'zai'bu'q
+short20	variants	woxzaibuq	我现在不去	1	1	我现在不去	我现在不去	我 / 握 / 窝 / 卧	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	wo'x'zai'bu'q	wo'x'zai'bu'q
+short20	variants	wxzaibuq	我现在不去	1	1	我现在不去	我现在不去	-	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	w'x'zai'bu'q	w'x'zai'bu'q
+short20	variants	woxianzbuq	我现在不去	1	1	我现在不去	我现在不去	我 / 我先 / 我下 / 我系	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	wo'xian'z'bu'q	wo'xian'z'bu'q
+short20	variants	wxianzbuq	我现在不去	1	1	我现在不去	我现在不去	-	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	w'xian'z'bu'q	w'xian'z'bu'q
+short20	variants	woxzbuq	我现在不去	1	1	我现在不去	我现在不去	我 / 握 / 窝 / 卧	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	wo'x'z'bu'q	wo'x'z'bu'q
+short20	variants	wxzbuq	我现在不去	1	1	我现在不去	我现在不去	-	我现在不起 / 我现在不清 / 我现在不全 / 我现在不强	w'x'z'bu'q	w'x'z'bu'q
+short20	variants	woxianzaibq	我现在不去	0	1	我现在版权	我现在不去	我现在 / 我 / 我先 / 我下	我现在不起 / 我现在不清 / 我现在版权 / 我现在不全	wo'xian'zai'b'q	wo'xian'zai'b'q
+short20	variants	wxianzaibq	我现在不去	0	1	我现在版权	我现在不去	-	我现在不起 / 我现在不清 / 我现在版权 / 我现在不全	w'xian'zai'b'q	w'xian'zai'b'q
+short20	variants	woxzaibq	我现在不去	0	1	我现在版权	我现在不去	我 / 握 / 窝 / 卧	我现在不起 / 我现在不清 / 我现在版权 / 我现在不全	wo'x'zai'b'q	wo'x'zai'b'q
+short20	variants	wxzaibq	我现在不去	0	1	我现在版权	我现在不去	-	我现在不起 / 我现在不清 / 我现在版权 / 我现在不全	w'x'zai'b'q	w'x'zai'b'q
+short20	variants	woxianzbq	我现在不去	0	1	我现在版权	我现在不去	我 / 我先 / 我下 / 我系	我现在不起 / 我现在不清 / 我现在版权 / 我现在不全	wo'xian'z'b'q	wo'xian'z'b'q
+short20	variants	wxianzbq	我现在不去	0	1	我现在版权	我现在不去	-	我现在不起 / 我现在不清 / 我现在版权 / 我现在不全	w'xian'z'b'q	w'xian'z'b'q
+short20	variants	woxzbq	我现在不去	0	1	我现在版权	我现在不去	我 / 握 / 窝 / 卧	我想准备去 / 我现在不起 / 我现在不清 / 我现在版权	wo'x'z'b'q	wo'x'z'b'q
+short20	variants	wxzbq	我现在不去	0	1	我现在版权	我现在不去	-	我想准备去 / 我现在不起 / 我现在不清 / 我现在版权	w'x'z'b'q	w'x'z'b'q
+short20	variants	woxianzaikeyi	我现在可以	1	1	我现在可以	我现在可以	我现在 / 我 / 我先 / 我下	我现在刻意 / 我现在可疑 / 我现在 / 我	wo'xian'zai'ke'yi	wo'xian'zai'ke'yi
+short20	variants	wxianzaikeyi	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'zai'ke'yi	w'xian'zai'ke'yi
+short20	variants	woxzaikeyi	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我 / 握 / 窝 / 卧	wo'x'zai'ke'yi	wo'x'zai'ke'yi
+short20	variants	wxzaikeyi	我现在可以	1	1	我现在可以	我现在可以	-	-	w'x'zai'ke'yi	w'x'zai'ke'yi
+short20	variants	woxianzkeyi	我现在可以	2	1	我先可以	我现在可以	我现在可以 / 我 / 我先 / 我下	我先可以 / 我 / 我先 / 我下	wo'xian'ke'yi	wo'xian'z'ke'yi
+short20	variants	wxianzkeyi	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'z'ke'yi	w'xian'z'ke'yi
+short20	variants	woxzkeyi	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我 / 握 / 窝 / 卧	wo'x'z'ke'yi	wo'x'z'ke'yi
+short20	variants	wxzkeyi	我现在可以	1	1	我现在可以	我现在可以	-	-	w'x'z'ke'yi	w'x'z'ke'yi
+short20	variants	woxianzaikyi	我现在可以	1	1	我现在可以	我现在可以	我现在 / 我 / 我先 / 我下	我现在 / 我 / 我先 / 我下	wo'xian'zai'k'yi	wo'xian'zai'k'yi
+short20	variants	wxianzaikyi	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'zai'k'yi	w'xian'zai'k'yi
+short20	variants	woxzaikyi	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我想再看一 / 我 / 握 / 窝	wo'x'zai'k'yi	wo'x'zai'k'yi
+short20	variants	wxzaikyi	我现在可以	1	1	我现在可以	我现在可以	-	我想再看一	w'x'zai'k'yi	w'x'zai'k'yi
+short20	variants	woxianzkyi	我现在可以	1	1	我现在可以	我现在可以	我 / 我先 / 我下 / 我系	我 / 我先 / 我下 / 我系	wo'xian'z'k'yi	wo'xian'z'k'yi
+short20	variants	wxianzkyi	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'z'k'yi	w'xian'z'k'yi
+short20	variants	woxzkyi	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我想再看一 / 我 / 握 / 窝	wo'x'z'k'yi	wo'x'z'k'yi
+short20	variants	wxzkyi	我现在可以	1	1	我现在可以	我现在可以	-	我想再看一	w'x'z'k'yi	w'x'z'k'yi
+short20	variants	woxianzaikey	我现在可以	1	1	我现在可以	我现在可以	我现在 / 我 / 我先 / 我下	我现在 / 我 / 我先 / 我下	wo'xian'zai'ke'y	wo'xian'zai'ke'y
+short20	variants	wxianzaikey	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'zai'ke'y	w'xian'zai'ke'y
+short20	variants	woxzaikey	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我 / 握 / 窝 / 卧	wo'x'zai'ke'y	wo'x'zai'ke'y
+short20	variants	wxzaikey	我现在可以	1	1	我现在可以	我现在可以	-	-	w'x'zai'ke'y	w'x'zai'ke'y
+short20	variants	woxianzkey	我现在可以	1	1	我现在可以	我现在可以	我 / 我先 / 我下 / 我系	我 / 我先 / 我下 / 我系	wo'xian'z'ke'y	wo'xian'z'ke'y
+short20	variants	wxianzkey	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'z'ke'y	w'xian'z'ke'y
+short20	variants	woxzkey	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我 / 握 / 窝 / 卧	wo'x'z'ke'y	wo'x'z'ke'y
+short20	variants	wxzkey	我现在可以	1	1	我现在可以	我现在可以	-	-	w'x'z'ke'y	w'x'z'ke'y
+short20	variants	woxianzaiky	我现在可以	1	1	我现在可以	我现在可以	我现在 / 我 / 我先 / 我下	我现在 / 我 / 我先 / 我下	wo'xian'zai'k'y	wo'xian'zai'k'y
+short20	variants	wxianzaiky	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'zai'k'y	w'xian'zai'k'y
+short20	variants	woxzaiky	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我想再看一 / 我想再看有 / 我 / 握	wo'x'zai'k'y	wo'x'zai'k'y
+short20	variants	wxzaiky	我现在可以	1	1	我现在可以	我现在可以	-	我想再看一 / 我想再看有	w'x'zai'k'y	w'x'zai'k'y
+short20	variants	woxianzky	我现在可以	1	1	我现在可以	我现在可以	我 / 我先 / 我下 / 我系	我 / 我先 / 我下 / 我系	wo'xian'z'k'y	wo'xian'z'k'y
+short20	variants	wxianzky	我现在可以	1	1	我现在可以	我现在可以	-	-	w'xian'z'k'y	w'xian'z'k'y
+short20	variants	woxzky	我现在可以	1	1	我现在可以	我现在可以	我 / 握 / 窝 / 卧	我想再看一 / 我想再看有 / 我 / 握	wo'x'z'k'y	wo'x'z'k'y
+short20	variants	wxzky	我现在可以	1	1	我现在可以	我现在可以	-	我想再看一 / 我想再看有	w'x'z'k'y	w'x'z'k'y
+short20	variants	dengyixiazaishuo	等一下再说	1	1	等一下再说	等一下再说	的 / 等一下 / 地 / 得	等一下再生活 / 等一下再说或 / 等一下在生活 / 等一下再说火	deng'yi'xia'zai'shuo	deng'yi'xia'zai'shuo
+short20	variants	dyixiazaishuo	等一下再说	1	1	等一下再说	等一下再说	-	对一下再说 / 第一下再说 / 等一下再生活 / 点一下再说	d'yi'xia'zai'shuo	d'yi'xia'zai'shuo
+short20	variants	dengyxiazaishuo	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下再生活 / 等一下在说 / 等一下再说或 / 等一下在生活	deng'y'xia'zai'shuo	deng'y'xia'zai'shuo
+short20	variants	dyxiazaishuo	等一下再说	1	1	等一下再说	等一下再说	-	对一下再说 / 第一下再说 / 等一下再生活 / 点一下再说	d'y'xia'zai'shuo	d'y'xia'zai'shuo
+short20	variants	dengyixzaishuo	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下再生活 / 等一下在说 / 等一下再说或 / 等一下在生活	deng'yi'x'zai'shuo	deng'yi'x'zai'shuo
+short20	variants	dyixzaishuo	等一下再说	1	1	等一下再说	等一下再说	-	对一下再说 / 第一想再说 / 第一下再说 / 等一下再生活	d'yi'x'zai'shuo	d'yi'x'zai'shuo
+short20	variants	dengyxzaishuo	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等于想再说 / 等一下再生活 / 等一下在说 / 等一下再说或	deng'y'x'zai'shuo	deng'y'x'zai'shuo
+short20	variants	dyxzaishuo	等一下再说	1	1	等一下再说	等一下再说	-	对一下再说 / 第一下再说 / 等一下再生活 / 等一下在说	d'y'x'zai'shuo	d'y'x'zai'shuo
+short20	variants	dengyixiazshuo	等一下再说	1	1	等一下再说	等一下再说	的 / 等一下 / 地 / 得	等一下杂货 / 等一下子说 / 等一下自生活 / 等一下这说	deng'yi'xia'z'shuo	deng'yi'xia'z'shuo
+short20	variants	dyixiazshuo	等一下再说	1	1	等一下再说	等一下再说	-	等一下子说 / 对一下再说 / 等一下自生活 / 等一下这说	d'yi'xia'z'shuo	d'yi'xia'z'shuo
+short20	variants	dengyxiazshuo	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下子说 / 等一下自生活 / 等一下这说 / 等一下自说	deng'y'xia'z'shuo	deng'y'xia'z'shuo
+short20	variants	dyxiazshuo	等一下再说	1	1	等一下再说	等一下再说	-	等一下子说 / 对一下再说 / 等一下自生活 / 等一下这说	d'y'xia'z'shuo	d'y'xia'z'shuo
+short20	variants	dengyixzshuo	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下子说 / 等一下自生活 / 等一下这说 / 等一下自说	deng'yi'x'z'shuo	deng'yi'x'z'shuo
+short20	variants	dyixzshuo	等一下再说	0	1	第一笑着说	等一下再说	-	等一下子说 / 对一下再说 / 等一下自生活 / 等一下这说	d'yi'x'z'shuo	d'yi'x'z'shuo
+short20	variants	dengyxzshuo	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下子说 / 等一下自生活 / 等一下这说 / 等一下自说	deng'y'x'z'shuo	deng'y'x'z'shuo
+short20	variants	dyxzshuo	等一下再说	0	1	对于笑着说	等一下再说	-	等一下子说 / 对一下再说 / 到邮箱子说 / 等一下自生活	d'y'x'z'shuo	d'y'x'z'shuo
+short20	variants	dengyixiazais	等一下再说	1	1	等一下再说	等一下再说	的 / 等一下 / 地 / 得	等一下再试 / 等一下再生 / 等一下再上 / 等一下再三	deng'yi'xia'zai's	deng'yi'xia'zai's
+short20	variants	dyixiazais	等一下再说	1	1	等一下再说	等一下再说	-	等一下再试 / 等一下再生 / 等一下再上 / 对一下再说	d'yi'xia'zai's	d'yi'xia'zai's
+short20	variants	dengyxiazais	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下再试 / 等一下再生 / 等一下再上 / 等一下再三	deng'y'xia'zai's	deng'y'xia'zai's
+short20	variants	dyxiazais	等一下再说	1	1	等一下再说	等一下再说	-	等一下再试 / 等一下再生 / 等一下再上 / 等一下再三	d'y'xia'zai's	d'y'xia'zai's
+short20	variants	dengyixzais	等一下再说	1	1	等一下再说	等一下再说	的 / 地 / 得 / 等	等一下再试 / 等一下再生 / 等一下再上 / 等一下再三	deng'yi'x'zai's	deng'yi'x'zai's
+short20	variants	dyixzais	等一下再说	0	1	第一现在是	等一下再说	-	等一下再试 / 等一下再生 / 等一下再上 / 对一下再说	d'yi'x'zai's	d'yi'x'zai's
+short20	variants	dengyxzais	等一下再说	0	1	等于现在是	等一下再说	的 / 地 / 得 / 等	等一下再试 / 等一下再生 / 等一下再上 / 等一下再三	deng'y'x'zai's	deng'y'x'zai's
+short20	variants	dyxzais	等一下再说	0	1	对于现在是	等一下再说	-	等一下再试 / 等一下再生 / 对于现在是 / 等一下再上	d'y'x'zai's	d'y'x'zai's
+short20	variants	dengyixiazs	等一下再说	0	1	等一下只是	等一下再说	的 / 等一下 / 地 / 得	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	deng'yi'xia'z's	deng'yi'xia'z's
+short20	variants	dyixiazs	等一下再说	0	1	等一下只是	等一下再说	-	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	d'yi'xia'z's	d'yi'xia'z's
+short20	variants	dengyxiazs	等一下再说	0	1	等一下只是	等一下再说	的 / 地 / 得 / 等	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	deng'y'xia'z's	deng'y'xia'z's
+short20	variants	dyxiazs	等一下再说	0	1	等一下只是	等一下再说	-	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	d'y'xia'z's	d'y'xia'z's
+short20	variants	dengyixzs	等一下再说	0	1	等一下只是	等一下再说	的 / 地 / 得 / 等	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	deng'yi'x'z's	deng'yi'x'z's
+short20	variants	dyixzs	等一下再说	0	1	等一下只是	等一下再说	-	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	d'yi'x'z's	d'yi'x'z's
+short20	variants	dengyxzs	等一下再说	0	1	等一下只是	等一下再说	的 / 地 / 得 / 等	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	deng'y'x'z's	deng'y'x'z's
+short20	variants	dyxzs	等一下再说	0	1	等一下只是	等一下再说	-	等一下这是 / 等一下再试 / 等一下自身 / 等一下这时	d'y'x'z's	d'y'x'z's
+short20	variants	huiyijilu	会议记录	1	1	会议记录	会议记录	会议 / 回忆 / 会 / 回	会议 / 回忆 / 会 / 回	hui'yi'ji'lu	hui'yi'ji'lu
+short20	variants	hyijilu	会议记录	1	1	会议记录	会议记录	已记录	会议纪录 / 已记录 / 还以记录 / 怀疑记录	h'yi'ji'lu	h'yi'ji'lu
+short20	variants	huiyjilu	会议记录	1	1	会议记录	会议记录	回忆录 / 会 / 回 / 乎	会议纪录 / 回忆录 / 会有记录 / 会用记录	hui'y'ji'lu	hui'y'ji'lu
+short20	variants	hyjilu	会议记录	1	1	会议记录	会议记录	-	会议纪录 / 还要记录 / 还有记录 / 欢迎记录	h'y'ji'lu	h'y'ji'lu
+short20	variants	huiyijlu	会议记录	1	1	会议记录	会议记录	回忆录 / 会议 / 回忆 / 会	会议纪录 / 回忆录 / 会议揭露 / 会议几路	hui'yi'j'lu	hui'yi'j'lu
+short20	variants	hyijlu	会议记录	1	1	会议记录	会议记录	-	会议纪录 / 还以记录 / 怀疑记录 / 会议揭露	h'yi'j'lu	h'yi'j'lu
+short20	variants	huiyjlu	会议记录	1	1	会议记录	会议记录	回忆录 / 会 / 回 / 乎	会议纪录 / 回忆录 / 会有记录 / 会用记录	hui'y'j'lu	hui'y'j'lu
+short20	variants	hyjlu	会议记录	1	1	会议记录	会议记录	-	会议纪录 / 还要记录 / 还有记录 / 欢迎记录	h'y'j'lu	h'y'j'lu
+short20	variants	huiyijil	会议记录	1	1	会议记录	会议记录	会议 / 回忆 / 会 / 回	会议纪录 / 会议纪律 / 会议几率 / 会议激烈	hui'yi'ji'l	hui'yi'ji'l
+short20	variants	hyijil	会议记录	1	1	会议记录	会议记录	-	会议纪录 / 会议纪律 / 会议几率 / 还以记录	h'yi'ji'l	h'yi'ji'l
+short20	variants	huiyjil	会议记录	1	1	会议记录	会议记录	会 / 回 / 乎 / 呼	会议纪录 / 会议纪律 / 会议几率 / 会议激烈	hui'y'ji'l	hui'y'ji'l
+short20	variants	hyjil	会议记录	1	1	会议记录	会议记录	还原精灵	会议纪录 / 会议纪律 / 还要记录 / 还有记录	h'y'ji'l	h'y'ji'l
+short20	variants	huiyijl	会议记录	1	1	会议记录	会议记录	会议 / 回忆 / 会 / 回	会议结论 / 会议将来 / 会议简历 / 会议家里	hui'yi'j'l	hui'yi'j'l
+short20	variants	hyijl	会议记录	1	1	会议记录	会议记录	-	会议结论 / 会议将来 / 会议简历 / 会议家里	h'yi'j'l	h'yi'j'l
+short20	variants	huiyjl	会议记录	1	1	会议记录	会议记录	会 / 回 / 乎 / 呼	会议结论 / 会议将来 / 会议简历 / 会议家里	hui'y'j'l	hui'y'j'l
+short20	variants	hyjl	会议记录	1	1	会议记录	会议记录	还原精灵	还有精力 / 会议结论 / 会议将来 / 会议简历	h'y'j'l	h'y'j'l
+short20	variants	chanpinjingli	产品经理	1	1	产品经理	产品经理	产品 / 产 / 差 / 查	产品 / 产 / 差 / 查	chan'pin'jing'li	chan'pin'jing'li
+short20	variants	cpinjingli	产品经理	1	1	产品经理	产品经理	-	产品经历 / 产品精力 / 藏品经理 / 成品经理	c'pin'jing'li	c'pin'jing'li
+short20	variants	chanpjingli	产品经理	1	1	产品经理	产品经理	产 / 差 / 查 / 察	产品经历 / 产品精力 / 产 / 差	chan'p'jing'li	chan'p'jing'li
+short20	variants	cpjingli	产品经理	1	1	产品经理	产品经理	-	产品经历 / 产品精力 / 裁判经理 / 车票经理	c'p'jing'li	c'p'jing'li
+short20	variants	chanpinjli	产品经理	1	1	产品经理	产品经理	产品 / 产 / 差 / 查	产品简历 / 产品家里 / 产品经历 / 产品距离	chan'pin'j'li	chan'pin'j'li
+short20	variants	cpinjli	产品经理	1	1	产品经理	产品经理	-	产品简历 / 产品家里 / 产品经历 / 产品距离	c'pin'j'li	c'pin'j'li
+short20	variants	chanpjli	产品经理	1	1	产品经理	产品经理	产 / 差 / 查 / 察	产品简历 / 产品家里 / 产品经历 / 产品距离	chan'p'j'li	chan'p'j'li
+short20	variants	cpjli	产品经理	1	1	产品经理	产品经理	-	产品简历 / 产品家里 / 产品经历 / 裁判家里	c'p'j'li	c'p'j'li
+short20	variants	chanpinjingl	产品经理	1	1	产品经理	产品经理	产品 / 产 / 差 / 查	产品经历 / 产品精力 / 产品精灵 / 产品精良	chan'pin'jing'l	chan'pin'jing'l
+short20	variants	cpinjingl	产品经理	1	1	产品经理	产品经理	-	产品经历 / 产品精力 / 产品精灵 / 藏品经理	c'pin'jing'l	c'pin'jing'l
+short20	variants	chanpjingl	产品经理	1	1	产品经理	产品经理	产 / 差 / 查 / 察	产品经历 / 产品精力 / 产品精灵 / 产品精良	chan'p'jing'l	chan'p'jing'l
+short20	variants	cpjingl	产品经理	1	1	产品经理	产品经理	-	产品经历 / 产品精力 / 裁判经理 / 车票经理	c'p'jing'l	c'p'jing'l
+short20	variants	chanpinjl	产品经理	1	1	产品经理	产品经理	产品 / 产 / 差 / 查	产品记录 / 产品简历 / 产品家里 / 产品经历	chan'pin'j'l	chan'pin'j'l
+short20	variants	cpinjl	产品经理	1	1	产品经理	产品经理	-	产品记录 / 产品简历 / 产品家里 / 产品经历	c'pin'j'l	c'pin'j'l
+short20	variants	chanpjl	产品经理	1	1	产品经理	产品经理	产 / 差 / 查 / 察	产品记录 / 产品简历 / 产品家里 / 产品经历	chan'p'j'l	chan'p'j'l
+short20	variants	cpjl	产品经理	1	1	产品经理	产品经理	-	产品记录 / 产品简历 / 产品家里 / 产品经历	c'p'j'l	c'p'j'l
+short20	variants	xiangmujingli	项目经理	1	1	项目经理	项目经理	项目经历 / 项目 / 想 / 下	项目经历 / 项目 / 想 / 下	xiang'mu'jing'li	xiang'mu'jing'li
+short20	variants	xmujingli	项目经理	1	1	项目经理	项目经理	项目经历	项目经历 / 项目精力 / 羡慕经理 / 羡慕经历	x'mu'jing'li	x'mu'jing'li
+short20	variants	xiangmjingli	项目经理	1	1	项目经理	项目经理	想 / 下 / 向 / 先	项目经历 / 项目精力 / 想 / 下	xiang'm'jing'li	xiang'm'jing'li
+short20	variants	xmjingli	项目经理	1	1	项目经理	项目经理	项目经历	项目经历 / 熊猫经理 / 项目精力 / 熊猫经历	x'm'jing'li	x'm'jing'li
+short20	variants	xiangmujli	项目经理	1	1	项目经理	项目经理	项目 / 想 / 下 / 向	项目简历 / 项目家里 / 项目经历 / 项目距离	xiang'mu'j'li	xiang'mu'j'li
+short20	variants	xmujli	项目经理	1	1	项目经理	项目经理	项目经历	项目简历 / 项目家里 / 项目经历 / 项目距离	x'mu'j'li	x'mu'j'li
+short20	variants	xiangmjli	项目经理	1	1	项目经理	项目经理	想 / 下 / 向 / 先	项目简历 / 项目家里 / 项目经历 / 项目距离	xiang'm'j'li	xiang'm'j'li
+short20	variants	xmjli	项目经理	1	1	项目经理	项目经理	选美佳丽 / 项目经历	项目简历 / 项目家里 / 项目经历 / 熊猫家里	x'm'j'li	x'm'j'li
+short20	variants	xiangmujingl	项目经理	1	1	项目经理	项目经理	项目 / 想 / 下 / 向	项目经历 / 项目精力 / 项目精灵 / 项目精良	xiang'mu'jing'l	xiang'mu'jing'l
+short20	variants	xmujingl	项目经理	1	1	项目经理	项目经理	项目经历	项目经历 / 项目精力 / 羡慕经理 / 项目精灵	x'mu'jing'l	x'mu'jing'l
+short20	variants	xiangmjingl	项目经理	1	1	项目经理	项目经理	想 / 下 / 向 / 先	项目经历 / 项目精力 / 项目精灵 / 项目进攻了	xiang'm'jing'l	xiang'm'jing'l
+short20	variants	xmjingl	项目经理	1	1	项目经理	项目经理	项目经历	项目经历 / 熊猫经理 / 项目精力 / 熊猫经历	x'm'jing'l	x'm'jing'l
+short20	variants	xiangmujl	项目经理	1	1	项目经理	项目经理	项目 / 想 / 下 / 向	项目记录 / 项目进来 / 项目进了 / 项目简历	xiang'mu'j'l	xiang'mu'j'l
+short20	variants	xmujl	项目经理	1	1	项目经理	项目经理	项目经历	项目记录 / 项目进来 / 项目进了 / 项目简历	x'mu'j'l	x'mu'j'l
+short20	variants	xiangmjl	项目经理	1	1	项目经理	项目经理	想 / 下 / 向 / 先	项目记录 / 项目进来 / 项目进了 / 项目简历	xiang'm'j'l	xiang'm'j'l
+short20	variants	xmjl	项目经理	1	1	项目经理	项目经理	选美佳丽 / 项目经历 / 西孟加拉	项目记录 / 项目进来 / 项目进了 / 项目简历	x'm'j'l	x'm'j'l
+extra20	sentence	dajiadoudaoqilema	大家都到齐了吗	3	1	大家都到期了吗	大家都到齐了吗	大家都到起了吗 / 大家都到齐了吗 / 大家都 / 大家	大家都到期了吗 / 大家都到起了吗 / 大家都倒起了吗 / 大家都到气了吗	-	-
+extra20	abbrOne	dajiadoudqilema	大家都到齐了吗	0	0	大家都打起了吗	大家都大气了吗	大家都 / 大家 / 打击 / 大	大家都打起了吗 / 大家都的起了吗 / 大家都待了吗 / 大家都电器了吗	-	-
+extra20	alt	dajdoudqilma	大家都到齐了吗	0	0	大家都定期罗马	大家都大气了吗	大 / 打 / 答 / 达	大家都打起了吗 / 大家都的起了吗 / 大家都电器了吗 / 大家都定期了吗	-	-
+extra20	abbr	djddqlm	大家都到齐了吗	0	0	大家都地区里面	大家的打球了吗	大家都地区联盟	大家的地区里面 / 大家的地区了吗 / 大家的地球了吗 / 到酒店打球了吗	-	-
+extra20	repeat_middle	dajiadoudaaoqilema	大家都到齐了吗	0	0	大家都大傲气了吗	大家都大傲气了吗	大家都大袄起了吗 / 大家都大澳起了吗 / 大家都 / 大家	大家都大袄起了吗 / 大家都到期了吗 / 大家都打傲气了吗 / 大家都大澳起了吗	-	-
+extra20	near_middle	dajiadoudsoqilema	大家都到齐了吗	0	0	大家都但是哦起了吗	大家都读书哦起了吗	大家都 / 大家 / 打击 / 大	大家都打算哦起了吗 / 大家都到期了吗 / 大家都电视哦起了吗 / 大家都多少哦起了吗	-	-
+extra20	sentence	wohuitougeinidadianhua	我回头给你打电话	1	1	我回头给你打电话	我回头给你打电话	我会头给你打电话 / 我 / 我会 / 我回	我会头给你打电话 / 我 / 我会 / 我回	-	-
+extra20	abbrOne	wohuitougeindadianhua	我回头给你打电话	1	1	我回头给你打电话	我回头给你打电话	我 / 我会 / 我回 / 我回头	我回头给呢啊电话 / 我回头给您打电话 / 我会头给你打电话 / 我会投给你打电话	-	-
+extra20	alt	wohtougniddianh	我回头给你打电话	1	1	我回头给你打电话	我回头给你打电话	我 / 握 / 窝 / 卧	我回头给你的电话 / 我回头跟你打电话 / 我回头跟你的电话 / 我会头给你打电话	-	-
+extra20	abbr	whtgnddh	我回头给你打电话	0	2	我和他功能打电话	我后天给你打电话	-	我回头给你打电话 / 我后天给你的电话 / 我后天跟你打电话 / 我和她给你打电话	-	-
+extra20	repeat_middle	wohuitougeiniidadianhua	我回头给你打电话	0	1	我	我回头给你打电话	我会 / 我回 / 我回头 / 卧虎	我 / 我会 / 我回 / 我回头	-	-
+extra20	near_middle	wohuitougeinodadianhua	我回头给你打电话	0	1	我回头给你哦打电话	我回头给你打电话	我 / 我会 / 我回 / 我回头	我回头给你哦打电话 / 我回头给你噢打电话 / 我回头给您哦打电话 / 我回头给您噢打电话	-	-
+extra20	sentence	nixianmangwobuzhaoji	你先忙我不着急	1	1	你先忙我不着急	你先忙我不着急	你先忙我部着急 / 你先 / 你 / 逆袭	你先忙我不在好几 / 你先芒我不着急 / 你先茫我不着急 / 你先忙我部着急	-	-
+extra20	abbrOne	nixianmangwbuzhaoji	你先忙我不着急	1	1	你先忙我不着急	你先忙我不着急	你先 / 你 / 逆袭 / 尼	你先忙问不着急 / 你先忙我不在好几 / 你先忙完不着急 / 你先忙无不着急	-	-
+extra20	alt	nixmangwbuzji	你先忙我不着急	0	0	你先忙我不自己	你想忙我不在机	你先忙我不主机 / 你 / 尼 / 泥	你想忙我不在级 / 你想芒我不在机 / 你想忙我不在几 / 你想忙我不在集	-	-
+extra20	abbr	nxmwbzj	你先忙我不着急	0	0	那些名为把自己	你想买我不在家	那些名为保证金	你想买我把自己 / 你想买完把自己 / 你想骂我不在家 / 你想买我把这件	-	-
+extra20	repeat_middle	nixianmangwoobuzhaoji	你先忙我不着急	0	2	你先忙我哦不着急	你先忙我哦不着急	你先忙我哦部着急 / 你先忙我噢不着急 / 你先 / 你	你先忙我不着急 / 你先忙我噢不着急 / 你先芒我哦不着急 / 你先茫我哦不着急	-	-
+extra20	near_middle	nixianmangwpbuzhaoji	你先忙我不着急	0	2	你先忙物品不着急	你先忙我跑步着急	你先 / 你 / 逆袭 / 尼	你先忙我不着急 / 你先忙物品不着急 / 你先忙我怕不着急 / 你先忙我跑不着急	-	-
+extra20	sentence	lushangxiaoxinyidian	路上小心一点	1	1	路上小心一点	路上小心一点	路上小心疑点 / 路上 / 路上小心 / 庐山	路上 / 路上小心 / 庐山 / 陆上	-	-
+extra20	abbrOne	lushangxiaoxyidian	路上小心一点	1	1	路上小心一点	路上小心一点	路上 / 庐山 / 陆上 / 路	路上小小一点 / 路上消息一点 / 路上小学一点 / 路上小型一点	-	-
+extra20	alt	lusxiaoxyid	路上小心一点	0	1	路上小心一定	路上小心一点	路 / 露 / 陆 / 鲁	路上小心一定 / 路上小小一点 / 路上消息一点 / 路上小心一段	-	-
+extra20	abbr	lsxxyd	路上小心一点	0	5	来实现新一代	老师休息一点	-	老师休息一定 / 路上学习一点 / 老师休息一段 / 路上小心一点	-	-
+extra20	repeat_middle	lushangxiaoxiinyidian	路上小心一点	0	1	路上	路上小心一点	庐山 / 陆上 / 路 / 露	路上 / 庐山 / 陆上 / 路	-	-
+extra20	near_middle	lushangxiaoxonyidian	路上小心一点	0	1	路上小心哦那一点	路上小心一点	路上小心哦哪一点 / 路上 / 庐山 / 陆上	路上小心哦你一点 / 路上小心哦那一点 / 路上小心噢你一点 / 路上小心哦哪一点	-	-
+extra20	sentence	wanshangwolaijieni	晚上我来接你	1	1	晚上我来接你	晚上我来接你	晚上我来借你 / 晚上我来解腻 / 晚上 / 完善	晚上我来借你 / 晚上 / 完善 / 完	-	-
+extra20	abbrOne	wanshangwoljieni	晚上我来接你	0	3	晚上我了解你	晚上我理解你	晚上 / 完善 / 完 / 万	晚上我了解你 / 晚上我来接你 / 晚上我了解尼 / 晚上我链接你	-	-
+extra20	alt	wanswoljien	晚上我来接你	0	0	完善我立即嗯	晚上我理解你	完 / 万 / 哇 / 晚	晚上我了解你 / 晚上我理解那 / 晚上我理解女 / 晚上我了解那	-	-
+extra20	abbr	wswljn	晚上我来接你	0	0	猥琐为了纪念	晚上我理解你	-	晚上我了解你 / 我说完了几年 / 晚上我理解那 / 我说完了就能	-	-
+extra20	repeat_middle	wanshangwolaaijieni	晚上我来接你	0	1	晚上我啦爱接你	晚上我来接你	晚上我啦埃及讹你 / 晚上我啦爱借你 / 晚上 / 完善	晚上我啦爱接你 / 晚上我啦爱借你 / 晚上我啦艾接你 / 晚上我啦哎接你	-	-
+extra20	near_middle	wanshangwolsijieni	晚上我来接你	0	1	晚上我类似接你	晚上我来接你	晚上我类似借你 / 晚上 / 完善 / 完	晚上我类似接你 / 晚上我螺丝接你 / 晚上我来斯接你 / 晚上我类似借你	-	-
+extra20	sentence	nijintianyoudianqiguai	你今天有点奇怪	1	1	你今天有点奇怪	你今天有点奇怪	你今天优点奇怪 / 尼今天有点奇怪 / 你 / 你进	你 / 你进 / 你既 / 尼	-	-
+extra20	abbrOne	nijintianydianqiguai	你今天有点奇怪	1	1	你今天有点奇怪	你今天有点奇怪	你 / 你进 / 你既 / 尼	你今天一点奇怪 / 你今天要点奇怪 / 你 / 你进	-	-
+extra20	alt	nijtianydianqguai	你今天有点奇怪	0	1	你就天有点奇怪	你今天有点奇怪	你 / 尼 / 泥 / 逆	你今天一点奇怪 / 你今天要点奇怪 / 你就天有点奇怪 / 你今天有点全怪	-	-
+extra20	abbr	njtydqg	你今天有点奇怪	0	1	你就统一的全国	你今天有点奇怪	你就统一的情感	你今天一点奇怪 / 你今天有点去过 / 你今天有点全国 / 你今天有点情感	-	-
+extra20	repeat_middle	nijintianyooudianqiguai	你今天有点奇怪	0	1	你今天哟欧电器怪	你今天有点奇怪	你今天哟偶电器怪 / 你今天哟欧点奇怪 / 你 / 你进	你今天哟欧点奇怪 / 你今天哟偶点奇怪 / 你今天哟呕点奇怪 / 你今天哟欧电器怪	-	-
+extra20	near_middle	nijintianypudianqiguai	你今天有点奇怪	0	1	你进天涯铺垫奇怪	你今天有点奇怪	你 / 你进 / 你既 / 尼	你今天要铺垫奇怪 / 你今天有谱点奇怪 / 你今天要扑点奇怪 / 你今天要普点奇怪	-	-
+extra20	sentence	yihuierjidedaishangerji	一会儿记得带上耳机	1	1	一会儿记得带上耳机	一会儿记得带上耳机	一会儿记得戴上耳机 / 一会儿记得带伤耳机 / 一 / 一会儿	一会儿记得戴上耳机 / 一会儿记得带伤耳机 / 一会儿记得带上行耳机 / 一	-	-
+extra20	abbrOne	yihuierjiddaishangerji	一会儿记得带上耳机	0	1	一会儿基地带上耳机	一会儿记得带上耳机	一 / 一会儿 / 一会 / 以	一会儿级带上耳机 / 一会儿记得戴上耳机 / 一会儿鸡蛋戴上耳机 / 一会儿鸡蛋带上耳机	-	-
+extra20	alt	yiherjdedshangeji	一会儿记得带上耳机	0	0	一会儿觉得登山各级	一会儿觉得登山各级	一 / 以 / 已 / 意	一会儿觉得大声喊各级 / 一会儿觉得电扇各级 / 一会儿觉得登山个机 / 一会儿觉得大声喊个机	-	-
+extra20	abbr	yhejddsej	一会儿记得带上耳机	0	0	有何监督堵塞就	要喝几点到色浆	-	要喝几点到色阶 / 要喝酒店的色浆 / 要喝几点到色就 / 要和酒店的色浆	-	-
+extra20	repeat_middle	yihuierjideedaishangerji	一会儿记得带上耳机	0	1	一会儿记得饿带上耳机	一会儿记得带上耳机	一会儿记得呃带上耳机 / 一会儿记得恶带上耳机 / 一 / 一会儿	一会儿记得饿带上耳机 / 一会儿记得呃带上耳机 / 一会儿记得饿戴上耳机 / 一会儿记得呃戴上耳机	-	-
+extra20	near_middle	yihuierjidrdaishangerji	一会儿记得带上耳机	0	4	一会儿几代人带上耳机	一会儿几代人带上耳机	一 / 一会儿 / 一会 / 以	一会儿几点热带上耳机 / 一会儿鸡蛋人带上耳机 / 一会儿记得带上耳机 / 一会儿记得人带上耳机	-	-
+extra20	sentence	haiyouduojiucainengdao	还有多久才能到	1	1	还有多久才能到	还有多久才能到	还有多久才能倒 / 还有多久才能道 / 还有 / 还	还有 / 还 / 海 / 孩	-	-
+extra20	abbrOne	haiyouduojcainengdao	还有多久才能到	0	1	还有多家才能到	还有多久才能到	还有 / 还 / 海 / 孩	还有多久才能导 / 还有多久才能道 / 还有多久才能倒 / 还有多久才能刀	-	-
+extra20	alt	haiyduojcaindao	还有多久才能到	0	2	还要多教材难道	还要多久才能到	还要多教材拿到 / 还 / 海 / 孩	还有多久才能到 / 还要多久才拿到 / 还有多久才拿到 / 还要多久才能导	-	-
+extra20	abbr	hydjcnd	还有多久才能到	0	0	欢迎大家才能的	会议的机场你的	-	还要多久才能的 / 会议的检查你的 / 还要多久才能到 / 会议的机场拿到	-	-
+extra20	repeat_middle	haiyouduojiiucainengdao	还有多久才能到	0	1	还有	还有多久才能到	还 / 海 / 孩 / 哈	还有 / 还 / 海 / 孩	-	-
+extra20	near_middle	haiyouduojoucainengdao	还有多久才能到	0	1	还有多奇偶才能到	还有多久才能到	还有 / 还 / 海 / 孩	还有多久欧才能到 / 还有多久偶才能到 / 还有多久呕才能到 / 还有多久殴才能到	-	-
+extra20	sentence	wozaigongsilouxiadengni	我在公司楼下等你	1	1	我在公司楼下等你	我在公司楼下等你	我再公司楼下等你 / 握在公司楼下等你 / 我 / 我在	我再公司楼下等你 / 我 / 我在 / 我再	-	-
+extra20	abbrOne	wozaigongsilxiadengni	我在公司楼下等你	0	1	我在公司留下等你	我在公司楼下等你	我 / 我在 / 我再 / 我在公司	我在公司里下等你 / 我在公司留下等你 / 我在公司了下等你 / 我在公司落下等你	-	-
+extra20	alt	wozgongslouxdengn	我在公司楼下等你	1	1	我在公司楼下等你	我在公司楼下等你	我 / 握 / 窝 / 卧	我在公司楼下等您 / 我在公司楼下等那 / 我在公司楼下等女 / 我在公司楼下等内	-	-
+extra20	abbr	wzgslxdn	我在公司楼下等你	0	2	外资公司连续多年	我在公司里下电脑	-	我在公司楼下等你 / 我在公司楼下电脑 / 我在公司联系到你 / 我在公司类型电脑	-	-
+extra20	repeat_middle	wozaigongsiloouxiadengni	我在公司楼下等你	0	1	我在公司咯欧下等你	我在公司楼下等你	我在公司咯偶下等你 / 我在公司咯欧系啊等你 / 我 / 我在	我在公司咯欧下等你 / 我在公司咯偶下等你 / 我在公司咯呕下等你 / 我在公司咯殴下等你	-	-
+extra20	near_middle	wozaigongsilpuxiadengni	我在公司楼下等你	0	1	我在公司里扑下等你	我在公司楼下等你	我 / 我在 / 我再 / 我在公司	我在公司里扑下等你 / 我在公司里铺下等你 / 我在公司里谱下等你 / 我在公司了扑下等你	-	-
+extra20	sentence	womenhuangeshijianba	我们换个时间吧	1	1	我们换个时间吧	我们换个时间吧	我们换个时间把 / 我们换个时间八 / 我们 / 我	我们换个时间把 / 我们 / 我 / 我么	-	-
+extra20	abbrOne	womenhuangshijianba	我们换个时间吧	0	0	我们黄时间吧	我们皇时间吧	我们皇时间吧 / 我们晃时间吧 / 我们 / 我	我们黄时间吧 / 我们晃时间吧 / 我们慌时间吧 / 我们荒时间吧	-	-
+extra20	alt	womhuangshijba	我们换个时间吧	0	2	我们皇室就把	我们还给时间吧	我 / 握 / 窝 / 卧	我们换个时间吧 / 我们皇时间吧 / 我们黄时间吧 / 我们还个时间吧	-	-
+extra20	abbr	wmhgsjb	我们换个时间吧	0	0	我们韩国世界杯	我们喝过世界杯	-	我们喝过睡觉吧 / 我们会告诉肩膀 / 我们喝过时间表 / 我们会告诉疾病	-	-
+extra20	repeat_middle	womenhuangeeshijianba	我们换个时间吧	0	3	我们换个饿时间吧	我们换个恶时间吧	我们换个呃时间吧 / 我们换个恶时间吧 / 我们 / 我	我们换个呃时间吧 / 我们换个时间吧 / 我们换个饿时间吧 / 我们换个俄时间吧	-	-
+extra20	near_middle	womenhuangrshijianba	我们换个时间吧	0	0	我们黄蓉时间吧	我们恍若时间吧	我们 / 我 / 我么 / 握	我们恍然时间吧 / 我们恍如时间吧 / 我们黄蓉时间吧 / 我们惶然时间吧	-	-
+extra20	sentence	mingtianjidiankaishiceshi	明天几点开始测试	1	1	明天几点开始测试	明天几点开始测试	明天极点开始测试 / 明天 / 命题 / 明	明天 / 命题 / 明 / 名	-	-
+extra20	abbrOne	mingtianjidiankshiceshi	明天几点开始测试	1	1	明天几点开始测试	明天几点开始测试	明天 / 命题 / 明 / 名	明天几点考试测试 / 明天极点开始测试 / 明天几点可是测试 / 明天几点开始侧视	-	-
+extra20	alt	mingtjidkaisces	明天几点开始测试	0	1	明天基地开始测试	明天几点开始测试	明 / 名 / 命 / 民	明天记得开始测试 / 明天几点开始厕所 / 明天记得开始厕所 / 明天几点开水测试	-	-
+extra20	abbr	mtjdkscs	明天几点开始测试	0	0	明天见打开市场上	明天九点开始尝试	明天见打开四川省	明天九点开始出生 / 明天九点开始测试 / 明天九点开始超市 / 每天九点开始尝试	-	-
+extra20	repeat_middle	mingtianjidiankaaishiceshi	明天几点开始测试	0	1	明天几点卡碍事测试	明天几点开始测试	明天几点卡爱是测试 / 明天级点卡碍事测试 / 明天 / 命题	明天几点卡碍事测试 / 明天几点咖碍事测试 / 明天几点卡爱是测试 / 明天	-	-
+extra20	near_middle	mingtianjidianksishiceshi	明天几点开始测试	0	1	明天几点看似是测试	明天几点开始测试	明天 / 命题 / 明 / 名	明天几点开四十测试 / 明天几点开四是测试 / 明天几点看四十测试 / 明天几点开四时测试	-	-
+extra20	sentence	baxiugaihoudewenjianfawo	把修改后的文件发我	1	1	把修改后的文件发我	把修改后的文件发我	吧修改后的文件发我 / 八修改后的文件发我 / 巴西 / 把	把修改后的文件罚我 / 把修改厚的文件发我 / 爸修改后的文件发我 / 吧修改后的文件发我	-	-
+extra20	abbrOne	baxiugaihoudwenjianfawo	把修改后的文件发我	1	1	把修改后的文件发我	把修改后的文件发我	把修改后的文件罚我 / 巴西 / 把 / 吧	把修改后的嗯减法我 / 爸修改后的文件发我 / 吧修改后的文件发我 / 巴修改后的文件发我	-	-
+extra20	alt	baxgaihdewjianfwo	把修改后的文件发我	0	0	把修改好的文件蜂窝	巴西改好的文件发我	把修改好的文件肥沃 / 把 / 吧 / 八	巴西改好的文件非我 / 巴西改好的文件肥沃 / 巴西改好的文件放我 / 把修改好的文件发我	-	-
+extra20	abbr	bxghdwjfw	把修改后的文件发我	0	0	不锈钢好的文件服务	必须更好的文件服务	-	必须改好的文件服务 / 必须更好的文件访问 / 必须更好的文件范围 / 必须更好的文件发问	-	-
+extra20	repeat_middle	baxiugaihoudeewenjianfawo	把修改后的文件发我	0	1	把修改后的饿文件发我	把修改后的文件发我	把修改后的呃文件发我 / 把修改后的恶文件发我 / 巴西 / 把	把修改后的呃文件发我 / 把修改后的饿文件发我 / 把修改后的恶文件发我 / 把修改后的额文件发我	-	-
+extra20	near_middle	baxiugaihoudrwenjianfawo	把修改后的文件发我	0	1	把修改后的人文件发我	把修改后的文件发我	把修改后的人文件罚我 / 巴西 / 把 / 吧	把修改后的人文件发我 / 把修改后打扰文件发我 / 把修改后当然文件发我 / 把修改后等人文件发我	-	-
+extra20	sentence	zhegebanbenhaiyouwenti	这个版本还有问题	1	1	这个版本还有问题	这个版本还有问题	这个版本海有问题 / 这个版本孩有问题 / 这个 / 这	这个 / 这 / 着 / 者	-	-
+extra20	abbrOne	zhegebanbenhyouwenti	这个版本还有问题	0	1	这个版本号有问题	这个版本还有问题	这个 / 这 / 着 / 者	这个版本会有问题 / 这个版本互殴问题 / 这个版本含有问题 / 这个版本很有问题	-	-
+extra20	alt	zhegbanbhaiywent	这个版本还有问题	1	1	这个版本还有问题	这个版本还有问题	这 / 着 / 者 / 折	这个版本还要问题 / 这个版本还要问他 / 这个版本还要问她 / 这个版本还以问题	-	-
+extra20	abbr	zgbbhywt	这个版本还有问题	0	1	中国并不会因为他	这个版本还有问题	中国并不会有问题	这个版本会议问题 / 这个版本会有问题 / 这个版本会议舞台 / 这个版本会因为他	-	-
+extra20	repeat_middle	zhegebanbenhaaiyouwenti	这个版本还有问题	0	1	这个版本哈爱有问题	这个版本还有问题	这个版本哈哎哟问题 / 这个版本哈艾有问题 / 这个 / 这	这个版本哈爱有问题 / 这个版本哈哎哟问题 / 这个版本哈艾有问题 / 这个版本哈哎有问题	-	-
+extra20	near_middle	zhegebanbenhsiyouwenti	这个版本还有问题	0	2	这个版本好似有问题	这个版本会死有问题	这个 / 这 / 着 / 者	这个版本还有问题 / 这个版本好似有问题 / 这个版本会私有问题 / 这个版本会似有问题	-	-
+extra20	sentence	xiawudehuiyigaiqile	下午的会议改期了	0	0	下午的会议该起了	下午的会议该起了	下午的会议改起了 / 下午的会议盖起了 / 下午 / 下	下午的会议盖起了 / 下午的会议改起了 / 下午的会议概起了 / 下午	-	-
+extra20	abbrOne	xiawudehuiygaiqile	下午的会议改期了	0	3	下午的会应该起了	下午的会议盖起了	下午 / 下 / 洗 / 西	下午的会议该起了 / 下午的会议改期了 / 下午的会议改起了 / 下午的会议概起了	-	-
+extra20	alt	xiawdehyigqil	下午的会议改期了	0	0	下午的话一个起来	下午的会议过期了	下午的话一个起了 / 下 / 洗 / 西	下午的会议关起来 / 下午的会议挂起来 / 下午的会议鼓起来 / 下午的会议刮起了	-	-
+extra20	abbr	xwdhygql	下午的会议改期了	0	0	谢文东行业过去了	下午的会议过去了	-	下午的会议过期了 / 下午的会议关起来 / 下午的会议挂起来 / 下午的会议鼓起来	-	-
+extra20	repeat_middle	xiawudehuiyiigaiqile	下午的会议改期了	0	0	下午	下午的会议该起了	下 / 洗 / 西 / 喜	下午 / 下 / 洗 / 西	-	-
+extra20	near_middle	xiawudehuiyogaiqile	下午的会议改期了	0	0	下午的会哟该起了	下午的会哟该起了	下午的回哟该起了 / 下午的会哟改起了 / 下午 / 下	下午的回哟该起了 / 下午 / 下 / 洗	-	-
+extra20	sentence	woganggangshoudaotongzhi	我刚刚收到通知	1	1	我刚刚收到通知	我刚刚收到通知	我刚刚收到同志 / 我 / 我刚 / 我刚刚	我干刚收到通知 / 我刚刚收到同志 / 我刚刚收到统治 / 我刚刚时候到通知	-	-
+extra20	abbrOne	woganggangsdaotongzhi	我刚刚收到通知	1	1	我刚刚收到通知	我刚刚收到通知	我 / 我刚 / 我刚刚 / 我敢	我刚刚色傲通知 / 我刚刚收到同志 / 我刚刚说到通知 / 我刚刚收到统治	-	-
+extra20	alt	woggangsdaotzhi	我刚刚收到通知	1	2	我刚刚收到通知	我刚刚收到图纸	我刚刚收到停止 / 我 / 握 / 窝	我刚刚收到通知 / 我刚刚收到他只 / 我刚刚收到停止 / 我刚刚收到她只	-	-
+extra20	abbr	wggsdtz	我刚刚收到通知	0	0	外国公司地铁站	我刚刚说得太早	-	我刚刚说得通知 / 我刚刚睡得太早 / 我刚刚收到他在 / 我刚刚收到她在	-	-
+extra20	repeat_middle	woganggangshooudaotongzhi	我刚刚收到通知	0	1	我刚刚是哦欧到通知	我刚刚收到通知	我 / 我刚 / 我刚刚 / 我敢	我刚刚说哦欧到通知 / 我刚刚说哦偶到通知 / 我刚刚说话哦欧到通知 / 我刚刚说哦殴打哦通知	-	-
+extra20	near_middle	woganggangshpudaotongzhi	我刚刚收到通知	0	1	我刚刚商铺到通知	我刚刚收到通知	我 / 我刚 / 我刚刚 / 我敢	我刚刚说扑到通知 / 我刚刚说话扑到通知 / 我刚刚食谱到通知 / 我刚刚说铺到通知	-	-
+extra20	sentence	zhegexuqiuyoudianfuza	这个需求有点复杂	1	1	这个需求有点复杂	这个需求有点复杂	这个需求优点复杂 / 这个需求邮电复杂 / 这个 / 这	这个需求优点复杂 / 这合格需求有点复杂 / 在合格需求有点复杂 / 这个	-	-
+extra20	abbrOne	zhegexuqiuydianfuza	这个需求有点复杂	0	2	这个需求一点复杂	这个需求一点复杂	这个 / 这 / 着 / 者	这个需求有点复杂 / 这个需求要点复杂 / 这个需求优点复杂 / 这个需求用电复杂	-	-
+extra20	alt	zhegxuqyoudfuz	这个需求有点复杂	0	5	这个需求有的负责	这个需求有的服装	这个需求有的服装 / 这 / 着 / 者	这个需求有点负责 / 这个需求有的负责 / 这个需求有点复制 / 这个需求有点复杂	-	-
+extra20	abbr	zgxqydfz	这个需求有点复杂	0	0	最感兴趣应当发展	这个星期一栋房子	-	这个星期一定发展 / 这个星期一点负责 / 这个星期一到房子 / 这个星期一的房子	-	-
+extra20	repeat_middle	zhegexuqiuyooudianfuza	这个需求有点复杂	0	1	这个需求哟欧点复杂	这个需求有点复杂	这个需求哟偶点复杂 / 这个需求哟欧电复杂 / 这个 / 这	这个需求哟欧点复杂 / 这个需求哟偶点复杂 / 这个需求哟呕点复杂 / 这个需求哟欧电复杂	-	-
+extra20	near_middle	zhegexuqiuypudianfuza	这个需求有点复杂	0	1	这个需求一铺垫复杂	这个需求有点复杂	这个 / 这 / 着 / 者	这个需求乐谱点复杂 / 这个需求有谱点复杂 / 这个需求有铺垫复杂 / 这个需求意铺垫复杂	-	-
+extra20	sentence	xitonggengxinyijingwancheng	系统更新已经完成	1	1	系统更新已经完成	系统更新已经完成	系统 / 洗 / 西 / 系统更新	系统嗯心已经完成 / 系统 / 洗 / 西	-	-
+extra20	abbrOne	xitonggengxinyjingwancheng	系统更新已经完成	1	1	系统更新已经完成	系统更新已经完成	系统 / 洗 / 西 / 系统更新	系统更新月经完成 / 系统 / 洗 / 西	-	-
+extra20	alt	xitgengxyijwanc	系统更新已经完成	1	1	系统更新已经完成	系统更新已经完成	洗 / 西 / 喜 / 系	洗 / 西 / 喜 / 系	-	-
+extra20	abbr	xtgxyjwc	系统更新已经完成	0	1	系统关系已经完成	系统更新已经完成	-	系统更新邮件完成 / 系统故乡已经完成 / 系统关心已经完成 / 系统更新邮件外出	-	-
+extra20	repeat_middle	xitonggengxinyiijingwancheng	系统更新已经完成	0	1	系统	系统更新已经完成	洗 / 西 / 系统更新 / 喜	系统 / 洗 / 西 / 系统更新	-	-
+extra20	near_middle	xitonggengxinyojingwancheng	系统更新已经完成	0	0	系统更新哟经完成	系统更新哟经完成	系统更新哟惊完成 / 系统更新哟竟完成 / 系统 / 洗	系统嗯新哟经完成 / 系统更新哟惊完成 / 系统更新哟静完成 / 系统更新哟竟完成	-	-
+extra20	sentence	womenxiankanyixiashuju	我们先看一下数据	1	1	我们先看一下数据	我们先看一下数据	我们西安看一下数据 / 我们闲看一下数据 / 我们 / 我	我们 / 我 / 我么 / 我们先	-	-
+extra20	abbrOne	womenxiankanyxiashuju	我们先看一下数据	1	1	我们先看一下数据	我们先看一下数据	我们 / 我 / 我么 / 我们先	我们先看一下书局 / 我们 / 我 / 我么	-	-
+extra20	alt	womxiankyixshuj	我们先看一下数据	0	1	我们显卡一些数据	我们先看一下数据	我们显卡一些书籍 / 我 / 握 / 窝	我们先看一下书籍 / 我们先看一下书架 / 我们先看一下暑假 / 我们先看一下书局	-	-
+extra20	abbr	wmxkyxsj	我们先看一下数据	0	0	我们学科有效时间	我们想看一下手机	-	我们先看一下手机 / 我们想开一下手机 / 我们想看一下设计 / 我们想看一下数据	-	-
+extra20	repeat_middle	womenxiankanyiixiashuju	我们先看一下数据	0	1	我们	我们先看一下数据	我 / 我么 / 我们先 / 握	我们 / 我 / 我么 / 我们先	-	-
+extra20	near_middle	womenxiankanyoxiashuju	我们先看一下数据	0	0	我们先看哟下数据	我们先看哟下数据	我们闲看哟下数据 / 我们西安看哟下数据 / 我们 / 我	我们先看哟夏数据 / 我们 / 我 / 我么	-	-
+extra20	sentence	zhefenbaogaoxiewanlema	这份报告写完了吗	1	1	这份报告写完了吗	这份报告写完了吗	这 / 这份 / 着 / 者	这 / 这份 / 着 / 者	-	-
+extra20	abbrOne	zhefenbaogaoxwanlema	这份报告写完了吗	1	1	这份报告写完了吗	这份报告写完了吗	这 / 这份 / 着 / 者	这份报告洗完了吗 / 这份报告学完了吗 / 这份报告下完了吗 / 这份报告想玩了吗	-	-
+extra20	alt	zhefbaogxiewlem	这份报告写完了吗	0	1	这份报告写完了么	这份报告写完了吗	这 / 着 / 者 / 折	这份报告写完了没 / 这份报告写完了么 / 这份报告写完了面 / 这份报告卸完了吗	-	-
+extra20	abbr	zfbgxwlm	这份报告写完了吗	0	0	政府报告行为里面	早饭吧感谢我了吗	政府报告行为联盟	政府不高兴往里面 / 这份报告希望了吗 / 早饭吧感谢我来吗 / 这份表格下午两名	-	-
+extra20	repeat_middle	zhefenbaogaoxiiewanlema	这份报告写完了吗	0	1	这	这份报告写完了吗	这份 / 着 / 者 / 折	这 / 这份 / 着 / 者	-	-
+extra20	near_middle	zhefenbaogaoxoewanlema	这份报告写完了吗	0	1	这份报告下哦扼腕了吗	这份报告写完了吗	这份报告下哦扼腕勒马 / 这 / 这份 / 着	这份报告想哦饿完了吗 / 这份报告学哦饿完了吗 / 这份报告想哦恶完了吗 / 这份报告学哦恶完了吗	-	-
+extra20	sentence	jintianxiandaozheliba	今天先到这里吧	2	2	今天西安到这里吧	今天西安到这里吧	今天先到这里吧 / 今天先导这里吧 / 今天 / 级	今天先到这里吧 / 今天仙道这里吧 / 今天县道这里吧 / 今天先导这里吧	-	-
+extra20	abbrOne	jintianxiandzheliba	今天先到这里吧	0	4	今天现代这里吧	今天西安的这里吧	今天 / 级 / 集 / 进	今天先打合理吧 / 今天显得这里吧 / 今天先到这里吧 / 今天西安到这里吧	-	-
+extra20	alt	jintxiandzhelba	今天先到这里吧	0	3	今天现代这里吧	今天西安的这里吧	级 / 集 / 进 / 几	今天显得这里吧 / 今天先到这里吧 / 今天西安到这里吧 / 今天西安的祝贺了吧	-	-
+extra20	abbr	jtxdzlb	今天先到这里吧	0	0	就通讯地址了吧	今天想的资料不	就通讯地址类别	今天想得走了吧 / 今天想的资料包 / 今天想的资料吧 / 今天想的资料被	-	-
+extra20	repeat_middle	jintianxiandaaozheliba	今天先到这里吧	0	1	今天西安大袄这里吧	今天先到这里吧	今天西安大澳这里吧 / 今天先打傲这里吧 / 今天 / 级	今天西安大袄这里吧 / 今天先打傲这里吧 / 今天先打奥这里吧 / 今天嫌大奥这里吧	-	-
+extra20	near_middle	jintianxiandsozheliba	今天先到这里吧	0	1	今天现代是哦这里吧	今天先到这里吧	今天 / 级 / 集 / 进	今天西安的书哦这里吧 / 今天西安的时哦这里吧 / 今天西安的书噢这里吧 / 今天西安的是哦这里吧	-	-

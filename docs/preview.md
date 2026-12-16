@@ -1,8 +1,15 @@
-# 白纸输入法 0.9.0 · 独立试打
+# 白纸输入法 0.9.1 · 独立试打
 
 把 ZIP 完整解压到可写目录，运行 **`BaiZhi-IMC-Try.exe`**。Windows 10 / 11 x64 可用。输入只在试打窗口生效，无需管理员权限。`preview.flag` 和两个词库文件请留在原位。
 
 窗口上方的五个按钮只填入按键。候选由当前引擎、设置和试打档案实时计算。已经开始组词时按钮会暂停，避免覆盖手中的拼音。空格确认，Esc 取消，Enter 在普通模式下保留原始字母。
+
+## 试试全拼和简拼混打
+
+- 输入 `woxianzbuyong` 或 `wxzby`，观察「我现在不用」。按退格再补全最后一键，检查「在」有没有消失。
+- 输入 `xmcp`、`xmjd` 和 `cpxq`，尝试「项目产品」「项目进度」「产品需求」。
+- 上屏「会议」，再逐个敲 `jiyao`，观察「纪要」的位置。
+- 在新档案反复确认 `feishuwendang` 的「飞书文档」，换成 `fswd` 或 `fshuwd`。已有习惯和手动固定会影响结果。
 
 ## 选词和编辑
 
@@ -25,4 +32,4 @@
 
 「候选与学习」可暂停记住选词习惯。「我的习惯」可清除自动学习，也可连手动规则一起清除。个人词库保留。文件未加密，请勿保存密码或验证码。分享时请使用原始 ZIP。需要删除全部试打记录时，先备份想保留的词库，退出三个程序，再移除试打包下的 `PreviewData`。
 
-[安装到系统](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases/tag/v0.9.0) · [Windows 指南](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.9.0/docs/guide.md) · [源码与许可](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/v0.9.0/NOTICE.md)
+[安装到系统](https://github.com/ZhaoZan010903/BaiZhi-IMC/releases) · [Windows 指南](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/main/docs/guide.md) · [源码与许可](https://github.com/ZhaoZan010903/BaiZhi-IMC/blob/main/NOTICE.md)

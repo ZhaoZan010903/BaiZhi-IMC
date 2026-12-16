@@ -5,13 +5,24 @@ namespace baizhi {
 // This lives only in the composing session. Keep a pronunciation only where
 // the dictionary gave us exactly one syllable per UTF-16 character.
 struct History {
+    static constexpr unsigned units=32,soundsKept=8;
     std::wstring text;
     std::string reading;
     void clear() {text.clear(); reading.clear();}
     void push(const Lexicon& lex,const Candidate& item) {
         text+=item.text;
-        if (text.size()>8) text.erase(0,text.size()-8);
+        if (text.size()>units) text.erase(0,text.size()-units);
         auto sounds=lex.pronunciation(item.record,item.text);
+        if(sounds.empty() && item.path) {
+            std::array<uint32_t,8> ids{};
+            unsigned count=item.records(lex,ids);
+            for(unsigned i=0;i<count;++i) {
+                auto part=lex.pronunciation(ids[i],lex.recover(ids[i]));
+                if(part.empty()) {sounds.clear();break;}
+                if(i) sounds+=L'\'';
+                sounds+=part;
+            }
+        }
         if (sounds.empty() || size_t(std::count(sounds.begin(),sounds.end(),L'\''))+1!=item.text.size()) {
             reading.clear();
             return;
@@ -20,7 +31,7 @@ struct History {
         reading.append(sounds.begin(),sounds.end());
         unsigned count=0;
         for (size_t i=reading.size();i>0;--i) {
-            if (reading[i-1]=='\'' && ++count==4) {reading.erase(0,i);break;}
+            if (reading[i-1]=='\'' && ++count==soundsKept) {reading.erase(0,i);break;}
         }
     }
 };
@@ -41,7 +52,7 @@ class Context {
 public:
     Context(const Lexicon& lex,std::wstring_view previous) {
         if (previous.empty()) return;
-        for (size_t n=std::min<size_t>(4,previous.size());n;--n) {
+        for (size_t n=std::min<size_t>(History::soundsKept,previous.size());n;--n) {
             auto head=previous.substr(previous.size()-n);
             lex.visit(format::Next,format::asBytes(head),[&](Hit h) {
                 add(h.text, std::clamp(6.f+.70f*h.weight,14.f,21.f)+.55f*(n-1));
@@ -54,7 +65,7 @@ public:
         if (reading.empty() || raw.empty() || raw.size()>(initials ? 8u : 30u) ||
             raw.find('\'')!=raw.npos) return;
         size_t n=1+std::count(reading.begin(),reading.end(),'\'');
-        if (n>4 || n>previous.size()) return;
+        if (n>History::soundsKept || n>previous.size()) return;
         unsigned added=0;
         for (;n;--n) {
             auto head=previous.substr(previous.size()-n);

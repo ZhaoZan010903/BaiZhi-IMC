@@ -93,7 +93,7 @@ void load(const char* path, bool continuation) {
     }
 }
 void save(const char* path,const char* modelPath) {
-    auto model=std::make_unique<baizhi::sequence::Weights>();
+    auto model=std::make_unique<baizhi::sequence::Bundle>();
     auto edits=std::make_unique<baizhi::correction::EditFilter>();
     std::ifstream stream(modelPath,std::ios::binary);
     if(!stream.read(reinterpret_cast<char*>(model.get()),sizeof *model) || stream.peek()!=EOF)
