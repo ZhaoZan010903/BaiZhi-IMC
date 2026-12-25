@@ -1,0 +1,31 @@
+白纸输入法 · 商品咨询对话补充资料
+BaiZhi-IMC · Supplemental product dialogue data
+
+本补充声明随主语料声明 data/corpora/NOTICE.txt 一起分发。主声明附有
+Apache License 2.0 全文。署名不代表作者对本软件或对话中的商品提供背书。
+Distribute this supplement with the main corpus notice, which includes the
+full text of the Apache License 2.0. No endorsement of this software or any
+products mentioned in the generated dialogues is implied.
+
+SalesLLM-10k (SaleData) · MultiSense
+Xuanbo Su, Wenhao Hu, Le Zhan, Yuting Xie, Kailin Lyu, Kaijie Chen,
+Ziwei Li, Yeqiang Wang, Haibo Su, Yunzhang Chen and Ling Huang (2026).
+Sell More, Play Less: Benchmarking LLM Realistic Selling Skill.
+https://arxiv.org/abs/2604.07054
+https://huggingface.co/datasets/MultiSense/SaleData/tree/2e03b8aeb089f361c56adae1a88845f4580859dc
+https://github.com/Bairong-Xdynamics/Benchmarking-LLM-Realistic-Selling-Skill
+Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0
+
+修改说明
+白纸输入法仅选用商品类别的合成中文对话，排除金融场景。人设、提示、标识符和
+商品说明等元数据不写入训练文本。对话经过敏感内容过滤、分句、繁简转换、去重、
+模板限量和留出隔离，用于离线中文输入候选排序。软件不附带原始对话文件。
+
+Changes
+BaiZhi-IMC selects synthetic Mandarin product conversations for offline input
+ranking. The exported training text excludes persona fields, prompts, identifiers,
+product metadata and financial scenarios. We filtered sensitive patterns, split
+messages at sentence boundaries, simplified and deduplicated the text, capped
+repeated templates and reserved evaluation groups. The original dialogue files
+are not distributed with the software.

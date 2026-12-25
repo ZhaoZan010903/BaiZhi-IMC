@@ -1,0 +1,5 @@
+# file	bytes	sha256	url
+hundred-readme.md	9925	2bb27bd6b8a909e05e7fc557e2a03052b81e68606e1a2df48ce30b1499c60616	https://huggingface.co/datasets/Jax-dan/HundredCV-Chat/resolve/cece0fa1b87a8c3fdb08a7c45852863fea7ddfab/README.md
+hundred.jsonl	36310754	92fd8acd957e6701e39aff20734253bc7159b7f39945959f4f732a87ff4b5e40	https://huggingface.co/datasets/Jax-dan/HundredCV-Chat/resolve/cece0fa1b87a8c3fdb08a7c45852863fea7ddfab/synthesized_.jsonl
+chorus-readme.md	8449	2f52b4e130407f717c8d04828dc2d7ff83ad74c87351d4a6e670ba6c01a395cf	https://huggingface.co/datasets/BiggestWave/Chorus-Duplex/resolve/098c8e016f3dd36b2dcfdaff9de4d1aac978a462/README.md
+chorus.jsonl	12061808	5fca070ce05c3f5e9235e19b453c9b52e5997245954aab9f0f716e10b384592a	https://huggingface.co/datasets/BiggestWave/Chorus-Duplex/resolve/098c8e016f3dd36b2dcfdaff9de4d1aac978a462/annotations.jsonl

@@ -48,6 +48,11 @@ def checkpoint(path, choice):
 
 def index(cfg, lexicon):
     chars = np.array(cfg["alphabet"][:C], dtype="<u2")
+    # Keep unannotated characters on the same UNK row as during training.
+    annotated = {c for (c, p), n in zip(cfg["pairs"], cfg["occurrences"]) if p>=32 and n}
+    for i in range(5, C):
+        if i not in annotated:
+            chars[i] = 0
     reverse = np.full(65536, 4, dtype="<u2")
     for i, c in enumerate(chars):
         if c:
@@ -55,6 +60,7 @@ def index(cfg, lexicon):
                 raise ValueError("Invalid character table")
             reverse[c] = i
     labels = np.zeros(P, dtype="S8")
+    labels[1:4] = ["zh", "ch", "sh"]
     labels[5:31] = list("abcdefghijklmnopqrstuvwxyz")
     labels[32:32+len(cfg["syllables"])] = cfg["syllables"]
     name = {s.decode(): i for i, s in enumerate(labels) if i >= 32 and s}
@@ -78,7 +84,11 @@ def index(cfg, lexicon):
             count = counts.get((c, p), 0)
             if not count:
                 continue
-            for code in (p, 5+ord(spell[0])-97):
+            classes = [p, 5+ord(spell[0])-97]
+            retro = {"zh":1,"ch":2,"sh":3}.get(spell[:2])
+            if retro:
+                classes.append(retro)
+            for code in classes:
                 full[code][c] = full[code].get(c, 0) + count
     ids = np.zeros(M, dtype="<u2")
     begin = np.zeros(P+2, dtype="<u2")
@@ -101,7 +111,18 @@ def quantize(tensor):
     return packed
 
 
+def verify_layout(cfg, report):
+    # The first pre-layout public-corpus run used this immutable snapshot.
+    old = ("0d740d4ffde1f854135880d4727ddf4a582ccd48a09d6a19baae7ecac1555db9"
+           if report.get("hash")=="135cc7880ec1486ac15553662497928bf588242edf3138e201722ed293bae02a"
+           else None)
+    content = (json.dumps(cfg, separators=(",",":"))+"\n").encode()
+    if report.get("layout", old) != digest(content):
+        raise ValueError("Training character and syllable layout mismatch")
+
+
 def convert(cfg, lexicon, report, w, choice):
+    verify_layout(cfg, report)
     epoch = report["best"] if choice == "best" else report["log"][-1]["epoch"]
     if report["version"] != 1 or report["hash"] != cfg["sha256"] or not 0 < epoch <= len(report["log"]):
         raise ValueError("Training snapshot mismatch")

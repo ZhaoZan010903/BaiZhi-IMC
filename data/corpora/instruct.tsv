@@ -1,0 +1,3 @@
+# file	bytes	sha256	url
+README.md	238	d1dafc6452e524ada26379024f11e3daf75811dee0042e0c030f3ceac3d22d29	https://huggingface.co/datasets/guoxz/GX-Chinese-Instruct-1M-2508/resolve/ba98c6db2852ea7fe95f31cf0d95da99c3fa4edc/README.md
+data.parquet	2604634303	82ad9173739946c2df08aa5b0512739a601ec2895478197bb1cec29120a09447	https://huggingface.co/datasets/guoxz/GX-Chinese-Instruct-1M-2508/resolve/ba98c6db2852ea7fe95f31cf0d95da99c3fa4edc/data.parquet

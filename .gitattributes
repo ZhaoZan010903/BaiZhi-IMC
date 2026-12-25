@@ -12,6 +12,11 @@
 *.bzd binary
 *.bzs binary
 *.bzn binary
+*.bzl binary
+/.gitattributes text eol=lf
+*.js text eol=lf
+*.java text eol=lf
+*.html text eol=lf
 *.ipynb text eol=lf
 *.py text eol=lf
 *.md text eol=lf

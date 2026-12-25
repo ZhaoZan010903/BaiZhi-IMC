@@ -1,0 +1,35 @@
+白纸输入法 · 中文多轮对话补充资料
+BaiZhi-IMC · Supplemental Mandarin dialogue sources
+
+本补充声明与主语料声明 data/corpora/NOTICE.txt 一起分发。主声明收录
+Apache License 2.0 全文。各来源沿用下列许可和免责声明，署名不表示背书。
+Distribute this supplement with the main corpus notice, which includes the
+full text of the Apache License 2.0. Original terms and disclaimers apply.
+No endorsement is implied.
+
+HundredCV-Chat · Jiaxin Duan and Fengyu Lu (2024)
+HundredCV-Chat: A Dataset of Daily Chatting Developed on HundredCVs
+https://huggingface.co/datasets/Jax-dan/HundredCV-Chat/tree/cece0fa1b87a8c3fdb08a7c45852863fea7ddfab
+https://github.com/Lafitte1573/NLCorpora
+Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0
+
+Chorus-Duplex · David (2026), Hugging Face Datasets
+Chorus-Duplex: Chinese and English Multi-Party Full-Duplex Dialogue
+https://huggingface.co/datasets/BiggestWave/Chorus-Duplex/tree/098c8e016f3dd36b2dcfdaff9de4d1aac978a462
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+修改说明
+白纸输入法仅选取合成中文对话文本，去掉说话人字段、已识别的化名、标点和附加标注，
+执行敏感信息筛查、繁简转换、切分、去重和评测隔离，用于本机输入候选排序。
+训练材料不包含原始访谈、人物简历、录音或背景音。软件不附带原始对话文件。
+
+Changes
+BaiZhi-IMC selects synthetic Mandarin dialogue text for offline input ranking.
+We removed speaker identifiers, recognized aliases, punctuation and
+annotations. We filtered sensitive patterns, converted text to simplified
+Chinese, split and deduplicated turns, and reserved evaluation dialogues.
+No interviews, biographies, speech recordings or background audio are used.
+Raw dialogue files are not bundled with the software.

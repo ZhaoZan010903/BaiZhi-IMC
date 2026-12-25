@@ -18,9 +18,18 @@ def main():
     p.add_argument("binary", type=Path)
     p.add_argument("--choice", choices=("best", "last"), default="best")
     p.add_argument("--lexicon", type=Path, default=Path("data/lexicon.tsv"))
+    p.add_argument("--joint", action="store_true", help="Verify the R2 Reader")
+    p.add_argument("--smoke", action="store_true")
     a = p.parse_args()
-    report, w = checkpoint(a.checkpoint, a.choice)
     cfg = json.loads((a.data / "layout.json").read_text(encoding="utf-8"))
+    if a.joint:
+        import export_context
+        if a.choice != "best":
+            raise ValueError("R2 contains only the best weights")
+        joint, w, _ = export_context.checkpoint(a.checkpoint, cfg, a.smoke)
+        report = dict(joint, version=1, best=joint["best"][0])
+    else:
+        report, w = checkpoint(a.checkpoint, a.choice)
     assert a.binary.read_bytes() == convert(cfg, a.lexicon, report, w, a.choice)
     chars, reverse, labels, begin, ids = index(cfg, a.lexicon)
     torch.set_num_threads(2)
@@ -46,7 +55,7 @@ def main():
             for i, v in enumerate(spell):
                 if len(labels[v])==1 or (len(inputs)+i)%3:
                     spell[i] = 5 + labels[v][0] - ord("a")
-            prev = [1] + older.tolist() + ([3] if h else []) + step[:-1].tolist()
+            prev = [1] + older.tolist() + ([3] if h%2 else []) + step[:-1].tolist()
             out = net(torch.tensor([prev]), torch.from_numpy(spell[None])).numpy()
             row = [str(h), str(len(step))] + [str(chars[c]) for c in older]
             for i, (v, target) in enumerate(zip(spell,step)):

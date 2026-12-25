@@ -70,7 +70,9 @@ def examples(cfg, data, seed, smoke):
         # held-out end-to-end test: dialog and sentence sources can overlap.
         stop = np.flatnonzero(part == 0).astype(np.int32)
         assert len(stop) == g["records"]
-        is_dialog = p.startswith("dialogs/")
+        if not len(stop):
+            continue
+        is_dialog = p.endswith(".tsv")
         if is_dialog:
             edges = np.flatnonzero((part == 0) | (part == 3)).astype(np.int32)
             rows = np.searchsorted(stop, edges)
@@ -210,6 +212,7 @@ def main():
            for n, h in train.keys() | dev.keys()}
     checks = batches(dev, args.tokens, rng)
     report = dict(version=1, hash=cfg["sha256"], seed=args.seed, smoke=args.smoke,
+                  layout=hashlib.sha256((args.data/"layout.json").read_bytes()).hexdigest(),
                   code=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                   device=torch.cuda.get_device_name() if gpu else "CPU", torch=torch.__version__,
                   tokens=args.tokens, epochs=args.epochs, parameters=sum(p.numel() for p in model.parameters()),

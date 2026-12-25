@@ -1,0 +1,20 @@
+白纸输入法 · 合成中文问答补充资料
+BaiZhi-IMC · Synthetic Chinese questions and answers
+
+本补充声明与 data/corpora/NOTICE.txt 一起分发，主声明附有 Apache License 2.0 全文。
+Distribute this supplement with the main corpus notice, which includes the full
+text of the Apache License 2.0.
+
+GX-Chinese-Instruct-1M-2508 · guoxz
+通用领域中文指令微调数据集。数据卡标注为 deepseek-v3-0324 合成。
+https://huggingface.co/datasets/guoxz/GX-Chinese-Instruct-1M-2508/tree/ba98c6db2852ea7fe95f31cf0d95da99c3fa4edc
+Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0
+
+白纸输入法的处理包括文本筛选、规范化、分段、去重、划分训练与留出数据、
+字音对齐以及离线模型训练。只分发由所选文本训练的模型和复现工具。
+数据集作者不为白纸输入法提供背书。原始问答不作为事实依据。
+BaiZhi-IMC filters, normalizes, segments, deduplicates, partitions and aligns
+the text to pronunciations, then trains local models. We distribute derived
+weights and reproduction tools without the raw questions or answers.
+The dataset creator does not endorse BaiZhi-IMC.
