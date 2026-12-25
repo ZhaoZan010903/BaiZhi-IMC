@@ -5,6 +5,7 @@
 #include "forecast_io.hpp"
 #include "distribution_io.hpp"
 #include "sparse_io.hpp"
+#include "lexlinks_io.hpp"
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -309,7 +310,8 @@ struct Trainer {
         }
     }
     void save(const char* path,const Phonetics& lex,Examples& samples,const char* spoken,
-              const char* writing,const char* turns,const char* distribution,const char* conditional,const char* expanded) {
+              const char* writing,const char* turns,const char* distribution,const char* conditional,const char* expanded,const char* reader,const char* listener,
+              const char* continuations,const char* wordLinks) {
         auto bundle=std::make_unique<Bundle>();
         auto model=&bundle->weights;
         unsigned active=0;
@@ -330,6 +332,22 @@ struct Trainer {
         baizhi::distribution::import(distribution,bundle->distribution);
         baizhi::sparse::import(conditional,bundle->conditional);
         importWriting(expanded,bundle->expanded);
+        auto& network=bundle->reader;
+        std::ifstream src(reader,std::ios::binary);
+        require(src.read(reinterpret_cast<char*>(&network),sizeof network) && src.peek()==EOF && network.valid(),
+                "unexpected neural reader");
+        auto& history=bundle->listener;
+        std::ifstream context(listener,std::ios::binary);
+        require(context.read(reinterpret_cast<char*>(&history),sizeof history) && context.peek()==EOF &&
+                history.valid(network),"unexpected history model");
+        auto& next=bundle->continuations;
+        std::ifstream choices(continuations,std::ios::binary);
+        require(choices.read(reinterpret_cast<char*>(&next),sizeof next) && choices.peek()==EOF &&
+                next.valid(history.info.dictionary),"unexpected continuation model");
+        baizhi::lexlinks::import(wordLinks,bundle->links);
+        std::cout<<bundle->links.info.links<<" word links, ";
+        std::cout<<next.header.count<<" short continuations, ";
+        std::cout<<network.info.links<<" phonetic rows, ";
         std::cout<<bundle->conditional.info.rows<<" sparse weights, ";
         std::cout<<bundle->distribution.header.links<<" semantic links, ";
         std::cout<<bundle->forecast.info.edges<<" forecast links, ";
@@ -342,7 +360,7 @@ struct Trainer {
 };
 }
 int main(int argc,char** argv) try {
-    require(argc==15,"usage: sequence phrasing topics conversation dialogues predictions lexicon composition spoken writing forecast distribution conditional expanded output");
+    require(argc==19,"usage: sequence phrasing topics conversation dialogues predictions lexicon composition spoken writing forecast distribution conditional expanded reader listener continuations links output");
     auto phonetics=std::make_unique<Phonetics>();
     phonetics->load(argv[6]);
     Examples examples;
@@ -353,7 +371,7 @@ int main(int argc,char** argv) try {
     // The abbreviations training set has its own priors. Do not perturb
     // homophone weights or consume the validation corpus in either trainer.
     examples.templates(argv[7]);
-    t.save(argv[14],*phonetics,examples,argv[8],argv[9],argv[10],argv[11],argv[12],argv[13]);
+    t.save(argv[18],*phonetics,examples,argv[8],argv[9],argv[10],argv[11],argv[12],argv[13],argv[14],argv[15],argv[16],argv[17]);
     return 0;
 } catch(const std::exception& e) {
     std::cerr<<"Sequence training: "<<e.what()<<'\n';

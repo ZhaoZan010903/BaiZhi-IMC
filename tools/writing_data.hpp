@@ -39,9 +39,9 @@ void sentences(const fs::path& root,const Source& src,F consume,bool heldout=fal
     auto path=root/(heldout?"heldout":"train")/(src.stem+".txt");
     // Keep the additional snapshots separate from the frozen base corpus.
     // Do not use the new 500-sentence test for diagnostics while fitting.
-    if(src.stem=="extension") {
+    if(src.stem=="extension" || src.stem=="chat" || src.stem=="commerce" || src.stem=="instruct") {
         if(heldout) return;
-        path=root/"extension"/"train.txt";
+        path=root/src.stem/"train.txt";
     }
     if(heldout && !fs::exists(path)) return;
     size_t n=0,chars=0;

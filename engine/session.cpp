@@ -143,7 +143,7 @@ struct Session::State {
     struct Correction {
         std::string code;
         std::wstring original;
-        unsigned scheme{},erased{};
+        unsigned scheme{},erased{},context{};
         std::chrono::steady_clock::time_point time;
         bool recent() const {
             return !original.empty() && std::chrono::steady_clock::now()-time<std::chrono::seconds(4);
@@ -151,8 +151,16 @@ struct Session::State {
     } correction;
     std::vector<Candidate> choices;
     std::shared_ptr<DecodeCache> cache;
-    unsigned revision{};
+    unsigned revision{},ruleRevision{};
     View view;
+    // A click (or a slot key) can arrive from the page painted before a
+    // privacy change. Keep only the changed slot numbers until the next
+    // action. Never keep a second copy of the old page between keystrokes.
+    struct Repaint {
+        unsigned changed{};
+        bool selected{}, refreshed{};
+        bool slot(unsigned i) const {return i<View::emojiSlots && (changed & (1u<<i));}
+    } repaint;
     bool singleQuote{}, doubleQuote{}, lastDigit{}, picking{};
     unsigned group{};
     std::string beforeEmoji;
@@ -162,26 +170,45 @@ struct Session::State {
     bool latinReading{};
     bool initialized{}, startEnglish{};
     unsigned options{};
+    void discardContext() {
+        fields={};
+        cache.reset();
+        previous.clear();
+        brain.reset();
+        correction={};
+        pieces.clear();joinedCode.clear();joinedText.clear();
+        if(view.continuation) clear();
+    }
+    void refreshCandidates() {
+        auto old=std::move(view.items);
+        const int selected=view.selected,page=view.page;
+        auto guard=repaint;
+        cache.reset();
+        choices.clear();
+        update();
+        guard.refreshed=true;
+        for(unsigned i=0;i<std::max(old.size(),view.items.size());++i)
+            if(page!=view.page || i>=old.size() || i>=view.items.size() || old[i]!=view.items[i])
+                guard.changed|=1u<<i;
+        guard.selected|=selected!=view.selected || guard.slot(unsigned(view.selected));
+        repaint=guard;
+    }
     void refresh(bool active=false) {
-        constexpr unsigned protection=Modes::NoContext|Modes::NoLearning|Modes::NoAdaptive|Modes::NoNeural|
-            Modes::NoTopics|Modes::NoDialogue|Modes::NoNames|Modes::NoShortcuts;
         // Keep a live composition bound to its original layout. Privacy and
         // disabled prediction settings take effect immediately and remain in
         // force through the final partial commit, even if toggled back on.
         const auto requested=modes.flags();
         if(view.continuation && !(requested & Modes::Continuous)) clear();
-        const unsigned next=active ? (options|(requested&protection)):requested;
-        const bool expired=brain.expire();
-        if(expired || ((options^next)&(Modes::Scheme|protection))) {
-            fields={};
-            cache.reset();
-            previous.clear();
-            if(!expired) brain.reset();
-            correction={};
-            pieces.clear();joinedCode.clear();joinedText.clear();
-            if(view.continuation) clear();
+        const unsigned next=active ? (options|(requested&Modes::protection)):requested;
+        const bool stale=brain.expire() || ((options^next)&(Modes::Scheme|Modes::protection));
+        const auto rules=brain.memory.ruleRevision();
+        const bool removed=std::exchange(ruleRevision,rules)!=rules;
+        if(stale) discardContext();
+        if(active) {
+            options=next;
+            if(stale || (removed && !(next&Modes::NoLearning))) refreshCandidates();
+            return;
         }
-        if(active) {options=next;return;}
         const bool english=(next&Modes::StartEnglish)!=0;
         adaptive.typos=!(next&Modes::NoTypos);
         options=next;
@@ -284,6 +311,7 @@ struct Session::State {
     }
     void clear() {
         ++revision;
+        repaint={};
         cache.reset();
         raw.clear();
         pieces.clear();
@@ -310,6 +338,7 @@ struct Session::State {
     }
     void update() {
         ++revision;
+        repaint={};
         view.continuation=false;
         view.tools=view.arithmetic=false;
         view.page = view.selected = 0;
@@ -354,7 +383,8 @@ struct Session::State {
             .priorReading=previous.reading,
             .model=model,
             .live=view.scheme?DecodeContext{}:brain.context(options),
-            .cache=view.scheme?nullptr:&cache
+            .cache=view.scheme?nullptr:&cache,
+            .trace=view.scheme?nullptr:brain.history(options)
         };
         readingRecord=0;
         readingTrend=readingTopic=UINT16_MAX;
@@ -449,12 +479,14 @@ struct Session::State {
             c.text!=correction.original && c.used==raw.size() && vocabulary::han(c.text);
         Candidate rejected{replaced?std::move(correction.original):std::wstring{},c.used,0};
         const auto& rival=replaced ? rejected:choices.front();
+        const auto replacedContext=replaced?correction.context:0u;
         correction={};
-        if(learn && !(disabled&Modes::NoAdaptive) && c.used==raw.size() && code.size()<=24 &&
+        if(learn && !c.corrected && !(disabled&Modes::NoAdaptive) && c.used==raw.size() && code.size()<=24 &&
            c.text.size()<=4 && vocabulary::han(c.text) && !code.empty() && result.size()==c.text.size())
-            correction={std::string(code),c.text,view.scheme,0,std::chrono::steady_clock::now()};
-        brain.learn(lex,disabled,view.scheme,code,c,rival,replaced || index!=0,view.suggestion>=0,replaced);
-        if (learn && !auxiliary && !code.empty()) {
+            correction={std::string(code),c.text,view.scheme,0,view.scheme?0u:brain.choiceContext(disabled),
+                        std::chrono::steady_clock::now()};
+        brain.learn(lex,disabled,view.scheme,code,c,rival,replaced || index!=0,view.suggestion>=0,replaced,replacedContext);
+        if (learn && !auxiliary && !code.empty() && !replacedContext) {
             auto scoped=scopedCode(view.scheme,code);
             prefs.learn(scoped,c.text,replaced || index != 0);
             const auto prior=(disabled&Modes::NoContext) ? std::wstring_view{} : std::wstring_view(previous.text);
@@ -583,6 +615,9 @@ std::wstring Session::candidateText(unsigned index) const {
     return p->display(p->choices[index]);
 }
 bool Session::highlight(unsigned index) {
+    refreshModes();
+    const auto stale=std::exchange(p->repaint,{});
+    if(stale.refreshed && (index>=p->view.items.size() || stale.slot(index))) return false;
     if (index>=candidateCount()) return false;
     if (index!=candidateIndex()) p->step(int(index)-int(candidateIndex()));
     return true;
@@ -635,6 +670,9 @@ bool Session::wants(unsigned vk, bool shift) const {
 }
 std::wstring Session::click(int index) {
     refreshModes();
+    const auto stale=std::exchange(p->repaint,{});
+    if((index>=0 && stale.slot(unsigned(index))) || (index==-3 && stale.selected) ||
+       (index<=pinCommand && index>=demoteCommand-4 && stale.slot(unsigned(-index)%10))) return {};
     if(index==editCommand || (index<=caretCommand && index>=caretCommand-int(format::maxComposition))) {
         auto& view=p->view;
         if(!view.editable()) return {};
@@ -671,12 +709,20 @@ std::wstring Session::click(int index) {
                 action==forgetCommand || action==promoteCommand || action==demoteCommand) {
             unsigned kind=action==pinCommand?Personal::Pin:action==suppressCommand?Personal::Hidden:
                           action==promoteCommand?Personal::Higher:action==demoteCommand?Personal::Lower:0u;
-            p->brain.memory.set(p->view.scheme,p->raw,c.text,kind);
             if(action==forgetCommand) {
                 auto scoped=scopedCode(p->view.scheme,p->raw);
-                p->prefs.forget(scoped,c.text); p->habits.forget(scoped,c.text,p->previous.text);
+                p->prefs.forget(scoped,c.text); p->habits.forget(scoped,c.text,p->previous.text,p->lex);
                 p->adaptive.forget(p->view.scheme,p->previous.text,c.text);
                 p->brain.memory.forget(fingerprint(c.text,2166136261u^p->view.scheme));
+                if(!p->view.scheme) p->brain.forgetPreference(p->lex,c.text);
+            }
+            // Publish the invalidation only after removing all associated
+            // rows, including phrases which had no explicit rule.
+            p->brain.memory.set(p->view.scheme,p->raw,c.text,kind);
+            p->ruleRevision=p->brain.memory.ruleRevision();
+            if(action==forgetCommand) {
+                p->brain.memory.invalidate();
+                p->discardContext();
             }
         }
         p->update();
@@ -731,6 +777,9 @@ std::wstring Session::click(int index) {
 std::wstring Session::key(unsigned vk, bool shift) {
     refreshModes();
     if (!wants(vk,shift)) return {};
+    const auto stale=std::exchange(p->repaint,{});
+    if(!shift && vk>='1' && vk<='5' && stale.slot(vk-'1')) return {};
+    if(stale.selected && (vk==VK_SPACE || (emoji() && vk==VK_RETURN))) return {};
     auto& v = p->view;
     auto& raw = p->raw;
     p->lastDigit=false;
@@ -828,6 +877,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
         return {};
     }
     if (composing() && !shift && (vk==VK_OEM_4 || vk==VK_OEM_6)) {
+        if(stale.selected) return {};
         const auto* choice=p->selected();
         if (choice && choice->used==raw.size() && !choice->transient) {
             auto part=quick::character(v.items[v.selected],vk==VK_OEM_6);
@@ -845,6 +895,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
         auto mark = chinesePunctuation() ? punctuation(vk,shift) : std::wstring_view{};
         std::wstring text;
         if (composing()) {
+            if(stale.selected) return {};
             if (!v.items.empty()) text = p->take(v.selected,false);
             if (composing()) text += v.preedit;
         }

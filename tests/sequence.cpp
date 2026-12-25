@@ -126,10 +126,11 @@ void index(const wchar_t* path,const Lexicon& indexed) {
     reject(size-1,"truncated spelling index");
     reject(size,"corrupt index signature",true);
     const uint32_t start=extra+sizeof(Index)+4*lookupSlots;
-    // V0.9.0 and V0.9.1 dictionaries end with the same spelling filter
-    // but have shorter parameter blocks. Exercise both paths with the
+    // V0.9.0 through V0.9.2 end with the same spelling filter
+    // but have shorter parameter blocks. Exercise each length with the
     // current dictionary's original record and index bytes.
-    for(uint32_t legacy:{uint32_t(sizeof(sequence::Weights)),uint32_t(sizeof(sequence::LegacyBundle))}) {
+    for(uint32_t legacy:{uint32_t(sizeof(sequence::Weights)),uint32_t(sizeof(sequence::LegacyBundle)),
+                         sequence::bundle092,sequence::readerBundle,sequence::listenerBundle,sequence::continuationBundle}) {
         std::ofstream out(fs::path(filename),std::ios::binary);
         out.write(data,start+legacy);
         out.write(data+size-sizeof(correction::EditFilter),sizeof(correction::EditFilter));
@@ -138,22 +139,32 @@ void index(const wchar_t* path,const Lexicon& indexed) {
         out.close();
         check(bool(out),"legacy test dictionary");
         Lexicon old;
-        check(old.open(filename) && old.model() && !old.writing() && !old.forecastModel() &&
-              !old.wordRelations() && !old.conditionalModel() && !old.expandedWriting(),"read legacy dictionary");
+        const bool context=legacy>=sequence::bundle092;
+        check(old.open(filename) && old.model() && !old.lexlinksModel() &&
+              bool(old.continuations())==(legacy==sequence::continuationBundle) &&
+              bool(old.listenerModel())==(legacy>=sequence::listenerBundle) &&
+              bool(old.reader())==(legacy>=sequence::readerBundle) && bool(old.writing())==context &&
+              bool(old.forecastModel())==context && bool(old.wordRelations())==context &&
+              bool(old.conditionalModel())==context && bool(old.expandedWriting())==context,"read legacy dictionary");
         check(old.size()==indexed.size(),"legacy record offsets");
-        const bool spoken=legacy==sizeof(sequence::LegacyBundle);
+        const bool spoken=legacy>=sizeof(sequence::LegacyBundle);
         check(bool(old.usage())==spoken && bool(old.spoken())==spoken,"legacy feature selection");
-        if(spoken) check(old.spoken()->score(L"你好")==sequence::Spoken{indexed.spoken()->base}.score(L"你好"),
+        if(spoken && !context) check(old.spoken()->score(L"你好")==sequence::Spoken{indexed.spoken()->base}.score(L"你好"),
                          "legacy spoken weights");
     }
     for(size_t offset:{offsetof(sequence::Bundle,forecast),offsetof(sequence::Bundle,distribution),
-                       offsetof(sequence::Bundle,conditional),offsetof(sequence::Bundle,expanded)}) {
+                       offsetof(sequence::Bundle,conditional),offsetof(sequence::Bundle,expanded),
+                       offsetof(sequence::Bundle,reader),offsetof(sequence::Bundle,listener),
+                       offsetof(sequence::Bundle,listener)+offsetof(listener::Header,dictionary),
+                       offsetof(sequence::Bundle,continuations),
+                       offsetof(sequence::Bundle,continuations)+offsetof(continuation::Header,dictionary),
+                       offsetof(sequence::Bundle,links)}) {
         write(size);
         std::fstream corrupt(fs::path(filename),std::ios::in|std::ios::out|std::ios::binary);
-        corrupt.seekp(start+offset);corrupt.put(0);corrupt.close();
+        corrupt.seekp(start+offset);corrupt.put(char(data[start+offset]^1));corrupt.close();
         Lexicon invalid;
         check(corrupt && !invalid.open(filename) && !invalid.forecastModel() && !invalid.wordRelations() &&
-              !invalid.conditionalModel(),
+              !invalid.conditionalModel() && !invalid.continuations() && !invalid.lexlinksModel(),
               "reject incompatible context model");
     }
     write(size);
@@ -218,6 +229,9 @@ void scores(const Lexicon& lex) {
     check(lex.usage() && verify(*lex.usage())>40000,"missing composition priors");
     auto speech=lex.spoken();
     check(speech && speech->base && verify(speech->base->gains)>300000,"missing spoken backoff coefficients");
+    check(lex.reader() && lex.reader()->valid() && lex.reader()->info.targets>1000000,"missing phonetic reader");
+    check(lex.listenerModel() && lex.listenerModel()->valid(*lex.reader()) &&
+          lex.listenerModel()->info.targets>1000000,"missing history model");
     auto writing=lex.writing();
     check(writing && writing==speech->writing && writing->info.valid(),"missing writing model");
     check(verify(writing->characters.gains)==writing->info.entries && writing->info.entries>500000,

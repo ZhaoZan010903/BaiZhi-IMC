@@ -30,7 +30,10 @@ Build-BaiZhiModel 'topics' 'tools/topics.cpp' @('data/topics.tsv','data/dialogue
 Build-BaiZhiModel 'sequence' 'tools/sequence.cpp' @('data/phrasing.tsv','data/topics.tsv','data/conversation.tsv',
     'data/dialogues.tsv','engine/predictions.tsv','data/lexicon.tsv','data/composition.tsv','data/spoken.tsv',
     'data/writing/mandarin.bzw','data/writing/forecast.bzf','data/writing/relations.bzd','data/writing/conditional.bzs',
-    'data/writing/expanded.bzw') @(
+    'data/writing/expanded.bzw','data/writing/reader.bzn','data/writing/listener.bzl','data/writing/continuations.bzc',
+    'data/writing/lexlinks.bzk') @(
+    'engine/phoneme_table.hpp','engine/listener_table.hpp','engine/continuation_table.hpp',
+    'engine/lexlinks_table.hpp','tools/lexlinks_io.hpp',
     'engine/sparse_table.hpp','tools/sparse_io.hpp',
     'engine/sequence.hpp','engine/phrase_network.h','engine/distribution_table.hpp','tools/distribution_io.hpp',
     'engine/forecast_table.hpp','tools/forecast_io.hpp','engine/format.hpp','tools/corpus.hpp')

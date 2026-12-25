@@ -1,0 +1,53 @@
+# 项目自编的场景诊断。每行都使用新会话，关闭个人学习。
+# 这些是使用者关心的验收情况，不是独立语料测评。
+single	吃饭	l	了
+single	欢迎	l	来
+single	办公室	l	里
+single	我吃完	l	了
+single	我已经到家	l	了
+single	你还来不	l	来
+single	意	w	外
+single	今天上	b	班
+single	我很想	q	去
+single	谢谢	n	你
+single	这件事我知道	l	了
+single	你今天怎么	l	了
+writing	会议	jy	纪要
+writing	我们先把今天的会议	jy	纪要
+writing	请整理一下今天的会议	jiyao	纪要
+writing	明天开会.	jd	记得准时参加
+writing	麻烦告诉我下周笔试后的	mssj	面试时间
+writing	这个项目的	fzr	负责人
+writing	项目	cp	产品
+writing	发一份项目	jd	进度
+writing	给我的工作写一篇	zj	总结
+writing	大家注意查看群里的	tz	通知
+short	吃火锅	cf	出发
+short	软件事件	cf	触发
+short	数学题	cf	除法
+short	交通违章	cf	处罚
+short	晚上去吃火锅.|你什么时候方便.	chufa	出发
+short	冒泡事件的处理函数被	chufa	触发
+short	交警对车辆违规行为作出	chufa	处罚
+short	先算加法和乘法再算	chufa	除法
+mixed		wxzby	我现在不用
+mixed		woxzbuyong	我现在不用
+mixed		woxianzby	我现在不用
+mixed		woxianzbuyong	我现在不用
+mixed		woxianzaibuyong	我现在不用
+mixed		xmcp	项目产品
+mixed		xiangmucp	项目产品
+mixed		xmchanpin	项目产品
+mixed		xmfzr	项目负责人
+mixed		huiyijy	会议纪要
+mixed		hyjy	会议纪要
+mixed		jtwsyqchgb	今天晚上一起吃火锅吧
+mixed		mingtianwmyqkaihui	明天我们一起开会
+spelling		haodi	好滴
+spelling		aodi	奥迪
+spelling		haode	好的
+spelling		github	GitHub
+spelling		zhangwei	张伟
+spelling		wangxiaoming	王小明
+spelling		zhangsan	张三
+spelling		lisi	李四

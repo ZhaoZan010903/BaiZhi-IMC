@@ -16,6 +16,7 @@ import torch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/neural"))
 from train_context import constant_indices, feed, make_history, memory, prepare
 from export import verify_layout
+from continuations import compact, select
 
 
 CPU=torch.device("cpu")
@@ -88,6 +89,34 @@ class DataBoundary(unittest.TestCase):
         a,b,sources=prepare(data,cfg,np.asarray([0,1,2,2]),np.random.default_rng(5),True)
         self.assertEqual(sum(map(len,a.values()))+sum(map(len,b.values())),1)
         self.assertNotIn("chat/train.txt",sources)
+
+    def test_suffix_backoff(self):
+        # Same prediction as the nearest suffix can be eliminated, even
+        # if vote strengths differ. A -> B -> A remains three decisions.
+        x,y=10<<13,11<<13
+        j=7<<13
+        rows=np.array([[1,0,x],[1,j,y],[1,j+5,x],[1,j+6,y+(3<<30)],
+                       [1,9<<13,x],[1,(12<<13)+5,x],[2,0,y],[2,(13<<13)+6,x]],dtype=np.uint32)
+        idx=[0,1,2,6,7]
+        self.assertTrue(np.array_equal(compact(rows),rows[idx]))
+        with self.assertRaises(ValueError):
+            compact(rows[::-1])
+        with self.assertRaises(ValueError):
+            compact(rows[[1,1]])
+
+    def test_suffix_thresholds(self):
+        # One-character and two-character completions have separate
+        # confidence floors. Non-dictionary completions never enter the table.
+        one=8<<13
+        two=one+9
+        ok=np.zeros(two+2,dtype=np.bool_)
+        ok[one]=ok[two]=True
+        def value(support,share,symbol):
+            return (support<<30)|(share<<26)|symbol
+        rows=np.array([[4,0,value(2,10,one)], [5,0,value(1,15,one)],
+                       [6,1<<13,value(1,4,one)], [7,1<<13,value(1,4,two)],
+                       [8,1<<13,value(1,6,two)], [9,1<<13,value(3,15,two+1)]],dtype=np.uint32)
+        self.assertTrue(np.array_equal(select(rows,ok),rows[[0,2,4]]))
 
     def test_layout(self):
         cfg={"pairs":copy.deepcopy(PAIRS),"alphabet":[0]*5+[19968,19969],"syllables":["a","ba","pa"]}

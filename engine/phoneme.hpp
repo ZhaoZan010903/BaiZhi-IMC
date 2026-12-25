@@ -8,14 +8,40 @@
 namespace baizhi::phoneme {
 struct alignas(16) State {float v[H]{};};
 
+// Windows x64 builds retain a baseline implementation. Dispatch individual
+// dense products only after the CPU and OS have reported YMM support.
+#if defined(_WIN32) && defined(__x86_64__) && defined(__clang__) && !defined(BZ_PORTABLE)
+#define BZ_WIDE_MATH 1
+inline bool wideMath() {return __builtin_cpu_supports("avx2");}
+#else
+#define BZ_WIDE_MATH 0
+#endif
+
 // Small row-major matrix products. The hot loop updates contiguous lanes
 // so auto-vectorisation also works on the 32-bit build and ARM.
 template<int N>
-inline void add(float (&dest)[N],const State& x,const float (&matrix)[H][N]) {
+#if BZ_WIDE_MATH
+__attribute__((always_inline))
+#endif
+inline void accumulate(float (&dest)[N],const State& x,const float (&matrix)[H][N]) {
     for(int k=0;k<H;++k) {
         const float a=x.v[k];
         for(int i=0;i<N;++i) dest[i]+=a*matrix[k][i];
     }
+}
+#if BZ_WIDE_MATH
+template<int N>
+__attribute__((target("avx2")))
+inline void addWide(float (&dest)[N],const State& x,const float (&matrix)[H][N]) {
+    accumulate(dest,x,matrix);
+}
+#endif
+template<int N>
+inline void add(float (&dest)[N],const State& x,const float (&matrix)[H][N]) {
+#if BZ_WIDE_MATH
+    if(wideMath()) return addWide(dest,x,matrix);
+#endif
+    accumulate(dest,x,matrix);
 }
 inline float dot(const State& x,const float* w) {
     float sums[8]{};
@@ -33,9 +59,7 @@ inline float squash(float t) {
     return (x*p)/q;
 }
 inline float sigmoid(float t) {return .5f+.5f*squash(.5f*t);}
-inline void advance(State& h,const Quantized& input,const float (&recurrent)[H][3*H]) {
-    alignas(16) float hidden[3*H]{};
-    add(hidden,h,recurrent);
+inline void advancePrepared(State& h,const Quantized& input,const float (&hidden)[3*H]) {
     // PyTorch gate order: reset, update, new. Reset multiplies the
     // hidden contribution only, after the recurrent matrix product.
     for(int k=0;k<H;++k) {
@@ -45,16 +69,26 @@ inline void advance(State& h,const Quantized& input,const float (&recurrent)[H][
         h.v[k]=n+z*(h.v[k]-n);
     }
 }
-inline State history(const Model& m,std::wstring_view before) {
-    State state;
-    advance(state,m.past[1],m.left);
-    if(!before.empty()) {
-        for(auto c:before.substr(before.size()>47?before.size()-47:0))
-            advance(state,m.past[m.id(c)],m.left);
-        advance(state,m.past[3],m.left);
-    }
-    return state;
+inline void advance(State& h,const Quantized& input,const float (&recurrent)[H][3*H]) {
+    alignas(16) float hidden[3*H]{};
+    add(hidden,h,recurrent);
+    advancePrepared(h,input,hidden);
 }
+struct History {
+    std::array<uint16_t,48> tokens{}; // most recent first
+    void text(const Model& m,std::wstring_view before,bool breakAfter=false) {
+        unsigned n=0;
+        if(!before.empty() && breakAfter) tokens[n++]=3;
+        for(auto i=before.size();i && n<tokens.size();) tokens[n++]=uint16_t(m.id(before[--i]));
+    }
+    State run(const Model& m) const {
+        State state;
+        advance(state,m.past[1],m.left);
+        for(unsigned j=unsigned(tokens.size());j--;)
+            if(tokens[j]) advance(state,m.past[tokens[j]],m.left);
+        return state;
+    }
+};
 inline State condition(const Model& m,State& tail,unsigned code) {
     advance(tail,m.future[code],m.right);
     State x;

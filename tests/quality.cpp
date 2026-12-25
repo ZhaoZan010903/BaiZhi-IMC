@@ -21,7 +21,7 @@ struct Case {
     std::vector<std::string> cues;
     std::wstring expected;
 };
-struct Score {int one{},three{},five{},n{};};
+struct Score {int one{},three{},five{},n{},partial{};};
 std::string utf8(Text text) {
     std::string output(text.size()*4,0);
     if(text.empty()) return {};
@@ -52,7 +52,7 @@ int wmain(int argc,wchar_t** argv) try {
     std::map<std::string,std::wstring> cues;
     std::map<std::string,Score> results,minimum;
     const auto mode=argc>3?std::wstring_view(argv[3]):std::wstring_view{};
-    require(mode.empty() || mode==L"--verbose" || mode==L"--verify","unknown mode");
+    require(mode.empty() || mode==L"--verbose" || mode==L"--replay" || mode==L"--verify","unknown mode");
     auto cue=[&](std::string word) {
         unsigned i=unsigned(cues.size());
         std::string key="zzctx";
@@ -89,6 +89,7 @@ int wmain(int argc,wchar_t** argv) try {
         cases.push_back(std::move(c));
     }
     require(!input.bad() && !cases.empty(),"missing evaluation input");
+    for(const auto& c:cases) require(!cues.contains(c.keys),"target aliases a context cue");
     std::wstring error;
     require(UserLexicon::save(f.stem,dictionary,error),"custom cue preparation");
     Modes flags;
@@ -101,27 +102,43 @@ int wmain(int argc,wchar_t** argv) try {
         for(auto key:c.cues) {
             const bool close=key.ends_with('.');
             if(close) key.pop_back();
-            type(s,key);
+            // Replaying a long conversation can require many setup words.
+            // Commit each setup code at once, while still typing the target
+            // through the same key-by-key Session API as all other modes.
+            if(mode==L"--replay") require(s.replaceSpelling(key),"setup input");
+            else type(s,key);
             require(s.click(0)==cues.at(key),"cue did not commit");
             if(close) s.boundary();
         }
         type(s,c.keys);
-        const auto& items=s.view().items;
+        // Keep the original page for the report even after a click below.
+        const auto items=s.view().items;
         auto it=std::find(items.begin(),items.end(),c.expected);
         auto rank=it==items.end()?0:1+int(it-items.begin());
         auto& score=results[c.group];
+        if(mode==L"--replay" && rank) {
+            // A short candidate may consume only a prefix. A display match
+            // alone is insufficient for the one-selection measurement.
+            if(s.click(rank-1)!=c.expected || s.composing()) {
+                ++score.partial;
+                rank=0;
+            }
+        }
         ++score.n;
         score.one+=rank==1;
         score.three+=rank>0 && rank<=3;
         score.five+=rank>0 && rank<=5;
-        if(mode==L"--verbose") {
+        if(mode==L"--verbose" || mode==L"--replay") {
             std::cout<<c.group<<'\t'<<c.keys<<'\t'<<utf8(c.expected)<<'\t'<<rank;
             for(auto& item:items) std::cout<<'\t'<<utf8(item);
             std::cout<<'\n';
         }
     }
-    for(auto& [group,r]:results)
-        std::cout<<group<<" n="<<r.n<<" top1="<<r.one<<" top3="<<r.three<<" top5="<<r.five<<'\n';
+    for(auto& [group,r]:results) {
+        std::cout<<group<<" n="<<r.n<<" top1="<<r.one<<" top3="<<r.three<<" top5="<<r.five;
+        if(mode==L"--replay") std::cout<<" partial="<<r.partial;
+        std::cout<<'\n';
+    }
     if(mode==L"--verify") {
         require(results.size()==minimum.size(),"every group needs a regression threshold");
         for(auto& [group,m]:minimum) {

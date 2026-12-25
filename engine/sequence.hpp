@@ -6,6 +6,10 @@
 #include "forecast_table.hpp"
 #include "distribution_table.hpp"
 #include "sparse_table.hpp"
+#include "listener_table.hpp"
+#include "continuation_table.hpp"
+#include "lexlinks_table.hpp"
+#include <cstddef>
 
 namespace baizhi::sequence {
 // Character pairs and triples score text independently of word boundaries.
@@ -181,9 +185,21 @@ struct Bundle {
     distribution::Model distribution;
     sparse::Table conditional;
     Writing expanded;
+    phoneme::Model reader;
+    listener::Model listener;
+    continuation::Table continuations;
+    lexlinks::Table links;
 };
+constexpr uint32_t bundle092=offsetof(Bundle,reader);
+constexpr uint32_t readerBundle=offsetof(Bundle,listener);
+constexpr uint32_t listenerBundle=offsetof(Bundle,continuations);
+constexpr uint32_t continuationBundle=offsetof(Bundle,links);
 static_assert(sizeof(LegacyBundle)==28*slots+131072);
 static_assert(sizeof(BzpNet)==65536*2+(BZP_SLOTS+1)*BZP_SYMBOLS*BZP_H);
-static_assert(sizeof(Bundle)==sizeof(LegacyBundle)+sizeof(Writing)+sizeof(forecast::Table)+
+static_assert(readerBundle==bundle092+sizeof(phoneme::Model));
+static_assert(listenerBundle==readerBundle+sizeof(listener::Model));
+static_assert(continuationBundle==listenerBundle+sizeof(continuation::Table));
+static_assert(sizeof(Bundle)==continuationBundle+sizeof(lexlinks::Table));
+static_assert(bundle092==sizeof(LegacyBundle)+sizeof(Writing)+sizeof(forecast::Table)+
                               sizeof(distribution::Model)+sizeof(sparse::Table)+sizeof(Writing));
 } // namespace baizhi::sequence

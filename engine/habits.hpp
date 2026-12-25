@@ -88,6 +88,19 @@ public:
         auto key=pairKey(code,previous);
         InterlockedCompareExchange(&data_->pairs[key&1023],0,LONG(h^(key*0x9e3779b1u)));
     }
+    template<class Dict>
+    void forget(std::string_view code,std::wstring_view word,std::wstring_view previous,const Dict& lex) {
+        forget(code,word,previous);
+        // Forgetting a selection also removes manual piece and next-word
+        // shortcuts. Do this only on the explicit menu command.
+        auto signature=hash(code);
+        if(data_ && !word.empty() && recall(code,lex)==word)
+            InterlockedCompareExchange(&data_->phrases[signature&127].signature,0,LONG(signature));
+        if(!code.empty() && code.front()>='a' && links_) for(auto& group:links_->groups) for(auto& row:group) {
+            auto tag=load(&row.tag), id=load(&row.record);
+            if(tag && id && lex.recover(id)==word) InterlockedCompareExchange(&row.tag,0,LONG(tag));
+        }
+    }
     void connect(std::wstring_view prior, unsigned dictSize, unsigned record, bool deliberate) {
         if (!links_ || prior.empty() || !record) return;
         const unsigned key=pairKey({},prior)^dictSize;

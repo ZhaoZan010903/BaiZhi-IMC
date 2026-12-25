@@ -99,6 +99,14 @@ public:
     }
     explicit operator bool() const {return data_!=nullptr;}
     unsigned epoch() const {return data_ ? load(data_->epoch):0;}
+    // Invalidate outstanding rankings and parked editors in this profile.
+    // The generation already exists in v1. No learning rows are changed.
+    void invalidate() {
+        if(data_) std::atomic_ref<LONG>(data_->epoch).fetch_add(1,std::memory_order_release);
+    }
+    // Removing a pin changes the candidate list, but the same sentence
+    // must still be available to rank its replacement. Use a spare v1 word.
+    unsigned ruleRevision() const {return data_ ? load(data_->reserved[0]):0;}
     void count(bool accepted) {
         if(!data_) return;
         LONG& n=accepted ? data_->accepted:data_->offered;
@@ -144,7 +152,11 @@ public:
                         if (old.kind!=kind) return false;
                         prior=aged(old.count,now-old.day);
                     }
-                    if(!kind) {slot.clear();return true;}
+                    if(!kind) {
+                        slot.clear();
+                        std::atomic_ref<LONG>(data_->reserved[0]).fetch_add(1,std::memory_order_release);
+                        return true;
+                    }
                     matched=&slot;
                     continue;
                 }
@@ -172,9 +184,34 @@ public:
             if(n) f(r,n);
         }
     }
-    void associate(unsigned tag,unsigned bytes,const unsigned* records,unsigned length) {
+    template<class Match> void weaken(unsigned tag,unsigned bytes,bool replaced,Match match) {
+        if(!data_) return;
+        for(auto& slot:data_->links[tag&32767]) {
+            Link row{};
+            if(!slot.get(row) || row.tag!=tag || row.bytes!=bytes || !match(row)) continue;
+            row.count=replaced?0u:std::min(3u,aged(row.count,brainDay()-row.day)/4);
+            if(row.count) {row.day=brainDay();slot.put(row);} else slot.clear();
+        }
+    }
+    // Explicit forgetting can remove alternate readings and context rows.
+    // A complete scan is never performed during candidate ranking.
+    template<class Match> void forgetLinks(Match match) {
+        if(!data_) return;
+        for(auto& group:data_->links) for(auto& slot:group) {
+            Link row{};
+            if(slot.get(row) && match(row)) slot.clear();
+        }
+    }
+    void forgetNames(std::wstring_view word) {
+        if(!data_) return;
+        for(auto& group:data_->rules) for(auto& slot:group) {
+            Rule row{};
+            if(slot.get(row) && row.kind==Name && row.text()==word) slot.clear();
+        }
+    }
+    void associate(unsigned tag,unsigned bytes,const unsigned* records,unsigned length,unsigned strength=1) {
         if(!data_ || !length || length>8) return;
-        Link next{tag,brainDay(),1,bytes,{}};
+        Link next{tag,brainDay(),std::clamp(strength,1u,255u),bytes,{}};
         std::copy_n(records,length,next.records);
         auto& options=data_->links[tag&32767];
         auto best=&options[0];
@@ -183,7 +220,7 @@ public:
             Link r{};
             unsigned score=slot.get(r) ? aged(r.count,next.day-r.day) : 0;
             if(score && r.tag==tag && r.bytes==bytes && !memcmp(next.records,r.records,sizeof(r.records))) {
-                next.count=std::min(255u,score+1);best=&slot;break;
+                next.count=std::min(255u,score+next.count);best=&slot;break;
             }
             if(score<weakest) {weakest=score;best=&slot;}
         }
@@ -233,8 +270,7 @@ public:
         for(auto& bucket:data_->vectors) for(auto& s:bucket) s.clear();
         InterlockedExchange(&data_->accepted,0);
         InterlockedExchange(&data_->offered,0);
-        auto n=load(data_->epoch);
-        InterlockedCompareExchange(&data_->epoch,LONG(n+1),LONG(n));
+        invalidate();
     }
 };
 }

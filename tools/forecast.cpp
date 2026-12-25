@@ -71,7 +71,8 @@ struct Lex {
             }
         }
     }
-    void load(Table& out) {
+    uint64_t load(Table& out) {
+        uint64_t events=0;
         struct Item {double priority;Unit* unit;};
         std::vector<Item> top;
         for(auto& [k,row]:dict) {
@@ -88,6 +89,7 @@ struct Lex {
             if(out.info.terms+1==vocabularySize) break;
             auto& v=out.terms[++out.info.terms];
             auto& x=*entry;
+            events+=x.count;
             v.tag=token(x.word);
             v.size=uint8_t(x.word.size());
             v.length=uint8_t(x.spelling.size());
@@ -98,6 +100,7 @@ struct Lex {
         }
         dict.clear();
         std::cout<<top.size()<<" observed terms, "<<out.info.terms<<" output terms\n";
+        return events;
     }
 };
 
@@ -261,10 +264,15 @@ int main(int argc,char** argv) try {
     Lex lex;
     lex.open();
     inputs.read([&](Text line,bool,bool,unsigned){lex.count(line);});
-    lex.load(trainer->table);
+    // The vocabulary pass already counted every overlapping occurrence.
+    // Allocate exactly once, avoiding a temporary copy of the full stream.
+    const auto events=lex.load(trainer->table);
+    require(events<UINT32_MAX,"too many training events");
+    trainer->stream.reserve(size_t(events));
     inputs.read([&](Text line,bool conversation,bool first,unsigned weight){
         trainer->observe(line,conversation,first,weight);
     });
+    require(trainer->stream.size()==events,"forecast corpus changed between passes");
     trainer->fit();
     trainer->write(argv[3]);
     return 0;

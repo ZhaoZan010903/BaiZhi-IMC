@@ -632,10 +632,16 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
     }
 
     private void licenses() {
-        String[] titles={"白纸输入法 · MIT","安卓版本声明","数据与第三方声明","雾凇拼音","五笔词库",
+        String[] titles={"白纸输入法 · MIT","安卓版本声明","数据与第三方声明",
+                "Tatoeba 普通话例句","中文语料与 Apache 许可","普通话转写与问答",
+                "中文多轮对话","商品咨询对话","中文指令与问答",
+                "雾凇拼音","五笔词库",
                 "Unicode · Emoji 与繁简转换","手写数据说明","文鼎公众授权书","Arphic Public License",
                 "LLVM","Android NDK"};
-        String[] assets={"LICENSE.txt","NOTICE-android.md","NOTICE.md","LICENSE.rime-ice.txt","LICENSE.wubi.txt",
+        String[] assets={"LICENSE.txt","NOTICE-android.md","NOTICE.md",
+                "NOTICE.tatoeba.txt","NOTICE-corpora.txt","NOTICE-extension.txt",
+                "NOTICE-chat.txt","NOTICE-commerce.txt","NOTICE-instruct.txt",
+                "LICENSE.rime-ice.txt","LICENSE.wubi.txt",
                 "LICENSE.unicode.txt","NOTICE-ink.txt","ARPHICPL-zh-CN.txt","ARPHICPL.TXT",
                 "LICENSE.llvm.txt","NOTICE-ndk.txt"};
         new AlertDialog.Builder(this).setTitle("开源许可与数据来源")

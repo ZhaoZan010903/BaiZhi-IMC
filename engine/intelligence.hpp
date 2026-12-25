@@ -8,6 +8,10 @@
 #include "sentence.hpp"
 #include "vocabulary.hpp"
 #include "name_match.hpp"
+#include "preference.hpp"
+#include "boundaries.hpp"
+#include "sense.hpp"
+#include "lexlinks.hpp"
 
 namespace baizhi {
 namespace language {
@@ -15,7 +19,8 @@ namespace language {
 // Decimal MB. This is an upper bound, not a reservation in each host.
 inline constexpr uint64_t budget=512'000'000;
 inline constexpr uint64_t tensors=sizeof(gates)+sizeof(inputs)+sizeof(targets)+semantics::storage+
-                                  sizeof(BzInference)+sizeof(sequence::Bundle)+sizeof(topics::weights)+sizeof(topics::features);
+                                  sizeof(BzInference)+sizeof(sequence::Bundle)+sizeof(topics::weights)+sizeof(topics::features)+
+                                  sizeof(boundaries::detail::nodes)+sizeof(boundaries::detail::cost)+repetition::bytes;
 inline constexpr uint64_t mutableBytes=Personal::bytes+108*1024+sizeof(Modes::Storage);
 static_assert(tensors+mutableBytes+16*1024<=budget); // Include Android's nine-key ranking.
 inline const BzInference& model() {
@@ -63,6 +68,12 @@ class Intelligence {
     unsigned used_{},epoch_{};
     bool projected_{};
     bool blocked_{};
+    preference::Pieces pieces_;
+    unsigned lastTurn_{},confirmed_{};
+    Text confirmed() const {
+        const Text text=sentence_;
+        return text.substr(text.size()-std::min<size_t>(text.size(),confirmed_));
+    }
     static unsigned wordKey(unsigned scheme,Text word) {return fingerprint(word,2166136261u^scheme);}
     static unsigned within(Text context) {
         return fingerprint(context.substr(context.size()>6?context.size()-6:0),0x8ced2u);
@@ -164,7 +175,10 @@ class Intelligence {
     void link(const Lexicon& lex,const Candidate& selected,unsigned flags) {
         std::array<uint32_t,8> records{};
         auto count=selected.records(lex,records);
-        if(!count || !vocabulary::han(selected.text)) {blocked_=true;return;}
+        if(!count || !vocabulary::han(selected.text)) {blocked_=true;pieces_.reset();return;}
+        // Do not also index an inferred name in the unrestricted dialogue
+        // or mixed-spelling tables. Its own channel observes NoNames.
+        if(pieces_.observe(memory,lex,sentence_,records.data(),count,flags)) {blocked_=true;return;}
         if(!sentence_.empty() && selected.text.size()<=12)
             memory.associate(within(sentence_),lex.size(),records.data(),count);
         if(!(flags&Modes::NoShortcuts) && (count>=2 || selected.text.size()>=3))
@@ -181,6 +195,9 @@ class Intelligence {
         if(used_>count && !(flags&Modes::NoShortcuts)) rememberPhrase(lex,ids_.data(),used_);
     }
 public:
+    const forecast::Trace* history(unsigned flags) const {
+        return forecasting(flags) && !(flags&Modes::Cautious) && turns_.count ? &turns_ : nullptr;
+    }
     DecodeContext context(unsigned flags) const {
         if(!neural(flags) || (!projected_ && !predictions_.active()) || (flags&Modes::Cautious)) return {};
         return {this,[](const void* source,Text word,bool first) {
@@ -197,6 +214,7 @@ public:
         sentence_.clear();dialogue_.reset();
         turns_={};predictions_.clear();meaning_.clear();relations_.clear();
         mentions_={};cursor_=position_=0;
+        pieces_.reset();lastTurn_=confirmed_=0;
         used_=0;projected_=blocked_=names=false;
         std::fill_n(state_,BZ_D,0);
         epoch_=memory.epoch();last_=Clock::now();
@@ -211,6 +229,9 @@ public:
         turns_.pause(true);
         reweight();
         if(sentence_.empty()) return;
+        lastTurn_=enabled(flags)?preference::token(confirmed(),true):0;
+        confirmed_=0;
+        pieces_.reset();
         dialogue_.close(sentence_);
         sentence_.clear();used_=0;blocked_=false;
         if(neural(flags)) feed(L"。");
@@ -222,6 +243,7 @@ public:
         // Do not concatenate two sides of a comma into a learned shortcut.
         turns_.pause(false);
         reweight();
+        pieces_.reset();lastTurn_=confirmed_=0;
         used_=0;blocked_=true;names=false;
         if(!sentence_.empty() && sentence_.back()!=L'，') {
             sentence_+=L'，';
@@ -260,8 +282,32 @@ public:
             break;
         }
     }
+    unsigned choiceContext(unsigned flags) const {
+        if(!memory || !enabled(flags) || (flags&Modes::NoContext)) return 0;
+        return sentence_.empty() ? (dialogue(flags)?lastTurn_:0u) : preference::token(confirmed());
+    }
+    void forgetPreference(const Lexicon& lex,Text word) {
+        memory.forgetNames(word);
+        memory.forgetLinks([&](const Personal::Link& row) {
+            auto domain=lex.size()^row.bytes;
+            if(domain && domain!=preference::nameSpace && domain!=preference::phraseSpace &&
+               domain!=preference::contextSpace) return false;
+            if(domain==preference::nameSpace && word.size()>=2) {
+                std::wstring phrase;
+                for(auto id:row.records) {
+                    if(!id) break;
+                    auto part=lex.recover(id);
+                    if(part.empty() || phrase.size()+part.size()>12) return false;
+                    phrase+=part;
+                }
+                return phrase.find(word)!=Text::npos;
+            }
+            return preference::matches(lex,row,word);
+        });
+        pieces_.reset();
+    }
     void learn(const Lexicon& lex,unsigned flags,unsigned scheme,Code code,const Candidate& picked,
-               const Candidate& first,bool manual,bool offered,bool replaced=false) {
+               const Candidate& first,bool manual,bool offered,bool replaced=false,unsigned erasedContext=0) {
         expire();
         last_=Clock::now();
         const bool contextOnly=language::contextOnly(picked);
@@ -271,13 +317,26 @@ public:
         const bool training=!contextOnly && enabled(flags) && memory && !(names && picked.corrected);
         const bool english=vocabulary::latin(picked.text);
         if(training) {
+            const auto prior=!scheme && !(flags&Modes::NoContext)?
+                (replaced && erasedContext?erasedContext:choiceContext(flags)):0u;
+            if(prior && !names && (code.size()>2 || !(flags&Modes::NoShortcuts)))
+                preference::record(memory,lex,prior,code,picked,first,manual,replaced,flags);
             if(offered) {memory.count(false);if(picked.suggested) memory.count(true);}
             if(names && !scheme) rememberName(lex,code,picked.text);
-            else if(!code.empty() && code.size()<=2 && !(flags&Modes::NoShortcuts) &&
+            else if(!picked.corrected && !code.empty() && code.size()<=2 && !(flags&Modes::NoShortcuts) &&
                     vocabulary::han(picked.text) && picked.text.size()<=6 && (!picked.suggested || picked.text.size()==1)) {
                 // Single-letter choices are scoped to their actual layout and code.
-                if(manual && first.text!=picked.text) memory.rejected(scheme,code,first.text,replaced);
-                memory.set(scheme,code,picked.text,Personal::Short,replaced?7u:manual?3u:1u);
+                // A local exception should not demote a well-established global key.
+                bool established=false;
+                if(prior) memory.visit(scheme,code,[&](const Personal::Rule& rule) {
+                    auto age=brainDay()-rule.day;
+                    if(rule.kind==Personal::Short && age<180 && (rule.count>>(age/30))>=3 &&
+                       rule.text()!=picked.text) established=true;
+                });
+                if(!established) {
+                    if(manual && first.text!=picked.text) memory.rejected(scheme,code,first.text,replaced);
+                    memory.set(scheme,code,picked.text,Personal::Short,replaced?7u:manual?3u:1u);
+                }
             }
             if(english && !scheme && !(flags&Modes::NoEnglish))
                 for(auto i=englishIndex.first(code);i;i=englishIndex.next[i]) {
@@ -298,12 +357,14 @@ public:
         }
         // An unconfirmed automatic repair can be used as live context, but
         // must not create a learned phrase with a hole where that word was.
+        confirmed_=training && !scheme && !(flags&Modes::NoContext) && !picked.corrected &&
+                   vocabulary::han(picked.text) ? std::min(32u,confirmed_+unsigned(picked.text.size())):0;
         position_+=unsigned(picked.text.size());
         if(training && !scheme && !(flags&Modes::NoContext)) {
             link(lex,picked,flags);
             if(neural(flags)) mention(lex,picked);
         }
-        else blocked_=true;
+        else {blocked_=true;pieces_.reset();}
         names=false;
         if(!(flags&Modes::NoContext)) {
             if(!scheme && forecasting(flags) && lex.forecastModel()) {
@@ -343,6 +404,10 @@ public:
         std::vector<std::wstring> hidden,lower;
         unsigned frequency=0;
         auto find=[&](Text w){return std::find_if(pool.begin(),pool.end(),[&](const Candidate& c){return c.text==w;});};
+        auto contextSupport=[&](Text word) {
+            const float related=std::clamp((predictions_.affinity(word)-38.f)/100.f,0.f,1.f);
+            return meaning_.score(word)+.24f*related+relations_.score(word);
+        };
         auto offer=[&](Text word,float value,Text leading={}) {
             if(word.empty() || (!pool.empty() && pool.front().text==word && !explicitName)) return;
             if(std::find(hidden.begin(),hidden.end(),word)!=hidden.end() ||
@@ -379,6 +444,33 @@ public:
         });
         for(auto& x:hidden) std::erase_if(pool,[&](const Candidate& c){return c.text==x;});
         for(auto& x:lower) if(auto i=find(x);i!=pool.end()) std::rotate(i,i+1,pool.end());
+        // A repeated exact choice for this same prompt is more specific
+        // than a global short code. Keep manual rules and typing boundaries.
+        if(personal && typed && !scheme && !explicitName && pinned.empty() &&
+           (length>2 || !(flags&Modes::NoShortcuts)) && !pool.empty() && !pool[0].transient) {
+            auto local=preference::favorite(memory,lex,choiceContext(flags),raw);
+            // A learned short prompt can also end a longer utterance.
+            if(local.text.empty() && length==1 && !(flags&Modes::NoContext) && confirmed().size()>2) {
+                const auto suffix=confirmed().substr(confirmed().size()-2);
+                local=preference::favorite(memory,lex,preference::token(suffix),raw);
+            }
+            if(!local.text.empty() && (local.full || !(flags&Modes::NoShortcuts)) &&
+               std::find(lower.begin(),lower.end(),local.text)==lower.end() &&
+               std::find(hidden.begin(),hidden.end(),local.text)==hidden.end()) {
+                auto it=find(local.text);
+                // A short-code beam can prune the confirmed word. Restore
+                // only a verified single record, never an inferred phrase.
+                if(it==pool.end() && local.record) {
+                    pool.push_back({local.text,length,16.f,local.record});
+                    it=std::prev(pool.end());
+                    it->exact=local.full;
+                }
+                if(it!=pool.end() && it->used==length && !it->corrected && !it->transient) {
+                    if(!pool[0].exact || it->exact) preferred=std::move(local.text);
+                    else if(length>=2) offer(local.text,15.f);
+                }
+            }
+        }
         // Spelling protection and sense selection are independent. Only
         // compare exact, equal-length dictionary readings. Preserve manual
         // preferences and leave short codes to the usual recommender.
@@ -395,18 +487,21 @@ public:
             };
             const auto conditional=std::any_of(pool.begin()+1,last,competes)?lex.conditionalModel():nullptr;
             const sparse::Decision active(conditional,raw,unsigned(units),turns_);
+            listener::Senses readings;
+            if(conditional && !(flags&Modes::Cautious)) readings.compare(lex,turns_,raw,pool);
             auto confidence=[&](Text term) {
-                const float related=std::clamp((predictions_.affinity(term)-38.f)/100.f,0.f,1.f);
-                const float previousScore=meaning_.score(term)+.24f*related+relations_.score(term);
+                const float previousScore=contextSupport(term);
                 const float local=active.score(term);
                 return std::max(previousScore,local)+.25f*std::min(previousScore,local);
             };
-            float base=confidence(pool[0].text),high=base,second=0;
+            float base=std::max(confidence(pool[0].text),readings.suffixScore(0)),high=base,second=0;
             size_t winner=0;
             for(size_t i=1;i<std::min<size_t>(pool.size(),32);++i) {
                 const auto& choice=pool[i];
                 if(!competes(choice)) continue;
                 float score=confidence(choice.text);
+                float learnedSense=std::max(readings.evidence(unsigned(i)).confidence(),readings.suffixScore(unsigned(i)));
+                score=std::max(score,learnedSense)+.20f*std::min(score,learnedSense);
                 if(score>high) {second=high;high=score;winner=i;}
                 else second=std::max(second,score);
             }
@@ -427,6 +522,9 @@ public:
                 };
                 bool protect=recent || preference(pool[0])>preference(pool[winner])+.15f;
                 bool confident=high>=.34f && high-second>=.085f;
+                const auto contrast=readings.evidence(unsigned(winner));
+                if(contrast.lead<0 && active.score(pool[winner].text)<.20f && high<.5f &&
+                   meaning_.score(pool[winner].text)<.28f) confident=false;
                 const size_t slot=(flags&Modes::Cautious)?2u:(protect || !confident)?1u:0u;
                 // This is an ordinary, verified dictionary entry. Routing
                 // it through offer() would suppress learning a manual pick.
@@ -444,6 +542,12 @@ public:
             value.suggested=suggestion;
             pool.insert(pool.begin()+std::min<size_t>(pos,pool.size()),std::move(value));
         };
+        const bool recallPieces=!scheme && typed && personal && length>=2 &&
+                                !(flags&(Modes::NoShortcuts|Modes::NoContext));
+        if(recallPieces && !(flags&Modes::NoNames)) {
+            auto name=preference::Pieces::recall(memory,lex,raw,true);
+            if(!name.empty()) offer(name,17.f);
+        }
         if(!scheme && typed && (explicitName || !(flags&Modes::NoNames))) {
             if(explicitName) {
                 auto candidates=vocabulary::names(lex,raw,true);
@@ -474,6 +578,7 @@ public:
                 if(!privacy)memory.visit(0,code,[&](const Personal::Rule& rule){
                     if(rule.kind==Personal::Name && vocabulary::han(rule.text()))word=rule.text();
                 });
+                if(word.empty() && recallPieces) word=preference::Pieces::recall(memory,lex,code,true);
                 return word;
             };
             const auto context=(flags&Modes::NoContext)?Text{}:Text(sentence_);
@@ -536,6 +641,8 @@ public:
             });
         };
         if(!scheme && personal && typed && !(flags&(Modes::NoShortcuts|Modes::NoContext)) && length>=2) {
+            auto phraseHit=preference::Pieces::recall(memory,lex,raw,false);
+            if(!phraseHit.empty()) offer(phraseHit,16.f);
             if(length<=16) recall(phrase(raw),11);
             auto key=phonetic::bucket(raw);
             if(key>=phonetic::shortBuckets && key<phonetic::buckets) recall(mixedKey(key),11);
@@ -584,6 +691,72 @@ public:
                 && !pool.empty() && !pool[0].transient && !pool[0].exact;
             unsigned pos=!typed||aggressive?0:flags&Modes::Cautious?2:1;
             insert(best.word,pos,true);
+        }
+        // Keep ordinary shortcuts and manual selections ahead of a weak
+        // context match. A newly retrieved term always has a dictionary ID
+        // and consumes the original spelling without any edit.
+        if(!scheme && typed && !explicitName && length<=6 && !pool.empty() &&
+           pinned.empty() && preferred.empty() && prefs && habits && forecasting(flags) &&
+           !(flags&(Modes::Cautious|Modes::NoShortcuts)) && turns_.count &&
+           pool[0].used==length && pool[0].record && !pool[0].exact && !pool[0].suggested &&
+           !pool[0].corrected && !pool[0].transient && pool[0].text.size()==length) {
+            auto allowed=[&](Text word) {
+                return std::find(hidden.begin(),hidden.end(),word)==hidden.end() &&
+                       std::find(lower.begin(),lower.end(),word)==lower.end();
+            };
+            lexlinks::Context links;
+            if(length>=2) links.read(lex.lexlinksModel(),turns_);
+            auto support=[&](Text word) {
+                const float general=contextSupport(word);
+                const float specific=links.match(word);
+                return std::max(general,specific)+.18f*std::min(general,specific);
+            };
+            listener::InitialChoice alternative;
+            auto scene=[&](Text word) {
+                return std::max(meaning_.score(word),std::min(1.12f,2.f*links.match(word)));
+            };
+            auto match=listener::initials(lex,turns_,raw,pool[0].text,allowed,support,scene,
+                                          alternative,best.score<12?Text(sentence_):Text{});
+            auto place=[&](const listener::InitialChoice& choice,size_t slot) {
+                auto it=find(choice.word);
+                if(it==pool.end()) {
+                    Candidate c{std::wstring(choice.word),length,pool[0].score,choice.record};
+                    pool.insert(pool.begin()+std::min(slot,pool.size()),std::move(c));
+                } else if(it->used==length && !it->corrected && !it->transient &&
+                          size_t(it-pool.begin())>slot) {
+                    std::rotate(pool.begin()+slot,it,it+1);
+                }
+            };
+            if(match) {
+                const auto learned=prefs->forReading(*habits,raw,previous);
+                // A longer predicted reply owns a dedicated suggestion
+                // slot. Do not turn an initial-key hint into an automatic
+                // first choice ahead of an explicitly offered response.
+                const bool protect=best.score>=15.f || (best.word.size()>length && sentence_.empty()) ||
+                    learned(pool[0].text)>learned(match.word)+.15f ||
+                    (topic && topic.word()==pool[0].text && topic.affinity>=4.2f);
+                place(match,match.strong() && !protect?0:best.word.empty()?1:2);
+            }
+            if(alternative.record && alternative.word!=pool.front().text &&
+               (length<=2 || !match || best.word.empty()))
+                place(alternative,(length==1 || match || !best.word.empty())?2u:1u);
+            // A multiword abbreviation can begin with a close associate
+            // of a prior word even if the whole phrase lacks its own record.
+            // Keep the existing complete composition and its actual key path.
+            if(length>=4 && links.active() && best.word.empty() &&
+               raw.find_first_not_of("abcdefghjklmnopqrstwxyz")==raw.npos) {
+                size_t pos=0;
+                float strongest=.30f;
+                for(size_t i=0;i<std::min<size_t>(pool.size(),12);++i) {
+                    const auto& x=pool[i];
+                    if(x.text.size()!=length || x.used!=length || x.corrected || x.suggested ||
+                       x.transient || !allowed(x.text) || !(x.path || x.record)) continue;
+                    const auto value=links.match(Text(x.text).substr(0,2));
+                    if(value>strongest) {strongest=value;pos=i;}
+                }
+                constexpr size_t dest=1;
+                if(pos>dest) std::rotate(pool.begin()+dest,pool.begin()+pos,pool.begin()+pos+1);
+            }
         }
         // A sentence-end popup is opt-in and click-only. Show a small set
         // of distinct responses instead of variants of the same prefix.

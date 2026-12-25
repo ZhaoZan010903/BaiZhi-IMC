@@ -13,7 +13,7 @@ for(const row of read('data/lexicon.tsv')) {
     if(input.split(' ').length!==text.length) continue;
     const spelling=input.replaceAll(' ','');
     const count=Number(freq);
-    if(!words.has(text)||count>words.get(text).count) words.set(text,{text,spelling,count});
+    if(!words.has(text)||count>words.get(text).count) words.set(text,{text,spelling,count,initials:input.split(' ').map(s=>s[0]).join('')});
     if(count<1000 || text.length<2) continue;
     const key=spelling+text.length;
     if(!collisions.has(key)) collisions.set(key,new Set());
@@ -47,10 +47,24 @@ function context(turns) {
     return chunks;
 }
 const priority=text=>[...text].reduce((x,c)=>Math.imul(x^c.charCodeAt(0),16777619)>>>0,0x811c9dc5);
+module.exports={segment,context,collisions};
+if(require.main===module) generate();
+function generate() {
 fs.mkdirSync(out,{recursive:true});
-for(const file of ['heldout','meetings-heldout']) {
+const inputs=['heldout','meetings-heldout'];
+if(process.argv.includes('--chat-test')) inputs.push('chat-test');
+for(const file of inputs) {
     const rows=[];
-    for(const row of read(path.join(root,'dialogs',file+'.tsv'))) {
+    const chat=file==='chat-test';
+    const sourceFile=chat?path.join(root,'chat','heldout.tsv'):path.join(root,'dialogs',file+'.tsv');
+    // Keep the two existing regression samples unchanged. For the new
+    // conversations use the same whole-dialogue split as forecast-eval.
+    let state=0x4c616e67;
+    for(const row of read(sourceFile)) {
+        if(chat) {
+            state^=state<<13;state^=state>>>17;state^=state<<5;
+            if((state>>>0)<0x40000000) continue;
+        }
         const [source,...turns]=row.split('\t');
         for(let i=1;i<turns.length;i++) {
             const history=context(turns.slice(0,i));
@@ -98,4 +112,5 @@ for(const file of ['heldout','meetings-heldout']) {
             throw Error('context limit');
         fs.writeFileSync(path.join(out,'senses-'+file+'-'+name+'.tsv'),lines.join('\n')+'\n');
     }
+}
 }

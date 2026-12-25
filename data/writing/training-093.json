@@ -1,0 +1,205 @@
+{
+  "version": "0.9.3",
+  "purpose": "Public training diagnostics only, not a test of typing accuracy.",
+  "r1": {
+    "device": "NVIDIA L4",
+    "torch": "2.14.1+cu130",
+    "seed": 1391,
+    "code": "c8bf8e6f269704fa68c7088d7eeca420ac0dfac68ddca1f7d90811fa92ac5c87",
+    "hash": "135cc7880ec1486ac15553662497928bf588242edf3138e201722ed293bae02a",
+    "parameters": 1956224,
+    "examples": 2709745,
+    "diagnostics": 9506,
+    "epochs": 12,
+    "best": 12,
+    "input_sha256": "f4851ead7b30988918b9e719d5c07a883f062e9e7f7d5ed6710f614edeca765e",
+    "output_sha256": "9ccf1ccd58998e5dc39cacb344c6491eae142d3bc6f5f4a569dd2ca5f53438ed",
+    "total_seconds": 976,
+    "total_steps": 91512,
+    "training_targets": [
+      412407134
+    ],
+    "monitor_columns": [
+      "reader_initials",
+      "reader_full"
+    ],
+    "monitor_hit": [
+      [
+        0.63543,
+        0.9025
+      ],
+      [
+        0.64882,
+        0.91259
+      ],
+      [
+        0.65848,
+        0.91892
+      ],
+      [
+        0.66486,
+        0.92342
+      ],
+      [
+        0.67004,
+        0.92624
+      ],
+      [
+        0.67483,
+        0.92971
+      ],
+      [
+        0.67827,
+        0.9314
+      ],
+      [
+        0.68347,
+        0.93413
+      ],
+      [
+        0.68625,
+        0.9358
+      ],
+      [
+        0.68982,
+        0.93702
+      ],
+      [
+        0.69018,
+        0.93816
+      ],
+      [
+        0.69167,
+        0.93848
+      ]
+    ]
+  },
+  "r2": {
+    "device": "NVIDIA A100-SXM4-40GB",
+    "torch": "2.14.1+cu130",
+    "seed": 1766,
+    "code": "95fa3effdb67d9947dd4b680228eca4ecd8b78a82c0d262c8787b90fec1f3327",
+    "hash": "416c12069e320ec26a22c2a89586ee354af7fe466016add03eff73e02ee44fa7",
+    "parameters": [
+      1956224,
+      4728448
+    ],
+    "examples": 3951502,
+    "diagnostics": 11398,
+    "epochs": [
+      7,
+      12
+    ],
+    "best": [
+      7,
+      12
+    ],
+    "initial": "6fac3973703b98bea6d8f0f451d1492e46b4f098c2f5efc8d0651a806210e13c",
+    "base": "9af6a4f0cdd0f640fb3fdb04724992a40cd5328f1876568d723ab9d8676175f2",
+    "layout": "690ffd85dff9582b2f7444e23bdc7c1e5ee30bd5f2ea6ea50c8ddf0958c7b96d",
+    "input_sha256": "aaed2bd0f09dff6a10971a7fb0d577c246c20fde2c0e12e677879d2b961b6796",
+    "output_sha256": "bf6d8274f2633ee62ab24211c3a3bd8abfcbaf410276afbff6d64edc08b00457",
+    "total_seconds": 2170,
+    "total_steps": 102511,
+    "training_targets": [
+      195535218,
+      335148526
+    ],
+    "monitor_columns": [
+      "reader_initials",
+      "listener_initials",
+      "reader_full",
+      "listener_full"
+    ],
+    "monitor_hit": [
+      [
+        0.707331,
+        0.429097,
+        0.941976,
+        0.878706
+      ],
+      [
+        0.711136,
+        0.454711,
+        0.943561,
+        0.892147
+      ],
+      [
+        0.717608,
+        0.465616,
+        0.944351,
+        0.898476
+      ],
+      [
+        0.719594,
+        0.474643,
+        0.945619,
+        0.900552
+      ],
+      [
+        0.723728,
+        0.481857,
+        0.947276,
+        0.905606
+      ],
+      [
+        0.725211,
+        0.486678,
+        0.947994,
+        0.906647
+      ],
+      [
+        0.726784,
+        0.492947,
+        0.948077,
+        0.910236
+      ],
+      [
+        0.726784,
+        0.497296,
+        0.948077,
+        0.912402
+      ],
+      [
+        0.726784,
+        0.500909,
+        0.948077,
+        0.914238
+      ],
+      [
+        0.726784,
+        0.509224,
+        0.948077,
+        0.916326
+      ],
+      [
+        0.726784,
+        0.509643,
+        0.948077,
+        0.917558
+      ],
+      [
+        0.726784,
+        0.512257,
+        0.948077,
+        0.918342
+      ]
+    ]
+  },
+  "export_checks": {
+    "reader": {
+      "paths": 317,
+      "scores": 3611,
+      "mae": 0.035215,
+      "p99": 0.128619,
+      "top_agreement": 0.994461
+    },
+    "listener": {
+      "histories": 216,
+      "scores": 2980,
+      "mae": 0.005364,
+      "p99": 0.023977,
+      "top_agreement": 0.998993
+    }
+  }
+}

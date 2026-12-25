@@ -21,6 +21,8 @@ struct Modes {
         Continuous=1u<<26, AutoSpace=1u<<27, NoTypos=1u<<28,
         NoGameChat=1u<<29, NoTopics=1u<<30, Known=(1u<<31)-1
     };
+    static constexpr unsigned protection=NoContext|NoLearning|NoAdaptive|NoNeural|
+        NoTopics|NoDialogue|NoNames|NoShortcuts;
     struct Storage { LONG flags; LONG recent[15]; } local{};
     Storage* data=&local;
     Mapping mapping;
@@ -32,6 +34,12 @@ struct Modes {
     }
     unsigned flags() const {return sharedRead(data->flags);}
     unsigned scheme() const {return (flags()&Scheme)>>5;}
+    // A settings panel can switch a feature off and back on while another
+    // editor is asleep. Signal the transition, not just its final value.
+    bool flip(unsigned mask) {
+        auto before=unsigned(InterlockedXor(&data->flags,LONG(mask)));
+        return (mask & protection & ~before)!=0;
+    }
     void set(unsigned mask, unsigned value) {
         for (;;) {
             const LONG before=LONG(flags());

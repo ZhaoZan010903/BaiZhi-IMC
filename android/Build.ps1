@@ -42,7 +42,8 @@ function Build-BaiZhiNative {
              "$out/port/engine/decode.cpp","$out/port/engine/session.cpp",'android/native/bridge.cpp')
     $deps=@(Get-ChildItem -LiteralPath "$out/port/engine","$out/port/include/baizhi","$out/port/build",'android/port' -File |
         Where-Object Extension -In '.hpp','.h','.cpp','.inc' | Select-Object -ExpandProperty FullName)
-    $deps+=@('android/native/bridge.cpp','android/Build.ps1',"$out/port/data/writing/senses.inc",$ndkCompiler)
+    $deps+=@('android/native/bridge.cpp','android/Build.ps1',"$out/port/data/writing/senses.inc",
+             "$out/port/data/writing/boundaries.inc",$ndkCompiler)
     $jobs=@{}
     foreach ($abi in $targets.Keys) {
         $dir="$out/lib/$abi"
@@ -94,6 +95,9 @@ function Copy-BaiZhiNotices {
         'NOTICE.tatoeba.txt'='data/NOTICE.tatoeba.txt'
         'NOTICE-corpora.txt'='data/corpora/NOTICE.txt'
         'NOTICE-extension.txt'='data/corpora/extension-NOTICE.txt'
+        'NOTICE-chat.txt'='data/corpora/chat-NOTICE.txt'
+        'NOTICE-commerce.txt'='data/corpora/commerce-NOTICE.txt'
+        'NOTICE-instruct.txt'='data/corpora/instruct-NOTICE.txt'
         'NOTICE-ndk.txt'="$tools/ndk/NOTICE"
     }
     foreach ($file in $files.Keys) {
@@ -215,8 +219,9 @@ try {
     New-Item -ItemType Directory -Path "$out/host",$assets -Force | Out-Null
     $headers=@(Get-ChildItem -LiteralPath engine,include/baizhi,android/native -File |
         Where-Object Extension -In '.hpp','.h','.inc' | Select-Object -ExpandProperty FullName)
+    if ($Test -or $Preview) { & ./tools/Check-Models.ps1 }
     & ./tools/Train.ps1 -ToolBin "$llvm/bin"
-    $headers+=@($hostCompiler,'build/terms.inc','data/writing/senses.inc')
+    $headers+=@($hostCompiler,'build/terms.inc','data/writing/senses.inc','data/writing/boundaries.inc')
     Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv','build/sequence.bin') "$assets/baizhi.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"
     Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv','data/topics.tsv') "$assets/t9.lex"

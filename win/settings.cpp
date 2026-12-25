@@ -397,7 +397,10 @@ struct Panel {
                 }
                 break;
             case choose: modes.set(item.mask,item.value); break;
-            case flip: InterlockedXor(&modes.data->flags,item.mask); break;
+            case flip:
+                if(modes.flip(item.mask) && !testing && (memory || memory.open({})))
+                    memory.invalidate();
+                break;
             case editor:
                 if (!testing && !baizhi::launchDictionary(nullptr))
                     MessageBoxW(window,L"无法打开个人词库，请检查安装文件。",L"白纸输入法",MB_ICONERROR);

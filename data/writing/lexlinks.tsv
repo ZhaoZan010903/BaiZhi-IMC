@@ -1,0 +1,16 @@
+# Public training partitions only. Weight 4 is one observation.
+tatoeba	4	100
+voice	4	100
+kdconv	3	100
+crosswoz	2	100
+reference	2	100
+literature	1	100
+assistant	3	100
+news	2	100
+technical	2	100
+meetings	1	100
+spoken	4	100
+essays	2	100
+extension	3	100
+chat	4	100
+commerce	1	100

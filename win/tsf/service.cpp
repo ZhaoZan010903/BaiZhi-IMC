@@ -589,7 +589,11 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         case Action::key: commit=session_.key(action.code,action.shift); break;
         case Action::click: commit=session_.click(action.code); break;
         case Action::highlight: case Action::accept:
-            if (!session_.highlight(unsigned(action.code))) return E_INVALIDARG;
+            if (unsigned(action.code)>=session_.candidateCount()) return E_INVALIDARG;
+            // A settings change may replace a valid host slot while it is
+            // selected. Repaint the new list without abandoning the spelling
+            // or accepting the replacement on behalf of the old click.
+            if (!session_.highlight(unsigned(action.code))) break;
             if (action.kind==Action::accept) commit=session_.click(session_.view().selected);
             break;
         case Action::cancel: session_.reset();break;

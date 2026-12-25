@@ -1,5 +1,6 @@
 #pragma once
 #include "../ui_api.hpp"
+#include "personal.hpp"
 
 // Registered on the real TSF thread manager of the private test document.
 // No game, installed profile, desktop-wide hook or keyboard queue is used.
@@ -184,6 +185,34 @@ static void game_chat_test(IClassFactory* factory,Client mode,bool bench=false) 
         HR(first->Finalize());expected=L"好低";
         CHECK(document()==expected && display.starts==display.ends && !visible_candidate());
         CHECK(first->Finalize()==TF_E_DISCONNECTED && first->GetCount(&count)==TF_E_DISCONNECTED && !count);
+        {
+            // The host retained the original COM element while another
+            // editor or the settings panel changed this isolated profile.
+            Personal memory;
+            CHECK(memory.open({}));
+            enum Change { pause, clear, remove };
+            for(auto change:{pause,clear,remove}) {
+                settings.set(Modes::Known,0);
+                CHECK(memory.set(0,"nihao",L"蓝枫秘语",Personal::Pin));
+                type("NIHAO");
+                CHECK(display.word(0)==L"蓝枫秘语" && document()==expected+L"nihao");
+                auto stale=display.last;
+                const auto updates=display.updates;
+                if(change==pause) settings.set(Modes::Known,Modes::NoLearning);
+                else if(change==clear) memory.reset(true);
+                else CHECK(memory.set(0,"nihao",L"蓝枫秘语",0));
+                HR(stale->Finalize());
+                CHECK(display.updates>updates && document()==expected+L"nihao");
+                CHECK(display.word(0)==L"你好");
+                if(change==remove) {
+                    HR(display.last->Finalize());
+                    expected+=L"你好";
+                } else HR(display.last->Abort());
+                CHECK(document()==expected && display.starts==display.ends);
+            }
+            settings.set(Modes::Known,Modes::NoLearning);
+            std::puts("PASS stale TSF Finalize preserves spelling on pause, clear and rule deletion");
+        }
         type("SHI");
         auto list=display.last;
         CHECK(list.Get()!=first.Get() && first->Abort()==TF_E_DISCONNECTED);

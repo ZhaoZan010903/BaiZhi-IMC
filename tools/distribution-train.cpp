@@ -13,7 +13,7 @@ using namespace writing_data;
 using namespace baizhi::distribution;
 using Key=uint64_t; // Up to four BMP characters, lossless until serialization.
 constexpr unsigned vocabulary=59500,fanout=72;
-constexpr size_t maxEvents=39500000;
+constexpr size_t maxEvents=24u*1024*1024; // At most 96 MiB of pair observations.
 static_assert(vocabulary<=limit && vocabulary*fanout<=capacity);
 
 struct Counts {unsigned raw{},weighted{};bool lexical{};};
@@ -141,14 +141,8 @@ struct Trainer {
         }
     }
 
-    Graph associations() const {
-        // One packed integer per observation is considerably smaller than
-        // a hash node per pair. Never silently truncate an oversized input.
-        std::vector<uint64_t> events;
-        events.reserve(maxEvents);
-        std::vector<uint64_t> degree(terms.size());
+    template<class F> void eachPair(F consume) const {
         std::vector<Part> parts;
-        uint64_t total=0;
         eachSentence([&](Text s,unsigned weight) {
             segment(s,parts);
             for(unsigned a=0;a<parts.size();++a) {
@@ -160,36 +154,66 @@ struct Trainer {
                     if(gap>12) break;
                     if(x.start==x.end && y.start==y.end && gap>4) continue;
                     const unsigned w=weight*(gap<3?3:gap<8?2:1);
-                    uint32_t key=(uint32_t(std::min(x.id,y.id))<<16)|std::max(x.id,y.id);
-                    require(events.size()<maxEvents,"co-occurrence event budget exceeded");
-                    events.push_back((uint64_t(key)<<8)|w);
-                    degree[x.id]+=w;degree[y.id]+=w;total+=2*w;
+                    consume(std::min(x.id,y.id),std::max(x.id,y.id),w);
                 }
             }
         });
-        std::sort(events.begin(),events.end());
-        Graph graph(terms.size());
+    }
+    Graph associations() const {
+        // Count globally before splitting by the smaller term ID. Thus each
+        // pair belongs to exactly one block and its PMI still uses the entire
+        // corpus. A bounded, 32-bit event buffer replaces an unbounded sort.
+        const size_t n=terms.size();
+        std::vector<uint64_t> degree(n);
+        std::vector<size_t> offset(n+1);
+        uint64_t total=0;
+        eachPair([&](Id x,Id y,unsigned w) {
+            ++offset[x+1];
+            degree[x]+=w;degree[y]+=w;total+=2*w;
+        });
+        for(size_t i=1;i<offset.size();++i) offset[i]+=offset[i-1];
+        Graph graph(n);
         size_t kept=0;
-        for(size_t i=0;i<events.size();) {
-            const auto key=uint32_t(events[i]>>8);
-            size_t j=i;
-            unsigned weight=0;
-            do {weight+=events[j]&255u;++j;} while(j<events.size() && (events[j]>>8)==key);
-            auto count=j-i;
-            i=j;
-            if(count<2) continue;
-            Id x=Id(key>>16),y=Id(key&65535);
-            // Shifted positive PMI, shrunk by both raw and effective counts.
-            const double ratio=(double(total)*weight)/((degree[x]+110.)*(degree[y]+110.));
-            if(ratio<=2.8) continue;
-            const float confidence=float(std::min(1.,std::log(ratio/2.)/6.8)*
-                std::sqrt((count/(count+2.5))*(weight/(weight+19.))));
-            if(confidence<.115f) continue;
-            graph[x].push_back({confidence,y,1});
-            graph[y].push_back({confidence,x,1});
-            ++kept;
+        std::vector<uint32_t> events,weight(n),count(n);
+        std::vector<Id> touched;
+        events.reserve(std::min(maxEvents,offset.back()));
+        for(size_t begin=1,end;begin<n;begin=end) {
+            end=begin;
+            while(end<n && offset[end+1]-offset[begin]<=maxEvents) ++end;
+            require(end>begin,"one distribution term exceeds the event budget");
+            events.resize(offset[end]-offset[begin]);
+            auto cursor=offset;
+            eachPair([&](Id x,Id y,unsigned w) {
+                if(x<begin || x>=end) return;
+                require(cursor[x]<offset[x+1],"distribution corpus changed between passes");
+                events[cursor[x]++-offset[begin]]=(uint32_t(y)<<8)|w;
+            });
+            for(size_t x=begin;x<end;++x) {
+                require(cursor[x]==offset[x+1],"distribution corpus changed between passes");
+                for(size_t i=offset[x];i<offset[x+1];++i) {
+                    auto e=events[i-offset[begin]];
+                    auto y=Id(e>>8);
+                    if(!count[y]++) touched.push_back(y);
+                    weight[y]+=e&255u;
+                }
+                for(auto y:touched) {
+                    const unsigned c=count[y],w=weight[y];
+                    count[y]=weight[y]=0;
+                    if(c<2) continue;
+                    // Shifted positive PMI, shrunk by both raw and effective counts.
+                    const double ratio=(double(total)*w)/((degree[x]+110.)*(degree[y]+110.));
+                    if(ratio<=2.8) continue;
+                    const float confidence=float(std::min(1.,std::log(ratio/2.)/6.8)*
+                        std::sqrt((c/(c+2.5))*(w/(w+19.))));
+                    if(confidence<.115f) continue;
+                    graph[x].push_back({confidence,y,1});
+                    graph[y].push_back({confidence,Id(x),1});
+                    ++kept;
+                }
+                touched.clear();
+            }
         }
-        std::cout<<events.size()<<" co-occurrences, "<<kept<<" undirected associations\n";
+        std::cout<<offset.back()<<" co-occurrences, "<<kept<<" undirected associations\n";
         return graph;
     }
 

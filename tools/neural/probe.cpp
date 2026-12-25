@@ -34,7 +34,9 @@ int main(int argc,char** argv) try {
         std::vector<State> right(n);
         State future;
         for(unsigned i=n;i--;) right[i]=condition(*m,future,labels[i]);
-        State left=history(*m,earlier);
+        History prefix;
+        prefix.text(*m,earlier,known%2);
+        State left=prefix.run(*m);
         for(unsigned i=0;i<n;++i) {
             const auto feature=combine(*m,left,right[i]);
             std::cout<<std::setprecision(10)<<score(*m,feature,tgt[i])<<' ';
