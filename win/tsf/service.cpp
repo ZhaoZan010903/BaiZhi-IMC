@@ -69,6 +69,15 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     ComPtr<ITfComposition> composition_;
     ComPtr<ITfRange> expected_;
     ComPtr<ITfRange> lastCommit_;
+    struct Caret {HWND edit{};DWORD offset{};};
+    struct Suspended {
+        Caret caret;
+        ComPtr<ITfContext> context;
+        ComPtr<ITfRange> anchor;
+        ULONGLONG saved{};
+    };
+    Caret lastCaret_{};
+    std::array<Suspended,Session::fieldSlots> suspendedFields_{};
     DWORD edits_ = TF_INVALID_COOKIE, layout_ = TF_INVALID_COOKIE;
     bool editing_ = false, opened_ = false;
     ULONGLONG shift_pressed_{};
@@ -83,6 +92,72 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     RECT anchor_{};
     bool anchorValid_ = false;
     std::wstring displayed_;
+
+    // A window alone is not an editor identifier. Some browsers and chat
+    // clients reuse one window for every conversation. Restrict resumption
+    // to native edit controls with a stable TSF context AND caret range.
+    // Read the selection offset only, never the application's text.
+    static Caret nativeCaret(ITfContext* ctx) {
+        HWND edit=GetFocus();
+        wchar_t name[32]{};
+        if(!edit || GetWindowThreadProcessId(edit,nullptr)!=GetCurrentThreadId() ||
+           !GetClassNameW(edit,name,ARRAYSIZE(name)) ||
+           (_wcsicmp(name,L"Edit") && _wcsnicmp(name,L"RichEdit",8)) ||
+           (GetWindowLongPtrW(edit,GWL_STYLE)&ES_PASSWORD) ||
+           SendMessageW(edit,EM_GETPASSWORDCHAR,0,0)) return {};
+        ComPtr<ITfContextView> view;
+        HWND host{};
+        if(FAILED(ctx->GetActiveView(view.GetAddressOf())) || !view ||
+           FAILED(view->GetWnd(&host)) || host!=edit) return {};
+        DWORD start=DWORD(-1),end=DWORD(-1);
+        SendMessageW(edit,EM_GETSEL,reinterpret_cast<WPARAM>(&start),reinterpret_cast<LPARAM>(&end));
+        if(start==DWORD(-1) || start!=end || !start) return {};
+        return {edit,start};
+    }
+    void forget(unsigned i) {
+        session_.forgetField(i);
+        suspendedFields_[i]={};
+    }
+    void discardFields() {
+        for(unsigned i=0;i<Session::fieldSlots;++i) forget(i);
+        lastCaret_={};
+    }
+    void collectFields() {
+        auto now=GetTickCount64();
+        for(unsigned i=0;i<Session::fieldSlots;++i) {
+            const auto& entry=suspendedFields_[i];
+            if(entry.anchor && (now-entry.saved>90000 || !IsWindow(entry.caret.edit))) forget(i);
+        }
+    }
+    void suspendEditor() {
+        if(!opened_ || !lastCommit_ || !lastCaret_.edit || editing_ ||
+           (context_ && !session_.view().continuation)) return;
+        auto caret=std::exchange(lastCaret_,Caret{});
+        ComPtr<ITfContext> ctx;
+        if(FAILED(lastCommit_->GetContext(ctx.GetAddressOf())) || !ctx) return;
+        collectFields();
+        unsigned chosen=0;
+        for(unsigned i=0;i<Session::fieldSlots;++i) {
+            const auto& entry=suspendedFields_[i];
+            if(entry.caret.edit==caret.edit) {chosen=i;break;}
+            if(entry.saved<suspendedFields_[chosen].saved) chosen=i;
+        }
+        forget(chosen);
+        if(session_.pauseField(chosen))
+            suspendedFields_[chosen]={caret,std::move(ctx),std::move(lastCommit_),GetTickCount64()};
+    }
+    void resumeEditor(ITfContext* ctx,TfEditCookie cookie,ITfRange* sel) {
+        collectFields();
+        const auto edit=GetFocus();
+        for(unsigned i=0;i<Session::fieldSlots;++i) {
+            auto& entry=suspendedFields_[i];
+            if(!entry.anchor || entry.caret.edit!=edit) continue;
+            const auto caret=nativeCaret(ctx);
+            if(caret.edit==edit && caret.offset==entry.caret.offset && entry.context.Get()==ctx &&
+               same_selection(cookie,sel,entry.anchor.Get())) session_.resumeField(i);
+            forget(i);
+        }
+    }
 
     void check_client() {
         if (!checkedClient_) {
@@ -136,12 +211,21 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         if (!manager_ || !threadFocus_ || !keyFocus_ || editing_) return;
         auto ctx = focused_context();
         canShowStatus_ = false;
-        if (!ctx || disabled(ctx.Get())) return hide_status();
+        if (!ctx) return hide_status();
+        if (disabled(ctx.Get())) {
+            discardFields();
+            if(opened_) abandon();
+            return hide_status();
+        }
         editing_ = true;
         const HRESULT hr = request(ctx.Get(), client_, TF_ES_SYNC | TF_ES_READ,
             [&](TfEditCookie cookie) -> HRESULT {
                 auto sel = selection(ctx.Get(), cookie);
-                if (!sel || sensitive(ctx.Get(), cookie, sel.Get())) return S_FALSE;
+                if (!sel || sensitive(ctx.Get(), cookie, sel.Get())) {
+                    discardFields();
+                    if(opened_) session_.reset();
+                    return S_FALSE;
+                }
                 if (!modesReady_) { session_.prepareModes(); modesReady_ = true; }
                 else session_.refreshModes();
                 check_client();
@@ -172,7 +256,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         editing_ = true;
         const HRESULT hr = request(ctx, client_, TF_ES_SYNC | TF_ES_READ, [=, this](TfEditCookie cookie) {
             auto sel = selection(ctx, cookie);
-            if (!sel || sensitive(ctx, cookie, sel.Get())) return S_FALSE;
+            if (!sel || sensitive(ctx, cookie, sel.Get())) {discardFields();return S_FALSE;}
             return open() ? S_OK : E_FAIL;
         });
         editing_ = false;
@@ -208,6 +292,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     // Focus or selection may change under a read lock. A delayed cancellation
     // must never delete replacement text or move the user's new selection.
     void abandon() {
+        lastCaret_={};
         lastCommit_.Reset();
         auto ctx = context_;
         auto old = std::move(composition_);
@@ -220,7 +305,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             request(ctx.Get(), client_, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE,
                 [old, spelling = std::move(spelling)](TfEditCookie cookie) {
                     ComPtr<ITfRange> range;
-                    wchar_t text[format::maxInput * 2 + 1];
+                    wchar_t text[format::maxComposition * 2 + 1];
                     ULONG n{};
                     if (!spelling.empty() && SUCCEEDED(old->GetRange(range.GetAddressOf())) && range &&
                         SUCCEEDED(range->GetText(cookie, 0, text, ARRAYSIZE(text), &n)) &&
@@ -232,6 +317,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     }
 
     void lose_focus() {
+        suspendEditor();
         canShowStatus_ = false;
         hide_status();
         shift_pressed_ = 0;
@@ -487,12 +573,15 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
     HRESULT edit(ITfContext* ctx, TfEditCookie cookie, Action action, bool writable) {
         auto sel = selection(ctx, cookie);
-        if (!sel || sensitive(ctx, cookie, sel.Get())) return S_FALSE;
+        if (!sel || sensitive(ctx, cookie, sel.Get())) {discardFields();return S_FALSE;}
         if (expected_ && !same_selection(cookie, sel.Get(), expected_.Get())) return S_FALSE;
         if (!open()) return E_FAIL;
+        if(!lastCommit_ && !context_ && action.kind==Action::key && !session_.composing())
+            resumeEditor(ctx,cookie,sel.Get());
         // Only carry ranking across adjacent commits. A range comparison
         // checks the caret without reading text on either side of it.
         if (lastCommit_ && !same_selection(cookie,sel.Get(),lastCommit_.Get())) session_.reset();
+        lastCaret_={};
         lastCommit_.Reset();
 
         std::wstring commit;
@@ -520,11 +609,14 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
             const HRESULT hr = write(ctx, cookie, sel.Get(), commit);
             if (FAILED(hr)) return hr;
         }
+        // A continuation popup has no pending input. Keep the same checked
+        // caret as for an ordinary commit, so Tab can park this editor too.
+        if ((!active || view.continuation) && !commit.empty() && session_.chinese()) {
+            lastCommit_=selection(ctx,cookie);
+            if (!lastCommit_) session_.reset();
+            else if(!quiet()) lastCaret_=nativeCaret(ctx);
+        }
         if (!active || context_.Get() != ctx) {
-            if (!active && !commit.empty() && session_.chinese()) {
-                lastCommit_=selection(ctx,cookie);
-                if (!lastCommit_) session_.reset();
-            }
             detach();
         } else {
             expected_ = changed ? selection(ctx, cookie) : std::move(sel);
@@ -568,9 +660,11 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
     bool available(ITfContext* ctx) {
         if (!disabled(ctx)) return true;
+        discardFields();
         canShowStatus_ = false;
         hide_status();
         if (context_) abandon();
+        else {lastCommit_.Reset();session_.reset();}
         return false;
     }
 
@@ -661,11 +755,13 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
         // No candidate window may outlive Tab, a shortcut, or an application
         // edit that moves the caret. Never replace a selection on this path.
+        if(key==VK_TAB && !ctrl && !system) suspendEditor();
         if (context_) abandon();
         else {
             // A multi-character replacement can take several Backspaces.
             // Session bounds the time, erased length, scheme and spelling.
             const bool possibleCorrection=ordinary && key==VK_BACK;
+            lastCaret_={};
             lastCommit_.Reset();
             if(!possibleCorrection) session_.reset();
         }
@@ -747,6 +843,7 @@ public:
         threadFocus_ = keyFocus_ = false;
         languageBar_.detach();
         lose_focus();
+        discardFields();
         if (keys_advised_) keys_->UnadviseKeyEventSink(client_);
         keys_advised_ = false;
         unadvise(events_.Get(), focus_);
@@ -819,7 +916,15 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnInitDocumentMgr(ITfDocumentMgr*) override { return S_OK; }
-    HRESULT STDMETHODCALLTYPE OnUninitDocumentMgr(ITfDocumentMgr*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE OnUninitDocumentMgr(ITfDocumentMgr* doc) override {
+        for(unsigned i=0;i<Session::fieldSlots;++i) {
+            const auto& entry=suspendedFields_[i];
+            ComPtr<ITfDocumentMgr> owner;
+            if(entry.context && (FAILED(entry.context->GetDocumentMgr(owner.GetAddressOf())) ||
+                                 !owner || owner.Get()==doc)) forget(i);
+        }
+        return S_OK;
+    }
     HRESULT STDMETHODCALLTYPE OnSetFocus(ITfDocumentMgr* now, ITfDocumentMgr* before) override {
         if (now != before) lose_focus();
         if (now) refresh_focus();
@@ -837,6 +942,8 @@ public:
     }
     HRESULT STDMETHODCALLTYPE OnPopContext(ITfContext* ctx) override {
         if (ctx && ctx == context_.Get()) lose_focus();
+        for(unsigned i=0;i<Session::fieldSlots;++i)
+            if(ctx && suspendedFields_[i].context.Get()==ctx) forget(i);
         refresh_focus();
         return S_OK;
     }

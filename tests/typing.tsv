@@ -1,0 +1,73 @@
+# 逐键录入，一行一个目标。按领域、无声调读音、简体正文分列。训练器不读取本文件。
+chat	wo gang cai zai kai che mei you ting dao dian hua	我刚才在开车没有听到电话
+chat	ni xian ba di zhi fa gei wo wo zi ji guo qu	你先把地址发给我我自己过去
+chat	ni men jin tian wan shang xiang chi dian shen me	你们今天晚上想吃点什么
+chat	yao shi ming tian xia yu wo men jiu bu qu le	要是明天下雨我们就不去了
+chat	wo dao di tie zhan de shi hou zai gei ni fa xiao xi	我到地铁站的时候再给你发消息
+chat	wo zhe liang tian bi jiao mang guo ji tian zai liao	我这两天比较忙过几天再聊
+chat	zhe ge di fang li ni jia hai you duo yuan	这个地方离你家还有多远
+chat	wo zheng zai lu shang ke neng hai yao shi ji fen zhong	我正在路上可能还要十几分钟
+chat	ni xian bu yong guan wo wo zi ji neng chu li	你先不用管我我自己能处理
+chat	wo yi jing ba dong xi fang zai ni zhuo zi shang le	我已经把东西放在你桌子上了
+chat	cong wo zhe li zou guo qu da gai yao ban ge xiao shi	从我这里走过去大概要半个小时
+chat	ni kan kan hai you mei you shen me yao dai de	你看看还有没有什么要带的
+chat	wo de shou ji hao xiang wang zai ban gong shi le	我的手机好像忘在办公室了
+chat	you kong de shi hou yi qi chu lai he bei ka fei ba	有空的时候一起出来喝杯咖啡吧
+chat	wo zai men kou deng ni dao le jiao wo yi sheng	我在门口等你到了叫我一声
+office	qing ba jin tian de hui yi ji yao fa dao qun li	请把今天的会议纪要发到群里
+office	ming tian shang wu wo men yi qi que ren xiang mu jin du	明天上午我们一起确认项目进度
+office	zhe ge chan pin de xu qiu hai xu yao zai tao lun yi xia	这个产品的需求还需要再讨论一下
+office	wo yi jing ba xiu gai hou de fang an fa gei ni le	我已经把修改后的方案发给你了
+office	deng ke hu que ren yi hou zai an pai hou mian de gong zuo	等客户确认以后再安排后面的工作
+office	xia zhou yi qian ba he tong he fa piao zhun bei hao	下周一前把合同和发票准备好
+office	jin tian xia wu de hui yi gai dao san dian ban	今天下午的会议改到三点半
+office	ma fan bang wo kan yi xia zhe fen bao gao de shu ju	麻烦帮我看一下这份报告的数据
+office	xiang mu fu ze ren xu yao ti qian an pai ren yuan	项目负责人需要提前安排人员
+office	wo men ke yi gen ju shi ji qing kuang tiao zheng ji hua	我们可以根据实际情况调整计划
+office	zui xin de she ji gao yi jing shang chuan dao gong xiang wen jian jia	最新的设计稿已经上传到共享文件夹
+office	qing da jia zai xia ban zhi qian wan cheng jin tian de ren wu	请大家在下班之前完成今天的任务
+office	ben ci geng xin zhu yao jie jue yong hu fan kui de wen ti	本次更新主要解决用户反馈的问题
+office	ru guo da jia mei you yi jian jiu an zhe ge fang an zhi xing	如果大家没有意见就按这个方案执行
+office	wo xiang xian he ni tong bu yi xia mu qian de qing kuang	我想先和你同步一下目前的情况
+tech	shu ru fa ke yi zai mei you wang luo de qing kuang xia shi yong	输入法可以在没有网络的情况下使用
+tech	chong xin qi dong dian nao yi hou wen ti hai shi cun zai	重新启动电脑以后问题还是存在
+tech	qing jian cha wang luo lian jie bing shao hou chong shi	请检查网络连接并稍后重试
+tech	an zhuang xin ban ben zhi qian qing bei fen zhong yao wen jian	安装新版本之前请备份重要文件
+tech	zhe ge gong neng zai shou ji he dian nao shang dou neng yong	这个功能在手机和电脑上都能用
+tech	kai fa ren yuan zheng zai pai cha fu wu qi yi chang de yuan yin	开发人员正在排查服务器异常的原因
+tech	xi tong hui zi dong bao cun ni de shu ru xi guan	系统会自动保存你的输入习惯
+tech	wo ba ce shi jie guo he cuo wu ri zhi yi qi fa gei ni	我把测试结果和错误日志一起发给你
+tech	qing ba dai ma ti jiao dao zhu fen zhi bing geng xin wen dang	请把代码提交到主分支并更新文档
+tech	zhe ci you hua jian shao le nei cun zhan yong he qi dong shi jian	这次优化减少了内存占用和启动时间
+tech	wei shen me wo da kai ruan jian yi hou mei you ren he fan ying	为什么我打开软件以后没有任何反应
+tech	zhe ge jie kou fan hui de shu ju ge shi bu dui	这个接口返回的数据格式不对
+tech	ru guo shu ju ku lian jie shi bai jiu hui chu xian zhe ge ti shi	如果数据库连接失败就会出现这个提示
+tech	yong hu ke yi zai she zhi li guan bi zi dong geng xin	用户可以在设置里关闭自动更新
+tech	qing shu ru zheng que de yong hu ming he mi ma	请输入正确的用户名和密码
+prose	chun tian lai le he bian de liu shu kai shi fa ya	春天来了河边的柳树开始发芽
+prose	tai yang cong yun li chu lai de shi hou yu yi jing ting le	太阳从云里出来的时候雨已经停了
+prose	wo hai ji de di yi ci kan jian da hai shi de yang zi	我还记得第一次看见大海时的样子
+prose	tu shu guan li you hen duo hai zi zai an jing de kan shu	图书馆里有很多孩子在安静地看书
+prose	tian gang liang de shi hou ta jiu yi jing chu men le	天刚亮的时候他就已经出门了
+prose	ta cong chuang wai kan dao yuan chu de shan he shu lin	他从窗外看到远处的山和树林
+prose	na yi nian de dong tian bi wang nian lai de geng zao	那一年的冬天比往年来得更早
+prose	wei feng chui guo hu mian dai lai yi si liang yi	微风吹过湖面带来一丝凉意
+prose	jie dao liang pang de lu deng yi zhan yi zhan liang le qi lai	街道两旁的路灯一盏一盏亮了起来
+prose	wo men mei ge ren dou you zi ji de sheng huo fang shi	我们每个人都有自己的生活方式
+prose	yue liang man man cong yun ceng hou mian lu chu lai	月亮慢慢从云层后面露出来
+prose	zhe ben shu ji lu le yi ge pu tong jia ting de gu shi	这本书记录了一个普通家庭的故事
+prose	geng duo de ren kai shi guan zhu zi ran huan jing de bian hua	更多的人开始关注自然环境的变化
+prose	sui zhe cheng shi de fa zhan jiao tong yue lai yue fang bian	随着城市的发展交通越来越方便
+prose	wo zhan zai qiao shang kan zhe lai lai wang wang de xing ren	我站在桥上看着来来往往的行人
+extended	ru guo ni xia wu bu fang bian guo lai de hua wo ke yi deng ni xia ban yi hou zai ba dong xi song dao ni jia	如果你下午不方便过来的话我可以等你下班以后再把东西送到你家
+extended	jin tian wan shang wo hui bi ping shi wan yi dian dao jia ni men xian chi fan bu yong deng wo le	今天晚上我会比平时晚一点到家你们先吃饭不用等我了
+extended	wo gang gang kan dao ni fa guo lai de xiao xi xian zai zheng zai hui jia de lu shang deng yi xia gei ni hui dian hua	我刚刚看到你发过来的消息现在正在回家的路上等一下给你回电话
+extended	ma fan ni ba zuo tian xia wu tao lun de xiang mu jin du he xia yi bu gong zuo ji hua zheng li cheng yi fen hui yi ji yao	麻烦你把昨天下午讨论的项目进度和下一步工作计划整理成一份会议纪要
+extended	wo men xu yao zai zheng shi fa bu xin ban ben zhi qian dui suo you yi zhi wen ti jin xing yi ci wan zheng de hui gui ce shi	我们需要在正式发布新版本之前对所有已知问题进行一次完整的回归测试
+extended	ru guo ni zai shi yong guo cheng zhong yu dao ren he wen ti dou ke yi tong guo fan kui ye mian lian xi wo men de gong zuo ren yuan	如果你在使用过程中遇到任何问题都可以通过反馈页面联系我们的工作人员
+extended	wei le fang bian da jia cha kan zui xin de wen dang wo yi jing ba xiang guan zi liao quan bu fang dao le gong xiang wen jian jia li	为了方便大家查看最新的文档我已经把相关资料全部放到了共享文件夹里
+extended	mei tian zao shang shang ban zhi qian wo dou hui zai jia fu jin de gong yuan li zou yi hui er ran hou zai qu di tie zhan	每天早上上班之前我都会在家附近的公园里走一会儿然后再去地铁站
+extended	zhe shi yi ge wan quan ke yi li xian shi yong de zhong wen shu ru fa ta hui gen ju ni ping shi de xuan ci xi guan tiao zheng hou xuan shun xu	这是一个完全可以离线使用的中文输入法它会根据你平时的选词习惯调整候选顺序
+extended	qing zai ming tian shang wu shi dian zhi qian ba ni fu ze de bu fen jian cha yi bian ru guo mei you wen ti jiu ke yi zhi jie ti jiao le	请在明天上午十点之前把你负责的部分检查一遍如果没有问题就可以直接提交了
+extended	ta ba shou li de shu fang zai le chuang bian de zhuo zi shang ran hou zou dao men kou qing qing de da kai le fang men	他把手里的书放在了窗边的桌子上然后走到门口轻轻地打开了房门
+extended	wo men yi jing gen ju zhe ji tian shou dao de yong hu fan kui dui chang ju shu ru he pin yin jiu cuo gong neng jin xing le jin yi bu de you hua	我们已经根据这几天收到的用户反馈对长句输入和拼音纠错功能进行了进一步的优化

@@ -2,7 +2,10 @@
 #include "lexicon.hpp"
 
 namespace baizhi::sentence {
-constexpr int limit=24;
+// Every input key can be a separate initial. The word index has shorter
+// entries, but a composition can join many of them in a single conversion.
+constexpr int limit=format::maxComposition;
+static_assert(limit<=255);
 
 // These final particles can attach to a whole expression without a
 // separate corpus entry for every combination, e.g. 可以 + 呀 / 啦.

@@ -42,6 +42,7 @@ public final class BridgeTest extends Instrumentation {
                 extras();
                 symbolsAndMath();
                 contextual();
+                sentenceBoundaries();
             }
             personalDictionary();
             learning();
@@ -346,6 +347,34 @@ public final class BridgeTest extends Instrumentation {
         type("haodi");
         equal("hao'di",engine.state.reading());
         picked("好滴");
+    }
+
+    private void sentenceBoundaries() {
+        phase="sentence boundaries, erase and editor actions";
+        final int continuous=1<<26, noContext=1<<10;
+        engine.send(CONFIG, NO_LEARN | continuous);
+        type("kaihui");picked("开会");
+        equal("（",engine.send(KEY,'9',true).commit());
+        equal("）",engine.send(KEY,'0',true).commit());
+        equal("、",engine.send(KEY,220).commit());
+        equal("：",engine.send(KEY,186,true).commit());
+        equal("《",engine.send(KEY,188,true).commit());
+        equal("》",engine.send(KEY,190,true).commit());
+        check(!engine.state.has(CONTINUATION),"inline punctuation offered a new reply");
+        for(int clear:new int[]{ERASED, RESET}) {
+            engine.send(RESET,0);
+            type("kaihui");picked("开会");
+            if(clear==ERASED) equal("？",engine.send(KEY,191,true).commit());
+            else equal("",engine.send(NEW_PARAGRAPH,0).commit());
+            check(engine.state.has(CONTINUATION) && engine.state.candidates()>0,"missing next-turn suggestions");
+            Frame after=engine.send(clear,0);
+            check(!after.has(CONTINUATION) && after.candidates()==0 && after.commit().isEmpty(),
+                  "stale reply after delete or send");
+        }
+        engine.send(CONFIG, NO_LEARN | noContext | continuous);
+        type("kaihui");picked("开会");
+        check(!engine.send(NEW_PARAGRAPH,0).has(CONTINUATION),"no-context editor exposed a reply");
+        engine.send(CONFIG, NO_LEARN);
     }
 
     private void personalDictionary() throws IOException {

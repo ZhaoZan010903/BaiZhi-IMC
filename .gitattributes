@@ -7,6 +7,10 @@
 *.manifest -text
 *.txt -text
 *.png binary
+*.bzw binary
+*.bzf binary
+*.bzd binary
+*.bzs binary
 *.md text eol=lf
 *.svg text eol=lf
 *.cpp text eol=lf

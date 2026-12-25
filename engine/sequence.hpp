@@ -2,6 +2,10 @@
 #include <algorithm>
 #include <cstdint>
 #include <string_view>
+#include "phrase_network.h"
+#include "forecast_table.hpp"
+#include "distribution_table.hpp"
+#include "sparse_table.hpp"
 
 namespace baizhi::sequence {
 // Character pairs and triples score text independently of word boundaries.
@@ -99,6 +103,7 @@ struct Usage : Bank<slots*2> {
         return mix(h);
     }
     static Key seam(Key l,Key r) {return mix(l*31u+r+0x6a0383a5u);}
+    static Key phrase(Text text) {return token(text)^0x2b49b84du;}
     static Key gram(wchar_t l,wchar_t r) {return pair(l,r)^0x35ad1b33u;}
     static Key gram(wchar_t a,wchar_t b,wchar_t c) {return triple(a,b,c)^0xdaa80f45u;}
     float evidence(Key key) const {return lookup(key)*.125f;}
@@ -107,9 +112,9 @@ struct Usage : Bank<slots*2> {
 // Signed log probabilities for characters, conditional gain for bigrams
 // and trigrams, and the cost of backing off after an unseen continuation.
 // All logs and smoothing are computed once by the host trainer.
-struct Spoken {
+template<unsigned Size> struct CharacterModel {
     int8_t unigram[65536],backoff[65536];
-    Bank<slots*2> gains;
+    Bank<Size> gains;
     static constexpr float scale=8.f;
     static Key history(wchar_t a,wchar_t b) {return pair(a,b)^0xa2e9f51bu;}
     float next(wchar_t a,wchar_t b,wchar_t c) const {
@@ -118,6 +123,40 @@ struct Spoken {
         sum+=backoff[j]+gains.lookup(pair(b,c));
         if(a) sum+=gains.lookup(history(a,b))+gains.lookup(triple(a,b,c));
         return std::clamp(sum/scale,-7.f,8.f);
+    }
+};
+using Original=CharacterModel<slots*2>;
+using Extended=CharacterModel<slots*8>;
+// This append-only extension can be discarded when opening a legacy file.
+// All arrays are fixed-size and accessed directly in the read-only mapping.
+// No pointers, host structs, training samples or user text are serialized.
+struct ModelInfo {
+    static constexpr uint32_t signature=0x31575a42u;
+    uint32_t magic, tableSize, dimensions, symbols;
+    uint32_t entries, characters, dictionary, epochs;
+    bool valid() const {
+        return magic==signature && tableSize==slots*8 && dimensions==BZP_H &&
+               symbols==BZP_SYMBOLS && entries && entries<tableSize && epochs>=1 && epochs<=50;
+    }
+};
+struct Writing {
+    ModelInfo info;
+    BzpNet network;
+    Extended characters;
+};
+struct Spoken {
+    const Original* base{};
+    const Writing* writing{};
+    float amount=.74f;
+    // Prefix rows are cached. A word must receive the same score when
+    // entering a row for the first time and when a later key reuses it.
+    Spoken at(unsigned end) const {
+        return {base,writing,end<=10?.24f:end>=22?.74f:.24f+(end-10)*(.50f/12.f)};
+    }
+    float next(wchar_t a,wchar_t b,wchar_t c) const {
+        if(!writing) return base->next(a,b,c);
+        const auto old=base->next(a,b,c);
+        return old+amount*(writing->characters.next(a,b,c)-old);
     }
     // Only the first two transitions of a word depend on its predecessor.
     float enter(wchar_t a,wchar_t b,Text word) const {
@@ -135,6 +174,16 @@ struct Spoken {
         return enter(0,L'^',text)+rest(text)+.5f*next(text.size()>1?text[text.size()-2]:L'^',text.back(),L'$');
     }
 };
-struct Bundle {Weights weights; Usage usage; Spoken spoken;};
-static_assert(sizeof(Bundle)==28*slots+131072);
+struct LegacyBundle {Weights weights; Usage usage; Original spoken;};
+struct Bundle {
+    Weights weights; Usage usage; Original spoken; Writing writing;
+    forecast::Table forecast;
+    distribution::Model distribution;
+    sparse::Table conditional;
+    Writing expanded;
+};
+static_assert(sizeof(LegacyBundle)==28*slots+131072);
+static_assert(sizeof(BzpNet)==65536*2+(BZP_SLOTS+1)*BZP_SYMBOLS*BZP_H);
+static_assert(sizeof(Bundle)==sizeof(LegacyBundle)+sizeof(Writing)+sizeof(forecast::Table)+
+                              sizeof(distribution::Model)+sizeof(sparse::Table)+sizeof(Writing));
 } // namespace baizhi::sequence

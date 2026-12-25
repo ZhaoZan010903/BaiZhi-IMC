@@ -2,6 +2,9 @@
 // plausible substitutions with the same pronunciation. Offline host tool.
 #include "corpus.hpp"
 #include "sequence.hpp"
+#include "forecast_io.hpp"
+#include "distribution_io.hpp"
+#include "sparse_io.hpp"
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -188,7 +191,7 @@ struct Features {
 // Interpolate lower-order probabilities as a Dirichlet prior. Factor
 // log P(c|ab) into an unconditional log probability, two backoff costs
 // and two non-negative gains. Unseen contexts cost no lookup allocation.
-void trainSpoken(const char* path,Spoken& model) {
+void trainSpoken(const char* path,Original& model) {
     std::map<std::wstring,unsigned,std::less<>> freq;
     double total=0;
     lines(path,[&](Code line) {
@@ -205,7 +208,7 @@ void trainSpoken(const char* path,Spoken& model) {
         return it==freq.end()?0.:double(it->second);
     };
     auto prior=[&](Text key) {return (count(key)+8.)/(total+80000.);};
-    auto quantize=[](double x) {return int(std::clamp(std::lround(x*Spoken::scale),-127l,127l));};
+    auto quantize=[](double x) {return int(std::clamp(std::lround(x*Original::scale),-127l,127l));};
     constexpr double a=96.,b=12.;
     std::map<Key,int> values;
     for(auto& [s,n]:freq) {
@@ -216,7 +219,7 @@ void trainSpoken(const char* path,Spoken& model) {
             model.backoff[s[0]]=int8_t(quantize(std::log2(a/(n+a))));
         } else if(s.size()==2) {
             values[pair(s[0],s[1])]=quantize(std::log2(1.+n/(a*prior(w.substr(1)))));
-            values[Spoken::history(s[0],s[1])]=quantize(std::log2(b/(n+b)));
+            values[Original::history(s[0],s[1])]=quantize(std::log2(b/(n+b)));
         } else {
             double lower=(count(w.substr(1))+a*prior(w.substr(2)))/(count(w.substr(1,1))+a);
             values[triple(s[0],s[1],s[2])]=quantize(std::log2(1.+n/(b*lower)));
@@ -228,6 +231,25 @@ void trainSpoken(const char* path,Spoken& model) {
         ++active;
     }
     std::cout<<active<<" spoken coefficients, ";
+}
+void importWriting(const char* path,Writing& model) {
+    std::ifstream in(path,std::ios::binary);
+    auto read=[&](auto& value) {
+        require(bool(in.read(reinterpret_cast<char*>(&value),sizeof value)),"incomplete writing parameters");
+    };
+    read(model.info);
+    require(model.info.valid(),"incompatible writing parameters");
+    read(model.network);
+    for(auto id:model.network.symbols) require(id<BZP_SYMBOLS,"invalid neural symbol");
+    auto& stats=model.characters;
+    read(stats.unigram);read(stats.backoff);
+    for(unsigned i=0;i<model.info.entries;++i) {
+        uint32_t id;int8_t gain;
+        read(id);read(gain);
+        require(gain && !stats.gains.lookup(id) && stats.gains.insert(id,gain),"invalid writing weight");
+    }
+    require(in.peek()==EOF && !in.bad(),"trailing writing parameters");
+    std::cout<<model.info.entries<<" additional features from "<<model.info.characters<<" characters, ";
 }
 struct Trainer {
     std::vector<Cell> table{slots};
@@ -286,7 +308,8 @@ struct Trainer {
             }
         }
     }
-    void save(const char* path,const Phonetics& lex,Examples& samples,const char* spoken) {
+    void save(const char* path,const Phonetics& lex,Examples& samples,const char* spoken,
+              const char* writing,const char* turns,const char* distribution,const char* conditional,const char* expanded) {
         auto bundle=std::make_unique<Bundle>();
         auto model=&bundle->weights;
         unsigned active=0;
@@ -302,6 +325,14 @@ struct Trainer {
         lex.exportContext(*model);
         samples.exportUsage(bundle->usage);
         trainSpoken(spoken,bundle->spoken);
+        importWriting(writing,bundle->writing);
+        baizhi::forecast::import(turns,bundle->forecast);
+        baizhi::distribution::import(distribution,bundle->distribution);
+        baizhi::sparse::import(conditional,bundle->conditional);
+        importWriting(expanded,bundle->expanded);
+        std::cout<<bundle->conditional.info.rows<<" sparse weights, ";
+        std::cout<<bundle->distribution.header.links<<" semantic links, ";
+        std::cout<<bundle->forecast.info.edges<<" forecast links, ";
         std::ofstream out(path,std::ios::binary);
         out.write(reinterpret_cast<const char*>(bundle.get()),sizeof *bundle);
         out.close();
@@ -311,7 +342,7 @@ struct Trainer {
 };
 }
 int main(int argc,char** argv) try {
-    require(argc==10,"usage: sequence phrasing topics conversation dialogues predictions lexicon composition spoken output");
+    require(argc==15,"usage: sequence phrasing topics conversation dialogues predictions lexicon composition spoken writing forecast distribution conditional expanded output");
     auto phonetics=std::make_unique<Phonetics>();
     phonetics->load(argv[6]);
     Examples examples;
@@ -322,7 +353,7 @@ int main(int argc,char** argv) try {
     // The abbreviations training set has its own priors. Do not perturb
     // homophone weights or consume the validation corpus in either trainer.
     examples.templates(argv[7]);
-    t.save(argv[9],*phonetics,examples,argv[8]);
+    t.save(argv[14],*phonetics,examples,argv[8],argv[9],argv[10],argv[11],argv[12],argv[13]);
     return 0;
 } catch(const std::exception& e) {
     std::cerr<<"Sequence training: "<<e.what()<<'\n';

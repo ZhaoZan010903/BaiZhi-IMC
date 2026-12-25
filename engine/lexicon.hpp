@@ -5,6 +5,7 @@
 #include "habits.hpp"
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -27,6 +28,11 @@ class Lexicon {
     const uint32_t* index_{};
     const sequence::Weights* model_{};
     const sequence::Usage* usage_{};
+    sequence::Spoken speech_{};
+    const forecast::Table* forecast_{};
+    const distribution::Model* distribution_{};
+    const sparse::Table* sparse_{};
+    const sequence::Writing* expanded_{};
     const correction::EditFilter* filter_{};
     struct Node { uint16_t next[26]{}; bool terminal{}; uint32_t letters{}; };
     std::vector<Node> nodes_;
@@ -39,6 +45,11 @@ public:
         index_=nullptr;
         model_=nullptr;
         usage_=nullptr;
+        speech_={};
+        forecast_=nullptr;
+        distribution_=nullptr;
+        sparse_=nullptr;
+        expanded_=nullptr;
         filter_=nullptr;
         if (!base_ || bytes < sizeof(Header) + 4) return false;
         auto h = reinterpret_cast<const Header*>(base_);
@@ -51,13 +62,30 @@ public:
             if(bytes<offset+sizeof(Index)+lookupSlots*4) return false;
             auto extra=reinterpret_cast<const Index*>(base_+offset);
             if(extra->magic!=Index::signature || extra->slots!=lookupSlots ||
-               (extra->modelBytes!=sizeof(sequence::Weights) && extra->modelBytes!=sizeof(sequence::Bundle)) ||
+               (extra->modelBytes!=sizeof(sequence::Weights) && extra->modelBytes!=sizeof(sequence::LegacyBundle) &&
+                extra->modelBytes!=sizeof(sequence::Bundle)) ||
                extra->editBytes!=sizeof(correction::EditFilter) || h->groups>groupMask ||
                bytes!=offset+sizeof(Index)+lookupSlots*4+extra->modelBytes+extra->editBytes) return false;
             index_=reinterpret_cast<const uint32_t*>(extra+1);
             model_=reinterpret_cast<const sequence::Weights*>(index_+lookupSlots);
-            if(extra->modelBytes==sizeof(sequence::Bundle))
-                usage_=reinterpret_cast<const sequence::Usage*>(model_+1);
+            if(extra->modelBytes>=sizeof(sequence::LegacyBundle)) {
+                const auto* bytes=reinterpret_cast<const char*>(model_);
+                usage_=reinterpret_cast<const sequence::Usage*>(bytes+sizeof(sequence::Weights));
+                speech_.base=reinterpret_cast<const sequence::Original*>(bytes+sizeof(sequence::Weights)+sizeof(sequence::Usage));
+                if(extra->modelBytes==sizeof(sequence::Bundle)) {
+                    auto* writing=reinterpret_cast<const sequence::Writing*>(bytes+sizeof(sequence::LegacyBundle));
+                    if(!writing->info.valid()) return false;
+                    speech_.writing=writing;
+                    expanded_=reinterpret_cast<const sequence::Writing*>(bytes+offsetof(sequence::Bundle,expanded));
+                    if(!expanded_->info.valid()) return false;
+                    forecast_=reinterpret_cast<const forecast::Table*>(bytes+sizeof(sequence::LegacyBundle)+sizeof(sequence::Writing));
+                    if(!forecast_->info.valid()) return false;
+                    distribution_=reinterpret_cast<const distribution::Model*>(bytes+offsetof(sequence::Bundle,distribution));
+                    if(!distribution_->header.valid()) return false;
+                    sparse_=reinterpret_cast<const sparse::Table*>(bytes+offsetof(sequence::Bundle,conditional));
+                    if(!sparse_->info.valid()) return false;
+                }
+            }
             filter_=reinterpret_cast<const correction::EditFilter*>(base_+offset+sizeof(Index)+lookupSlots*4+extra->modelBytes);
         }
         nodes_.clear();
@@ -85,8 +113,13 @@ public:
     const sequence::Weights* model() const {return head_ ? model_:nullptr;}
     const sequence::Usage* usage() const {return head_ ? usage_:nullptr;}
     const sequence::Spoken* spoken() const {
-        return usage()?reinterpret_cast<const sequence::Spoken*>(usage_+1):nullptr;
+        return usage()?&speech_:nullptr;
     }
+    const sequence::Writing* writing() const { return head_?speech_.writing:nullptr; }
+    const sequence::Writing* expandedWriting() const {return head_?expanded_:nullptr;}
+    const forecast::Table* forecastModel() const { return head_?forecast_:nullptr; }
+    const distribution::Model* wordRelations() const {return head_?distribution_:nullptr;}
+    const sparse::Table* conditionalModel() const {return head_?sparse_:nullptr;}
     correction::Sites edits(std::string_view key,correction::Scope scope) const {
         return head_ && filter_ ? filter_->match(key,scope) : correction::Sites{};
     }
@@ -353,11 +386,13 @@ struct DecodeContext {
         return evaluate?evaluate(source,word,first):0.f;
     }
 };
+struct DecodeCache;
 struct DecodeOptions {
     bool typoCorrections=true,fuzzy=true,longSentences=true,contextModel=true;
     std::string_view priorReading;
     const AdaptiveRanker* model=nullptr;
     DecodeContext live{};
+    std::shared_ptr<DecodeCache>* cache=nullptr;
 };
 std::vector<Candidate> decode(const Lexicon&, const Preferences&, const Habits&, std::string_view,
                               std::wstring_view, std::wstring* reading = nullptr,

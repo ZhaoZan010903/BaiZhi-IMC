@@ -1,0 +1,4 @@
+# file	bytes	sha256	url
+massive-1.1.tar.gz	40251390	4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577	https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz
+zhwikinews.xml.bz2	33815454	70ce7a0b130f78fa81ce996c7189b6a3a923d4c7977a2cee24e565239468ba59	https://dumps.wikimedia.org/zhwikinews/20261201/zhwikinews-20261201-pages-articles.xml.bz2
+k8s.tar.gz	345801490	d5c53a87698e25cb013c0ed09ce873771f6bf25d35ef3cf188e58e642cd03d77	https://codeload.github.com/kubernetes/website/tar.gz/7420e6bb42351bac86b577b41cf0aa54e28a4e1a

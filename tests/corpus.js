@@ -95,6 +95,21 @@ for(const row of rows('tests/generalization.tsv')) {
     validation.add(target);
     perturb(keys,target,independent);
 }
+const typed=[];
+for(const row of rows('tests/typing.tsv')) {
+    const [domain,reading,target]=row.split('\t');
+    const keys=reading.split(' ');
+    assert(!sentences.has(target) && keys.length===target.length,'duplicate or misaligned target '+target);
+    keys.forEach((key,i)=>assert(sounds.get(target[i])?.includes(key),target[i]+' '+key+' in '+row));
+    sentences.add(target);
+    validation.add(target);
+    // The long group includes inputs that exceeded the old composition limit.
+    const size=domain==='extended'?'long':'regular';
+    for(const [name,period] of [['Full',0],['Quarter',4],['Alt',2],['Initials',1]]) {
+        const raw=keys.map((key,i)=>period && i%period===period-1 ? key[0]:key).join('');
+        typed.push([size+name,'',raw,target].join('\t'));
+    }
+}
 if(process.argv.includes('--mixed')) {
     mkdirSync('build',{recursive:true});
     // The same rows work with both versions. Only --verify applies the
@@ -115,6 +130,8 @@ if(process.argv.includes('--mixed')) {
     });
     console.log('build/independent.tsv  '+independent.length+' new variants');
     console.log('build/spelling-variants.tsv  '+mixedCases.length+' sentence variants');
+    writeFileSync('build/typing-variants.tsv',typed.join('\n')+'\n');
+    console.log('build/typing-variants.tsv  '+typed.length+' continuous inputs');
 }
 
 // Check every possible template combination, even those not drawn by the

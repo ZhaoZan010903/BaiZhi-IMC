@@ -297,11 +297,11 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
         page.addView(enter);
 
         LinearLayout prediction=card("选词与联想");
-        toggle(prediction,"记住选词习惯","常选的词排在前面，记录保存在本机",NO_LEARNING,true);
+        toggle(prediction,"知我 · 记住选词习惯","常选的词排在前面，记录保存在本机",NO_LEARNING,true);
         toggle(prediction,"边打边学","根据选词、个人短码与错键调整推荐",NO_ADAPTIVE,true);
-        toggle(prediction,"根据上文联想","选完「世」，再敲 jie 试试",NO_CONTEXT,true);
-        toggle(prediction,"长句联想","全拼、简拼混着打，补全后半句",NO_SENTENCES,true);
-        toggle(prediction,"拼音纠错","试试把 shoudao 打成 shouduao",NO_CORRECTION,true);
+        toggle(prediction,"承上 · 根据上文联想","选完「世」，再敲 jie 试试",NO_CONTEXT,true);
+        toggle(prediction,"成句 · 长句联想","全拼、简拼混着打，补全后半句",NO_SENTENCES,true);
+        toggle(prediction,"拾字 · 拼音纠错","试试把 shoudao 打成 shouduao",NO_CORRECTION,true);
         toggle(prediction,"模糊音","兼顾 z / zh、an / ang、n / l 等读音",NO_FUZZY,true);
         link(prediction,"个人词库",v -> loadWords()).setText("编辑与导入  ›");
 
@@ -318,9 +318,9 @@ public final class Home extends Activity implements SharedPreferences.OnSharedPr
         });
         bindings.add(()->placement.setText(((flags()&(1<<24))!=0?"保守":(flags()&(1<<25))!=0?"积极":"均衡")+"  ›"));
         toggle(smart,"神经网络预测","结合当前输入的上下文打分",1<<19,true);
-        toggle(smart,"话题识别","结合已上屏的文字，区分同音词和短语",1<<30,true);
+        toggle(smart,"会意 · 话题识别","结合已上屏的文字，区分同音词和短语",1<<30,true);
         toggle(smart,"个人短码","记住你常用的短码和选字",1<<20,true);
-        toggle(smart,"跨句预测","参考最近六句，切换输入框时清空",1<<21,true);
+        toggle(smart,"续篇 · 跨句预测","临时参考本输入框最近 500 个汉字，换框即清空",1<<21,true);
         toggle(smart,"连续联想","句末有建议时展示，轻点才上屏",1<<26,false);
         toggle(smart,"人名识别","全拼时点候选栏的「人名」可手动切换",1<<22,true);
         toggle(smart,"英文补全","输入 gith 可选择 GitHub",1<<23,true);

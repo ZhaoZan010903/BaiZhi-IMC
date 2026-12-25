@@ -415,7 +415,7 @@ void test(Session& s, const std::wstring& lex) {
         if (rng()%19 == 0) s.key(VK_OEM_7,false);
         else s.key('A'+rng()%26,false);
         check(s.view().items.size()<=(s.emoji()?baizhi::View::emojiSlots:baizhi::View::columns) &&
-              s.view().preedit.size()<=96, "view bounds");
+              s.view().preedit.size()<=baizhi::format::maxComposition, "view bounds");
         const auto& v=s.view();
         check(v.inlinePreedit.empty(),"no duplicate inline text by default");
         if (!v.markedReading.empty()) {
@@ -424,9 +424,24 @@ void test(Session& s, const std::wstring& lex) {
             check(actual==v.reading,"random strike bounds");
         }
     }
+    constexpr auto maxKeys=baizhi::format::maxComposition;
     for (char ch : {'a','w','z'}) {
-        s.reset(); type(s,std::string(110,ch)); check(s.view().preedit.size() <= 96, "limit");
+        s.reset();
+        for(unsigned i=0;i<maxKeys;++i)
+            check(s.key('A'+ch-'a',false).empty() && s.view().preedit.size()==i+1,"composition grew literally");
+        check(s.key('X',false)==std::wstring(maxKeys,wchar_t(ch)) && s.view().preedit==L"x",
+              "overflow preserves all raw keys");
     }
+    s.reset();
+    const std::string extended=std::string(102,'w')+"nihaoshijie";
+    check(s.replaceSpelling(extended),"extended spelling");
+    s.click(Session::caretCommand-105);
+    check(s.view().editCaret==105,"edit beyond original capacity");
+    s.key(VK_DELETE,false);
+    s.key('A',false);
+    check(s.view().preedit==std::wstring(extended.begin(),extended.end()),"long edit preserves the suffix");
+    check(!s.replaceSpelling(std::string(maxKeys+1,'q')) &&
+          s.key(VK_RETURN,false)==std::wstring(extended.begin(),extended.end()),"overlong replacement is atomic");
     check(!s.open(L"does-not-exist.lex",L":disabled:"), "missing resource");
     std::cout << (failures ? "FAIL" : "PASS") << " engine, " << failures << " failures\n";
 }

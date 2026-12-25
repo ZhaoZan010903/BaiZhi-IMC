@@ -234,6 +234,81 @@ struct CandidateWindowTest {
                   0, 0, true, L"wo'jin'tian'shang'ban'de'shi'hou'lu'guo'le'yi'jia'hua'dian",{},{}};
         CHECK(p.layout(caret, 144));
         save(p, L"sentence.png");
+        // Long alternatives can share every character except a homophone
+        // far beyond the part that fits in the old horizontal strip.
+        p.view={};
+        p.view.preedit=L"jintianxiawukaiwanhuiyihoumafannibahuiyijiyaofageiworanhouzaitongzhidajiamingtianjixukaihuideshijian";
+        p.view.reading=L"jin'tian'xia'wu'kai'wan'hui'yi'hou'ma'fan'ni'ba'hui'yi'ji'yao'fa'gei'wo'ran'hou'zai'tong'zhi'da'jia'ming'tian'ji'xu'kai'hui'de'shi'jian";
+        p.view.items={
+            L"今天下午开完会以后麻烦你把会议纪要发给我然后再通知大家明天继续开会的时间",
+            L"今天下午开完会以后麻烦你把会议纪要发给我然后再通知大家明天继续开会的实践",
+            L"今天下午开完会以后麻烦你把会议纪要发给我然后再通知大家明天继续开会的事件",
+            L"今天下午开完会以后麻烦你把会议纪要发给我然后再通知大家明天继续开会的十件",
+            L"今天下午开完会以后麻烦你把会议纪要发给我然后再通知大家明天继续开会的世间"
+        };
+        p.view.hasNext=true;
+        p.work={0,0,1280,800};
+        for(auto dpi:{96u,120u,144u,168u,192u,240u}) {
+            CHECK(p.arrange(caret,dpi) && p.stacked && p.sentenceMode && p.clipReading && p.readingTail);
+            CHECK(p.rawOffset(p.header.right-1)==int(p.view.preedit.size()));
+            for(int i=0;i<p.count;++i) {
+                auto& line=p.excerpts[i];
+                CHECK(line.last==int(p.view.items[i].size()));
+                CHECK(!i || (line.end>line.begin && line.begin>=line.first));
+                if(i) CHECK(p.choices[i-1].bottom<p.choices[i].top);
+                click(p.choices[i],i);
+            }
+            click(p.forward,next);
+            if(dpi==96) save(p,L"long-100.png");
+            p.view.inlineMode=true;
+            CHECK(p.arrange(caret,dpi) && p.compact() && p.choices[0].right<p.back.left);
+            CHECK(p.hit({p.menu.left+2,p.menu.top+2})==more);
+            if(dpi==96) {
+                CHECK(!p.stacked);
+                save(p,L"long-inline.png");
+            }
+            p.view.inlineMode=false;
+        }
+        p.pal=palette(true);
+        p.view.selected=3;
+        p.view.items[2][4]=L'看';
+        p.work={0,0,480,720};
+        CHECK(p.arrange(caret,120) && p.canScroll && p.stacked);
+        save(p,L"long-narrow.png");
+        CHECK(p.excerpts[2].first<=4 && p.excerpts[2].last>4);
+        SendMessageW(p.window,WM_MOUSEWHEEL,MAKEWPARAM(0,WHEEL_DELTA),0);
+        CHECK(p.scrollStart>=0);
+        for(int i=0;i<16;++i) SendMessageW(p.window,WM_MOUSEWHEEL,MAKEWPARAM(0,WHEEL_DELTA),0);
+        CHECK(p.excerpts[0].first==0);
+        for(int i=0;i<16;++i) SendMessageW(p.window,WM_MOUSEWHEEL,MAKEWPARAM(0,-WHEEL_DELTA),0);
+        CHECK(p.excerpts[0].last==int(p.view.items[0].size()));
+        p.view.preedit+=p.view.preedit;
+        p.view.preedit.resize(192);
+        for(int at:{0,9,94,146,190,192}) {
+            p.view.editCaret=at;
+            CHECK(p.arrange(caret,120));
+            const auto g=p.editGeometry();
+            CHECK(g.caret>=g.afterLabel && g.caret<p.header.right && p.rawOffset(g.caret)==at);
+            if(at==146) save(p,L"long-edit.png");
+        }
+        p.view.editCaret=-1;
+        for(bool compact:{false,true}) for(int width:{320,480,720}) for(unsigned dpi:{96u,144u,192u}) {
+            p.view.inlineMode=compact;
+            p.work={0,0,width,360};
+            CHECK(p.arrange({width/2,165,width/2+1,190},dpi));
+            CHECK(p.origin.x>=0 && p.origin.x+p.size.cx<=width &&
+                  p.origin.y>=0 && p.origin.y+p.size.cy<=360);
+            for(int i=0;i<p.count;++i) {
+                RECT r=p.choices[i],overlap{};
+                CHECK(r.right-r.left>=p.px(30)+p.fonts.hanWidth);
+                CHECK(!IntersectRect(&overlap,&r,&p.menu));
+                CHECK(!IntersectRect(&overlap,&r,&p.back));
+                CHECK(!IntersectRect(&overlap,&r,&p.forward));
+                for(int j=0;j<i;++j) CHECK(!IntersectRect(&overlap,&r,&p.choices[j]));
+                click(r,i);
+            }
+            if(width==480 && !compact && dpi==144) save(p,L"long-small.png");
+        }
         CHECK(!IsWindowVisible(p.window));
     }
 

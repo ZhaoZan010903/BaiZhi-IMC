@@ -69,6 +69,13 @@ public:
     static constexpr int pinCommand=-40, unpinCommand=-50, rememberName=-60,
         suppressCommand=-70, forgetCommand=-80, promoteCommand=-110, demoteCommand=-120;
     void boundary();
+    // Optional per-editor, in-memory history. Hosts provide slot numbers
+    // only after verifying document identity and the unchanged caret.
+    static constexpr unsigned fieldSlots=4;
+    bool pauseField(unsigned slot);
+    bool resumeField(unsigned slot);
+    void forgetField(unsigned slot);
+    void forgetFields();
     void clearLearning(bool rules=false);
     std::wstring click(int index);
     const View& view() const;

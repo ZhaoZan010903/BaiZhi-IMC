@@ -161,16 +161,16 @@ struct Panel {
             break;
         }
         case 1: {
-            toggle(96,L"记住选词习惯",L"常选的词往前排。关闭后暂停所有个性化排序，保留已有记录。",Modes::NoLearning);
+            toggle(96,L"知我 · 记住选词习惯",L"常选的词往前排。关闭后暂停所有个性化排序，保留已有记录。",Modes::NoLearning);
             toggle(146,L"边打边学",flags&Modes::NoLearning ? L"已暂停。开启「记住选词习惯」后可用。" :
                    L"根据改选、短码与上下文调整推荐顺序。",Modes::NoAdaptive);
             int clearModel=add({580,153,107,32},clearWeights);
             fill(controls[clearModel].area,8,light);
             cue(clearModel);
             text(g,L"重置权重",634,168,13,blue,true,true);
-            toggle(196,L"根据上文联想",L"选完「邮」或「照」，再打 xiang，优先显示「箱」或「相」。",Modes::NoContext);
-            toggle(246,L"长句联想",L"全拼和简拼混着打，结合句子里的词推测后半句。",Modes::NoLongSentences);
-            toggle(296,L"全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
+            toggle(196,L"承上 · 根据上文联想",L"选完「邮」或「照」，再打 xiang，优先显示「箱」或「相」。",Modes::NoContext);
+            toggle(246,L"成句 · 长句联想",L"全拼和简拼混着打，结合句子里的词推测后半句。",Modes::NoLongSentences);
+            toggle(296,L"拾字 · 全拼纠错",L"修正多打、漏打、邻键和颠倒的字母，保留原始按键。",Modes::NoCorrection);
             toggle(346,L"全拼模糊音",L"尝试 z / zh、an / ang、n / l、f / h 等读音。",Modes::NoFuzzy);
             const auto info=std::wstring(L"全拼可用，随版本离线更新。词表日期  ")+trendsReviewed;
             toggle(396,L"本地热梗词库",info.c_str(),Modes::NoTrends);
@@ -222,13 +222,13 @@ struct Panel {
             };
             option(0,Modes::NoNeural,L"神经网络预测",L"分析连续输入，按语境推荐");
             option(1,Modes::NoShortcuts,L"个人短码",L"记住你常用的短码和选字");
-            option(2,Modes::NoDialogue,L"跨句预测",L"最多参考最近六句");
+            option(2,Modes::NoDialogue,L"续篇 · 跨句预测",L"按输入框隔离，最多参考 500 个字");
             option(3,Modes::Continuous,L"连续联想",L"句末显示建议，点击才上屏",true);
             option(4,Modes::NoNames,L"人名识别",L"识别姓氏和姓名语境");
             option(5,Modes::NoEnglish,L"英文补全",L"按输入的英文前缀补全");
             option(6,Modes::NoTypos,L"个人错键学习",L"参考你反复修正的字母组合");
             option(7,Modes::AutoSpace,L"中英文间加空格",L"连续选中中文、英文时生效",true);
-            option(8,Modes::NoTopics,L"话题识别",L"结合语境区分同音词和短语");
+            option(8,Modes::NoTopics,L"会意 · 话题识别",L"结合语境区分同音词和短语");
             fill({513,428,273,56},10,light);
             cue(add({513,428,273,56},nav,0,5));
             text(g,L"管理本机习惯与推荐记录  ›",649,455,14,blue,true,true);

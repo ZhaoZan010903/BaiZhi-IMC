@@ -2,18 +2,24 @@
 // contains data and checksums only, never paths or commands.
 #include "bundle.hpp"
 #include <cstdio>
+#include <cwchar>
 using namespace paper;
 
 int wmain(int argc,wchar_t** argv) try {
     require(argc==3);
     std::ofstream out(fs::path(argv[2]),std::ios::binary|std::ios::trunc);
     for(auto& file:files) {
-        auto plain=readFile(fs::path(argv[1])/file.path);
+        const auto path=fs::path(argv[1])/file.path;
+        if(fs::file_size(path)>file.limit) {
+            std::fwprintf(stderr,L"Installer resource %ls exceeds %u bytes.\n",file.path,file.limit);
+            return 1;
+        }
+        auto plain=readFile(path,file.limit);
         COMPRESSOR_HANDLE codec{};
         require(CreateCompressor(COMPRESS_ALGORITHM_LZMS,nullptr,&codec));
         size_t n=0;
         Compress(codec,plain.data(),plain.size(),nullptr,0,&n);
-        require(n>0 && n<=maxBytes);
+        require(n>0 && n<=file.limit);
         Bytes packed(n);
         require(Compress(codec,plain.data(),plain.size(),packed.data(),packed.size(),&n));
         CloseCompressor(codec);

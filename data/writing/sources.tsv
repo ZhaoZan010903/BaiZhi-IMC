@@ -1,0 +1,15 @@
+# Source stem / weight in the contextual counts / percentage of rows in a neural epoch
+# Balance the source domains. A weight of 16 equals one observation.
+tatoeba	32	100
+voice	32	100
+kdconv	14	85
+crosswoz	5	30
+reference	9	70
+literature	5	60
+assistant	15	85
+news	2	15
+technical	3	25
+meetings	1	5
+prompts	20	100
+spoken	12	80
+essays	4	50

@@ -1,0 +1,7 @@
+# file	bytes	sha256	url
+aishell1-readme.md	1081	e082373580239e771028331709c53d3771ca93e9405ced6d4baac5c8ac6685fd	https://huggingface.co/datasets/AISHELL/AISHELL-1/resolve/bbe295d530192a4cd41644b711c9aecd087df653/README.md
+aishell1.txt	10091431	b5f33b9e0b47548e20a5ea4e504297f80df41d559133924c4e5b7b544c15b5c4	https://huggingface.co/datasets/AISHELL/AISHELL-1/resolve/bbe295d530192a4cd41644b711c9aecd087df653/data_aishell/transcript/aishell_transcript_v0.8.txt
+aishell3-readme.md	1279	ee88d6b71c491fd972ee4a591043b6b971384bb219629cb111c25d2ee6fb2753	https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/README.md
+aishell3.txt	7665999	ed70f67d5558124ee22e609260177eaf20aa63391dd9df8df0a7e22b9213aca0	https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/train/content.txt
+oasst2-readme.md	10606	52bd472cf3cae04a4b21ecd5316f929741c47d991d4763b041c3a94de072dc31	https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/179dd21fc55192153d94adb0e0ce8f69e222bf75/README.md
+oasst2.gz	54301900	a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751	https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/179dd21fc55192153d94adb0e0ce8f69e222bf75/2023-11-05_oasst2_ready.messages.jsonl.gz

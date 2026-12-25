@@ -8,6 +8,7 @@
 
 | 内容 | 来源和条款 |
 | --- | --- |
+| 中文语境、词义关联及组句模型 | [来源、作者、许可和加工方式](data/corpora/NOTICE.txt) · [上游快照与校验值](data/corpora/sources.tsv) · [本机重建](data/writing/README.md) |
 | 普通话口语统计 | [Tatoeba 普通话例句](https://downloads.tatoeba.org/exports/per_language/cmn/)及其贡献者。[CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)，见[完整署名和快照摘要](data/NOTICE.tatoeba.txt)。构建时量化简体字一至三元统计，不分发整句原文。 |
 | 中文词库及其派生数据、词库生成脚本 | [雾凇拼音](https://github.com/iDvel/rime-ice/tree/31ab2d1b4d0b12e94ec7346d9994998c4b02ff25)，Dvel 与上游贡献者。[GPL-3.0-only 全文](data/LICENSE.rime-ice.txt) |
 | 五笔 86 码表及编译数据 | [Rime 五笔](https://github.com/rime/rime-wubi/tree/152a0d3f3efe40cae216d1e3b338242446848d07)，见[上游署名](data/wubi/AUTHORS)、[LGPL 第 3 版](data/wubi/LICENSE.txt)与 [GPL 第 3 版全文](data/LICENSE.rime-ice.txt) |
@@ -17,6 +18,8 @@
 ## 对应源码
 
 每个发布页均提供对应的源码和词库，下载与编译无需付费。
+
+**0.9.2 开发版**　仓库包含程序源码、生成脚本和随软件分发的权重。日常构建不需要上游原始文本。完整重新训练所需的语料快照、归档依赖和不含旧归档的替代配置见[语料说明](data/corpora/README.md)。同音词排序和扩展组句还使用了 [AISHELL 与 OpenAssistant 的公开文字](data/corpora/extension.md)，参见[补充声明](data/corpora/extension-NOTICE.txt)。
 
 **0.9.1**　对应的完整源码、训练输入和词库见同版本的 `BaiZhi-IMC-0.9.1-Source.zip`。
 

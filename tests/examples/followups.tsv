@@ -1,0 +1,22 @@
+# 手工场景，逐项验证。每一项都从空会话开始，不使用历史输入档案。
+# 同一组按键，在不同的语境中比较实际前五个候选。
+sample	火锅.	chufa	出发
+sample	程序.	chufa	触发
+sample	违规.	chufa	处罚
+sample	乘法.	chufa	除法
+sample		chufa	出发
+sample	晚上一起去吃火锅.|几点到比较好.	chufa	出发
+sample	这个按钮绑定的回调函数.	chufa	触发
+sample	程序里面有一个事件.	chufa	触发
+sample	这辆车超速违章.	chufa	处罚
+sample	今天上数学课练完了乘法.	chufa	除法
+sample	晚上一起去吃火锅.|程序的这个按钮点了两次.	chufa	触发
+sample	刚才代码的回调报错了.|下班以后我们约了火锅.	chufa	出发
+sample	会议	jiyao	纪要
+sample	意	wai	外
+sample		haodi	好滴
+sample		woxianzbuyong	我现在不用
+sample		l	了
+sample		github	GitHub
+sample		xiangmuchanpin	项目产品
+sample		xmcp	项目产品

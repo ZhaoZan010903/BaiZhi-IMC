@@ -42,7 +42,7 @@ function Build-BaiZhiNative {
              "$out/port/engine/decode.cpp","$out/port/engine/session.cpp",'android/native/bridge.cpp')
     $deps=@(Get-ChildItem -LiteralPath "$out/port/engine","$out/port/include/baizhi","$out/port/build",'android/port' -File |
         Where-Object Extension -In '.hpp','.h','.cpp','.inc' | Select-Object -ExpandProperty FullName)
-    $deps+=@('android/native/bridge.cpp','android/Build.ps1',$ndkCompiler)
+    $deps+=@('android/native/bridge.cpp','android/Build.ps1',"$out/port/data/writing/senses.inc",$ndkCompiler)
     $jobs=@{}
     foreach ($abi in $targets.Keys) {
         $dir="$out/lib/$abi"
@@ -70,6 +70,11 @@ function Test-BaiZhiComponents {
     Invoke-BaiZhiTool "$jdk/javac.exe" @('--release','8','-encoding','UTF-8','-d',"$out/host",
         "$app/java/im/baizhi/InkRecognizer.java",'android/tests/InkTest.java')
     Invoke-BaiZhiTool "$jdk/java.exe" @('-Dfile.encoding=UTF-8','-cp',"$out/host",'im.baizhi.InkTest',"$assets/ink.bin")
+    foreach ($type in 'EditorPause','SentencePreview') {
+        Invoke-BaiZhiTool "$jdk/javac.exe" @('--release','8','-encoding','UTF-8','-d',"$out/host",
+            "$app/java/im/baizhi/$type.java","android/tests/${type}Test.java")
+        Invoke-BaiZhiTool "$jdk/java.exe" @('-Dfile.encoding=UTF-8','-cp',"$out/host","im.baizhi.${type}Test")
+    }
     Invoke-BaiZhiTool "$jdk/javac.exe" @('--release','8','-encoding','UTF-8','-cp',$platform,'-d',"$out/host",
         "$app/java/im/baizhi/CodeParser.java","$app/java/im/baizhi/KeyViews.java","$app/java/im/baizhi/ClipShelf.java",
         'android/tests/CodeTest.java','android/tests/ClipShelfTest.java')
@@ -87,6 +92,8 @@ function Copy-BaiZhiNotices {
         'NOTICE.md'='NOTICE.md'
         'NOTICE-android.md'='android/NOTICE.md'
         'NOTICE.tatoeba.txt'='data/NOTICE.tatoeba.txt'
+        'NOTICE-corpora.txt'='data/corpora/NOTICE.txt'
+        'NOTICE-extension.txt'='data/corpora/extension-NOTICE.txt'
         'NOTICE-ndk.txt'="$tools/ndk/NOTICE"
     }
     foreach ($file in $files.Keys) {
@@ -209,7 +216,7 @@ try {
     $headers=@(Get-ChildItem -LiteralPath engine,include/baizhi,android/native -File |
         Where-Object Extension -In '.hpp','.h','.inc' | Select-Object -ExpandProperty FullName)
     & ./tools/Train.ps1 -ToolBin "$llvm/bin"
-    $headers+=@($hostCompiler,'build/terms.inc')
+    $headers+=@($hostCompiler,'build/terms.inc','data/writing/senses.inc')
     Build-BaiZhiIndex 'tools/compile.cpp' @('data/lexicon.tsv','engine/predictions.tsv','build/sequence.bin') "$assets/baizhi.lex"
     Build-BaiZhiIndex 'tools/wubi.cpp' @('data/wubi/wubi86.txt') "$assets/wubi.lex"
     Build-BaiZhiIndex 'android/native/t9compile.cpp' @('data/lexicon.tsv','data/trends.tsv','data/topics.tsv') "$assets/t9.lex"

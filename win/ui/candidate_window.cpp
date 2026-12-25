@@ -286,6 +286,16 @@ struct CandidateWindow::Popup {
     View view;
     int count{}, hover = none, pressed = none;
     bool clipReading{}, notice{}, deferEmoji{}, releasePending{};
+    bool stacked{},sentenceMode{},canScroll{};
+    int scrollStart=-1,tailX{};
+    size_t readingTail{};
+    // The committed strings and their slots stay untouched. Only the part
+    // shown in the popup can move when a line is too wide for this monitor.
+    struct Excerpt {
+        int first{},last{},begin{},end{};
+        bool han{};
+    };
+    std::array<Excerpt,View::columns> excerpts{};
     Spelling spelling{};
     int hintWidth{};
     unsigned hideCount{};
@@ -412,6 +422,26 @@ struct CandidateWindow::Popup {
     }
 
     struct EditGeometry {int afterLabel,origin,caret;};
+    void fitReading() {
+        readingTail=0;
+        if(!clipReading || view.editCaret>=0 || !view.editable() || view.names ||
+            runCount!=1 || runs[0].ink!=normal || compact()) return;
+        auto text=reading();
+        const int room=header.right-header.left-canvas.width(L"…",fonts.code)-px(4);
+        if(room<px(40)) return;
+        size_t a=0,b=text.size();
+        while(a<b) {
+            const auto mid=a+(b-a)/2;
+            if(canvas.width(text.substr(mid),fonts.code)>room) a=mid+1;
+            else b=mid;
+        }
+        if(a && text[a-1]!=L'\'') {
+            auto cut=text.find(L'\'',a);
+            if(cut!=text.npos && cut+5<text.size()) a=cut+1;
+        }
+        readingTail=a;
+        tailX=header.right-canvas.width(text.substr(a),fonts.code);
+    }
     EditGeometry editGeometry() {
         int mid=header.left+std::min<int>(runs[0].width,std::max(0L,(header.right-header.left)/2));
         int area=std::max(0L,header.right-mid-2*px(3));
@@ -430,7 +460,7 @@ struct CandidateWindow::Popup {
         RECT line{g.afterLabel,header.top,header.right,header.bottom};
         SelectObject(canvas.dc,fonts.code);
         canvas.text(view.preedit,line,fonts.codeHeight,pal.ink,g.origin);
-        RECT bar{g.caret,y-px(9),g.caret+std::max(1,px(1)),y+px(9)};
+        RECT bar{g.caret,y-px(10),g.caret+std::max(1,px(2)),y+px(10)};
         SetBkColor(canvas.dc,RGB((pal.accent>>16)&255,(pal.accent>>8)&255,pal.accent&255));
         ExtTextOutW(canvas.dc,0,0,ETO_OPAQUE,&bar,nullptr,0,nullptr);
     }
@@ -440,12 +470,13 @@ struct CandidateWindow::Popup {
     int rawOffset(int x) {
         auto shown=reading();
         if(view.editCaret>=0) x-=editGeometry().origin;
+        else if(readingTail) x-=tailX;
         else x-=clipReading ? header.right-runWidth:header.left;
-        size_t left=0,right=shown.size();
+        size_t left=readingTail,right=shown.size();
         while(left<right) {
             auto mid=left+(right-left)/2;
-            auto a=canvas.width(shown.substr(0,mid),fonts.code);
-            auto b=canvas.width(shown.substr(0,mid+1),fonts.code);
+            auto a=canvas.width(shown.substr(readingTail,mid-readingTail),fonts.code);
+            auto b=canvas.width(shown.substr(readingTail,mid-readingTail+1),fonts.code);
             if(x<(a+b)/2) right=mid;else left=mid+1;
         }
         if(view.editCaret>=0) return int(left);
@@ -462,6 +493,11 @@ struct CandidateWindow::Popup {
         if (!runCount) return;
         if (notice) return canvas.label(reading(),header,fonts.code,pal.accent);
         if (view.editCaret>=0 && view.editable()) return drawEditing();
+        if(readingTail) {
+            SelectObject(canvas.dc,fonts.code);
+            canvas.text(L"…",header,fonts.codeHeight,pal.hint,tailX-canvas.width(L"…",fonts.code)-px(4));
+            return canvas.text(reading().substr(readingTail),header,fonts.codeHeight,pal.hint,tailX);
+        }
         // Ordinary pinyin already has a measured width and no formatting.
         // Avoid a second DrawText layout on every keystroke.
         if (runCount==1 && !clipReading && runs[0].ink==normal && fonts.codeHeight &&
@@ -545,9 +581,106 @@ struct CandidateWindow::Popup {
         return canvas.fit(size.cx,size.cy);
     }
 
+    // Prefer the first point that distinguishes a candidate from its
+    // neighbours. A shared window keeps nearby changes vertically aligned.
+    void fitSentences() {
+        if(!sentenceMode) return;
+        const auto& base=view.items[0];
+        int from=int(base.size()),to=0;
+        for(int i=0;i<count;++i) {
+            auto& line=excerpts[i];
+            const auto& word=view.items[i];
+            line.first=line.begin=0;
+            line.last=int(word.size());
+            line.end=0;
+            if(!i || !line.han || !excerpts[0].han || word.size()*2<base.size()) continue;
+            int a=0,b=line.last,c=int(base.size());
+            while(a<b && a<c && word[a]==base[a]) ++a;
+            while(b>a && c>a && word[b-1]==base[c-1]) {--b;--c;}
+            // For a deletion, mark the adjoining character too.
+            line.begin=std::min(a,line.last-1);
+            line.end=std::max(b,line.begin+1);
+            from=std::min(from,line.begin);
+            to=std::max(to,line.end);
+        }
+        int dots=canvas.width(L"…",fonts.word);
+        for(int i=0;i<count;++i) {
+            auto& line=excerpts[i];
+            const int room=choices[i].right-choices[i].left-px(23)-px(7);
+            if(!line.han || wordWidths[i]<=room) continue;
+            canScroll=true;
+            int n=line.last,columns=std::max(1,(room-2*dots)/fonts.hanWidth);
+            int focus=n;
+            if(to>from && to-from<=columns) focus=(from+to)/2;
+            else if(line.end) {
+                focus=(line.begin+line.end)/2;
+                if(line.end-line.begin>columns) {
+                    // If the changes are far apart, show the one shared by
+                    // the fewest competing words instead of an unchanged gap.
+                    int matches=count;
+                    for(int j=line.begin;j<line.end;++j) {
+                        int same=0;
+                        for(int k=0;k<count;++k)
+                            same+=j<int(view.items[k].size()) && view.items[k][j]==view.items[i][j];
+                        if(same<matches) {matches=same;focus=j;}
+                    }
+                }
+            }
+            int start=scrollStart>=0 ? scrollStart : focus-columns/2;
+            line.first=std::clamp(start,0,std::max(0,n-columns));
+            line.last=line.first+columns;
+            const int edge=std::max(1,(room-dots)/fonts.hanWidth);
+            if(!line.first) line.last=std::min(n,edge);
+            else if(line.last>=n) line.first=std::max(0,n-edge);
+            line.last=std::min(line.last,n);
+        }
+    }
+
+    void drawSentence(int i,RECT box) {
+        if(IsRectEmpty(&box)) return;
+        auto& line=excerpts[i];
+        const std::wstring_view word=view.items[i],base=view.items.front();
+        const auto paper=i==view.selected?pal.selected:i==hover?pal.hover:pal.card;
+        const auto ink=i==view.selected || i==view.suggestion?pal.accent:pal.ink;
+        const int cell=fonts.hanWidth;
+        int x=box.left;
+        auto ellipsis=[&] {
+            canvas.text(L"…",box,fonts.wordHeight,i==view.selected?pal.accent:pal.hint,x);
+            x+=canvas.width(L"…",fonts.word);
+        };
+        if(line.first && box.right-x>=3*cell) ellipsis();
+        auto different=[&](int j) {
+            return j>=line.begin && j<line.end && (word.size()!=base.size() || word[j]!=base[j]);
+        };
+        for(int j=line.first;j<line.last;) {
+            const bool changed=different(j);
+            int first=j++;
+            while(j<line.last && different(j)==changed) ++j;
+            const int right=x+cell*(j-first);
+            const bool highContrast=pal.hint==pal.ink;
+            if(changed && highContrast) {
+                RECT mark{x,box.bottom-px(4),std::min<LONG>(right,box.right),box.bottom-px(2)};
+                canvas.pill(mark,0,ink,paper);
+            } else if(changed) {
+                RECT mark{x,box.top+px(3),std::min<LONG>(right,box.right),box.bottom-px(3)};
+                canvas.pill(mark,px(4),blend(paper,pal.accent,.13f),paper);
+            }
+            canvas.text(word.substr(first,j-first),box,fonts.wordHeight,changed && !highContrast?pal.accent:ink,x);
+            x=right;
+        }
+        if(line.last<int(word.size()) && box.right-x>=cell) ellipsis();
+    }
+
     bool layout(RECT caret, UINT dpi, int priorWidth = 0) {
         if (!workArea(caret,work) && IsRectEmpty(&work)) return false;
+        return arrange(caret,dpi,priorWidth);
+    }
+    bool arrange(RECT caret,UINT dpi,int priorWidth=0) {
         anchor = caret;
+        sentenceMode=stacked=canScroll=false;
+        scrollStart=-1;
+        readingTail=0;
+        excerpts={};
         if (view.emoji) {
             const int fit=std::min((work.right-work.left)*96/416,(work.bottom-work.top)*96/302);
             if (fit<48) return false;
@@ -568,8 +701,9 @@ struct CandidateWindow::Popup {
         const int reserved = compact() ? actions + px(8) : 0;
         hintWidth = compact() && runWidth ? std::min({px(136), runWidth+px(20), maxWidth/4}) : 0;
         const int spacing = pad * 2 + gap * std::max(0, count - 1) + reserved + hintWidth;
-        if (maxWidth < px(112) || maxWidth < spacing+count*px(18)) return false;
+        if (maxWidth < px(112)) return false;
         int rowWidth = spacing;
+        int phrases=0;
         std::array<int, 5> widths{};
         glyph.fill(false);
         for (int i = 0; i < count; ++i) {
@@ -577,13 +711,36 @@ struct CandidateWindow::Popup {
             const auto& item = view.items[i];
             const bool han = !glyph[i] && std::all_of(item.begin(),item.end(),
                 [](wchar_t c) { return c >= 0x4e00 && c <= 0x9fff; });
+            excerpts[i].han=han && fonts.hanWidth && !item.empty();
+            if(excerpts[i].han && item.size()>=8) ++phrases;
             wordWidths[i] = glyph[i] ? 0 : han && fonts.hanWidth ? fonts.hanWidth*int(item.size())
                                                                  : canvas.width(item,fonts.word);
             widths[i] = glyph[i] ? px(62) : wordWidths[i] + px(view.arithmetic?22:33);
             rowWidth += widths[i];
         }
+        // Give long alternatives a row each only when they cannot fit in
+        // one row. Preserve the normal compact strip unless it is very narrow.
+        const int rowHeight=px(34);
+        const auto room=std::max(work.bottom-caret.bottom,caret.top-work.top)-px(6)-2*margin;
+        sentenceMode=phrases && rowWidth>maxWidth && !view.tools && !notice;
+        const int available=std::max<int>(1,(room-head-2*pad+gap)/(rowHeight+gap));
+        stacked=sentenceMode && count>1 && available>1 && (phrases>1 || maxWidth<spacing+count*px(52)) &&
+               (!compact() || maxWidth<spacing+count*px(96));
+        const int columns=stacked?(count+available-1)/available:std::max(1,count);
+        const int lines=(count+columns-1)/columns;
+        const int rows=lines*rowHeight+(lines-1)*gap;
+        // A constrained desktop can have room for only two or three rows.
+        // Reduce the scale as a last resort, never hide a selectable slot.
+        const int minimum=pad*2+reserved+hintWidth+columns*px(84)+(columns-1)*gap;
+        if(sentenceMode && maxWidth<minimum && dpi>72)
+            return arrange(caret,std::max(72u,dpi*3/4));
+        if(stacked) {
+            const int widest=*std::max_element(widths.begin(),widths.end());
+            rowWidth=pad*2+reserved+hintWidth+columns*widest+(columns-1)*gap;
+            if(maxWidth<pad*2+reserved+hintWidth+px(52)) return false;
+        } else if(maxWidth<spacing+count*px(18)) return false;
         // Trim only long phrases, preserving short candidates and the number keys.
-        if (rowWidth > maxWidth) {
+        else if (rowWidth > maxWidth) {
             int left = maxWidth - spacing;
             auto ordered = widths;
             std::sort(ordered.begin(), ordered.begin() + count);
@@ -603,7 +760,7 @@ struct CandidateWindow::Popup {
         // Hold modest width changes within a composition, especially against
         // the right screen edge. A long sentence can still shrink back down.
         if (priorWidth>w && priorWidth-w<=px(128)) w=std::min(priorWidth,maxWidth);
-        const int h = pad * 2 + head + (notice ? 0 : px(36));
+        const int h = pad * 2 + head + (notice ? 0 : stacked?rows:px(36));
         size = {w + 2 * margin, h + 2 * margin};
         panel = {margin, margin, margin + w, margin + h};
         header = {panel.left + px(15), panel.top + px(3),
@@ -613,7 +770,8 @@ struct CandidateWindow::Popup {
             header = panel;
         } else {
             if (compact()) {
-                header = {panel.left+pad+px(6),panel.top+pad,panel.left+pad+hintWidth-px(5),panel.bottom-pad};
+                header = {panel.left+pad+px(6),panel.top+pad,panel.left+pad+hintWidth-px(5),
+                          panel.top+pad+(stacked?rowHeight:px(36))};
             }
             int right = panel.right - pad;
             auto button = [&] {
@@ -629,13 +787,23 @@ struct CandidateWindow::Popup {
             }
         }
         clipReading = runWidth > std::max(0L,header.right-header.left);
+        fitReading();
         int x = panel.left + pad + hintWidth;
         for (int i = 0; i < count; ++i) {
+            if(stacked) {
+                int line=i/columns,col=i%columns;
+                int cells=std::min(columns,count-line*columns);
+                int span=panel.right-pad-reserved-x+gap;
+                int y=panel.top+head+pad+line*(rowHeight+gap);
+                choices[i]={x+span*col/cells,y,x+span*(col+1)/cells-gap,y+rowHeight};
+                continue;
+            }
             const int extra = (w - rowWidth) / (count - i);
             rowWidth += extra;
             choices[i] = {x, panel.top + head + pad, x + widths[i] + extra, panel.bottom - pad};
             x = choices[i].right + gap;
         }
+        fitSentences();
         origin = position(caret);
         return canvas.fit(size.cx, size.cy);
     }
@@ -777,6 +945,8 @@ struct CandidateWindow::Popup {
                 if (deferEmoji || !emojiPainter->draw(canvas.dc, word, view.items[i], fill, pal.ink))
                     canvas.label(view.items[i], word, fonts.emojiFont(), pal.ink);
                 SelectObject(canvas.dc,fonts.word);
+            } else if (sentenceMode && excerpts[i].han) {
+                drawSentence(i,word);
             } else if (wordWidths[i] <= word.right-word.left) {
                 canvas.text(view.items[i],word,fonts.wordHeight,selected || i==view.suggestion ? pal.accent : pal.ink,word.left);
             } else {
@@ -936,6 +1106,23 @@ struct CandidateWindow::Popup {
             self->pressed = self->hit({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
             return 0;
         case WM_MOUSEWHEEL:
+            if(self->canScroll) {
+                self->wheel+=GET_WHEEL_DELTA_WPARAM(wp);
+                if(std::abs(self->wheel)>=WHEEL_DELTA) {
+                    int widest=0;
+                    for(int i=1;i<self->count;++i)
+                        if(self->excerpts[i].han && (!self->excerpts[widest].han ||
+                           self->wordWidths[i]>self->wordWidths[widest])) widest=i;
+                    const auto& part=self->excerpts[widest];
+                    const int step=std::max(1,(part.last-part.first)/2);
+                    self->scrollStart=std::max(0,part.first-step*(self->wheel/WHEEL_DELTA));
+                    self->wheel%=WHEEL_DELTA;
+                    self->pressed=none;
+                    self->fitSentences();
+                    self->paint();
+                }
+                return 0;
+            }
             if (self->view.emoji && self->callback) {
                 self->wheel+=GET_WHEEL_DELTA_WPARAM(wp);
                 if (std::abs(self->wheel)>=WHEEL_DELTA) {

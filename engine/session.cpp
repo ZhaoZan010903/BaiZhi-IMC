@@ -23,7 +23,7 @@ std::wstring traditional(std::wstring_view text) {
     return hant::convert(text);
 #else
     if (text.empty()) return {};
-    wchar_t buffer[format::maxInput*2+2];
+    wchar_t buffer[format::maxComposition*2+2];
     const int len=LCMapStringEx(L"zh-CN",LCMAP_TRADITIONAL_CHINESE,text.data(),int(text.size()),
                                 buffer,ARRAYSIZE(buffer),nullptr,nullptr,0);
     return len>0 ? std::wstring(buffer,len) : std::wstring(text);
@@ -33,20 +33,21 @@ std::wstring traditional(std::wstring_view text) {
 // aligning the syllable separators, then project it back onto the reading.
 // Only the extra letters are struck. Removing them leaves the corrected text.
 void markEdit(View& v) {
-    wchar_t letters[format::maxInput+2]{};
-    unsigned positions[format::maxInput+2]{};
+    if(v.preedit.size()>format::maxComposition) return;
+    wchar_t letters[format::maxComposition+2]{};
+    unsigned positions[format::maxComposition+2]{};
     unsigned n=0;
     for (unsigned i=0; i<v.reading.size(); ++i) {
         if (v.reading[i]==L'\'') continue;
-        if (n>=format::maxInput+1) return;
+        if (n>=format::maxComposition+1) return;
         positions[n]=i;
         letters[n++]=v.reading[i];
     }
     positions[n]=unsigned(v.reading.size());
     std::wstring_view fixed(letters,n);
     std::wstring_view raw=v.preedit;
-    wchar_t typed[format::maxInput];
-    unsigned breaks[format::maxInput], breakCount=0;
+    wchar_t typed[format::maxComposition];
+    unsigned breaks[format::maxComposition], breakCount=0;
     const bool explicitSplit=raw.find(L'\'')!=raw.npos;
     if (explicitSplit) {
         unsigned size=0;
@@ -136,6 +137,7 @@ struct Session::State {
     std::wstring joinedText;
     std::string raw;
     History previous;
+    std::array<Intelligence::SavedField,Session::fieldSlots> fields{};
     // One short Han choice in RAM. Backspace alone never trains: require
     // complete erasure and a different confirmation for the same spelling.
     struct Correction {
@@ -148,6 +150,7 @@ struct Session::State {
         }
     } correction;
     std::vector<Candidate> choices;
+    std::shared_ptr<DecodeCache> cache;
     unsigned revision{};
     View view;
     bool singleQuote{}, doubleQuote{}, lastDigit{}, picking{};
@@ -166,9 +169,12 @@ struct Session::State {
         // disabled prediction settings take effect immediately and remain in
         // force through the final partial commit, even if toggled back on.
         const auto requested=modes.flags();
+        if(view.continuation && !(requested & Modes::Continuous)) clear();
         const unsigned next=active ? (options|(requested&protection)):requested;
         const bool expired=brain.expire();
         if(expired || ((options^next)&(Modes::Scheme|protection))) {
+            fields={};
+            cache.reset();
             previous.clear();
             if(!expired) brain.reset();
             correction={};
@@ -201,6 +207,10 @@ struct Session::State {
     }
 
     int pageSize() const {return picking ? View::emojiSlots : View::columns;}
+    size_t inputLimit() const {
+        return view.scheme || view.tools || picking || (options&Modes::NoLongSentences)
+            ? format::maxInput : format::maxComposition;
+    }
     const Candidate* selected() const {
         const size_t index=size_t(view.page)*pageSize()+view.selected;
         return index<choices.size() ? &choices[index] : nullptr;
@@ -266,11 +276,15 @@ struct Session::State {
             v.reading=L"v   ·   ve 表情面板    vx 搜索    vy 颜文字    vf 符号    v= 算式";
         else if(brain.names && !picking && !raw.empty() && !v.tools) {
             v.reading=L"人名  ·  "+v.preedit;
+            if(auto choice=selected(); choice && choice->corrected && choice->path &&
+                    !choice->path->display.empty())
+                v.reading+=L" → "+choice->path->display;
             v.strikeLength=v.insertLength=0;
         }
     }
     void clear() {
         ++revision;
+        cache.reset();
         raw.clear();
         pieces.clear();
         joinedCode.clear();
@@ -339,7 +353,8 @@ struct Session::State {
             .contextModel=!(options&(Modes::NoContext|Modes::NoNeural|Modes::NoAdaptive|Modes::Cautious)),
             .priorReading=previous.reading,
             .model=model,
-            .live=view.scheme?DecodeContext{}:brain.context(options)
+            .live=view.scheme?DecodeContext{}:brain.context(options),
+            .cache=view.scheme?nullptr:&cache
         };
         readingRecord=0;
         readingTrend=readingTopic=UINT16_MAX;
@@ -375,7 +390,7 @@ struct Session::State {
         if (!(options&Modes::NoQuick)) quick::add(raw,choices);
         const auto* symbol=(!view.scheme && !brain.names) ? symbols::lookup(raw) : nullptr;
         symbols::preferName(symbol,raw,choices);
-        brain.rank(lex,options,view.scheme,raw,choices,topic);
+        brain.rank(lex,options,view.scheme,raw,choices,topic,&ranking,&memory,prior,model);
         if(symbol) symbols::add(symbol,raw,choices);
         if (!view.scheme) user.add(choices,raw);
         render();
@@ -461,8 +476,9 @@ struct Session::State {
             }
         }
         view.editCaret=-1;
+        cache.reset();
         raw.erase(0,c.used);
-        if (safe && !(disabled&Modes::NoContext)) previous.push(lex,c);
+        if ((safe || language::contextOnly(c)) && !(disabled&Modes::NoContext)) previous.push(lex,c);
         else previous.clear();
         if (!raw.empty()) update();
         else clear();
@@ -479,6 +495,7 @@ bool Session::statusBarVisible() const { return p->modes.statusBarVisible(); }
 bool Session::inlineMode() const { return p->modes.inlineMode(); }
 void Session::toggleStatusBar() { p->modes.toggleStatusBar(); p->reflect(); }
 bool Session::open(const std::wstring& path, const std::wstring& profile) {
+    forgetFields();
     reset();
     if (!p->lex.open(path)) return false;
     p->wubi.prepare(path);
@@ -494,7 +511,7 @@ bool Session::open(const std::wstring& path, const std::wstring& profile) {
 }
 bool Session::replaceSpelling(std::string_view keys) {
     refreshModes();
-    if (emoji() || !chinese() || p->view.scheme || keys.size()>format::maxInput ||
+    if (emoji() || !chinese() || p->view.scheme || keys.size()>p->inputLimit() ||
         keys.find_first_not_of("abcdefghijklmnopqrstuvwxyz'")!=keys.npos) return false;
     if (keys.empty()) p->clear();
     else {
@@ -526,7 +543,30 @@ void Session::boundary() {
         p->render();
     }
 }
+bool Session::pauseField(unsigned slot) {
+    if(slot>=fieldSlots) return false;
+    refreshModes();
+    p->fields[slot]={};
+    bool saved=chinese() && !composing() && !emoji() && !p->view.scheme &&
+               p->brain.save(p->fields[slot],p->options);
+    reset();
+    return saved;
+}
+bool Session::resumeField(unsigned slot) {
+    if(slot>=fieldSlots || composing() || emoji()) return false;
+    refreshModes();
+    reset();
+    bool ok=chinese() && !p->view.scheme &&
+            p->brain.restore(p->fields[slot],p->lex,p->options);
+    forgetField(slot);
+    return ok;
+}
+void Session::forgetField(unsigned slot) {
+    if(slot<fieldSlots) p->fields[slot]={};
+}
+void Session::forgetFields() {p->fields={};}
 void Session::clearLearning(bool rules) {
+    forgetFields();
     p->prefs.clear();p->habits.clear();p->adaptive.clear();p->brain.memory.reset(rules);
     for(auto& icon:p->modes.data->recent) InterlockedExchange(&icon,0);
     reset();
@@ -554,6 +594,7 @@ bool Session::fullWidth() const {return p->modes.wide();}
 bool Session::emoji() const {return p->picking;}
 void Session::toggle() { p->modes.chinese=!chinese(); reset(); }
 void Session::passed(unsigned vk) {
+    p->cache.reset();
     if(vk==VK_BACK && !composing() && p->correction.erased<p->correction.original.size() &&
        p->correction.recent())
         ++p->correction.erased;
@@ -594,7 +635,7 @@ bool Session::wants(unsigned vk, bool shift) const {
 }
 std::wstring Session::click(int index) {
     refreshModes();
-    if(index==editCommand || (index<=caretCommand && index>=caretCommand-int(format::maxInput))) {
+    if(index==editCommand || (index<=caretCommand && index>=caretCommand-int(format::maxComposition))) {
         auto& view=p->view;
         if(!view.editable()) return {};
         if(index==editCommand) view.editCaret=view.editCaret<0 ? int(p->raw.size()):-1;
@@ -611,6 +652,7 @@ std::wstring Session::click(int index) {
         p->raw="v=";p->update();return {};
     }
     if(index==nameCommand && !emoji() && !p->view.scheme && !p->view.tools) {
+        p->cache.reset();
         p->brain.names=!p->brain.names;
         if(composing()) p->update();
         else p->reflect();
@@ -623,6 +665,7 @@ std::wstring Session::click(int index) {
         if(slot>=View::columns || n>=p->choices.size()) return {};
         const auto& c=p->choices[n];
         if(p->view.tools || c.transient || c.used!=p->raw.size() || language::sensitive(c.text)) return {};
+        p->cache.reset();
         if(action==rememberName && !p->view.scheme) p->brain.rememberName(p->lex,p->raw,c.text);
         else if(action==unpinCommand || action==pinCommand || action==suppressCommand ||
                 action==forgetCommand || action==promoteCommand || action==demoteCommand) {
@@ -739,7 +782,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
             return {};
         }
         if((vk>='A' && vk<='Z') || vk==VK_OEM_7) {
-            if(raw.size()>=format::maxInput) return {};
+            if(raw.size()>=p->inputLimit()) return {};
             if(vk==VK_OEM_7 && (!caret || raw[caret-1]=='\'' || (caret<length && raw[caret]=='\''))) return {};
             const char letter=vk==VK_OEM_7 ? '\'':char(vk-'A'+'a');
             raw.insert(size_t(caret),1,letter);
@@ -765,7 +808,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
     if (chinese() && !shift && vk >= 'A' && vk <= 'Z') {
         if (raw.empty() && !v.scheme) p->user.refresh();
         std::wstring overflow;
-        if (raw.size() >= format::maxInput) {
+        if (raw.size() >= p->inputLimit()) {
             overflow = v.preedit;
             reset();
         }
@@ -778,7 +821,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
         return overflow;
     }
     if (vk == VK_OEM_7 && !shift && composing()) {
-        if (raw.back() != '\'' && raw.size() < format::maxInput) {
+        if (raw.back() != '\'' && raw.size() < p->inputLimit()) {
             raw += '\'';
             p->update();
         }
@@ -812,9 +855,18 @@ std::wstring Session::key(unsigned vk, bool shift) {
         }
         if(mark.empty() || (mark==L"/" && fullWidth())) text+=fullWidth()?widen(ch):ch;
         else text+=mark;
-        if(vk==VK_OEM_PERIOD || (shift && (vk=='1' || vk==VK_OEM_2)) || vk==VK_OEM_1)
+        // Classify the emitted mark, not its physical key. Shift + period
+        // closes a Chinese book title and must not trigger a next-turn reply.
+        const wchar_t emitted=mark.empty()?ch:mark.front();
+        if(std::wstring_view(L"。！？；.!?;").find(emitted)!=std::wstring_view::npos)
             boundary();
-        else {p->correction={};p->brain.reset();p->clear();p->previous.clear();}
+        else {
+            p->correction={};
+            if(std::wstring_view(L"，、：《》【】｛｝（）“”‘’").find(emitted)!=std::wstring_view::npos)
+                p->brain.clause(p->options);
+            else p->brain.reset();
+            p->clear();p->previous.clear();
+        }
         return text;
     }
     if (vk == VK_BACK) {

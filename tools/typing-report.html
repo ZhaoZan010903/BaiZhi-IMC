@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>白纸输入法 · 0.9.1 与 0.9.2 逐键对照</title>
+<style>
+:root{color-scheme:light;--ink:#133057;--blue:#1a55df;--sky:#f3f7ff;--line:#d6e0ee;--muted:#526982;--up:#00765e;--down:#af421b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:var(--ink);background:white}main,header,footer{max-width:1180px;margin:auto;padding:0 38px}
+header,nav,.split,.brand,.head,.rowtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{min-height:78px;font-size:14px;color:var(--muted)}.brand{font-size:18px;font-weight:bold;color:var(--ink);gap:9px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;margin-bottom:6px}h2{font-size:23px}
+button,select,input{font:inherit;font-size:15px;color:var(--ink);min-height:42px;padding:6px 14px;background:white;border:1px solid var(--line);border-radius:9px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,summary:hover{color:var(--blue)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #8daffd;outline-offset:3px}
+.hero{position:relative;isolation:isolate;background:var(--sky);padding:34px 40px 32px;border-radius:18px;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-35px;top:-40px;width:46%;height:155%;background:radial-gradient(#b9cef7 1.3px,transparent 1.6px) 0 0/17px 17px;opacity:.54;z-index:-1;transform:rotate(-9deg);mask-image:linear-gradient(to left,black,transparent)}
+p,footer,.index,.summary{color:var(--muted);font-size:14px}.topics{display:flex;gap:9px;flex-wrap:wrap;margin:21px 0 22px}.topics button{min-width:74px}
+.sheet{border-radius:13px;background:white;box-shadow:0 8px 24px #153f8711,0 1px 5px #153f8709;padding:15px 22px 12px;max-width:770px}
+.reading{font-size:22px;margin-bottom:10px}.reading code{font-size:19px;margin-left:5px;padding-right:3px;color:var(--blue);border-right:2px solid currentColor}code{font:16px/1.45 Consolas,monospace;color:var(--blue);overflow-wrap:anywhere}
+.candidates{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;padding:7px 0}.sheet .candidates{border-top:1px solid #e3eafa;gap:5px 20px}
+.candidates span{display:inline-flex;align-items:baseline;gap:5px;padding:3px 5px;border-radius:6px;overflow-wrap:anywhere;max-width:100%}
+.candidates em{font:13px Consolas,monospace;color:#7283a0}.candidates .match{background:#e7efff;color:var(--blue);font-weight:bold}
+.candidates b{font:14px Consolas,monospace;color:var(--muted);font-weight:600;min-width:57px}
+.head{margin-top:34px;align-items:baseline;flex-wrap:wrap}.fields{display:grid;grid-template-columns:minmax(160px,1fr) 172px 181px;gap:12px;margin:16px 0 12px}
+nav{justify-content:flex-start;flex-wrap:wrap;gap:8px;padding-bottom:17px}nav button{font-size:14px;min-height:36px;border:0;padding:5px 13px;background:#f2f5fa}
+.result{border-top:1px solid var(--line);padding:14px 2px 16px;display:grid;grid-template-columns:minmax(220px,35%) 1fr;gap:16px}
+.left{padding-right:10px;overflow-wrap:anywhere}.left h3{font-size:18px;line-height:1.5;margin:6px 0;font-weight:650}.left p{margin-top:4px}.rowtop{justify-content:flex-start;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.up,.down{font-weight:bold}.up{color:var(--up)}.down{color:var(--down)}
+.result .candidates{font-size:15px;gap:4px 8px}.result .candidates+.candidates{border-top:1px dashed #dde5ef}.right{min-width:0}
+#empty{padding:22px 0 40px}.pages{display:flex;align-items:center;justify-content:center;gap:19px;margin:14px 0 32px}.pages span{font-size:15px}.note{padding:17px 0 12px;font-size:14px}
+details{border-top:1px solid var(--line);padding:18px 0}summary{display:list-item;font-size:16px;font-weight:650}details p{max-width:74ch;margin:8px 0}
+footer{margin:14px auto 40px}strong{color:var(--ink)}
+.walkthrough{border-top:0;padding:19px 0 0;max-width:770px}.walkthrough summary{font-size:15px;color:var(--blue)}
+.walkthrough dl{font-size:15px;margin:15px 0 0;display:grid;grid-template-columns:3.5em 1fr;gap:9px 8px}.walkthrough dt{font-weight:700}.walkthrough dd{margin:0;color:#35506c;overflow-wrap:anywhere}
+.walkthrough p{margin-bottom:0}
+@media(max-width:720px){header,main,footer{padding:0 16px}header{font-size:12px;min-height:60px}.brand{font-size:16px;gap:5px}.hero{padding:20px 15px}.topics{gap:6px;margin:15px 0}.topics button{flex:1;min-width:0;padding:6px}.sheet{padding:13px 12px 10px}.sheet .candidates{font-size:14px;gap:1px 5px}.sheet .candidates b{width:100%}
+.fields{grid-template-columns:1fr 1fr;gap:8px}.fields input{grid-column:1/-1}.fields select{min-width:0;padding:7px}.result{display:block}.right{margin-top:8px}.head{gap:3px}nav{gap:6px}nav button{padding:5px 9px}.candidates b{width:100%}.candidates span{padding:3px}.note{font-size:13px}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 44 36" width="34" height="30" aria-hidden="true"><path fill="#245ffc" d="M1 14 43 1 16 22 12 33 10 18Z"/><path fill="#8ab8ff" d="M10 18 43 1 16 22 12 33Z"/><path fill="#1848d0" d="M16 22 43 1 34 31Z"/></svg>白纸输入法</div><span>0.9.1 与 0.9.2　·　离线对照</span></header>
+<main>
+<section class="hero" aria-labelledby="question">
+<h1 id="question">下一句，怎么选 chufa？</h1>
+<p>换个上文试试。这里回放的是两版引擎实际给出的候选。</p>
+<div class="topics" role="group" aria-label="切换上文" id="topics"></div>
+<div id="example" class="sheet" aria-live="polite"></div>
+<details class="walkthrough">
+<summary>这四个词怎样排队？</summary>
+<dl>
+<dt>拾字</dt><dd>保留你输入的 <code>chufa</code>，先找读音完整的候选。</dd>
+<dt>成句</dt><dd>按音节组成“出发、触发、处罚、除法”。这一组只有两个字，不需要启动长句神经网络。</dd>
+<dt>承上</dt><dd>检查相邻的字能否连成词。本例在前面加了句号，已经断句。</dd>
+<dt>会意</dt><dd id="topicReason" aria-live="polite"></dd>
+<dt>续篇</dt><dd>在最近 500 个已确认汉字里找线索。这次只查 15,210 个读音组里与当前拼音和字数对应的一组。</dd>
+<dt>知我</dt><dd>平时会保护你固定和常选的词。为了公平对比，回放时两版都关闭了个人学习。</dd>
+</dl>
+<p>这里解释的是选词规则。上面两行是引擎实测结果。没有上文时两版都首选“出发”，切换其他话题更能看出区别。</p>
+</details>
+</section>
+<div class="head" id="head"><h2>逐键回放</h2><div id="count" class="summary" aria-live="polite"></div></div>
+<div class="fields">
+<input id="q" type="search" aria-label="查找按键、目标词或上文" placeholder="试试 chufa、火锅或 woxianzbuyong" autocomplete="off" spellcheck="false">
+<select id="set" aria-label="选择题组"><option value="">全部题组</option></select>
+<select id="kind" aria-label="选择输入方式"><option value="">全部输入方式</option></select>
+</div>
+<nav aria-label="筛选结果" id="filters"></nav>
+<div id="list"></div>
+<div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<details><summary>这些数字说明什么？</summary>
+<p>两个版本用相同按键逐字输入，关闭个人学习。蓝底表示命中目标词，数字是实际候选位置。没有蓝底，表示目标词没进前五。动态时钟用“当前时分”或“当前时分秒”表示。原首选发生变化也可能是可接受的表达，结果以每道题预先指定的目标为准。</p>
+<p>这些题由项目编写，多组按键会指向同一句话。部分长句超过旧版的 96 键上限。此处只展示可以随项目分发的题目，不把多种重复拼法合成日常准确率。公开语料留出集的独立统计见源码中的 docs/typing-092.md。</p>
+<p>本页使用内嵌的测试结果。切换标签、搜索和翻页只在本机完成，不会更改个人输入法设置。</p></details>
+</main><footer>白纸输入法　·　Windows x64 引擎对照　·　2026 年 12 月 25 日</footer>
+<script>
+'use strict';
+const data=/*RESULTS*/[];
+const byId=id=>document.getElementById(id);
+function el(tag,text,cls) {const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;}
+const printable=s=>s.replaceAll('.|','。').replaceAll('|','').replaceAll('.','。');
+function candidates(tag,items,target) {
+ const div=el('div',undefined,'candidates');div.append(el('b',tag));
+ if(!items.length) div.append(el('span','没有候选'));
+ items.forEach((text,i)=>{const item=el('span',undefined,text===target?'match':'');item.append(el('em',i+1),document.createTextNode(text));div.append(item)});
+ return div;
+}
+function versionRows(container,r) {container.append(candidates('0.9.1',r.left,r.target),candidates('0.9.2',r.right,r.target))}
+const reasons=[
+ '“火锅”是约饭的线索，准备出门时用得上“出发”。',
+ '“程序”让人联想到代码执行，按钮可以“触发”事件。',
+ '“违规”属于规则和执法场景，通常会提到“处罚”。',
+ '“乘法”指向数学运算，对应的另一项运算是“除法”。'
+];
+function choose(i) {
+ byId('topicReason').textContent=reasons[i];
+ const r=data[i],line=el('div',undefined,'reading');line.append(document.createTextNode(printable(r.context)),el('code',r.keys));
+ byId('example').replaceChildren(line);versionRows(byId('example'),r);
+ Array.from(byId('topics').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+data.slice(0,4).forEach((r,i)=>{const b=el('button',r.context.slice(0,-1));b.onclick=()=>choose(i);byId('topics').append(b)});
+choose(0);
+const labels=[['set','label'],['kind','mode']];
+for(const [id,key] of labels)for(const v of new Set(data.map(r=>r[key]))) byId(id).append(new Option(v,v));
+let phase=0,current=0,total=0;
+const groups=[
+ ['全部',()=>true],['新进首选',r=>r.b===1&&r.a!==1],['掉出首选',r=>r.a===1&&r.b!==1],
+ ['掉出前五',r=>r.a>0&&!r.b],['新版未进前五',r=>!r.b],['首选未变',r=>r.left[0]===r.right[0]]
+];
+const buttons=groups.map(([label],i)=>{const b=el('button',label);b.onclick=()=>{phase=i;refresh()};byId('filters').append(b);return b});
+function drawRow(r) {
+ const line=el('article',undefined,'result'),left=el('div',undefined,'left'),right=el('div',undefined,'right'),top=el('div',undefined,'rowtop');
+ top.append(el('span',r.label+' · '+r.mode));
+ const delta=(r.a||6)-(r.b||6);
+ if(delta) top.append(el('span',delta>0?(r.b===1?'新进首选':'名次提高'):(r.b?'名次下降':'掉出前五'),delta>0?'up':'down'));
+ left.append(top,el('h3',r.target),el('code',r.keys));
+ if(r.context)left.append(el('p','上文　'+printable(r.context)));
+ versionRows(right,r);line.append(left,right);return line;
+}
+function show() {
+ const q=byId('q').value.trim().toLowerCase();
+ const found=data.filter(r=>labels.every(([id,key])=>!byId(id).value||r[key]===byId(id).value)&&
+  (!q||[r.keys,r.target,printable(r.context)].some(v=>v.toLowerCase().includes(q))));
+ buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',phase===i);b.textContent=groups[i][0]+' '+found.filter(groups[i][1]).length});
+ const rows=found.filter(groups[phase][1]);
+ total=Math.max(1,Math.ceil(rows.length/12));current=Math.max(0,Math.min(total-1,current));
+ const hit=key=>rows.filter(r=>r[key]===1).length;
+ byId('count').textContent=rows.length+' 条回放　·　首选命中 '+hit('a')+' → '+hit('b');
+ const list=byId('list');list.replaceChildren(...rows.slice(12*current,12*current+12).map(drawRow));
+ if(!rows.length){const p=el('p','未找到符合条件的回放。试试更短的拼音，或把筛选改为「全部」。');p.id='empty';list.append(p)}
+ byId('page').textContent=(current+1)+' / '+total;
+ byId('prev').disabled=current===0;byId('next').disabled=current>=total-1;
+}
+function refresh(){current=0;show()}
+for(const [id] of labels) byId(id).onchange=refresh;
+byId('q').oninput=refresh;
+for(const [id,step] of [['prev',-1],['next',1]]) byId(id).onclick=()=>{current+=step;show();byId('head').scrollIntoView()};
+show();
+</script>
+</html>

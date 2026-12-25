@@ -1,4 +1,5 @@
 #include "lexicon.hpp"
+#include "rerank.hpp"
 #include "fixture.hpp"
 #include <fstream>
 #include <iostream>
@@ -124,6 +125,79 @@ void index(const wchar_t* path,const Lexicon& indexed) {
     reject(size-sizeof(correction::EditFilter)-1,"truncated network");
     reject(size-1,"truncated spelling index");
     reject(size,"corrupt index signature",true);
+    const uint32_t start=extra+sizeof(Index)+4*lookupSlots;
+    // V0.9.0 and V0.9.1 dictionaries end with the same spelling filter
+    // but have shorter parameter blocks. Exercise both paths with the
+    // current dictionary's original record and index bytes.
+    for(uint32_t legacy:{uint32_t(sizeof(sequence::Weights)),uint32_t(sizeof(sequence::LegacyBundle))}) {
+        std::ofstream out(fs::path(filename),std::ios::binary);
+        out.write(data,start+legacy);
+        out.write(data+size-sizeof(correction::EditFilter),sizeof(correction::EditFilter));
+        out.seekp(extra+offsetof(Index,modelBytes));
+        out.write(reinterpret_cast<const char*>(&legacy),sizeof(legacy));
+        out.close();
+        check(bool(out),"legacy test dictionary");
+        Lexicon old;
+        check(old.open(filename) && old.model() && !old.writing() && !old.forecastModel() &&
+              !old.wordRelations() && !old.conditionalModel() && !old.expandedWriting(),"read legacy dictionary");
+        check(old.size()==indexed.size(),"legacy record offsets");
+        const bool spoken=legacy==sizeof(sequence::LegacyBundle);
+        check(bool(old.usage())==spoken && bool(old.spoken())==spoken,"legacy feature selection");
+        if(spoken) check(old.spoken()->score(L"你好")==sequence::Spoken{indexed.spoken()->base}.score(L"你好"),
+                         "legacy spoken weights");
+    }
+    for(size_t offset:{offsetof(sequence::Bundle,forecast),offsetof(sequence::Bundle,distribution),
+                       offsetof(sequence::Bundle,conditional),offsetof(sequence::Bundle,expanded)}) {
+        write(size);
+        std::fstream corrupt(fs::path(filename),std::ios::in|std::ios::out|std::ios::binary);
+        corrupt.seekp(start+offset);corrupt.put(0);corrupt.close();
+        Lexicon invalid;
+        check(corrupt && !invalid.open(filename) && !invalid.forecastModel() && !invalid.wordRelations() &&
+              !invalid.conditionalModel(),
+              "reject incompatible context model");
+    }
+    write(size);
+    std::fstream out(fs::path(filename),std::ios::in|std::ios::out|std::ios::binary);
+    out.seekp(start+sizeof(sequence::LegacyBundle)+offsetof(sequence::ModelInfo,dimensions));
+    out.put(0);
+    out.close();
+    Lexicon broken;
+    check(out && !broken.open(filename) && !broken.writing() && !broken.spoken(),
+          "reject incompatible writing dimensions");
+}
+
+void neural(const BzpNet& net) {
+    check(bzp_id(&net,L'我')>=BZP_FIRST && bzp_id(&net,L'的')>=BZP_FIRST,"missing frequent symbols");
+    for(auto x:net.symbols) check(x<BZP_SYMBOLS,"invalid symbol table");
+    auto invalid=std::make_unique<BzpNet>();
+    invalid->symbols[L'人']=65535;
+    check(bzp_id(invalid.get(),L'人')==0,"damaged symbol fallback");
+    constexpr std::wstring_view text=L"我们明天下午一起讨论新产品的需求和项目进度";
+    uint16_t tokens[2*BZP_RADIUS+1]{};
+    static_assert(text.size()>=std::size(tokens));
+    for(size_t i=0;i<std::size(tokens);++i) tokens[i]=bzp_id(&net,text[i]);
+    auto center=tokens+BZP_RADIUS;
+    BzpHidden hidden{},masked{};
+    bzp_hidden(&net,center,&hidden);
+    auto target=*center;
+    *center=0;
+    bzp_hidden(&net,center,&masked);
+    int sum=0,nonzero=0;
+    for(int k=0;k<BZP_H;++k) {
+        int close=0,distant=0;
+        for(int i=-BZP_RADIUS;i<=BZP_RADIUS;++i) if(i && center[i]) {
+            int index=2*std::min(3,std::abs(i)-1)+(i>0);
+            auto value=net.context[index][center[i]][k];
+            if(std::abs(i)<=3) close+=value; else distant+=value;
+        }
+        const int value=std::clamp<int>(close+distant/3,-BZP_INPUT_SCALE,BZP_INPUT_SCALE);
+        check(value==hidden.h[k] && value==masked.h[k],"integer inference and masking");
+        nonzero+=value!=0;
+        sum+=value*net.output[target][k];
+    }
+    check(nonzero && sum && bzp_logit(&net,&hidden,target)==float(sum)/(BZP_INPUT_SCALE*BZP_OUTPUT_SCALE),
+          "quantized projection");
+    check(bzp_logit(&net,&hidden,0)==0 && bzp_logit(&net,&hidden,65535)==0,"invalid projection targets");
 }
 
 void scores(const Lexicon& lex) {
@@ -143,7 +217,25 @@ void scores(const Lexicon& lex) {
     auto active=verify(model->phrasing),lexical=verify(model->lexical);
     check(lex.usage() && verify(*lex.usage())>40000,"missing composition priors");
     auto speech=lex.spoken();
-    check(speech && verify(speech->gains)>300000,"missing spoken backoff coefficients");
+    check(speech && speech->base && verify(speech->base->gains)>300000,"missing spoken backoff coefficients");
+    auto writing=lex.writing();
+    check(writing && writing==speech->writing && writing->info.valid(),"missing writing model");
+    check(verify(writing->characters.gains)==writing->info.entries && writing->info.entries>500000,
+          "writing coefficient count");
+    neural(writing->network);
+    auto expanded=lex.expandedWriting();
+    check(expanded && expanded!=writing && expanded->info.valid() &&
+          verify(expanded->characters.gains)==expanded->info.entries,"expanded writing model");
+    neural(expanded->network);
+    check(ranking::route(lex,L"明天见")==writing,"short text uses general weights");
+    unsigned alternatives=0;
+    for(auto text:{L"本季度公司实现营业收入增长",L"证券市场的交易量有所下降",
+                   L"上市公司的股东大会",L"中国经济的发展速度",L"请问如何解决这个问题",
+                   L"近日举行的新闻发布会上",L"我们公司今年的净利润同比增长"})
+        alternatives+=ranking::route(lex,text)==expanded;
+    check(alternatives>0,"expanded model reachable");
+    std::cout<<"PASS "<<writing->info.characters<<" Chinese training characters, "<<writing->info.dictionary
+             <<" terms, "<<writing->info.entries<<" new coefficients and masked inference\n";
     check(speech->score(L"你什么时候回来")>speech->score(L"来回候时么什你"),"spoken order");
     check(active>40000 && lexical>300000,"missing learned features");
     int covered=0;

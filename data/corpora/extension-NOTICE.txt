@@ -1,0 +1,41 @@
+白纸输入法 · 同音词与整句排序补充资料
+BaiZhi-IMC · Additional data for offline homophone and sentence ranking
+
+以下三份数据集的发布页均标注 Apache License 2.0。完整许可随主语料声明
+data/corpora/NOTICE.txt 一并提供。此补充声明应和主声明一起分发。
+Each of the following datasets is published under the Apache License 2.0.
+Distribute this supplement with the main corpus notice, which includes the
+Apache License 2.0 text (data/corpora/NOTICE.txt in the source distribution).
+
+AISHELL-1 · Beijing Shell Shell Technology Co., Ltd.
+Hui Bu, Jiayu Du, Xingyu Na, Bengu Wu and Hao Zheng.
+AISHELL-1: An Open-Source Mandarin Speech Corpus and a Speech Recognition
+Baseline. Oriental COCOSDA 2017.
+https://huggingface.co/datasets/AISHELL/AISHELL-1/tree/bbe295d530192a4cd41644b711c9aecd087df653
+https://www.openslr.org/33/
+https://arxiv.org/abs/1709.05522
+
+AISHELL-3 · Beijing Shell Shell Technology Co., Ltd.
+Yao Shi, Hui Bu, Xin Xu, Shaoji Zhang and Ming Li.
+AISHELL-3: A Multi-speaker Mandarin TTS Corpus and the Baselines.
+https://huggingface.co/datasets/AISHELL/AISHELL-3/tree/f20d5db4a31fe779ef07bb1af4ea92da5c786622
+https://www.openslr.org/93/
+https://arxiv.org/abs/2010.11567
+
+OpenAssistant Conversations Dataset 2 (OASST2) · OpenAssistant contributors.
+Andreas Köpf et al., OpenAssistant Conversations — Democratizing Large
+Language Model Alignment. Release of 5 November 2023.
+https://huggingface.co/datasets/OpenAssistant/oasst2/tree/179dd21fc55192153d94adb0e0ce8f69e222bf75
+https://arxiv.org/abs/2304.07327
+
+修改说明
+项目仅使用转写文字及经过筛选的中文问答。去除编号、读音和标注信息，
+执行繁简转换、切分、排除、去重，训练本地同音词统计、组句权重和神经网络。产品不附带
+录音、转写文件、问答原文或身份资料。各作者保留原有权利，署名不表示背书。
+
+Changes
+Only transcripts and selected Chinese question and answer text were used.
+Identifiers, pronunciations and annotations were removed. Text was normalized
+to simplified Chinese, segmented, filtered and deduplicated for training
+offline ranking statistics and neural weights. Source transcripts, conversations, recordings
+and identity data are not included in the product. No endorsement is implied.

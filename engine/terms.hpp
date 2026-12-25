@@ -28,10 +28,21 @@ inline void supplement(std::string_view key,std::vector<Candidate>& choices,bool
         if(key!=(full ? t.code : t.initials)) continue;
         auto item=std::find_if(choices.begin(),choices.end(),[&](const auto& c){return c.text==t.word;});
         if(item!=choices.end()) {
-            // A common abbreviation may already occur far down the base list.
-            // Keep its original record and the first two regular choices.
             if(item->used==key.size() && !item->corrected) {
-                if(item-choices.begin()>2) std::rotate(choices.begin()+2,item,item+1);
+                // A full term can already exist as a low-ranked sequence of
+                // separate words. Keep its records, but do not let a spelling
+                // repair beat the exact term. Shortcuts still keep the first
+                // two ordinary choices and personal choices retain priority.
+                const auto& first=choices.front();
+                const bool term=full && t.word.front()>=0x3400 && key.size()>t.word.size();
+                if(term) {
+                    item->exact=true;
+                    item->score=std::max(item->score,18.5f);
+                }
+                const bool promote=term && !first.exact && first.score<18.5f &&
+                    (first.corrected || first.path || first.used<key.size());
+                auto pos=promote?0:2;
+                if(item-choices.begin()>pos)std::rotate(choices.begin()+pos,item,item+1);
                 continue;
             }
             choices.erase(item);

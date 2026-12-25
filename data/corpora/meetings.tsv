@@ -1,0 +1,4 @@
+# file	bytes	sha256	url
+meetings.tar.gz	35180039	8e8ab1b34ac864f65b22c06e47498a5b3a90d19f1d1126c6e56c5e878fdecaae	https://codeload.github.com/audreyt/archive.tw/tar.gz/58621e0e13ffc23a30b5257c887a17d37f05ca29
+voice-tw.tar.gz	1124124	08c1c06bdd7eeaa174ff7cda25d9993a835c90247682586f28c20160f7587dd9	https://codeload.github.com/moztw/cc0-sentences/tar.gz/b473f2a3ee52920dce26d86cc02117479e257c18
+opencc-taiwan.txt	21007	f8a54cf93002080eee31e243daff8643f2f4c245661cc140b28f01b981746ef4	https://raw.githubusercontent.com/BYVoid/OpenCC/553a89715de7a5dabcd5706b8987179e7fe82eec/data/dictionary/TWPhrasesRev.txt

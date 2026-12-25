@@ -60,7 +60,8 @@ template<class F> void visitBundle(F visit) {
         Header h{};
         memcpy(&h,bytes,sizeof(h));
         bytes+=sizeof(h); left-=sizeof(h);
-        require(h.plain && h.plain<=maxBytes && h.compressed && h.compressed<=left);
+        require(h.plain && h.plain<=files[i].limit && h.compressed &&
+                h.compressed<=files[i].limit && h.compressed<=left);
         visit(i,h,bytes);
         bytes+=h.compressed; left-=h.compressed;
     }
@@ -100,7 +101,7 @@ inline bool currentCopy(const fs::path& dir) try {
         if(name==L"BaiZhi-IMC-Try.exe") return;
         auto verify=[&](const fs::path& file) {
             require(plain(file) && fs::file_size(file)==h.plain);
-            auto data=readFile(file);
+            auto data=readFile(file,files[i].limit);
             require(sha256(data)==h.sha256);
         };
         verify(dir/name);

@@ -1,0 +1,52 @@
+# 分音节的拼音、目标正文。用于逐键长句回放，不进入训练。
+# 每个音节完整、首字母、混拼、分隔符等输入由 longtext-bench.cpp 生成。
+jin tian xia wu kai wan hui yi hou ma fan ni ba hui yi ji yao fa gei wo	今天下午开完会以后麻烦你把会议纪要发给我
+ming tian shang wu wo zhun bei qu yin hang ban dian shi qing ran hou zhi jie qu gong si	明天上午我准备去银行办点事情然后直接去公司
+ru guo ming tian tian qi hai bu cuo de hua wo men jiu yi qi qu gong yuan zou zou ba	如果明天天气还不错的话我们就一起去公园走走吧
+zuo tian wan shang xia ban bi jiao wan mei you lai de ji hui fu ni de xiao xi	昨天晚上下班比较晚没有来得及回复你的消息
+wo xian zai hai zai gong si jia ban ke neng yao guo yi hui er cai neng hui qu	我现在还在公司加班可能要过一会儿才能回去
+deng wo dao jia yi hou zai gei ni da dian hua ni xian qu chi fan ba	等我到家以后再给你打电话你先去吃饭吧
+zhe liang tian yi zhi zai mang xiang mu shang de shi qing suo yi mei zen me xiu xi	这两天一直在忙项目上的事情所以没怎么休息
+zhe ge wen ti wo gang cai yi jing gen tong shi que ren guo le ying gai mei guan xi	这个问题我刚才已经跟同事确认过了应该没关系
+wo xiang wen yi xia zhe ge ruan jian zai mei you wang luo de shi hou hai neng yong ma	我想问一下这个软件在没有网络的时候还能用吗
+zui jin zhe duan shi jian da jia dou hen xin ku zhou mo hao hao xiu xi yi xia	最近这段时间大家都很辛苦周末好好休息一下
+wan shang ru guo you shi jian de hua wo men yi qi qu fu jin chi ge fan ba	晚上如果有时间的话我们一起去附近吃个饭吧
+ji de xia ban zhi qian ba zhuo zi shang de wen jian he zi liao zheng li yi xia	记得下班之前把桌子上的文件和资料整理一下
+zhe ge gong neng hai xu yao ce shi yi xia kan kan you mei you qi ta wen ti	这个功能还需要测试一下看看有没有其他问题
+ma fan ni cha yi xia ming tian xia wu cong bei jing dao shang hai de huo che piao	麻烦你查一下明天下午从北京到上海的火车票
+ni fa guo lai de he tong wo yi jing kan guo le you ji ge di fang xu yao xiu gai	你发过来的合同我已经看过了有几个地方需要修改
+wo jin tian chu men de shi hou wang ji dai yao shi le ni shen me shi hou hui lai	我今天出门的时候忘记带钥匙了你什么时候回来
+guo ji tian you kong de shi hou wo zai qu zhao ni yi qi shang liang zhe jian shi	过几天有空的时候我再去找你一起商量这件事
+jin tian wan shang ni xiang chi shen me wo xia ban yi hou shun bian qu mai dian cai	今天晚上你想吃什么我下班以后顺便去买点菜
+wo yi jing gei ta fa guo xiao xi le dan shi dao xian zai hai mei you shou dao hui fu	我已经给他发过消息了但是到现在还没有收到回复
+ru guo ni zai shi yong guo cheng zhong yu dao ren he wen ti dou ke yi lian xi wo	如果你在使用过程中遇到任何问题都可以联系我
+wo xian zai bu yong qu gong si le deng ni men kai wan hui yi hou zai ba jie guo gao su wo jiu ke yi le	我现在不用去公司了等你们开完会以后再把结果告诉我就可以了
+ming tian xia wu wo men zhun bei kai ge hui tao lun yi xia zhe ge xiang mu mu qian de jin du he jie xia lai de gong zuo an pai	明天下午我们准备开个会讨论一下这个项目目前的进度和接下来的工作安排
+ru guo jin tian wan shang mei you qi ta shi qing de hua wo men xia ban yi hou yi qi qu chi ge fan ran hou zai qu kan dian ying ba	如果今天晚上没有其他事情的话我们下班以后一起去吃个饭然后再去看电影吧
+zui jin zhe ji tian yi zhi zai mang zhe zheng li zhi qian de zi liao suo yi hai mei you lai de ji kan ni fa gei wo de wen jian	最近这几天一直在忙着整理之前的资料所以还没有来得及看你发给我的文件
+wo gang gang dao jia cai fa xian shou ji chong dian qi la zai ban gong shi le ming tian zao shang ji de ti xing wo dai hui lai	我刚刚到家才发现手机充电器落在办公室了明天早上记得提醒我带回来
+ma fan ni ba zui xin de chan pin xu qiu wen dang he xiang mu jin du biao fa dao gong zuo qun li fang bian da jia yi qi cha kan	麻烦你把最新的产品需求文档和项目进度表发到工作群里方便大家一起查看
+zhe ge ban ben de shu ru fa zai dian nao shang shi yong qi lai hai bu cuo jiu shi you shi hou da chang ju hui chu xian yi xie wen ti	这个版本的输入法在电脑上使用起来还不错就是有时候打长句会出现一些问题
+jin tian zao shang chu men de shi hou tian qi hai ting hao de jie guo dao le gong si jiu kai shi xia yu le	今天早上出门的时候天气还挺好的结果到了公司就开始下雨了
+wo xiang wen yi xia ru guo zhou mo guo qu de hua xu yao ti qian yu yue ma hai shi zhi jie guo qu jiu ke yi	我想问一下如果周末过去的话需要提前预约吗还是直接过去就可以
+deng ni you shi jian de shi hou ke yi bang wo kan kan zhe ge wen ti dao di shi shen me yuan yin zao cheng de ma	等你有时间的时候可以帮我看看这个问题到底是什么原因造成的吗
+ming tian zao shang wo men xian qu gong si kai ge hui ran hou yi qi qu ke hu na bian ba sheng xia de shi qing chu li yi xia	明天早上我们先去公司开个会然后一起去客户那边把剩下的事情处理一下
+ru guo ni men na bian mei you qi ta yi jian de hua wo jiu an zhao wo men zhi qian tao lun de fang an ji xu wang xia zuo le	如果你们那边没有其他意见的话我就按照我们之前讨论的方案继续往下做了
+ni kan yi xia wo gang cai fa gei ni de na ge wen jian li mian you mei you xu yao bu chong huo zhe xiu gai de nei rong	你看一下我刚才发给你的那个文件里面有没有需要补充或者修改的内容
+wo men xian zai zheng zai ce shi zhe ge gong neng ru guo mei you wen ti de hua jiu ke yi zhun bei fa bu xin de ban ben le	我们现在正在测试这个功能如果没有问题的话就可以准备发布新的版本了
+ben ci hui yi zhu yao tao lun le xiang mu shi shi guo cheng zhong yu dao de wen ti yi ji xia yi jie duan de gong zuo ji hua	本次会议主要讨论了项目实施过程中遇到的问题以及下一阶段的工作计划
+wei le geng hao de man zu yong hu de xu qiu wo men xu yao bu duan you hua chan pin gong neng he shi yong ti yan	为了更好地满足用户的需求我们需要不断优化产品功能和使用体验
+jin nian lai sui zhe ke xue ji shu de bu duan fa zhan ren men de sheng huo fang shi ye fa sheng le hen da de bian hua	近年来随着科学技术的不断发展人们的生活方式也发生了很大的变化
+wo zhun bei ming tian shang wu qu yi yuan zuo ge jian cha xia wu ru guo mei shen me shi qing de hua jiu hui gong si shang ban	我准备明天上午去医院做个检查下午如果没什么事情的话就回公司上班
+deng ni xia ban yi hou wo men xian qu chao shi mai dian dong xi ran hou yi qi hui jia zuo fan ni jue de zen me yang	等你下班以后我们先去超市买点东西然后一起回家做饭你觉得怎么样
+wo hui dao jia de shi hou fa xian ke ting de deng hai liang zhe dan shi wu zi li mian yi ge ren dou mei you	我回到家的时候发现客厅的灯还亮着但是屋子里面一个人都没有
+jin tian xia wu de hui yi jie shu yi hou qing da jia an zhao ge zi de gong zuo an pai ba xu yao ti jiao de cai liao zheng li hao ming tian shang wu tong yi fa gei xiang mu fu ze ren	今天下午的会议结束以后请大家按照各自的工作安排把需要提交的材料整理好明天上午统一发给项目负责人
+zui jin zhe duan shi jian gong zuo bi jiao mang mei tian wan shang hui dao jia de shi hou yi jing hen wan le deng zhe ge xiang mu jie shu yi hou wo xiang hao hao xiu xi ji tian	最近这段时间工作比较忙每天晚上回到家的时候已经很晚了等这个项目结束以后我想好好休息几天
+ru guo ni ming tian zao shang chu men de shi hou fa xian wai mian hai zai xia yu de hua ji de ba fang zai men kou de na ba yu san dai shang lu shang zhu yi an quan	如果你明天早上出门的时候发现外面还在下雨的话记得把放在门口的那把雨伞带上路上注意安全
+zhe ge wen ti wo zhi qian ye yu dao guo hou lai ba ruan jian geng xin dao zui xin ban ben yi hou chong xin qi dong le yi xia dian nao jiu ke yi zheng chang shi yong le	这个问题我之前也遇到过后来把软件更新到最新版本以后重新启动了一下电脑就可以正常使用了
+wo men ji hua zai xia zhou yi shang wu zhao kai yi ci xiang mu jin du hui yi qing ge wei tong shi ti qian zhun bei hao xiang guan cai liao bing an shi can jia hui yi	我们计划在下周一上午召开一次项目进度会议请各位同事提前准备好相关材料并按时参加会议
+wo gang cai yi jing gen ta da guo dian hua le ta shuo xian zai zheng zai kai hui bu fang bian jie ting deng ta mang wan shou tou de shi qing yi hou hui zhu dong lian xi ni de	我刚才已经跟他打过电话了他说现在正在开会不方便接听等他忙完手头的事情以后会主动联系你的
+wei le rang da jia geng hao de liao jie zhe ge xiang mu de ju ti qing kuang wo ba zhi qian kai hui tao lun de nei rong zheng li cheng le yi fen wen dang fa gei da jia	为了让大家更好地了解这个项目的具体情况我把之前开会讨论的内容整理成了一份文档发给大家
+zui jin tian qi yue lai yue leng le zao shang chu men de shi hou ji de duo chuan dian yi fu wan shang xia ban hui jia yi hou zao dian xiu xi bu yao zai ao ye le	最近天气越来越冷了早上出门的时候记得多穿点衣服晚上下班回家以后早点休息不要再熬夜了
+ru guo da jia dui zhe ci huo dong de shi jian he di dian hai you shen me qi ta jian yi ke yi zhi jie zai qun li shuo yi xia wo men jin liang xie tiao an pai	如果大家对这次活动的时间和地点还有什么其他建议可以直接在群里说一下我们尽量协调安排
+zhou mo wo zhun bei dai jia li ren yi qi qu fu jin de gong yuan san bu shun bian mai dian shui guo he shu cai hui jia yi hou gei da jia zuo yi dun hao chi de	周末我准备带家里人一起去附近的公园散步顺便买点水果和蔬菜回家以后给大家做一顿好吃的

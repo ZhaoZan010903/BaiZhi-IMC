@@ -28,4 +28,9 @@ Build-BaiZhiModel 'terms' 'tools/terms.cpp' @('data/terms.tsv','data/lexicon.tsv
 Build-BaiZhiModel 'topics' 'tools/topics.cpp' @('data/topics.tsv','data/dialogues.tsv',
     'data/lexicon.tsv') @('engine/topic_features.hpp','engine/phonetic.hpp','engine/format.hpp','tools/readings.hpp','tools/corpus.hpp')
 Build-BaiZhiModel 'sequence' 'tools/sequence.cpp' @('data/phrasing.tsv','data/topics.tsv','data/conversation.tsv',
-    'data/dialogues.tsv','engine/predictions.tsv','data/lexicon.tsv','data/composition.tsv','data/spoken.tsv') @('engine/sequence.hpp','engine/format.hpp','tools/corpus.hpp')
+    'data/dialogues.tsv','engine/predictions.tsv','data/lexicon.tsv','data/composition.tsv','data/spoken.tsv',
+    'data/writing/mandarin.bzw','data/writing/forecast.bzf','data/writing/relations.bzd','data/writing/conditional.bzs',
+    'data/writing/expanded.bzw') @(
+    'engine/sparse_table.hpp','tools/sparse_io.hpp',
+    'engine/sequence.hpp','engine/phrase_network.h','engine/distribution_table.hpp','tools/distribution_io.hpp',
+    'engine/forecast_table.hpp','tools/forecast_io.hpp','engine/format.hpp','tools/corpus.hpp')

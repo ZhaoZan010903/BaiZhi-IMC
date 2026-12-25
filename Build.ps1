@@ -108,7 +108,8 @@ try {
                 Invoke-Tool '.\build\corrections.exe' @("$dest/baizhi.lex")
                 Invoke-Tool $cc ($common + $link + @($objects[0],'-municode','tests/schemes.cpp','-o','build/schemes.exe'))
                 Invoke-Tool '.\build\schemes.exe' @("$dest/baizhi.lex")
-                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile','topics','sequence','composition') {
+                foreach ($suite in 'sentences','trends','adaptive','intelligence','symbols','profile','topics','sequence','composition',
+                                   'longtext','forecast','names','spell_sentence') {
                     Invoke-Tool $cc ($common + $link + $objects[0..1] + @('-municode',"tests/$suite.cpp",'-o',"build/test-$suite.exe"))
                     Invoke-Tool ".\build\test-$suite.exe" @("$dest/baizhi.lex")
                 }
@@ -153,7 +154,9 @@ try {
     Copy-Item -LiteralPath 'data/LICENSE.rime-ice.txt' -Destination $dest -Force
     # Keep the existing installer file manifest for upgrades from 0.9.0.
     $notices=(Get-Content -LiteralPath 'LICENSE' -Raw -Encoding UTF8) + "`n`n-----`n" +
-        (Get-Content -LiteralPath 'data/NOTICE.tatoeba.txt' -Raw -Encoding UTF8)
+        (Get-Content -LiteralPath 'data/NOTICE.tatoeba.txt' -Raw -Encoding UTF8) + "`n`n-----`n" +
+        (Get-Content -LiteralPath 'data/corpora/NOTICE.txt' -Raw -Encoding UTF8) + "`n`n-----`n" +
+        (Get-Content -LiteralPath 'data/corpora/extension-NOTICE.txt' -Raw -Encoding UTF8)
     [IO.File]::WriteAllText((Join-Path $PWD "$dest/LICENSE.txt"),$notices,[Text.UTF8Encoding]::new($false))
     $notice = (Get-Content -LiteralPath 'data/wubi/AUTHORS' -Raw -Encoding UTF8) + "`n" +
               (Get-Content -LiteralPath 'data/wubi/LICENSE.txt' -Raw -Encoding UTF8)

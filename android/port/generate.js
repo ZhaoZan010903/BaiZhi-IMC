@@ -90,6 +90,7 @@ port('build/trends.inc');
 port('build/terms.inc');
 port('build/language.inc');
 port('build/topics.inc');
+emit('data/writing/senses.inc', read('data/writing/senses.inc'));
 port('android/native/t9.hpp','engine/t9.hpp');
 if (process.argv.includes('--tests')) {
     port('tests/engine.cpp','tests/engine.cpp');

@@ -71,8 +71,16 @@ struct Engine {
     }
 
     Text tick(int action,int value,bool shift) {
+        if(action==10) {session.boundary();clearDigits();return {};}
+        if(action==8 || action==9) {
+            clearDigits();
+            if(action==8) session.pauseField(0);
+            else session.resumeField(0);
+            return {};
+        }
         if(action==7) {session.passed(VK_BACK);clearDigits();return {};}
         if (action==2 || action==5) {
+            session.forgetFields();
             session.reset();
             clearDigits();
             if (action==5) modes.set(Modes::Known,value);

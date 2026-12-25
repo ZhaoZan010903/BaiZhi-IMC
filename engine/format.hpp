@@ -8,6 +8,11 @@
 namespace baizhi::format {
 constexpr char magic[] = "BAIZHIL4";
 constexpr unsigned maxInput = 96, maxWord = 48;
+// Stored dictionary keys and non-pinyin layouts keep their original limit.
+// A free-form pinyin composition can span multiple words without changing
+// record sizes or the meaning of offsets in existing learning profiles.
+constexpr unsigned maxComposition = 192;
+static_assert(maxInput <= maxComposition && maxComposition <= 255);
 constexpr int nSyl = 512;
 enum Table : unsigned { Full, Short, Next, Tables };
 constexpr unsigned fullBuckets = 27 * 27 * 27;

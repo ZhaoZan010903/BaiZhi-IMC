@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 468" width="1120" height="468" role="img" aria-labelledby="title desc">
+  <title id="title">同一串 chufa，四种上文</title>
+  <desc id="desc">左侧分别为火锅、程序、违规和乘法。输入相同的拼音，右侧的首选依次是出发、触发、处罚、除法。四种情况分别在独立会话中验证。</desc>
+  <defs>
+    <linearGradient id="paper" x2=".98" y2=".24">
+      <stop stop-color="#f6faff"/><stop offset="1" stop-color="#ebf3ff"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="m0 0 6 3-6 3" fill="none" stroke="#85a7f5" stroke-width="1.15"/>
+    </marker>
+    <style>
+      text{font:500 24px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#223957}
+      .k{font:600 25px Consolas,monospace;letter-spacing:1.5px;fill:#1c51c8}
+      .index{font:600 18px Consolas,monospace;fill:#6a8ac1}
+      .title{font-size:19px;font-weight:600;fill:#5b759c}
+      .result{font-size:29px;font-weight:700;fill:#0f4ad8}
+      .label{font-size:19px;fill:#526c94}
+      .link,.pulse{fill:none;stroke:#b3c7ed;stroke-width:2}
+      .link{marker-end:url(#arr)}
+      .pulse{stroke:#2b72f4;stroke-dasharray:18 550;animation:go 8s ease-in-out infinite}
+      .focus{fill:#f7fcff;stroke:#2362f3;stroke-width:2.5;opacity:0;animation:pick 8s ease-in-out infinite}
+      .two .pulse,.two .focus{animation-delay:2s}
+      .three .pulse,.three .focus{animation-delay:4s}
+      .four .pulse,.four .focus{animation-delay:6s}
+      @keyframes go{0%{stroke-dashoffset:30;opacity:0}3%,15%{opacity:1}19%,100%{stroke-dashoffset:-523;opacity:0}}
+      @keyframes pick{0%,12%,26%,100%{opacity:0}16%,22%{opacity:1}}
+      @media(prefers-reduced-motion:reduce){.pulse,.focus{animation:none;opacity:0}}
+    </style>
+  </defs>
+  <rect width="1120" height="468" rx="24" fill="url(#paper)"/>
+  <g text-anchor="middle">
+    <text x="195" y="54" class="title">刚刚确认的词</text>
+    <text x="558" y="54" class="title">下一次按键</text>
+    <text x="918" y="54" class="title">当前首选</text>
+    <g transform="translate(0 107)" class="one">
+      <rect x="43" y="-30" width="303" height="60" rx="13" fill="white"/>
+      <text class="index" x="81" y="6">01</text><text x="195" y="9">火锅</text>
+      <path class="link" d="M356 0H454 M661 0H782"/>
+      <path class="pulse" d="M356 0H782"/>
+      <rect x="468" y="-27" width="180" height="54" rx="10" fill="#dceaff"/>
+      <text class="k" x="558" y="8">chufa</text>
+      <rect x="794" y="-30" width="262" height="60" rx="13" fill="white"/>
+      <rect class="focus" x="794" y="-30" width="262" height="60" rx="13"/>
+      <text class="index" x="837" y="6">1</text><text class="result" x="918" y="10">出发</text>
+    </g>
+    <g transform="translate(0 189)" class="two">
+      <rect x="43" y="-30" width="303" height="60" rx="13" fill="white"/>
+      <text class="index" x="81" y="6">02</text><text x="195" y="9">程序</text>
+      <path class="link" d="M356 0H454 M661 0H782"/>
+      <path class="pulse" d="M356 0H782"/>
+      <rect x="468" y="-27" width="180" height="54" rx="10" fill="#dceaff"/>
+      <text class="k" x="558" y="8">chufa</text>
+      <rect x="794" y="-30" width="262" height="60" rx="13" fill="white"/>
+      <rect class="focus" x="794" y="-30" width="262" height="60" rx="13"/>
+      <text class="index" x="837" y="6">1</text><text class="result" x="918" y="10">触发</text>
+    </g>
+    <g transform="translate(0 271)" class="three">
+      <rect x="43" y="-30" width="303" height="60" rx="13" fill="white"/>
+      <text class="index" x="81" y="6">03</text><text x="195" y="9">违规</text>
+      <path class="link" d="M356 0H454 M661 0H782"/>
+      <path class="pulse" d="M356 0H782"/>
+      <rect x="468" y="-27" width="180" height="54" rx="10" fill="#dceaff"/>
+      <text class="k" x="558" y="8">chufa</text>
+      <rect x="794" y="-30" width="262" height="60" rx="13" fill="white"/>
+      <rect class="focus" x="794" y="-30" width="262" height="60" rx="13"/>
+      <text class="index" x="837" y="6">1</text><text class="result" x="918" y="10">处罚</text>
+    </g>
+    <g transform="translate(0 353)" class="four">
+      <rect x="43" y="-30" width="303" height="60" rx="13" fill="white"/>
+      <text class="index" x="81" y="6">04</text><text x="195" y="9">乘法</text>
+      <path class="link" d="M356 0H454 M661 0H782"/>
+      <path class="pulse" d="M356 0H782"/>
+      <rect x="468" y="-27" width="180" height="54" rx="10" fill="#dceaff"/>
+      <text class="k" x="558" y="8">chufa</text>
+      <rect x="794" y="-30" width="262" height="60" rx="13" fill="white"/>
+      <rect class="focus" x="794" y="-30" width="262" height="60" rx="13"/>
+      <text class="index" x="837" y="6">1</text><text class="result" x="918" y="10">除法</text>
+    </g>
+    <text x="560" y="433" class="label">独立会话实测　·　关闭个人学习　·　保留原始按键</text>
+  </g>
+</svg>

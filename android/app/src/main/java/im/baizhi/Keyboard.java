@@ -23,6 +23,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
     private final Handler main=new Handler(Looper.getMainLooper());
     private SharedPreferences settings;
     private Bridge bridge;
+    private final EditorPause pause=new EditorPause();
     private Frame f=new Frame();
     private KeyViews ui;
     private LinearLayout root, grid, top;
@@ -133,6 +134,8 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         configure();
     }
     private void configure(){
+        pause.clear();
+        nextCursor=-1;
         if(showShelf) {showShelf=false;shelf.dismiss();}
         clearInk();
         shifted=locked=false;
@@ -178,10 +181,21 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
     }
     @Override public void onStartInputView(EditorInfo info,boolean restarting){
         super.onStartInputView(info,restarting);
+        if(pause.pending()) {
+            boolean same=pause.resume(getCurrentInputConnection(),info.packageName,info.fieldId,cursor,
+                !plain() && !noLearn && (options()&(NO_LEARN|NO_CONTEXT))==0);
+            if(bridge!=null) f=bridge.send(same?RESUME_EDITOR:RESET,0);
+        }
         active=true;
+        refresh();
         updateCode();
     }
     @Override public void onFinishInputView(boolean finishing){
+        EditorInfo info=getCurrentInputEditorInfo();
+        boolean keep=info!=null && pause.save(getCurrentInputConnection(),info.packageName,info.fieldId,cursor,
+            active && !finishing && !dead && !plain() && !noLearn && !inline && !composing() &&
+            !hasInk() && !showShelf && nextCursor<0 && (options()&(NO_LEARN|NO_CONTEXT))==0);
+        if(!keep) pause.clear();
         active=false;
         shelf.clear();
         showShelf=false;
@@ -189,10 +203,11 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         main.removeCallbacks(eraseRepeat);
         cancelInline();
         clearInk();
-        if(bridge!=null) f=bridge.send(RESET,0);
+        if(bridge!=null) f=bridge.send(keep?PAUSE_EDITOR:RESET,0);
         super.onFinishInputView(finishing);
     }
     @Override public void onFinishInput(){
+        pause.clear();
         active=false;
         shelf.clear();
         showShelf=false;
@@ -205,12 +220,13 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
 
     @Override public void onUpdateSelection(int oldStart,int oldEnd,int start,int end,int spanStart,int spanEnd){
         super.onUpdateSelection(oldStart,oldEnd,start,end,spanStart,spanEnd);
+        if(pause.moved(start,end) && bridge!=null) f=bridge.send(RESET,0);
         cursor=start;
-        if (!active || (oldStart==start && oldEnd==end)) return;
-        if (start==end && (end==nextCursor || (inline && end==spanEnd))) {
-            nextCursor=-1;
-            return;
-        }
+        if(!active) return;
+        EditorPause.Selection change=EditorPause.selection(oldStart,oldEnd,start,end,spanStart,spanEnd,nextCursor,inline);
+        if(change==EditorPause.Selection.UNCHANGED) return;
+        nextCursor=-1;
+        if(change==EditorPause.Selection.ACKNOWLEDGED) return;
         // A move to a different cursor position ends this composition and its context.
         if (inline && spanStart<0) {inline=false;inlineLength=0;}
         if (bridge!=null && !secure && !numeric) reset();
@@ -227,6 +243,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         }
     }
     private void reset(){
+        nextCursor=-1;
         cancelInline();
         clearInk();
         if (bridge!=null) f=bridge.send(RESET,0);
@@ -252,7 +269,10 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             nextCursor=cursor<0 ? -1 : cursor+text.length()-inlineLength;
             cursor=nextCursor;
         }
-        c.commitText(text,1);
+        if(!c.commitText(text,1)) {
+            cursor=nextCursor=-1;
+            if(!plain()) f=bridge.send(RESET,0);
+        }
         inlineLength=0;
         inline=false;
     }
@@ -283,7 +303,15 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             refresh();
         } else if (composing()) send(KEY,8);
         else {
-            if (!plain()) f=bridge.send(ERASED,0);
+            if (!plain()) {
+                // ERASED has already discarded the dialogue. Acknowledging a
+                // single-unit deletion lets Session validate a quick correction
+                // without reading the text that the editor removed.
+                nextCursor=cursor>0 ? cursor-1 : -1;
+                cursor=nextCursor;
+                f=bridge.send(ERASED,0);
+                refresh();
+            }
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
         }
     }
@@ -299,15 +327,20 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         if (composing()) {lastAction=now;send(KEY,32); return;}
         InputConnection c=getCurrentInputConnection();
         if (c==null) return;
-        if (!plain()) f=bridge.send(RESET,0);
         if (!newline && (customAction || action>EditorInfo.IME_ACTION_NONE)){
             if (lastAction!=0 && now-lastAction<350) return;
+            if (!plain()) reset();
             lastAction=now;
             c.performEditorAction(action);
         } else if(multiline) {
             // Raw Enter events can be intercepted as Send in chat editors.
+            if(!plain()) f=bridge.send(NEW_PARAGRAPH,0);
             commit("\n");
-        } else requestHideSelf(0);
+            refresh();
+        } else {
+            if(!plain()) reset();
+            requestHideSelf(0);
+        }
     }
     private void clearInk(){
         if(pad!=null) pad.clear();
@@ -487,6 +520,7 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         return super.onKeyDown(keyCode,event);
     }
     private void toolbar(){
+        showFullSentences=false;
         boolean showCode=hasCode && !showShelf && symbols==0;
         int mode=showShelf?20:plain()?(secure?11:numeric?12:failed?13:14):(chinese() && symbols==0 ? layout : 3);
         if(!plain() && !showShelf && symbols!=0) mode=chinese()?15:16;
@@ -571,7 +605,8 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         ui.add(parent,host,1);
         return content;
     }
-    private TextView numberLabel,readingLabel,category,split,nameMode;
+    private TextView numberLabel,readingLabel,category,split,nameMode,sentenceSwitch;
+    private boolean showFullSentences;
     private View prev,next;
     private int shownCount;
     private boolean inkChoices;
@@ -600,6 +635,12 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         }),ui.dp(42),MATCH_PARENT);
         lower=ui.line(false);
         top.addView(lower,MATCH_PARENT,ui.header-height);
+        sentenceSwitch=ui.label("全句",13,ui.blue);
+        ui.touch(sentenceSwitch,ui.key,2,1,7,()->{
+            showFullSentences=!showFullSentences;
+            candidates();
+        });
+        lower.addView(sentenceSwitch,ui.dp(44),MATCH_PARENT);
         choices=scroll(lower);
         prev=ui.icon(LEFT,"上一页",ui.muted,0,()->send(CLICK,-1));
         next=ui.icon(RIGHT,"下一页",ui.ink,0,()->send(CLICK,-2));
@@ -625,6 +666,24 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             caption.setSpan(new RelativeSizeSpan(.76f),0,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             item.setText(caption);
         } else item.setText(value);
+    }
+    private SentencePreview[] compareSentences(int count){
+        if(count==0 || f.word(0).length()<9) return null;
+        String[] words=new String[count];
+        for(int i=0;i<count;i++) words[i]=f.word(i);
+        int buttons=44+(f.has(PREV)?38:0)+(f.has(NEXT)?38:0);
+        int area=top.getWidth()-ui.dp(buttons);
+        int columns=area>0 ? (area/2-ui.dp(24))/ui.dp(ui.compact?18:20) : 6;
+        return SentencePreview.make(words,Math.min(11,columns));
+    }
+    private void showExcerpt(TextView item,String word,SentencePreview preview){
+        // The entire word is spoken by accessibility services. Tap and
+        // long-press actions retain the slot from the original engine frame.
+        item.setContentDescription(word);
+        SpannableString text=new SpannableString(preview.text);
+        if(preview.begin<preview.end)
+            text.setSpan(new ForegroundColorSpan(ui.blue),preview.begin,preview.end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        item.setText(text);
     }
     private void candidates(){
         if(upper==null) buildStrip();
@@ -658,6 +717,11 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
         for(;at<codes.getChildCount();at++) codes.getChildAt(at).setVisibility(View.GONE);
         int count=ink?inkWords.length:f.candidates();
         boolean literal=!ink && count==0 && !emoji && !f.has(MATH);
+        SentencePreview[] preview=ink || emoji || f.has(TOOLS|CONTINUATION)?null:compareSentences(count);
+        if(preview==null) showFullSentences=false;
+        sentenceSwitch.setVisibility(preview==null?View.GONE:View.VISIBLE);
+        sentenceSwitch.setText(showFullSentences?"差异":"全句");
+        sentenceSwitch.setContentDescription(showFullSentences?"只看候选差异":"显示完整候选句");
         shownCount=literal?1:count;
         inkChoices=ink;
         for(int i=0;i<shownCount;i++){
@@ -690,13 +754,24 @@ public final class Keyboard extends InputMethodService implements SharedPreferen
             }
             item.setVisibility(View.VISIBLE);
             item.setTextColor(i==0 || (!ink && f.suggestion()==i)?ui.blue:ui.ink);
-            showCandidate(item,ink?inkWords[i]:literal?f.raw():f.word(i),emoji);
+            if(!showFullSentences && preview!=null && preview[i]!=null)
+                showExcerpt(item,f.word(i),preview[i]);
+            else showCandidate(item,ink?inkWords[i]:literal?f.raw():f.word(i),emoji);
         }
         for(int i=shownCount;i<choices.getChildCount();i++) choices.getChildAt(i).setVisibility(View.GONE);
         prev.setVisibility(!ink && f.has(PREV)?View.VISIBLE:View.GONE);
         next.setVisibility(!ink && f.has(NEXT)?View.VISIBLE:View.GONE);
         HorizontalScrollView trail=(HorizontalScrollView)codes.getParent();
         if(f.has(MATH)) trail.post(()->trail.fullScroll(View.FOCUS_RIGHT));
+        else if(pinyin) {
+            TextView activeReading=readingLabel;
+            // Wait for the updated TextView width before following the end
+            // of the spelling. Keep manual horizontal scrolling available.
+            trail.post(()->{
+                if(activeReading==readingLabel)
+                    trail.scrollTo(Math.max(0,activeReading.getRight()-trail.getWidth()),0);
+            });
+        }
         else trail.scrollTo(0,0);
         ((HorizontalScrollView)choices.getParent()).scrollTo(0,0);
     }
