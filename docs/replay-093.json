@@ -1,0 +1,1350 @@
+{
+  "split": "test",
+  "complete": {
+    "sha256": "f8aaef28f9ec242c2541430ca9e49070da45bfa46e71d217b6c72d0a2f8f884c",
+    "sentences": 2304,
+    "characters": 44516,
+    "lengths": {
+      "5-8": {
+        "n": 292,
+        "characters": 2133,
+        "groups": {
+          "Full": {
+            "before": {
+              "first": 197,
+              "top3": 228,
+              "top5": 232,
+              "errors": 174
+            },
+            "after": {
+              "first": 197,
+              "top3": 228,
+              "top5": 232,
+              "errors": 174
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "Quarter": {
+            "before": {
+              "first": 124,
+              "top3": 175,
+              "top5": 185,
+              "errors": 356
+            },
+            "after": {
+              "first": 155,
+              "top3": 197,
+              "top5": 208,
+              "errors": 277
+            },
+            "gained": 32,
+            "lost": 1
+          },
+          "Alt": {
+            "before": {
+              "first": 76,
+              "top3": 113,
+              "top5": 124,
+              "errors": 635
+            },
+            "after": {
+              "first": 105,
+              "top3": 165,
+              "top5": 178,
+              "errors": 490
+            },
+            "gained": 33,
+            "lost": 4
+          },
+          "Initials": {
+            "before": {
+              "first": 8,
+              "top3": 11,
+              "top5": 15,
+              "errors": 1498
+            },
+            "after": {
+              "first": 29,
+              "top3": 49,
+              "top5": 63,
+              "errors": 1077
+            },
+            "gained": 22,
+            "lost": 1
+          }
+        }
+      },
+      "9-14": {
+        "n": 640,
+        "characters": 7663,
+        "groups": {
+          "Full": {
+            "before": {
+              "first": 437,
+              "top3": 506,
+              "top5": 525,
+              "errors": 388
+            },
+            "after": {
+              "first": 437,
+              "top3": 506,
+              "top5": 525,
+              "errors": 388
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "Quarter": {
+            "before": {
+              "first": 270,
+              "top3": 365,
+              "top5": 396,
+              "errors": 931
+            },
+            "after": {
+              "first": 335,
+              "top3": 449,
+              "top5": 480,
+              "errors": 687
+            },
+            "gained": 78,
+            "lost": 13
+          },
+          "Alt": {
+            "before": {
+              "first": 153,
+              "top3": 229,
+              "top5": 253,
+              "errors": 1658
+            },
+            "after": {
+              "first": 247,
+              "top3": 353,
+              "top5": 383,
+              "errors": 1200
+            },
+            "gained": 105,
+            "lost": 11
+          },
+          "Initials": {
+            "before": {
+              "first": 9,
+              "top3": 13,
+              "top5": 18,
+              "errors": 4861
+            },
+            "after": {
+              "first": 90,
+              "top3": 125,
+              "top5": 141,
+              "errors": 3355
+            },
+            "gained": 81,
+            "lost": 0
+          }
+        }
+      },
+      "15-24": {
+        "n": 686,
+        "characters": 13472,
+        "groups": {
+          "Full": {
+            "before": {
+              "first": 351,
+              "top3": 428,
+              "top5": 449,
+              "errors": 833
+            },
+            "after": {
+              "first": 351,
+              "top3": 428,
+              "top5": 449,
+              "errors": 833
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "Quarter": {
+            "before": {
+              "first": 153,
+              "top3": 223,
+              "top5": 249,
+              "errors": 1857
+            },
+            "after": {
+              "first": 237,
+              "top3": 348,
+              "top5": 377,
+              "errors": 1323
+            },
+            "gained": 98,
+            "lost": 14
+          },
+          "Alt": {
+            "before": {
+              "first": 54,
+              "top3": 91,
+              "top5": 107,
+              "errors": 3212
+            },
+            "after": {
+              "first": 150,
+              "top3": 247,
+              "top5": 273,
+              "errors": 2348
+            },
+            "gained": 97,
+            "lost": 1
+          },
+          "Initials": {
+            "before": {
+              "first": 0,
+              "top3": 1,
+              "top5": 1,
+              "errors": 8876
+            },
+            "after": {
+              "first": 37,
+              "top3": 70,
+              "top5": 86,
+              "errors": 6303
+            },
+            "gained": 37,
+            "lost": 0
+          }
+        }
+      },
+      "25-40": {
+        "n": 686,
+        "characters": 21248,
+        "groups": {
+          "Full": {
+            "before": {
+              "first": 243,
+              "top3": 288,
+              "top5": 312,
+              "errors": 1509
+            },
+            "after": {
+              "first": 243,
+              "top3": 288,
+              "top5": 312,
+              "errors": 1509
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "Quarter": {
+            "before": {
+              "first": 80,
+              "top3": 131,
+              "top5": 144,
+              "errors": 3080
+            },
+            "after": {
+              "first": 159,
+              "top3": 252,
+              "top5": 275,
+              "errors": 2316
+            },
+            "gained": 89,
+            "lost": 10
+          },
+          "Alt": {
+            "before": {
+              "first": 18,
+              "top3": 33,
+              "top5": 39,
+              "errors": 5334
+            },
+            "after": {
+              "first": 87,
+              "top3": 151,
+              "top5": 167,
+              "errors": 3923
+            },
+            "gained": 74,
+            "lost": 5
+          },
+          "Initials": {
+            "before": {
+              "first": 0,
+              "top3": 0,
+              "top5": 0,
+              "errors": 13793
+            },
+            "after": {
+              "first": 17,
+              "top3": 25,
+              "top5": 29,
+              "errors": 10494
+            },
+            "gained": 17,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "groups": {
+      "Full": {
+        "keys": 130533,
+        "before": {
+          "first": 1228,
+          "top3": 1450,
+          "top5": 1518,
+          "recall": 1562,
+          "errors": 2904
+        },
+        "after": {
+          "first": 1228,
+          "top3": 1450,
+          "top5": 1518,
+          "recall": 1562,
+          "errors": 2904
+        },
+        "gained": 0,
+        "lost": 0
+      },
+      "Quarter": {
+        "keys": 110538,
+        "before": {
+          "first": 627,
+          "top3": 894,
+          "top5": 974,
+          "recall": 1101,
+          "errors": 6224
+        },
+        "after": {
+          "first": 886,
+          "top3": 1246,
+          "top5": 1340,
+          "recall": 1520,
+          "errors": 4603
+        },
+        "gained": 297,
+        "lost": 38
+      },
+      "Alt": {
+        "keys": 88431,
+        "before": {
+          "first": 301,
+          "top3": 466,
+          "top5": 523,
+          "recall": 623,
+          "errors": 10839
+        },
+        "after": {
+          "first": 589,
+          "top3": 916,
+          "top5": 1001,
+          "recall": 1183,
+          "errors": 7961
+        },
+        "gained": 309,
+        "lost": 21
+      },
+      "Initials": {
+        "keys": 44516,
+        "before": {
+          "first": 17,
+          "top3": 25,
+          "top5": 34,
+          "recall": 48,
+          "errors": 29028
+        },
+        "after": {
+          "first": 173,
+          "top3": 269,
+          "top5": 319,
+          "recall": 405,
+          "errors": 21229
+        },
+        "gained": 157,
+        "lost": 1
+      }
+    }
+  },
+  "paired": {
+    "full-empty": {
+      "n": 400,
+      "sha256": "87a4c8bfdee72ef8965a8c9d3a142e13c375fccaa864ce2aebdb0d5a4226dda3",
+      "before": {
+        "first": 178,
+        "top3": 361,
+        "top5": 388,
+        "both": 0
+      },
+      "after": {
+        "first": 178,
+        "top3": 361,
+        "top5": 388,
+        "both": 0
+      },
+      "gained": 0,
+      "lost": 0
+    },
+    "full-draft": {
+      "n": 400,
+      "sha256": "07e4b1587a8f643393dff14689494da96b6f2f8141077da993a1ca85b6a4481b",
+      "before": {
+        "first": 234,
+        "top3": 372,
+        "top5": 390,
+        "both": 46
+      },
+      "after": {
+        "first": 248,
+        "top3": 372,
+        "top5": 388,
+        "both": 60
+      },
+      "gained": 16,
+      "lost": 2
+    },
+    "full-prior": {
+      "n": 400,
+      "sha256": "9fc879dfab67ba8309e1f26359a5be095fcdcd3ab3c2aa9c02a18b4c9a4d2bbe",
+      "before": {
+        "first": 192,
+        "top3": 367,
+        "top5": 390,
+        "both": 17
+      },
+      "after": {
+        "first": 203,
+        "top3": 366,
+        "top5": 392,
+        "both": 26
+      },
+      "gained": 15,
+      "lost": 4
+    },
+    "full-cue": {
+      "n": 400,
+      "sha256": "638304548835c132d819107df2159f8094638fbfea917f08c49e9d83b80bccd5",
+      "before": {
+        "first": 238,
+        "top3": 372,
+        "top5": 391,
+        "both": 49
+      },
+      "after": {
+        "first": 257,
+        "top3": 374,
+        "top5": 391,
+        "both": 68
+      },
+      "gained": 24,
+      "lost": 5,
+      "historyEffect": {
+        "both": {
+          "n": 360,
+          "before": {
+            "draft": {
+              "first": 215,
+              "top3": 335,
+              "top5": 351
+            },
+            "cue": {
+              "first": 218,
+              "top3": 336,
+              "top5": 352
+            },
+            "gained": 9,
+            "lost": 6
+          },
+          "after": {
+            "draft": {
+              "first": 227,
+              "top3": 334,
+              "top5": 349
+            },
+            "cue": {
+              "first": 235,
+              "top3": 337,
+              "top5": 352
+            },
+            "gained": 12,
+            "lost": 4
+          }
+        },
+        "multipleTurns": {
+          "n": 327,
+          "before": {
+            "draft": {
+              "first": 195,
+              "top3": 304,
+              "top5": 318
+            },
+            "cue": {
+              "first": 198,
+              "top3": 305,
+              "top5": 319
+            },
+            "gained": 9,
+            "lost": 6
+          },
+          "after": {
+            "draft": {
+              "first": 204,
+              "top3": 303,
+              "top5": 316
+            },
+            "cue": {
+              "first": 211,
+              "top3": 306,
+              "top5": 319
+            },
+            "gained": 11,
+            "lost": 4
+          }
+        },
+        "over128": {
+          "n": 261,
+          "before": {
+            "draft": {
+              "first": 157,
+              "top3": 242,
+              "top5": 253
+            },
+            "cue": {
+              "first": 158,
+              "top3": 243,
+              "top5": 254
+            },
+            "gained": 7,
+            "lost": 6
+          },
+          "after": {
+            "draft": {
+              "first": 163,
+              "top3": 241,
+              "top5": 252
+            },
+            "cue": {
+              "first": 166,
+              "top3": 243,
+              "top5": 254
+            },
+            "gained": 7,
+            "lost": 4
+          }
+        }
+      }
+    },
+    "letters-empty": {
+      "n": 360,
+      "sha256": "0c121e4efad0fb5aee2768f67cfdf96b19bcce1d35e21962c9df9c922ddf3b54",
+      "before": {
+        "first": 101,
+        "top3": 213,
+        "top5": 256,
+        "both": 0
+      },
+      "after": {
+        "first": 101,
+        "top3": 213,
+        "top5": 257,
+        "both": 0
+      },
+      "gained": 0,
+      "lost": 0
+    },
+    "letters-draft": {
+      "n": 360,
+      "sha256": "b10db22fbae86d1d5ae2fec8da7ea4e6c65a11c303df21d11aa4dad5de27a2d5",
+      "before": {
+        "first": 108,
+        "top3": 223,
+        "top5": 268,
+        "both": 2
+      },
+      "after": {
+        "first": 177,
+        "top3": 262,
+        "top5": 292,
+        "both": 36
+      },
+      "gained": 78,
+      "lost": 9
+    },
+    "letters-prior": {
+      "n": 360,
+      "sha256": "3364b85bc8a77799e5ef9e0f19f4e9e426b35e7ed7512a7fad634e0cc170c115",
+      "before": {
+        "first": 107,
+        "top3": 214,
+        "top5": 257,
+        "both": 2
+      },
+      "after": {
+        "first": 142,
+        "top3": 230,
+        "top5": 268,
+        "both": 17
+      },
+      "gained": 49,
+      "lost": 14
+    },
+    "letters-cue": {
+      "n": 360,
+      "sha256": "5293abb4201af20d3348701a333472d95b41578d45d67bcb27216413219200b3",
+      "before": {
+        "first": 112,
+        "top3": 223,
+        "top5": 267,
+        "both": 4
+      },
+      "after": {
+        "first": 187,
+        "top3": 267,
+        "top5": 296,
+        "both": 44
+      },
+      "gained": 84,
+      "lost": 9,
+      "historyEffect": {
+        "both": {
+          "n": 337,
+          "before": {
+            "draft": {
+              "first": 104,
+              "top3": 213,
+              "top5": 255
+            },
+            "cue": {
+              "first": 107,
+              "top3": 213,
+              "top5": 254
+            },
+            "gained": 3,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 169,
+              "top3": 248,
+              "top5": 276
+            },
+            "cue": {
+              "first": 177,
+              "top3": 253,
+              "top5": 282
+            },
+            "gained": 11,
+            "lost": 3
+          }
+        },
+        "multipleTurns": {
+          "n": 309,
+          "before": {
+            "draft": {
+              "first": 98,
+              "top3": 197,
+              "top5": 236
+            },
+            "cue": {
+              "first": 99,
+              "top3": 197,
+              "top5": 235
+            },
+            "gained": 1,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 157,
+              "top3": 225,
+              "top5": 252
+            },
+            "cue": {
+              "first": 164,
+              "top3": 230,
+              "top5": 258
+            },
+            "gained": 10,
+            "lost": 3
+          }
+        },
+        "over128": {
+          "n": 229,
+          "before": {
+            "draft": {
+              "first": 72,
+              "top3": 146,
+              "top5": 173
+            },
+            "cue": {
+              "first": 72,
+              "top3": 145,
+              "top5": 172
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 110,
+              "top3": 164,
+              "top5": 182
+            },
+            "cue": {
+              "first": 115,
+              "top3": 166,
+              "top5": 185
+            },
+            "gained": 6,
+            "lost": 1
+          }
+        }
+      }
+    },
+    "phrase-empty": {
+      "n": 300,
+      "sha256": "cbb4932b11b1987675b61fe723824d39b1d4b083474cd48f972f055dd3d311f6",
+      "before": {
+        "first": 27,
+        "top3": 50,
+        "top5": 66,
+        "both": 0
+      },
+      "after": {
+        "first": 29,
+        "top3": 56,
+        "top5": 80,
+        "both": 0
+      },
+      "gained": 3,
+      "lost": 1
+    },
+    "phrase-draft": {
+      "n": 300,
+      "sha256": "3836bc422ca4c93ac1489f2039a6050ea99c0ed3e2abec3ed7ccbbf9c70c21bc",
+      "before": {
+        "first": 32,
+        "top3": 58,
+        "top5": 79,
+        "both": 0
+      },
+      "after": {
+        "first": 45,
+        "top3": 76,
+        "top5": 104,
+        "both": 2
+      },
+      "gained": 15,
+      "lost": 2
+    },
+    "phrase-prior": {
+      "n": 300,
+      "sha256": "08d67147c548f1eea2a17918fefed3f716e9bd32e1eec76e4fc316b4a1e851c7",
+      "before": {
+        "first": 28,
+        "top3": 53,
+        "top5": 68,
+        "both": 0
+      },
+      "after": {
+        "first": 38,
+        "top3": 66,
+        "top5": 91,
+        "both": 1
+      },
+      "gained": 13,
+      "lost": 3
+    },
+    "phrase-cue": {
+      "n": 300,
+      "sha256": "c6cfae3fd52cc7bcfbe958361defff5ca57608c521aa697558e3f410fba0f63c",
+      "before": {
+        "first": 34,
+        "top3": 61,
+        "top5": 76,
+        "both": 0
+      },
+      "after": {
+        "first": 47,
+        "top3": 86,
+        "top5": 112,
+        "both": 2
+      },
+      "gained": 16,
+      "lost": 3,
+      "historyEffect": {
+        "both": {
+          "n": 256,
+          "before": {
+            "draft": {
+              "first": 29,
+              "top3": 53,
+              "top5": 70
+            },
+            "cue": {
+              "first": 30,
+              "top3": 55,
+              "top5": 68
+            },
+            "gained": 1,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 42,
+              "top3": 69,
+              "top5": 89
+            },
+            "cue": {
+              "first": 43,
+              "top3": 76,
+              "top5": 96
+            },
+            "gained": 3,
+            "lost": 2
+          }
+        },
+        "multipleTurns": {
+          "n": 230,
+          "before": {
+            "draft": {
+              "first": 29,
+              "top3": 50,
+              "top5": 66
+            },
+            "cue": {
+              "first": 30,
+              "top3": 52,
+              "top5": 64
+            },
+            "gained": 1,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 42,
+              "top3": 65,
+              "top5": 82
+            },
+            "cue": {
+              "first": 42,
+              "top3": 71,
+              "top5": 89
+            },
+            "gained": 2,
+            "lost": 2
+          }
+        },
+        "over128": {
+          "n": 182,
+          "before": {
+            "draft": {
+              "first": 20,
+              "top3": 40,
+              "top5": 52
+            },
+            "cue": {
+              "first": 21,
+              "top3": 42,
+              "top5": 53
+            },
+            "gained": 1,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 30,
+              "top3": 48,
+              "top5": 63
+            },
+            "cue": {
+              "first": 30,
+              "top3": 53,
+              "top5": 70
+            },
+            "gained": 2,
+            "lost": 2
+          }
+        }
+      }
+    }
+  },
+  "ordinary": {
+    "full-empty": {
+      "n": 512,
+      "sha256": "f4a376bb4288b0480e77698662480c9bb4b0bc8429306cdc528585122b78388d",
+      "before": {
+        "first": 484,
+        "top3": 510,
+        "top5": 511
+      },
+      "after": {
+        "first": 484,
+        "top3": 510,
+        "top5": 511
+      },
+      "gained": 0,
+      "lost": 0
+    },
+    "full-draft": {
+      "n": 512,
+      "sha256": "3c805869b4dbc39bf85d177bb6d1fd7e5f2ca5a165ef12378ad22290903ae64c",
+      "before": {
+        "first": 495,
+        "top3": 511,
+        "top5": 512
+      },
+      "after": {
+        "first": 500,
+        "top3": 510,
+        "top5": 511
+      },
+      "gained": 5,
+      "lost": 0
+    },
+    "full-prior": {
+      "n": 512,
+      "sha256": "6e713e4451581d1879970929dd08387d4e50e8fabd41ef65adc9865f2d601bc1",
+      "before": {
+        "first": 488,
+        "top3": 510,
+        "top5": 511
+      },
+      "after": {
+        "first": 487,
+        "top3": 510,
+        "top5": 511
+      },
+      "gained": 1,
+      "lost": 2
+    },
+    "full-cue": {
+      "n": 512,
+      "sha256": "7592499603e4f13acc7593bafd16a72b2d226f88d7a452d8edd6d1a59f97b6ba",
+      "before": {
+        "first": 497,
+        "top3": 511,
+        "top5": 512
+      },
+      "after": {
+        "first": 501,
+        "top3": 510,
+        "top5": 511
+      },
+      "gained": 5,
+      "lost": 1,
+      "historyEffect": {
+        "both": {
+          "n": 416,
+          "before": {
+            "draft": {
+              "first": 404,
+              "top3": 415,
+              "top5": 416
+            },
+            "cue": {
+              "first": 405,
+              "top3": 415,
+              "top5": 416
+            },
+            "gained": 2,
+            "lost": 1
+          },
+          "after": {
+            "draft": {
+              "first": 407,
+              "top3": 414,
+              "top5": 415
+            },
+            "cue": {
+              "first": 407,
+              "top3": 414,
+              "top5": 415
+            },
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "multipleTurns": {
+          "n": 352,
+          "before": {
+            "draft": {
+              "first": 342,
+              "top3": 351,
+              "top5": 352
+            },
+            "cue": {
+              "first": 343,
+              "top3": 351,
+              "top5": 352
+            },
+            "gained": 2,
+            "lost": 1
+          },
+          "after": {
+            "draft": {
+              "first": 344,
+              "top3": 350,
+              "top5": 351
+            },
+            "cue": {
+              "first": 344,
+              "top3": 350,
+              "top5": 351
+            },
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "over128": {
+          "n": 249,
+          "before": {
+            "draft": {
+              "first": 243,
+              "top3": 249,
+              "top5": 249
+            },
+            "cue": {
+              "first": 243,
+              "top3": 249,
+              "top5": 249
+            },
+            "gained": 1,
+            "lost": 1
+          },
+          "after": {
+            "draft": {
+              "first": 243,
+              "top3": 248,
+              "top5": 248
+            },
+            "cue": {
+              "first": 243,
+              "top3": 248,
+              "top5": 248
+            },
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "letters-empty": {
+      "n": 512,
+      "sha256": "d18f88ee14bed2de45636740b4950a6ec759753ae987bda9bb18dc24434ad356",
+      "before": {
+        "first": 169,
+        "top3": 293,
+        "top5": 341
+      },
+      "after": {
+        "first": 170,
+        "top3": 294,
+        "top5": 343
+      },
+      "gained": 1,
+      "lost": 0
+    },
+    "letters-draft": {
+      "n": 512,
+      "sha256": "dc0611169b0e3750614baed165e82c0fed209eb51d04e338e67152685b33b7da",
+      "before": {
+        "first": 206,
+        "top3": 328,
+        "top5": 371
+      },
+      "after": {
+        "first": 321,
+        "top3": 394,
+        "top5": 416
+      },
+      "gained": 123,
+      "lost": 8
+    },
+    "letters-prior": {
+      "n": 512,
+      "sha256": "cbdba0ea353976eaa63a6f6a4d3c4c6268152bc626df02ecb9bc5a24c7820c8a",
+      "before": {
+        "first": 185,
+        "top3": 294,
+        "top5": 349
+      },
+      "after": {
+        "first": 239,
+        "top3": 342,
+        "top5": 382
+      },
+      "gained": 76,
+      "lost": 22
+    },
+    "letters-cue": {
+      "n": 512,
+      "sha256": "69273d26b3a1fe2b2ea0be82dc84b92896b6a34319b58edf38da33baf2f3a23a",
+      "before": {
+        "first": 206,
+        "top3": 325,
+        "top5": 370
+      },
+      "after": {
+        "first": 326,
+        "top3": 396,
+        "top5": 424
+      },
+      "gained": 133,
+      "lost": 13,
+      "historyEffect": {
+        "both": {
+          "n": 416,
+          "before": {
+            "draft": {
+              "first": 171,
+              "top3": 266,
+              "top5": 300
+            },
+            "cue": {
+              "first": 170,
+              "top3": 261,
+              "top5": 299
+            },
+            "gained": 5,
+            "lost": 6
+          },
+          "after": {
+            "draft": {
+              "first": 263,
+              "top3": 322,
+              "top5": 338
+            },
+            "cue": {
+              "first": 262,
+              "top3": 318,
+              "top5": 342
+            },
+            "gained": 9,
+            "lost": 10
+          }
+        },
+        "multipleTurns": {
+          "n": 352,
+          "before": {
+            "draft": {
+              "first": 147,
+              "top3": 229,
+              "top5": 260
+            },
+            "cue": {
+              "first": 145,
+              "top3": 225,
+              "top5": 259
+            },
+            "gained": 4,
+            "lost": 6
+          },
+          "after": {
+            "draft": {
+              "first": 218,
+              "top3": 270,
+              "top5": 286
+            },
+            "cue": {
+              "first": 217,
+              "top3": 266,
+              "top5": 289
+            },
+            "gained": 8,
+            "lost": 9
+          }
+        },
+        "over128": {
+          "n": 249,
+          "before": {
+            "draft": {
+              "first": 105,
+              "top3": 158,
+              "top5": 178
+            },
+            "cue": {
+              "first": 103,
+              "top3": 157,
+              "top5": 181
+            },
+            "gained": 2,
+            "lost": 4
+          },
+          "after": {
+            "draft": {
+              "first": 145,
+              "top3": 186,
+              "top5": 199
+            },
+            "cue": {
+              "first": 145,
+              "top3": 181,
+              "top5": 199
+            },
+            "gained": 6,
+            "lost": 6
+          }
+        }
+      }
+    },
+    "one-empty": {
+      "n": 512,
+      "sha256": "83594ba2ec5a375f89f97b30de40d0502d0ffdc4467890680c9e07631acb0708",
+      "before": {
+        "first": 212,
+        "top3": 307,
+        "top5": 345
+      },
+      "after": {
+        "first": 212,
+        "top3": 307,
+        "top5": 345
+      },
+      "gained": 0,
+      "lost": 0
+    },
+    "one-draft": {
+      "n": 512,
+      "sha256": "0cd086d4bd083ac188dd89f8e6bb95ed0428aebff0f1db7dd096d02aba9718f4",
+      "before": {
+        "first": 181,
+        "top3": 314,
+        "top5": 350
+      },
+      "after": {
+        "first": 329,
+        "top3": 400,
+        "top5": 424
+      },
+      "gained": 152,
+      "lost": 4
+    },
+    "one-prior": {
+      "n": 512,
+      "sha256": "6ff2d7ee195241402c8e7fc83a799e6fe6b5fa5d69bd60430a61c469804f7419",
+      "before": {
+        "first": 212,
+        "top3": 308,
+        "top5": 346
+      },
+      "after": {
+        "first": 212,
+        "top3": 308,
+        "top5": 346
+      },
+      "gained": 0,
+      "lost": 0
+    },
+    "one-cue": {
+      "n": 512,
+      "sha256": "c2948ca6d278a5f264f3a7c50b4db2f4fc5cf0f010ad67fd28a4a71eb3127347",
+      "before": {
+        "first": 181,
+        "top3": 316,
+        "top5": 349
+      },
+      "after": {
+        "first": 330,
+        "top3": 402,
+        "top5": 426
+      },
+      "gained": 153,
+      "lost": 4,
+      "historyEffect": {
+        "both": {
+          "n": 448,
+          "before": {
+            "draft": {
+              "first": 164,
+              "top3": 280,
+              "top5": 311
+            },
+            "cue": {
+              "first": 164,
+              "top3": 282,
+              "top5": 310
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 286,
+              "top3": 352,
+              "top5": 374
+            },
+            "cue": {
+              "first": 287,
+              "top3": 354,
+              "top5": 376
+            },
+            "gained": 2,
+            "lost": 1
+          }
+        },
+        "multipleTurns": {
+          "n": 388,
+          "before": {
+            "draft": {
+              "first": 142,
+              "top3": 242,
+              "top5": 269
+            },
+            "cue": {
+              "first": 142,
+              "top3": 243,
+              "top5": 268
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 248,
+              "top3": 307,
+              "top5": 324
+            },
+            "cue": {
+              "first": 249,
+              "top3": 309,
+              "top5": 326
+            },
+            "gained": 2,
+            "lost": 1
+          }
+        },
+        "over128": {
+          "n": 269,
+          "before": {
+            "draft": {
+              "first": 104,
+              "top3": 175,
+              "top5": 194
+            },
+            "cue": {
+              "first": 104,
+              "top3": 176,
+              "top5": 193
+            },
+            "gained": 0,
+            "lost": 0
+          },
+          "after": {
+            "draft": {
+              "first": 167,
+              "top3": 208,
+              "top5": 222
+            },
+            "cue": {
+              "first": 167,
+              "top3": 210,
+              "top5": 223
+            },
+            "gained": 1,
+            "lost": 1
+          }
+        }
+      }
+    }
+  }
+}

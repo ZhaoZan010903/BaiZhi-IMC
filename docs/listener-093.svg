@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 558" width="1200" height="558" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">打完「乘法」，再敲 chu 和 fa</title>
+<desc id="desc">最近 500 字依距离汇总成六个 96 维向量，与本次读音拼接。乘法的法落在第一段，乘落在第二段。四层 Transformer 每层四个 24 维注意力头。</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2=".25"><stop stop-color="#f5f9ff"/><stop offset="1" stop-color="#eaf2ff"/></linearGradient>
+  <marker id="blue" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#729ff2"/></marker>
+  <marker id="green" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#4fb3a3"/></marker>
+  <style>
+    text{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+    .num{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+    .flow,.pulse{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .flow{stroke-dasharray:15 150;animation:move 6.8s ease-in-out infinite}
+      .pulse{animation:light 6.8s ease-in-out infinite}
+      @keyframes move{0%{stroke-dashoffset:16;opacity:0}4%{opacity:1}19%{opacity:1}24%,100%{stroke-dashoffset:-100;opacity:0}}
+      @keyframes light{0%,24%,100%{opacity:0}6%,18%{opacity:.9}}
+    }
+  </style>
+</defs>
+<rect x="0" y="0" width="1200" height="558" rx="26" fill="url(#paper)" stroke="none" />
+<text x="42" y="58" font-size="31" fill="#142f54" font-weight="700" text-anchor="start" >打完「乘法」，再敲 chu 和 fa</text>
+<text x="1156" y="55" font-size="19" fill="#1553df" font-weight="600" text-anchor="end" class="num">03  /  TRANSFORMER</text>
+<rect x="30" y="88" width="1140" height="222" rx="18" fill="#ffffff" stroke="none" />
+<text x="56" y="127" font-size="22" fill="#1553df" font-weight="700" text-anchor="start" >最近 500 个已确认汉字</text>
+<text x="848" y="127" font-size="22" fill="#067a70" font-weight="700" text-anchor="start" >本次已输入的读音</text>
+<text x="56" y="176" font-size="20" fill="#506c93" font-weight="500" text-anchor="start" >距光标</text>
+<text x="56" y="239" font-size="20" fill="#506c93" font-weight="500" text-anchor="start" >例子</text>
+<text x="191" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >1</text>
+<rect x="142" y="196" width="98" height="66" rx="12" fill="#e1ecff" stroke="none" />
+<text x="191" y="239" font-size="30" fill="#1553df" font-weight="600" text-anchor="middle" >法</text>
+<rect x="142" y="196" width="98" height="66" rx="12" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0s"/>
+<text x="302" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >2</text>
+<rect x="253" y="196" width="98" height="66" rx="12" fill="#e1ecff" stroke="none" />
+<text x="302" y="239" font-size="30" fill="#1553df" font-weight="600" text-anchor="middle" >乘</text>
+<rect x="253" y="196" width="98" height="66" rx="12" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0.18s"/>
+<text x="413" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >3–8</text>
+<rect x="364" y="196" width="98" height="66" rx="12" fill="#f2f6fd" stroke="none" />
+<text x="413" y="239" font-size="20" fill="#6880a3" font-weight="600" text-anchor="middle" >空</text>
+<rect x="364" y="196" width="98" height="66" rx="12" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0.36s"/>
+<text x="524" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >9–32</text>
+<rect x="475" y="196" width="98" height="66" rx="12" fill="#f2f6fd" stroke="none" />
+<text x="524" y="239" font-size="20" fill="#6880a3" font-weight="600" text-anchor="middle" >空</text>
+<rect x="475" y="196" width="98" height="66" rx="12" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0.54s"/>
+<text x="635" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >33–128</text>
+<rect x="586" y="196" width="98" height="66" rx="12" fill="#f2f6fd" stroke="none" />
+<text x="635" y="239" font-size="20" fill="#6880a3" font-weight="600" text-anchor="middle" >空</text>
+<rect x="586" y="196" width="98" height="66" rx="12" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0.72s"/>
+<text x="746" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >129–500</text>
+<rect x="697" y="196" width="98" height="66" rx="12" fill="#f2f6fd" stroke="none" />
+<text x="746" y="239" font-size="20" fill="#6880a3" font-weight="600" text-anchor="middle" >空</text>
+<rect x="697" y="196" width="98" height="66" rx="12" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0.8999999999999999s"/>
+<text x="925" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >音节 1</text>
+<rect x="864" y="196" width="122" height="66" rx="12" fill="#def6f2" stroke="none" />
+<text x="925" y="239" font-size="27" fill="#067a70" font-weight="600" text-anchor="middle" >chu</text>
+<rect x="864" y="196" width="122" height="66" rx="12" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:1.08s"/>
+<text x="1069" y="176" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >音节 2</text>
+<rect x="1008" y="196" width="122" height="66" rx="12" fill="#def6f2" stroke="none" />
+<text x="1069" y="239" font-size="27" fill="#067a70" font-weight="600" text-anchor="middle" >fa</text>
+<rect x="1008" y="196" width="122" height="66" rx="12" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:1.26s"/>
+<text x="481" y="294" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >六个位置，每个位置 96 维</text>
+<text x="996" y="294" font-size="19" fill="#506c93" font-weight="500" text-anchor="middle" >最多 48 个位置</text>
+<path d="M480 313V340" stroke="#94b8fa" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#blue)"/><path d="M480 313V340" stroke="#1553df" stroke-width="3.3" fill="none" stroke-linecap="round" class="flow" pathLength="100" style="animation-delay:1.4s"/>
+<path d="M996 313V340" stroke="#82cfc3" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#green)"/><path d="M996 313V340" stroke="#067a70" stroke-width="3.3" fill="none" stroke-linecap="round" class="flow" pathLength="100" style="animation-delay:1.4s"/>
+<rect x="30" y="349" width="1140" height="120" rx="18" fill="#173f91" stroke="none" />
+<text x="60" y="399" font-size="25" fill="#ffffff" font-weight="700" text-anchor="start" >重复 4 层</text>
+<text x="60" y="437" font-size="21" fill="#c3ddff" font-weight="500" text-anchor="start" >每层 4 个头</text>
+<rect x="245" y="369" width="401" height="80" rx="12" fill="#2457ae" stroke="none" />
+<text x="445" y="401" font-size="21" fill="#ffffff" font-weight="600" text-anchor="middle" >归一化 → 自注意力 → 残差相加</text>
+<text x="445" y="431" font-size="18" fill="#d4ebff" font-weight="500" text-anchor="middle" >每个头 24 维，拼回 96 维</text>
+<path d="M663 410h42m-10-9 10 9-10 9" stroke="#a6efdd" stroke-width="2.5" fill="none" stroke-linecap="round" />
+<rect x="726" y="369" width="412" height="80" rx="12" fill="#2457ae" stroke="none" />
+<text x="932" y="401" font-size="21" fill="#ffffff" font-weight="600" text-anchor="middle" >归一化 → 前馈网络 → 残差相加</text>
+<text x="932" y="431" font-size="19" fill="#d4ebff" font-weight="500" text-anchor="middle" >96 → 192 → SiLU → 96</text>
+<text x="600" y="519" font-size="21" fill="#506c93" font-weight="500" text-anchor="middle" >这里只有「乘法」两个历史字。空段保留位置向量，读音位置负责给候选字打分。</text>
+</svg>

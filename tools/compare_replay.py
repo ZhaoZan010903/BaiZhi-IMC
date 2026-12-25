@@ -46,6 +46,7 @@ def sentence_run(items, path):
     modes = {row[0] for row in items}
     require(len(output) == len(items) + len(modes), f"{path}: incomplete output")
     ranks = {mode: [] for mode in modes}
+    diffs = {mode: [] for mode in modes}
     errors, sizes, keys = Counter(), Counter(), Counter()
     for i, (mode, history, code, goal) in enumerate(items):
         group, typed, label, pos, diff, reading, *shown = output[i].split("\t")
@@ -57,6 +58,7 @@ def sentence_run(items, path):
         require(int(diff) == edit(shown[0] if shown else "", goal),
                 f"{path}: edit mismatch on row {i + 1}")
         ranks[mode].append(rank)
+        diffs[mode].append(int(diff))
         errors[mode] += int(diff)
         sizes[mode] += len(goal)
         keys[mode] += len(typed)
@@ -71,7 +73,7 @@ def sentence_run(items, path):
             if key != "top3":
                 require(int(values[key]) == value, f"{path}: inconsistent {mode}/{key}")
         results[mode] = result
-    return ranks, results
+    return ranks, results, diffs
 
 
 def sentences(source, before, after):
@@ -81,11 +83,50 @@ def sentences(source, before, after):
     require(expected and len(items) == 4 * len(expected), "invalid sentence groups")
     for mode in modes:
         require([r[-1] for r in items if r[0] == mode] == expected, f"targets differ for {mode}")
-    left, a = sentence_run(items, before)
-    right, b = sentence_run(items, after)
+    left, a, err_a = sentence_run(items, before)
+    right, b, err_b = sentence_run(items, after)
+    # Same length bands used when the sample was selected, before either run.
+    bands = {}
+    require(all(5 <= len(s) <= 40 for s in expected), "unexpected turn length")
+    for lo, hi in ((5, 8), (9, 14), (15, 24), (25, 40)):
+        idx = [i for i, s in enumerate(expected) if lo <= len(s) <= hi]
+        groups = {}
+        for key in modes:
+            x, y = [left[key][i] for i in idx], [right[key][i] for i in idx]
+            groups[key] = dict(before=dict(**summarize(x), errors=sum(err_a[key][i] for i in idx)),
+                               after=dict(**summarize(y), errors=sum(err_b[key][i] for i in idx)),
+                               **changes(x, y))
+        bands[f"{lo}-{hi}"] = dict(n=len(idx), characters=sum(len(expected[i]) for i in idx), groups=groups)
     return dict(sha256=digest(source), sentences=len(expected), characters=sum(map(len, expected)),
+                lengths=bands,
                 groups={k: dict(keys=sum(len(s) for m, _, s, _ in items if m == k),
                                 before=a[k], after=b[k], **changes(left[k], right[k])) for k in modes})
+
+
+def history_effect(cues, ranks):
+    """Change only the previous turns, keeping a nonempty current draft fixed."""
+    both, multi, distant = [], [], []
+    for i, (empty, draft, prior, cue) in enumerate(zip(*(cues[k] for k in ("empty", "draft", "prior", "cue")),
+                                                      strict=True)):
+        require(not empty and cue == "|".join(part for part in (prior, draft) if part),
+                "history does not reconstruct the original cue")
+        require(len(cue.replace("|", "").replace(".", "")) <= 500, "history exceeds the window")
+        if not prior or not draft:
+            continue
+        both.append(i)
+        if prior.count(".") >= 2:
+            multi.append(i)
+        if len(prior.replace("|", "").replace(".", "")) > 128:
+            distant.append(i)
+    result = {}
+    for label, idx in (("both", both), ("multipleTurns", multi), ("over128", distant)):
+        section = dict(n=len(idx))
+        for j, side in enumerate(("before", "after")):
+            draft = [ranks["draft"][j][i] for i in idx]
+            cue = [ranks["cue"][j][i] for i in idx]
+            section[side] = dict(draft=summarize(draft), cue=summarize(cue), **changes(draft, cue))
+        result[label] = section
+    return result
 
 
 def words(before, after, split, paired):
@@ -94,6 +135,7 @@ def words(before, after, split, paired):
     groups = ("full", "letters", "phrase" if paired else "one")
     for group in groups:
         ref = None
+        cues, mode_ranks = {}, {}
         for mode in ("empty", "draft", "prior", "cue"):
             key = group + "-" + mode
             f = stem + "-" + key
@@ -101,6 +143,7 @@ def words(before, after, split, paired):
             require(paths[0].read_bytes() == paths[1].read_bytes(), f"{key}: input mismatch")
             inputs = [line.split("\t") for line in lines(paths[0])]
             require(inputs and all(row[0] == group for row in inputs), f"{key}: missing cases")
+            cues[mode] = [row[1] for row in inputs]
             labels = [(row[2], row[3]) for row in inputs]
             if ref is None:
                 ref = labels
@@ -116,13 +159,18 @@ def words(before, after, split, paired):
                 rows = [line.split("\t") for line in log if line.startswith(group + "\t")]
                 require([(r[1], r[2]) for r in rows] == labels, f"{key}: misaligned results")
                 seq = [int(row[3]) for row in rows]
-                require(all(k >= 0 for k in seq), f"{key}: invalid ranks")
+                for row, position in zip(rows, seq, strict=True):
+                    shown = row[4:]
+                    actual = shown.index(row[2]) + 1 if row[2] in shown else 0
+                    require(actual == position, f"{key}: rank differs from displayed candidates")
                 stats = summarize(seq)
                 if paired:
                     stats["both"] = sum(a == b == 1 for a, b in zip(seq[::2], seq[1::2], strict=True))
                 summary[side] = stats
                 ranks.append(seq)
+            mode_ranks[mode] = ranks
             results[key] = {**summary, **changes(*ranks)}
+        results[group + "-cue"]["historyEffect"] = history_effect(cues, mode_ranks)
     return results
 
 

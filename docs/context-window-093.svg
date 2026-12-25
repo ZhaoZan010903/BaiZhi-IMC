@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="408" viewBox="0 0 1120 408" role="img" aria-labelledby="title desc">
+  <title id="title">多输入一个字，为什么 chufa 的首选变了？</title>
+  <desc id="desc">两次独立测试都以乘法开始，中间分九段输入填充字。498 个填充字之后，最近 500 字中还留着乘法，除法排第一。499 个填充字之后，乘字离开窗口，出发排第一，除法回到第四。</desc>
+  <defs>
+    <linearGradient id="sheet" x2="1" y2=".26">
+      <stop stop-color="#f6faff"/><stop offset="1" stop-color="#eaf3ff"/>
+    </linearGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1.6" fill="#aac4ef"/>
+    </pattern>
+    <style>
+      text{font:500 22px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203c62}
+      .title{font-size:27px;font-weight:700;fill:#143052}
+      .note{font-size:18px;fill:#536e95}
+      .cap{font-weight:600;font-size:18px;fill:#526b92}
+      .hit{font-size:25px;font-weight:700;fill:#1754d6}
+      .key{font:600 24px Consolas,monospace;fill:#1b52c0}
+      .side{font:600 20px Consolas,monospace;fill:#5974a2}
+      .first{fill:#e6f0ff;stroke:#a9c6ff}
+      .path,.trail{fill:none;stroke:#b4c8ed;stroke-width:2.5;stroke-linecap:round}
+      .trail{stroke:#2168ed;stroke-dasharray:18 235;animation:trace 7s ease-in-out infinite}
+      .ring{fill:none;stroke:#397aff;stroke-width:2.5;opacity:0;animation:active 7s ease-in-out infinite}
+      .late{animation-delay:3.5s}
+      @keyframes trace{0%,6%{stroke-dashoffset:20}34%,100%{stroke-dashoffset:-222}}
+      @keyframes active{0%,24%,51%,100%{opacity:0}31%,45%{opacity:1}}
+      @media(prefers-reduced-motion:reduce){.trail,.ring{display:none;animation:none}}
+    </style>
+  </defs>
+  <rect width="1120" height="408" rx="24" fill="url(#sheet)"/>
+  <text class="title" x="38" y="53">同样从「乘法」开始，多打一个字会怎样？</text>
+  <text class="note" x="1080" y="51" text-anchor="end">独立会话 · 个人学习已关闭</text>
+  <text class="cap" x="40" y="106">累计输入</text>
+  <text class="cap" x="226" y="106">窗口里最近的 500 字</text>
+  <text class="cap" x="696" y="106" text-anchor="middle">再敲相同按键</text>
+  <text class="cap" x="843" y="106">首选</text>
+  <text class="cap" x="968" y="106">除法的位置</text>
+  <rect x="26" y="125" width="1068" height="95" rx="15" fill="white"/>
+  <rect x="26" y="234" width="1068" height="95" rx="15" fill="white"/>
+  <path d="M207 119V338" fill="none" stroke="#789bcd" stroke-width="2" stroke-dasharray="5 6"/>
+  <g transform="translate(0 172)">
+    <text x="42" y="8" font-weight="600">500 字</text>
+    <rect x="221" y="-25" width="360" height="50" rx="9" fill="#f1f6ff"/>
+    <text class="hit" x="233" y="9">乘</text><text class="hit" x="270" y="9">法</text>
+    <rect x="308" y="-12" width="86" height="24" fill="url(#dots)"/>
+    <text x="410" y="8">498 个填充字</text>
+    <path class="path" d="M581 0H784m-9-7 9 7-9 7"/>
+    <path class="trail" d="M581 0H784"/>
+    <rect x="637" y="-21" width="118" height="42" fill="white"/>
+    <text class="key" x="696" y="8" text-anchor="middle">chufa</text>
+    <rect class="first" x="802" y="-28" width="116" height="56" rx="10"/>
+    <rect class="ring" x="802" y="-28" width="116" height="56" rx="10"/>
+    <text class="hit" x="860" y="9" text-anchor="middle">除法</text>
+    <text class="side" x="1015" y="7" text-anchor="middle">1 / 5</text>
+  </g>
+  <g transform="translate(0 281)">
+    <text x="42" y="8" font-weight="600">501 字</text>
+    <text x="156" y="9" style="fill:#72849c">乘</text>
+    <path d="M187 0H151m7-6-7 6 7 6" class="path" style="stroke:#829bbd"/>
+    <rect x="221" y="-25" width="360" height="50" rx="9" fill="#f1f6ff"/>
+    <text x="233" y="9">法</text>
+    <rect x="270" y="-12" width="124" height="24" fill="url(#dots)"/>
+    <text x="410" y="8">499 个填充字</text>
+    <path class="path" d="M581 0H784m-9-7 9 7-9 7"/>
+    <path class="trail late" d="M581 0H784"/>
+    <rect x="637" y="-21" width="118" height="42" fill="white"/>
+    <text class="key" x="696" y="8" text-anchor="middle">chufa</text>
+    <rect class="first" x="802" y="-28" width="116" height="56" rx="10"/>
+    <rect class="ring late" x="802" y="-28" width="116" height="56" rx="10"/>
+    <text class="hit" x="860" y="9" text-anchor="middle">出发</text>
+    <text class="side" x="1015" y="7" text-anchor="middle">4 / 5</text>
+  </g>
+  <text class="note" x="40" y="376">两次都没输入过「除法」。多一个填充字，「乘」就移出窗口，剩下的「法」不足以让「除法」排第一。</text>
+</svg>

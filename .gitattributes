@@ -16,6 +16,7 @@
 *.bzc binary
 *.bzk binary
 /data/writing/*.json text eol=lf
+/docs/replay-*.json text eol=lf
 /.gitattributes text eol=lf
 *.js text eol=lf
 *.java text eol=lf

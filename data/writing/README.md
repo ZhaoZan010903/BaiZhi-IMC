@@ -1,6 +1,6 @@
-# 0.9.2 的离线中文模型
+# 0.9.3 的离线中文模型
 
-Windows 和 Android 一起使用这里的六份权重。普通构建读仓库里的成品，安装后不需要下载训练材料。查看[语境如何影响候选](../../docs/typing-092.md)和[数据来源、许可与版本](../corpora/README.md)。
+Windows 和 Android 共用下表中的 11 份文件。前六份由[离线训练脚本](../../tools/Train-Writing.ps1)重建，其余五份按[字音和语境训练步骤](../../docs/typing-093.md#重建训练)生成。普通构建读仓库里的成品，安装后不需要下载训练材料。查看[语境如何影响候选](../../docs/typing-092.md)、[语境更新与实测](../corpora/updates.md)和[数据来源、许可与版本](../corpora/README.md)。
 
 ## 一次训练生成什么
 
@@ -9,11 +9,18 @@ Windows 和 Android 一起使用这里的六份权重。普通构建读仓库里
 | [mandarin.bzw](mandarin.bzw) | [位置网络](../../tools/phrase-train.cpp) 与 [组句](../../tools/writing.cpp) | 64 维量化网络、字符表和 2,516,582 项搭配增益 | 17,563,678 |
 | [expanded.bzw](expanded.bzw) | 扩展语料训练的第二套位置网络和字符表 | 九轮训练，比较长句中的不同写法 | 17,563,678 |
 | [conditional.bzs](conditional.bzs) | [稀疏条件训练器](../../tools/sparse-train.cpp) | 15,210 组读音、53,339 个词、2,741,872 条条件权重 | 22,665,904 |
-| [forecast.bzf](forecast.bzf) | [跨轮预测](../../tools/forecast.cpp) | 32,767 个词，1,025,327 条有方向的联系 | 4,830,130 |
+| [forecast.bzf](forecast.bzf) | [跨轮预测](../../tools/forecast.cpp)与[增量合并](../../tools/forecast-update.cpp) | 32,767 个词，1,114,980 条有方向的联系 | 5,191,648 |
 | [senses.inc](senses.inc) | [场景分类](../../tools/sense-train.cpp) | 81 个场景、44,740 项线索和目标权重，编入引擎 | 1,163,843 |
-| [relations.bzd](relations.bzd) | [分布关联](../../tools/distribution-train.cpp) | 59,499 个词语特征、2,910,282 条关系 | 12,593,140 |
+| [relations.bzd](relations.bzd) | [分布关联](../../tools/distribution-train.cpp) | 59,499 个词语特征、3,341,128 条关系 | 14,316,524 |
+| [boundaries.inc](boundaries.inc) | [音节切分](../../tools/neural/boundaries.js) | 字母边界、全拼与简拼的转移代价，编入引擎 | 801,262 |
+| [reader.bzn](reader.bzn) | [双向拼音预测](../../tools/neural/baizhi_train.py) | 已选前缀和待解释按键，两个 128 维循环网络 | 6,985,764 |
+| [listener.bzl](listener.bzl) | [多轮语境模型](../../tools/neural/train_context.py) | 六段历史与本次拼音，四层注意力网络 | 7,828,064 |
+| [continuations.bzc](continuations.bzc) | [简拼接续](../../tools/neural/continuations.cpp) | 同句末尾一至三个字和新按键，1,111,642 条条件统计 | 9,961,492 |
+| [lexlinks.bzk](lexlinks.bzk) | [词语关联](../../tools/Train-Lexlinks.ps1) | 49,152 个上文词，752,385 条有方向的关联 | 6,608,920 |
 
-五份二进制文件由 [词库构建器](../../tools/sequence.cpp)转换为定长表。源文件大小、展开后映射的表、运行时内存和安装包压缩大小分开计算。参见[存储预算](../../docs/intelligence.md#存储与边界)与[文件校验值](SHA256SUMS.txt)。
+其中九份二进制文件由[词库构建器](../../tools/sequence.cpp)转换为定长表。源文件大小、展开后映射的表、运行时内存和安装包压缩大小分开计算。参见[存储预算](../../docs/intelligence.md#存储与边界)与[文件校验值](SHA256SUMS.txt)。
+
+[口语句式](../../engine/repeat.inc)另由[统计脚本](../../tools/corpora/repetition.py)从公开训练集生成。它只占用 2,292 字节的编译后空间。计算总预算时按编译后的表大小计入一次。
 
 ### 句子里哪个字更合适
 
@@ -39,9 +46,11 @@ Windows 和 Android 一起使用这里的六份权重。普通构建读仓库里
 
 [场景表](contexts.tsv)有三列，分别表示场景、线索词和该场景中可能用到的词。例如「火锅」属于约饭线索，「出发」属于可能的后续词。这层使用人工先验，表里没有拼音、候选序号或必选答案。训练器依据线索给 711,306 个公开句段附加弱标签，再估计不同词对场景的支持度。来自同一批示例的演示不用于估计泛化能力。
 
-[分布关联](../../engine/distribution.hpp)从 25,146,228 次共现中学习，把直接出现过的词对和共享邻居的词对分开。每个源词最多留 72 条边，984,910 条有直接支持，1,925,372 条靠间接关系。较远的关联可能错误，排序还要比较次高分和已有偏好。
+[分布关联](../../engine/distribution.hpp)从 39,390,781 次共现中学习，把直接出现过的词对和共享邻居的词对分开。每个源词最多留 72 条边，1,138,536 条有直接支持，2,202,592 条靠间接关系。较远的关联可能错误，排序还要比较次高分和已有偏好。
 
-[跨轮预测](../../engine/forecast.hpp)读公开的 9,556 段对话和 108 段[自编对话](scenes.tsv)，共 243,097 轮。训练器分别统计同一轮内和随后一至四轮的方向性联系。581,885 条有跨轮支持，部分同时有轮内支持。没有按键时只允许经过筛选的短语参与建议，其中包含[自编短语](replies.tsv)。句段统计与按轮统计部分来自相同文本。
+[跨轮预测](../../engine/forecast.hpp)在 9,556 段公开对话和 108 段[自编对话](scenes.tsv)的基础上，加入 43,718 段[日常聊天](../corpora/chat.md)和 14,258 段[商品咨询](../corpora/commerce.md)。共 67,640 段、600,335 轮。训练器分别统计同一轮内和随后一至四轮的方向性联系。671,512 条联系的跨轮分数达到 15，部分同时有轮内支持。句段和对话会用到相同的文字，统计字数时只计一次。
+
+键入拼音后，先按已输入的字母筛选，再检查逐音节匹配。没有按键时，仅有 151 条经过筛选的短语可以参与跨轮回复，其中包含[自编短语](replies.tsv)。新语料只补充普通词之间的关联，不能将一段训练原文直接变成回复。分组回放和已知局限见[语境更新记录](../corpora/updates.md)。
 
 ## 怎样复算
 
@@ -51,20 +60,24 @@ Windows 和 Android 一起使用这里的六份权重。普通构建读仓库里
 python -B tools/corpora/rebuild.py --fetch
 python -B tools/corpora/extension.py --fetch
 python -B tools/corpora/extension.py --audit
+python -B tools/corpora/chat.py --fetch
+python -B tools/corpora/chat.py --audit
+python -B tools/corpora/commerce.py --fetch
+python -B tools/corpora/commerce.py --audit
 python -B tests/corpora_check.py --audit --check-dialogs data/writing/scenes.tsv --check-replies data/writing/replies.tsv
 pwsh -File tools/Train-Writing.ps1 -Verify -Profile data/writing/sources.tsv
 ```
 
-默认输出目录为 `build/writing`。使用相同的 LLVM-MinGW、完整语料和默认的七轮、九轮配置复算时，六份产物已逐一通过 SHA-256 核对。若要对比不同轮数，改用单独的输出目录，去掉 `-Verify`。校验时不会覆盖随仓库提供的模型。
+默认输出目录为 `build/writing`。用相同的 LLVM-MinGW、完整语料和默认的七轮、九轮配置复算时，`-Verify` 逐一检查六份产物的 SHA-256。若要对比不同轮数，改用单独的输出目录，去掉 `-Verify`。校验时不会覆盖随仓库提供的模型。
+
+只重建语境模型可加 `-TopicsOnly`。再加 `-LegacyTopics` 可按更新前的语料、算法和文件摘要复算旧版。见[重建及校验步骤](../corpora/updates.md#怎样重建)。
 
 没有旧版 Tatoeba 快照时，可重建其余公开来源的对照组。它有 18,657,495 个汉字，适用于新实验，不能对照完整版的文件摘要。
 
 ```powershell
 python -B tools/corpora/rebuild.py --fetch --without-tatoeba
-python -B tools/corpora/extension.py --fetch
-python -B tools/corpora/extension.py --audit
 python -B tests/corpora_check.py --audit --cache build/agent-corpus/public
-pwsh -File tools/Train-Writing.ps1 -Prepared build/agent-corpus/public -OutputDirectory build/writing-public -WithoutExtension
+pwsh -File tools/Train-Writing.ps1 -Prepared build/agent-corpus/public -OutputDirectory build/writing-public -WithoutExtension -LegacyTopics
 ```
 
-[训练语料署名](../corpora/NOTICE.txt) · [补充语料署名](../corpora/extension-NOTICE.txt) · [测试方法和已知问题](../../docs/typing-092.md#回放结果)
+[训练语料署名](../corpora/NOTICE.txt) · [补充语料署名](../corpora/extension-NOTICE.txt) · [聊天语料署名](../corpora/chat-NOTICE.txt) · [商品咨询署名](../corpora/commerce-NOTICE.txt) · [问答语料署名](../corpora/instruct-NOTICE.txt) · [测试方法和已知问题](../../docs/typing-093.md)

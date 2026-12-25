@@ -13,6 +13,21 @@ pwsh -File android/tests/Test-Bridge.ps1
 
 不传 -Serial 只编译并验证测试包，输出到 build/android/jni-test/BaiZhi-JniTest.apk。每次签名使用单独生成的短期测试密钥，签完即删除密钥文件。
 
+## 在 Windows x64 上预跑
+
+已有原生构建产物时，在仓库根目录用 PowerShell 7 运行下列命令。第一条读 Android 打包用的词库。第二条在同一份宿主动态库上依次测试两个版本，各用独立的 JVM、词库副本和临时档案。任一版本失败会返回非零退出码。
+
+~~~powershell
+pwsh -File android/tests/Test-JniHost.ps1
+pwsh -File android/tests/Test-JniHost.ps1 -Lexicon build/android/assets-v2/baizhi.lex -CompareLexicon build/baizhi.lex
+~~~
+
+[宿主脚本](../Test-JniHost.ps1) 使用项目内的 JDK、LLVM-MinGW 和 Node.js，在独立临时目录运行 [UTF-16 生成器](../../port/generate.js)。它直接编译应用的 [Bridge.java](../../app/src/main/java/im/baizhi/Bridge.java) 和 [bridge.cpp](../../native/bridge.cpp)，沿用 [BridgeTest.java](BridgeTest.java) 的测试方法与断言。宿主提供测试入口、资源目录和 Windows 文件映射，JVM 开启 `-Xcheck:jni`。全程无需 ADB、模拟器或安装应用。
+
+[补充用例](../host/HostTest.java) 覆盖长拼写、简拼、混拼、九键中断、输入框恢复、隐私开关和删除旧候选。输入「火锅」或「代码」后换行，再打 `chufa`，分别检查「出发」与「触发」。500 字边界使用合成填充词，检查首屏能否找回「火锅」，再多确认一个字，最早的词应离开首屏。接着用「乘法」代替「火锅」，窗口内从未出现目标词「除法」。在第 500 个字后输入 `chufa`，检查首选为「除法」。当「乘」刚刚出窗，或关闭上文后，首选回到「出发」。另有两个并行会话和设置文件异常的测试，核对隐私选项互不覆盖。
+
+默认从 `build/android/assets-v2` 复制三份词库，可用 `-Assets` 指定其他资源目录。修复测试只会损坏临时副本。正常退出和断言失败时均清理临时目录，传 `-Keep` 可保留现场。宿主验证不涵盖 Android 系统回调、触屏、实际 NDK 动态库加载或各 ABI 的运行表现。
+
 ## 在临时测试设备运行
 
 选择一台已连接的临时测试机，用它的实际 ADB 序列号替换 SERIAL。默认 ADB 服务端口为 5074，可以显式指定其他端口。

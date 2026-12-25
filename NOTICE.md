@@ -22,7 +22,7 @@
 
 每个发布页均提供对应的源码和词库，下载与编译无需付费。
 
-**0.9.3 开发版**　仓库包含程序源码、生成脚本和随软件分发的权重。日常构建不需要上游原始文本。完整重新训练所需的语料快照、归档依赖和不含旧归档的替代配置见[语料说明](data/corpora/README.md)。同音词排序和扩展组句还使用了 [AISHELL 与 OpenAssistant 的公开文字](data/corpora/extension.md)，参见[补充声明](data/corpora/extension-NOTICE.txt)。
+**0.9.3**　仓库包含程序源码、生成脚本和随软件分发的权重。日常构建不需要上游原始文本。完整重新训练所需的语料快照、归档依赖和不含旧归档的替代配置见[语料说明](data/corpora/README.md)。同音词排序和扩展组句还使用了 [AISHELL 与 OpenAssistant 的公开文字](data/corpora/extension.md)，参见[补充声明](data/corpora/extension-NOTICE.txt)。
 
 **0.9.1**　对应的完整源码、训练输入和词库见同版本的 `BaiZhi-IMC-0.9.1-Source.zip`。
 

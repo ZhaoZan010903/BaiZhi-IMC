@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 563" width="1200" height="563" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">轮到 chu，四个注意力头各看哪里？</title>
+<desc id="desc">上文为乘法加句号，按键拆为 chu、fa。第四层中 chu 这一行的权重由导出的实际模型复算。四个头的分布不同，第三到第六段保留了空段的位置向量。</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2=".25"><stop stop-color="#f5f9ff"/><stop offset="1" stop-color="#eaf2ff"/></linearGradient>
+  <marker id="blue" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#729ff2"/></marker>
+  <marker id="green" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#4fb3a3"/></marker>
+  <style>
+    text{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+    .num{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+    .flow,.pulse{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .flow{stroke-dasharray:15 150;animation:move 6.8s ease-in-out infinite}
+      .pulse{animation:light 6.8s ease-in-out infinite}
+      @keyframes move{0%{stroke-dashoffset:16;opacity:0}4%{opacity:1}19%{opacity:1}24%,100%{stroke-dashoffset:-100;opacity:0}}
+      @keyframes light{0%,24%,100%{opacity:0}6%,18%{opacity:.9}}
+    }
+  </style>
+</defs>
+<rect x="0" y="0" width="1200" height="563" rx="26" fill="url(#paper)" stroke="none" />
+<text x="42" y="58" font-size="31" fill="#142f54" font-weight="700" text-anchor="start" >轮到 chu，四个注意力头各看哪里？</text>
+<text x="1156" y="55" font-size="19" fill="#1553df" font-weight="600" text-anchor="end" class="num">04  /  ATTENTION</text>
+<rect x="30" y="88" width="1140" height="387" rx="18" fill="#ffffff" stroke="none" />
+<text x="61" y="137" font-size="22" fill="#142f54" font-weight="700" text-anchor="start" >第 4 层</text>
+<text x="511" y="128" font-size="20" fill="#1553df" font-weight="600" text-anchor="middle" >六个历史位置</text>
+<text x="994" y="128" font-size="20" fill="#067a70" font-weight="600" text-anchor="middle" >两个读音位置</text>
+<text x="210" y="171" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" >法</text>
+<text x="329" y="171" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" >乘</text>
+<text x="448" y="171" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" >段 3</text>
+<text x="567" y="171" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" >段 4</text>
+<text x="686" y="171" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" >段 5</text>
+<text x="805" y="171" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" >段 6</text>
+<text x="924" y="171" font-size="22" fill="#067a70" font-weight="600" text-anchor="middle" >chu</text>
+<text x="1043" y="171" font-size="22" fill="#067a70" font-weight="600" text-anchor="middle" >fa</text>
+<text x="95" y="225" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" >头 1</text>
+<rect x="155" y="188" width="110" height="58" rx="8" fill="#b3c7f3" stroke="none" />
+<text x="210" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">5.6%</text>
+<rect x="274" y="188" width="110" height="58" rx="8" fill="#c4d4f6" stroke="none" />
+<text x="329" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">3.0%</text>
+<rect x="393" y="188" width="110" height="58" rx="8" fill="#9cb5ee" stroke="none" />
+<text x="448" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">10.6%</text>
+<rect x="512" y="188" width="110" height="58" rx="8" fill="#93afec" stroke="none" />
+<text x="567" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">13.0%</text>
+<rect x="631" y="188" width="110" height="58" rx="8" fill="#97b2ed" stroke="none" />
+<text x="686" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">11.8%</text>
+<rect x="750" y="188" width="110" height="58" rx="8" fill="#a2baef" stroke="none" />
+<text x="805" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">9.2%</text>
+<rect x="869" y="188" width="110" height="58" rx="8" fill="#acc2f1" stroke="none" />
+<text x="924" y="225" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">7.0%</text>
+<rect x="988" y="188" width="110" height="58" rx="8" fill="#4d79de" stroke="none" />
+<text x="1043" y="225" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" class="num">39.9%</text>
+<rect x="987" y="187" width="112" height="60" rx="9" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:0s"/>
+<text x="95" y="292" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" >头 2</text>
+<rect x="155" y="255" width="110" height="58" rx="8" fill="#bdcff5" stroke="none" />
+<text x="210" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">3.9%</text>
+<rect x="274" y="255" width="110" height="58" rx="8" fill="#c9d8f7" stroke="none" />
+<text x="329" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">2.3%</text>
+<rect x="393" y="255" width="110" height="58" rx="8" fill="#acc2f1" stroke="none" />
+<text x="448" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">7.0%</text>
+<rect x="512" y="255" width="110" height="58" rx="8" fill="#a7bef0" stroke="none" />
+<text x="567" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">7.9%</text>
+<rect x="631" y="255" width="110" height="58" rx="8" fill="#aac0f1" stroke="none" />
+<text x="686" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">7.5%</text>
+<rect x="750" y="255" width="110" height="58" rx="8" fill="#b4c8f3" stroke="none" />
+<text x="805" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">5.4%</text>
+<rect x="869" y="255" width="110" height="58" rx="8" fill="#d9e4fa" stroke="none" />
+<text x="924" y="292" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">0.8%</text>
+<rect x="988" y="255" width="110" height="58" rx="8" fill="#1f56d5" stroke="none" />
+<text x="1043" y="292" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" class="num">65.3%</text>
+<rect x="987" y="254" width="112" height="60" rx="9" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:1.67s"/>
+<text x="95" y="359" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" >头 3</text>
+<rect x="155" y="322" width="110" height="58" rx="8" fill="#5e86e2" stroke="none" />
+<text x="210" y="359" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" class="num">32.0%</text>
+<rect x="274" y="322" width="110" height="58" rx="8" fill="#bccef5" stroke="none" />
+<text x="329" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">4.0%</text>
+<rect x="393" y="322" width="110" height="58" rx="8" fill="#a5bcf0" stroke="none" />
+<text x="448" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">8.5%</text>
+<rect x="512" y="322" width="110" height="58" rx="8" fill="#9fb8ef" stroke="none" />
+<text x="567" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">9.9%</text>
+<rect x="631" y="322" width="110" height="58" rx="8" fill="#a3bbef" stroke="none" />
+<text x="686" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">9.0%</text>
+<rect x="750" y="322" width="110" height="58" rx="8" fill="#abc1f1" stroke="none" />
+<text x="805" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">7.1%</text>
+<rect x="869" y="322" width="110" height="58" rx="8" fill="#b2c6f2" stroke="none" />
+<text x="924" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">5.8%</text>
+<rect x="988" y="322" width="110" height="58" rx="8" fill="#7396e6" stroke="none" />
+<text x="1043" y="359" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">23.6%</text>
+<rect x="154" y="321" width="112" height="60" rx="9" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:3.34s"/>
+<text x="95" y="426" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" >头 4</text>
+<rect x="155" y="389" width="110" height="58" rx="8" fill="#5f87e2" stroke="none" />
+<text x="210" y="426" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" class="num">31.6%</text>
+<rect x="274" y="389" width="110" height="58" rx="8" fill="#bccef5" stroke="none" />
+<text x="329" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">4.0%</text>
+<rect x="393" y="389" width="110" height="58" rx="8" fill="#93afec" stroke="none" />
+<text x="448" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">13.0%</text>
+<rect x="512" y="389" width="110" height="58" rx="8" fill="#8ca9eb" stroke="none" />
+<text x="567" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">15.1%</text>
+<rect x="631" y="389" width="110" height="58" rx="8" fill="#91adec" stroke="none" />
+<text x="686" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">13.5%</text>
+<rect x="750" y="389" width="110" height="58" rx="8" fill="#99b4ee" stroke="none" />
+<text x="805" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">11.3%</text>
+<rect x="869" y="389" width="110" height="58" rx="8" fill="#bfd0f5" stroke="none" />
+<text x="924" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">3.6%</text>
+<rect x="988" y="389" width="110" height="58" rx="8" fill="#a8bff1" stroke="none" />
+<text x="1043" y="426" font-size="22" fill="#142f54" font-weight="600" text-anchor="middle" class="num">7.8%</text>
+<rect x="154" y="388" width="112" height="60" rx="9" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:5.01s"/>
+<text x="600" y="523" font-size="21" fill="#506c93" font-weight="500" text-anchor="middle" >每一行加起来约为 100%。这是 chu 从各位置取信息的比例，不能当作某个字的命中率。</text>
+</svg>

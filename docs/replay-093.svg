@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 627" width="1200" height="627" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">用同一批按键比较两个版本</title>
+<desc id="desc">一个词只打首字母时，512 次首选从 206 增至 326。整句全部简拼时，2304 句从 17 增至 173。全拼整句仍为 1228。</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2=".25"><stop stop-color="#f5f9ff"/><stop offset="1" stop-color="#eaf2ff"/></linearGradient>
+  <marker id="blue" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#729ff2"/></marker>
+  <marker id="green" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#4fb3a3"/></marker>
+  <style>
+    text{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+    .num{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+    .flow,.pulse{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .flow{stroke-dasharray:15 150;animation:move 6.8s ease-in-out infinite}
+      .pulse{animation:light 6.8s ease-in-out infinite}
+      @keyframes move{0%{stroke-dashoffset:16;opacity:0}4%{opacity:1}19%{opacity:1}24%,100%{stroke-dashoffset:-100;opacity:0}}
+      @keyframes light{0%,24%,100%{opacity:0}6%,18%{opacity:.9}}
+    }
+  </style>
+</defs>
+<rect x="0" y="0" width="1200" height="627" rx="26" fill="url(#paper)" stroke="none" />
+<text x="42" y="58" font-size="31" fill="#142f54" font-weight="700" text-anchor="start" >用同一批按键比较两个版本</text>
+<text x="1156" y="55" font-size="19" fill="#1553df" font-weight="600" text-anchor="end" class="num">06  /  REPLAY</text>
+<rect x="30" y="87" width="1140" height="455" rx="18" fill="#ffffff" stroke="none" />
+<text x="62" y="134" font-size="20" fill="#506c93" font-weight="600" text-anchor="start" >输入方式</text>
+<rect x="320" y="118" width="24" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<text x="356" y="132" font-size="20" fill="#506c93" font-weight="600" text-anchor="start" class="num">0.9.2</text>
+<rect x="466" y="118" width="24" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="501" y="132" font-size="20" fill="#1553df" font-weight="600" text-anchor="start" class="num">0.9.3</text>
+<text x="912" y="134" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" >首选命中次数</text>
+<text x="1080" y="134" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" >新版占比</text>
+<text x="62" y="190" font-size="22" fill="#142f54" font-weight="600" text-anchor="start" >普通词语简拼</text>
+<rect x="320" y="167" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="186" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="167" width="181.05" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<rect x="320" y="186" width="286.52" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="910" y="190" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" class="num">206 → 326</text>
+<text x="1080" y="190" font-size="23" fill="#1553df" font-weight="600" text-anchor="middle" class="num">63.7%</text>
+<rect x="1031" y="161" width="98" height="43" rx="9" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:0s"/>
+<text x="62" y="252" font-size="22" fill="#142f54" font-weight="600" text-anchor="start" >单字母选字</text>
+<rect x="320" y="229" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="248" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="229" width="159.08" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<rect x="320" y="248" width="290.04" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="910" y="252" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" class="num">181 → 330</text>
+<text x="1080" y="252" font-size="23" fill="#1553df" font-weight="600" text-anchor="middle" class="num">64.5%</text>
+<rect x="1031" y="223" width="98" height="43" rx="9" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:1.13s"/>
+<text x="62" y="314" font-size="22" fill="#142f54" font-weight="600" text-anchor="start" >每四字简写一字</text>
+<rect x="320" y="291" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="310" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="291" width="122.46" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<rect x="320" y="310" width="173.05" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="910" y="314" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" class="num">627 → 886</text>
+<text x="1080" y="314" font-size="23" fill="#1553df" font-weight="600" text-anchor="middle" class="num">38.5%</text>
+<rect x="1031" y="285" width="98" height="43" rx="9" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:2.26s"/>
+<text x="62" y="376" font-size="22" fill="#142f54" font-weight="600" text-anchor="start" >全拼与首字母交替</text>
+<rect x="320" y="353" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="372" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="353" width="58.79" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<rect x="320" y="372" width="115.04" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="910" y="376" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" class="num">301 → 589</text>
+<text x="1080" y="376" font-size="23" fill="#1553df" font-weight="600" text-anchor="middle" class="num">25.6%</text>
+<rect x="1031" y="347" width="98" height="43" rx="9" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:3.3899999999999997s"/>
+<text x="62" y="438" font-size="22" fill="#142f54" font-weight="600" text-anchor="start" >整句全用首字母</text>
+<rect x="320" y="415" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="434" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="415" width="3.32" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<rect x="320" y="434" width="33.79" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="910" y="438" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" class="num">17 → 173</text>
+<text x="1080" y="438" font-size="23" fill="#1553df" font-weight="600" text-anchor="middle" class="num">7.5%</text>
+<rect x="1031" y="409" width="98" height="43" rx="9" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:4.52s"/>
+<text x="62" y="500" font-size="22" fill="#142f54" font-weight="600" text-anchor="start" >整句全拼</text>
+<rect x="320" y="477" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="496" width="450" height="12" rx="4" fill="#eff4fc" stroke="none" />
+<rect x="320" y="477" width="239.84" height="12" rx="4" fill="#9cb9ee" stroke="none" />
+<rect x="320" y="496" width="239.84" height="12" rx="4" fill="#1553df" stroke="none" />
+<text x="910" y="500" font-size="21" fill="#142f54" font-weight="600" text-anchor="middle" class="num">1228 → 1228</text>
+<text x="1080" y="500" font-size="23" fill="#1553df" font-weight="600" text-anchor="middle" class="num">53.3%</text>
+<rect x="1031" y="471" width="98" height="43" rx="9" fill="none" stroke="#1553df" stroke-width="2.8" class="pulse" style="animation-delay:5.6499999999999995s"/>
+<text x="600" y="592" font-size="20" fill="#506c93" font-weight="500" text-anchor="middle" >前两行各 512 次，给定上文。后四行各 2,304 句，从空白会话开始，整句逐字一致才算命中。</text>
+</svg>

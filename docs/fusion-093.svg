@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 512" width="1200" height="512" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">网络最看好「出发」，白纸为什么选了「除法」？</title>
+<desc id="desc">把四个候选放进两套网络试算时，出发领先。完整引擎同时参考词典、语境关联与用户规则，这次实际首选为除法。</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2=".25"><stop stop-color="#f5f9ff"/><stop offset="1" stop-color="#eaf2ff"/></linearGradient>
+  <marker id="blue" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#729ff2"/></marker>
+  <marker id="green" viewBox="0 0 10 10" markerWidth="5.5" markerHeight="5.5" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#4fb3a3"/></marker>
+  <style>
+    text{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+    .num{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+    .flow,.pulse{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .flow{stroke-dasharray:15 150;animation:move 6.8s ease-in-out infinite}
+      .pulse{animation:light 6.8s ease-in-out infinite}
+      @keyframes move{0%{stroke-dashoffset:16;opacity:0}4%{opacity:1}19%{opacity:1}24%,100%{stroke-dashoffset:-100;opacity:0}}
+      @keyframes light{0%,24%,100%{opacity:0}6%,18%{opacity:.9}}
+    }
+  </style>
+</defs>
+<rect x="0" y="0" width="1200" height="512" rx="26" fill="url(#paper)" stroke="none" />
+<text x="42" y="58" font-size="31" fill="#142f54" font-weight="700" text-anchor="start" >网络最看好「出发」，白纸为什么选了「除法」？</text>
+<text x="1156" y="55" font-size="19" fill="#1553df" font-weight="600" text-anchor="end" class="num">05  /  RANKING</text>
+<rect x="30" y="88" width="490" height="337" rx="18" fill="#ffffff" stroke="none" />
+<rect x="680" y="88" width="490" height="337" rx="18" fill="#ffffff" stroke="none" />
+<text x="56" y="135" font-size="24" fill="#142f54" font-weight="700" text-anchor="start" >只取两路网络的分数</text>
+<text x="707" y="135" font-size="24" fill="#142f54" font-weight="700" text-anchor="start" >完整引擎的候选栏</text>
+<text x="600" y="188" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" >词典</text>
+<text x="600" y="220" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" >词语关联</text>
+<text x="600" y="252" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" >同音消歧</text>
+<path d="M535 283H665" stroke="#94b8fa" stroke-width="2.8" fill="none" stroke-linecap="round" marker-end="url(#blue)"/><path d="M535 283H665" stroke="#1553df" stroke-width="3.3" fill="none" stroke-linecap="round" class="flow" pathLength="100" style="animation-delay:1.5s"/>
+<text x="600" y="340" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" >偏好保护</text>
+<rect x="52" y="158" width="446" height="54" rx="10" fill="#e9f1ff" stroke="none" />
+<text x="80" y="193" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">1</text>
+<text x="112" y="194" font-size="25" fill="#1553df" font-weight="700" text-anchor="start" >出发</text>
+<text x="467" y="194" font-size="23" fill="#1553df" font-weight="600" text-anchor="end" class="num">17.22</text>
+<rect x="702" y="158" width="446" height="54" rx="10" fill="#e5f8f3" stroke="none" />
+<text x="735" y="193" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">1</text>
+<text x="768" y="194" font-size="25" fill="#067a70" font-weight="700" text-anchor="start" >除法</text>
+<rect x="702" y="158" width="446" height="54" rx="10" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:3.3s"/>
+<text x="1117" y="192" font-size="20" fill="#067a70" font-weight="700" text-anchor="end" >首选</text>
+<rect x="52" y="222" width="446" height="54" rx="10" fill="#f5f8fe" stroke="none" />
+<text x="80" y="257" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">2</text>
+<text x="112" y="258" font-size="25" fill="#506c93" font-weight="700" text-anchor="start" >处罚</text>
+<text x="467" y="258" font-size="23" fill="#506c93" font-weight="600" text-anchor="end" class="num">14.37</text>
+<rect x="702" y="222" width="446" height="54" rx="10" fill="#e9f1ff" stroke="none" />
+<text x="735" y="257" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">2</text>
+<text x="768" y="258" font-size="25" fill="#1553df" font-weight="700" text-anchor="start" >出发</text>
+<rect x="52" y="286" width="446" height="54" rx="10" fill="#e5f8f3" stroke="none" />
+<text x="80" y="321" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">3</text>
+<text x="112" y="322" font-size="25" fill="#067a70" font-weight="700" text-anchor="start" >除法</text>
+<text x="467" y="322" font-size="23" fill="#067a70" font-weight="600" text-anchor="end" class="num">13.45</text>
+<rect x="702" y="286" width="446" height="54" rx="10" fill="#f5f8fe" stroke="none" />
+<text x="735" y="321" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">3</text>
+<text x="768" y="322" font-size="25" fill="#506c93" font-weight="700" text-anchor="start" >处罚</text>
+<rect x="52" y="286" width="446" height="54" rx="10" fill="none" stroke="#067a70" stroke-width="2.8" class="pulse" style="animation-delay:0s"/>
+<rect x="52" y="350" width="446" height="54" rx="10" fill="#f5f8fe" stroke="none" />
+<text x="80" y="385" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">4</text>
+<text x="112" y="386" font-size="25" fill="#506c93" font-weight="700" text-anchor="start" >触发</text>
+<text x="467" y="386" font-size="23" fill="#506c93" font-weight="600" text-anchor="end" class="num">12.59</text>
+<rect x="702" y="350" width="446" height="54" rx="10" fill="#f5f8fe" stroke="none" />
+<text x="735" y="385" font-size="20" fill="#506c93" font-weight="600" text-anchor="middle" class="num">4</text>
+<text x="768" y="386" font-size="25" fill="#506c93" font-weight="700" text-anchor="start" >触发</text>
+<text x="600" y="475" font-size="20" fill="#506c93" font-weight="500" text-anchor="middle" >左边只比较四个词的神经分，分数越大越靠前。右边是确认「乘法。」再敲 chufa 的实际前四项。</text>
+</svg>
