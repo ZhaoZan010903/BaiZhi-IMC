@@ -280,6 +280,10 @@ void adapter(const std::wstring& path,Profile& p) {
     check(v[1].text==other.text,"neural ablation");
     check(ai.expire(Clock::now()+std::chrono::seconds(91)),"timeout");
     v={first,other,target};ai.rank(lex,0,0,"xiang",v);check(!v[1].suggested,"expired context");
+    check(ai.takeExpiry() && !ai.takeExpiry(),"nested timeout must reach the session once");
+    ai.memory.invalidate();
+    ai.rank(lex,0,0,"xiang",v);
+    check(ai.takeExpiry() && !ai.takeExpiry(),"epoch change during ranking must reach the session once");
     check(language::sensitive(L"123456") && language::sensitive(L"mail@example.org"),"sensitive exclusions");
     float h[BZ_D]{};h[0]=1.f;
     for(unsigned i=0;i<1000000;i++) ai.memory.train(0x80000000u+i,h,.05f);

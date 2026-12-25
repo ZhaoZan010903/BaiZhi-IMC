@@ -560,8 +560,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
         if (action.kind == Action::click)
             return action.code < 0 && action.code != spelling_mode && action.code != language_mode;
         if (action.code >= 'A' && action.code <= 'Z')
-            return session_.emoji() || (session_.chinese() && !action.shift &&
-                session_.view().preedit.size() < format::maxInput);
+            return session_.emoji() || (session_.chinese() && !action.shift && session_.canBufferLetter());
         switch (action.code) {
         case VK_HOME: case VK_END: case VK_DELETE:
         case VK_BACK: case VK_ESCAPE: case VK_LEFT: case VK_RIGHT:

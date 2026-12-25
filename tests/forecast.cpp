@@ -208,6 +208,19 @@ void senses(const wchar_t* path) {
     };
     panel.set(Modes::Known,Modes::NoLearning);
     s.reset();expect(L"出发");
+    // One short topic, the same initials. Keep a visible, real dictionary
+    // entry without forcing it ahead of the user's more common reading.
+    auto hint=[&](const char* code,Text cue,Text target) {
+        s.reset();submit(code,cue);
+        fixture::type(s,"cf");
+        const auto index=rank(s,target);
+        check(index>0 && index<=3,"initials should retain a verified topic candidate");
+        check(s.click(index-1)==target && !s.composing(),"short topic must consume both keys");
+    };
+    hint("huoguo",L"火锅",L"出发");
+    hint("chengxu",L"程序",L"触发");
+    hint("chengfa",L"乘法",L"除法");
+    hint("weigui",L"违规",L"处罚");
     s.reset();submit("huoguo",L"火锅");expect(L"出发");
     s.reset();submit("chengxu",L"程序");expect(L"触发");
     s.reset();submit("weigui",L"违规");expect(L"处罚");

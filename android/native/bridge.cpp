@@ -3,6 +3,7 @@
 #include <t9.hpp>
 #include <custom.hpp>
 #include <modes.hpp>
+#include <adaptive.hpp>
 #include <personal.hpp>
 #include <symbols.hpp>
 #include "hant.hpp"
@@ -23,7 +24,6 @@ jstring java(JNIEnv* env,std::u16string_view s) {
 struct Engine {
     Text dir;
     Session session;
-    Modes modes;
     T9 t9;
     bool opened{};
     // One key per raw character, including explicit apostrophes. This keeps
@@ -45,7 +45,7 @@ struct Engine {
         if (start>raw.size()) {clearDigits(); return;}
         std::string prefix(raw.begin(),raw.begin()+start);
         const auto tail=std::string_view(digits).substr(start);
-        unsigned flags=modes.flags();
+        unsigned flags=session.modeFlags();
         alternatives=t9.spellings(tail,!(flags&Modes::NoLearning),!(flags&Modes::NoTrends));
         if (start) for (auto& code:alternatives) code.insert(0,prefix);
         if (!replace) return;
@@ -80,11 +80,13 @@ struct Engine {
         }
         if(action==7) {session.passed(VK_BACK);clearDigits();return {};}
         if (action==2 || action==5) {
-            session.forgetFields();
-            session.reset();
             clearDigits();
-            if (action==5) modes.set(Modes::Known,value);
-            session.refreshModes();
+            if (action==5) session.setEditorFlags(value);
+            else {
+                session.forgetFields();
+                session.reset();
+                session.refreshModes();
+            }
             return {};
         }
         if (action==3 || action==4) {
@@ -135,7 +137,7 @@ struct Engine {
             const size_t remain=session.view().preedit.size();
             if (remain<digits.size()) {
                 const size_t used=digits.size()-remain;
-                if (choose && !commit.empty() && !(modes.flags()&Modes::NoLearning))
+                if (choose && !commit.empty() && !(session.modeFlags()&Modes::NoLearning))
                     learnSegments(std::string_view(spelling).substr(0,used));
                 if (!remain) clearDigits();
                 else {
@@ -153,9 +155,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_im_baizhi_Bridge_create(JNIEnv* env,jcla
     auto e=std::make_unique<Engine>();
     e->dir=read(env,dir);
     auto user=e->dir+u"/user";
-    e->modes.open(user);
-    e->modes.set(Modes::Known,flags);
     if (!e->session.open(e->dir+u"/baizhi.lex",user)) return 0;
+    e->session.setEditorFlags(flags);
     return reinterpret_cast<jlong>(e.release());
 }
 
@@ -174,22 +175,22 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_tick(
                     (v.tools<<12) | (v.arithmetic<<13) | int(v.temporary<<14);
     const jint info[]={flags,v.strikeStart,v.strikeLength,v.insertStart,v.insertLength,jint(v.items.size())};
     env->SetIntArrayRegion(meta,0,6,info);
+    if(env->ExceptionCheck()) return nullptr;
     auto array=env->NewObjectArray(5+v.items.size()+(v.emoji?0:e.alternatives.size()),
                                    env->FindClass("java/lang/String"),nullptr);
     if (!array) return nullptr;
     int pos=0;
     auto put=[&](std::u16string_view str) {
         jstring item=java(env,str);
+        if(!item) return false;
         env->SetObjectArrayElement(array,pos++,item);
         env->DeleteLocalRef(item);
+        return !env->ExceptionCheck();
     };
-    put(commit);
-    put(v.preedit);
-    put(v.markedReading.empty()?v.reading:v.markedReading);
-    put(v.inlinePreedit);
-    put(v.emoji?Text{}:Text(e.digits.begin(),e.digits.end()));
-    for (auto& word:v.items) put(word);
-    if (!v.emoji) for (auto& code:e.alternatives) put(Text(code.begin(),code.end()));
+    if(!put(commit) || !put(v.preedit) || !put(v.markedReading.empty()?v.reading:v.markedReading) ||
+       !put(v.inlinePreedit) || !put(v.emoji?Text{}:Text(e.digits.begin(),e.digits.end()))) return nullptr;
+    for (auto& word:v.items) if(!put(word)) return nullptr;
+    if (!v.emoji) for (auto& code:e.alternatives) if(!put(Text(code.begin(),code.end()))) return nullptr;
     return array;
 }
 
@@ -236,11 +237,17 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_learning(
     Personal data;
     if(!data.open(user)) return nullptr;
     if(action==1 || action==2) {
-        Session session;
-        if(!session.open(folder+u"/baizhi.lex",user)) return nullptr;
-        session.clearLearning(action==2);
-        Preferences t9;
-        t9.open(user+u".t9");t9.clear();
+        // Clearing a profile needs no dictionary. In particular, avoid a
+        // second 183 MB mapping and a third personal map on 32-bit Android.
+        Preferences prefs,t9;
+        Habits habits;
+        AdaptiveRanker adaptive;
+        Modes settings;
+        prefs.open(user);habits.open(user);adaptive.open(user);settings.open(user);
+        t9.open(user+u".t9");
+        prefs.clear();habits.clear();adaptive.clear();t9.clear();
+        for(auto& icon:settings.data->recent) InterlockedExchange(&icon,0);
+        data.reset(action==2);
     }
     const auto remove=row?read(env,row):Text{};
     std::vector<Text> entries;
@@ -257,8 +264,10 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_im_baizhi_Bridge_learning(
     if(!array) return nullptr;
     for(size_t i=0;i<entries.size();++i) {
         auto item=java(env,entries[i]);
+        if(!item) return nullptr;
         env->SetObjectArrayElement(array,jsize(i),item);
         env->DeleteLocalRef(item);
+        if(env->ExceptionCheck()) return nullptr;
     }
     return array;
 }

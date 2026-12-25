@@ -25,36 +25,45 @@ struct Modes {
         NoTopics|NoDialogue|NoNames|NoShortcuts;
     struct Storage { LONG flags; LONG recent[15]; } local{};
     Storage* data=&local;
+    // On desktop a settings panel owns the shared flags. Android sends the
+    // current editor's flags to each session, even without a usable mapping.
+    // Recent Emoji can still use the shared part of Storage.
+    LONG* flagWord=&local.flags;
     Mapping mapping;
     bool chinese=true;
     void open(const std::wstring& profile) {
         local={};
         data=profileMap<Storage>(mapping,profile,L"modes-v1.bin",L".modes");
         if(!data) data=&local;
+        flagWord=&data->flags;
     }
-    unsigned flags() const {return sharedRead(data->flags);}
+    void setEditorFlags(unsigned value) {
+        flagWord=&local.flags;
+        InterlockedExchange(flagWord,LONG(value&Known));
+    }
+    unsigned flags() const {return sharedRead(*flagWord);}
     unsigned scheme() const {return (flags()&Scheme)>>5;}
     // A settings panel can switch a feature off and back on while another
     // editor is asleep. Signal the transition, not just its final value.
     bool flip(unsigned mask) {
-        auto before=unsigned(InterlockedXor(&data->flags,LONG(mask)));
+        auto before=unsigned(InterlockedXor(flagWord,LONG(mask)));
         return (mask & protection & ~before)!=0;
     }
     void set(unsigned mask, unsigned value) {
         for (;;) {
             const LONG before=LONG(flags());
             const LONG after=LONG((before&~mask)|(value&mask));
-            if (InterlockedCompareExchange(&data->flags,after,before)==before) return;
+            if (InterlockedCompareExchange(flagWord,after,before)==before) return;
         }
     }
     bool wide() const {return (flags()&4)!=0;}
     bool statusBarVisible() const {return !(flags()&8);}
     bool inlineMode() const {return (flags()&16)!=0;}
-    void toggleInline() {InterlockedXor(&data->flags,16);}
-    void toggleStatusBar() {InterlockedXor(&data->flags,8);}
+    void toggleInline() {InterlockedXor(flagWord,16);}
+    void toggleStatusBar() {InterlockedXor(flagWord,8);}
     bool cnPunct() const {return chinese ? !(flags()&1) : bool(flags()&2);}
-    void marks() {InterlockedXor(&data->flags,chinese ? 1 : 2);}
-    void width() {InterlockedXor(&data->flags,4);}
+    void marks() {InterlockedXor(flagWord,chinese ? 1 : 2);}
+    void width() {InterlockedXor(flagWord,4);}
     void used(unsigned icon) {
         if(!icon) return;
         for(auto& entry:data->recent) {

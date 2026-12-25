@@ -12,6 +12,7 @@
 #include "boundaries.hpp"
 #include "sense.hpp"
 #include "lexlinks.hpp"
+#include <utility>
 
 namespace baizhi {
 namespace language {
@@ -57,6 +58,7 @@ class Intelligence {
     using Choices=std::vector<Candidate>;
     using Clock=std::chrono::steady_clock;
     Clock::time_point last_{};
+    bool expiryPending_{};
     float state_[BZ_D]{};
     std::wstring sentence_;
     DialogueWindow dialogue_;
@@ -220,8 +222,19 @@ public:
         epoch_=memory.epoch();last_=Clock::now();
     }
     bool expire(Clock::time_point now=Clock::now()) {
-        if(epoch_!=memory.epoch() || now-last_>std::chrono::seconds(90)) {reset();return true;}
+        if(epoch_!=memory.epoch() || now-last_>std::chrono::seconds(90)) {
+            reset();
+            expiryPending_=true;
+            return true;
+        }
         return false;
+    }
+    // A rank or commit can cross the deadline after Session::refresh.
+    // Preserve that event until the caller also invalidates its decoding
+    // cache, the adjacent word and all paused editors.
+    bool takeExpiry() {
+        expire();
+        return std::exchange(expiryPending_,false);
     }
     void boundary(unsigned flags) {
         expire();

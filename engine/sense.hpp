@@ -218,7 +218,12 @@ inline InitialChoice initials(const Lexicon& lex,const forecast::Trace& past,std
     constexpr unsigned maximum=160;
     const unsigned keep=n<=2?12u:n==3?9u:6u;
     Entry candidates[13]{},reference;
-    InitialChoice related;
+    // For a short, explicit cue with little syntax, allow a topic hint
+    // in slot two or three. A longer clause carries more word-order
+    // evidence, so preserve the stricter neural shortlist in that case.
+    const bool shortCue=n==2 && (past.count<=6 ||
+        past.at(past.count-7).clause!=past.at(past.count-1).clause);
+    InitialChoice related,runner;
     unsigned count=0,seen=0;
     lex.visit(format::Short,raw,[&](Hit h) {
         if(++seen>maximum) return false;
@@ -254,8 +259,13 @@ inline InitialChoice initials(const Lexicon& lex,const forecast::Trace& past,std
         if(n>=2 && item.support>=1.65f) {
             float evidence=topic(h.text);
             float rank=evidence+.012f*item.estimate;
-            if(evidence>.72f && rank>related.score)
-                related={h.text,h.record,rank,evidence};
+            if(evidence>.72f || (shortCue && evidence>.58f && item.support>=2.f)) {
+                InitialChoice suggestion{h.text,h.record,rank,evidence};
+                if(rank>related.score) {
+                    if(h.text!=related.word) runner=related;
+                    related=suggestion;
+                } else if(shortCue && h.text!=related.word && rank>runner.score) runner=suggestion;
+            }
         }
         if(count==keep && item.estimate<=candidates[count-1].estimate) return true;
         unsigned where=std::min(count,keep-1);
@@ -289,9 +299,20 @@ inline InitialChoice initials(const Lexicon& lex,const forecast::Trace& past,std
     if(n>=2 && n<=3 && second.record && second.word!=anchor &&
        second.score>first.score-3.f && second.lift>baseline.lift+.55f)
         alternative=second;
-    if(related.record && (related.word!=first.word || first.word==anchor) &&
-       (related.lift>=.96f || (!alternative.record && related.lift>topic(anchor)+.2f)))
-        alternative=related;
+    if(shortCue && first.word==related.word && runner.record && runner.lift>=related.lift-.08f &&
+       (!alternative.record || runner.lift>topic(alternative.word)+.12f))
+        alternative=runner;
+    if(related.record && (related.word!=first.word || first.word==anchor)) {
+        // When the two initials also start a very common unrelated phrase,
+        // reserve a secondary suggestion for a verified topic match. Never
+        // promote it ahead of the dictionary or a personal preference here.
+        const bool distinct=shortCue && related.lift>topic(anchor)+.04f &&
+            related.lift>topic(first.word)+.04f &&
+            (!alternative.record || related.lift>topic(alternative.word)+.12f);
+        if(distinct || related.lift>=.96f ||
+           (!alternative.record && related.lift>.72f && related.lift>topic(anchor)+.2f))
+            alternative=related;
+    }
     if(recent.record) {
         if(first.word!=anchor && first.word!=recent.word && first.lift>baseline.lift+.45f &&
            !related.record) alternative=first;

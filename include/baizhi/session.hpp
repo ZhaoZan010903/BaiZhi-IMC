@@ -52,6 +52,12 @@ public:
     // and personal ranking until a key needs them.
     void prepareModes();
     void refreshModes();
+    // Reset for a host-configured editor. Its privacy flags belong only to
+    // this session. Desktop callers continue to use shared preferences.
+    void setEditorFlags(unsigned flags);
+    unsigned modeFlags() const;
+    // Whether a regular letter fits the current layout without overflowing.
+    bool canBufferLetter() const;
     bool shiftEnabled() const;
     bool statusBarVisible() const;
     bool gameChatEnabled() const;

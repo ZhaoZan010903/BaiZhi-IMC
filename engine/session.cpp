@@ -200,7 +200,7 @@ struct Session::State {
         const auto requested=modes.flags();
         if(view.continuation && !(requested & Modes::Continuous)) clear();
         const unsigned next=active ? (options|(requested&Modes::protection)):requested;
-        const bool stale=brain.expire() || ((options^next)&(Modes::Scheme|Modes::protection));
+        const bool stale=brain.takeExpiry() || ((options^next)&(Modes::Scheme|Modes::protection));
         const auto rules=brain.memory.ruleRevision();
         const bool removed=std::exchange(ruleRevision,rules)!=rules;
         if(stale) discardContext();
@@ -522,6 +522,14 @@ Session::Session() : p(std::make_unique<State>()) {}
 Session::~Session() = default;
 void Session::prepareModes() { p->modes.open({}); p->refresh(); }
 void Session::refreshModes() { p->refresh(composing() || emoji()); }
+void Session::setEditorFlags(unsigned flags) {
+    forgetFields();
+    reset();
+    p->modes.setEditorFlags(flags);
+    refreshModes();
+}
+unsigned Session::modeFlags() const { return p->options; }
+bool Session::canBufferLetter() const { return p->raw.size()<p->inputLimit(); }
 bool Session::shiftEnabled() const { return !(p->modes.flags()&Modes::NoShift); }
 bool Session::statusBarVisible() const { return p->modes.statusBarVisible(); }
 bool Session::inlineMode() const { return p->modes.inlineMode(); }
@@ -857,7 +865,7 @@ std::wstring Session::key(unsigned vk, bool shift) {
     if (chinese() && !shift && vk >= 'A' && vk <= 'Z') {
         if (raw.empty() && !v.scheme) p->user.refresh();
         std::wstring overflow;
-        if (raw.size() >= p->inputLimit()) {
+        if (!canBufferLetter()) {
             overflow = v.preedit;
             reset();
         }

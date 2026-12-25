@@ -334,9 +334,18 @@ inline void suggest(const Lexicon& lex,Spelling raw,Text previous,std::vector<Ca
         auto margin=std::clamp(evidence-hurdle-.64f*(beam[0].value-beam[i].value)-.24f*i,-2.1f,1.4f);
         // Retain a strongly supported lexical span (names, fixed terms)
         // even when a more conversational reading scores well in the beam.
-        if(i==0 && aligned && fill>=-5.f && margin<.18f &&
-           search->supports(m,text0,beam,n,mostlyInitials,joint==lex.expandedWriting()))
-            margin=.18f;
+        if(i==0 && aligned) {
+            // A bare final initial often admits several perfectly fluent
+            // endings. If the assembled phrase already reached the lexical
+            // ceiling, a small frequency advantage alone must not change it.
+            const bool samePrefix=mostlyInitials && base>=14.5f &&
+                text.compare(0,keys.n-1,text0,0,keys.n-1)==0;
+            if(samePrefix || (fill>=-5.f && margin<.18f)) {
+                if(search->supports(m,text0,beam,n,mostlyInitials,joint==lex.expandedWriting())) {
+                    if(fill>=-5.f) margin=std::max(margin,.18f);
+                } else if(samePrefix) margin=std::min(margin,-.36f);
+            }
+        }
         float value=base+(i==0?std::max(margin,-.48f):std::min(-.36f,margin));
         const auto matched=std::find_if(pool.begin(),pool.end(),[&](const auto& e) {
             return e.used==raw.size() && !e.corrected && e.text==text;

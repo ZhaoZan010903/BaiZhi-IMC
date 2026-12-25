@@ -144,14 +144,17 @@ int wmain(int argc,wchar_t** argv) try {
     modes.set(Modes::Known,flags);
     const std::string many(format::maxComposition,'w');
     check(warm.replaceSpelling(many),"initials at the input limit");
+    check(!warm.canBufferLetter(),"write access required at the long input limit");
     check(!warm.view().items.empty() && warm.view().items.front().size()==many.size(),
           "initials lost at the input limit");
     check(warm.replaceSpelling(std::string_view(many).substr(0,97)),"shrink after max");
+    check(warm.canBufferLetter(),"host requested write access for a buffered long input");
     compare(warm,cold,std::string_view(many).substr(0,97));
     warm.reset();
     modes.set(Modes::NoLongSentences,Modes::NoLongSentences);
     check(!warm.replaceSpelling(full) && warm.view().preedit.empty(),"disabled long input exceeded the old limit");
     check(warm.replaceSpelling(std::string(format::maxInput,'w')),"disabled long input rejected old limit");
+    check(!warm.canBufferLetter(),"disabled long input needs write access at old limit");
     std::cout<<"PASS long text, full and mixed composition, "<<comparisons<<" incremental comparisons\n";
     return 0;
 } catch(const std::exception& ex) {
