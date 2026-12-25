@@ -11,6 +11,9 @@
 *.bzf binary
 *.bzd binary
 *.bzs binary
+*.bzn binary
+*.ipynb text eol=lf
+*.py text eol=lf
 *.md text eol=lf
 *.svg text eol=lf
 *.cpp text eol=lf
