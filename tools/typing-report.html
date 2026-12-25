@@ -30,6 +30,11 @@ nav{justify-content:flex-start;flex-wrap:wrap;gap:8px;padding-bottom:17px}nav bu
 #empty{padding:22px 0 40px}.pages{display:flex;align-items:center;justify-content:center;gap:19px;margin:14px 0 32px}.pages span{font-size:15px}.note{padding:17px 0 12px;font-size:14px}
 details{border-top:1px solid var(--line);padding:18px 0}summary{display:list-item;font-size:16px;font-weight:650}details p{max-width:74ch;margin:8px 0}
 footer{margin:14px auto 40px}strong{color:var(--ink)}
+.measure{margin-top:24px;border-bottom:1px solid var(--line)}.measure summary{color:var(--blue)}
+.measure table{width:100%;max-width:820px;border-collapse:collapse;margin:13px 0 21px;font-size:clamp(12px,2.7vw,15px);font-variant-numeric:tabular-nums}
+.measure th,.measure td{padding:10px clamp(2px,1vw,12px);text-align:right;border-bottom:1px solid var(--line)}
+.measure th:first-child{text-align:left}.measure tbody th{font-weight:500}.measure strong{color:var(--blue)}
+@media(max-width:450px){.measure thead th{white-space:nowrap}.measure th:first-child{width:24%}}
 .walkthrough{border-top:0;padding:19px 0 0;max-width:770px}.walkthrough summary{font-size:15px;color:var(--blue)}
 .walkthrough dl{font-size:15px;margin:15px 0 0;display:grid;grid-template-columns:3.5em 1fr;gap:9px 8px}.walkthrough dt{font-weight:700}.walkthrough dd{margin:0;color:#35506c;overflow-wrap:anywhere}
 [hidden]{display:none!important}.walkthrough p{margin-bottom:0}
@@ -56,6 +61,7 @@ footer{margin:14px auto 40px}strong{color:var(--ink)}
 <p>这里解释的是选词规则。上面两行是引擎实测结果。没有上文时两版都首选“出发”，切换其他话题更能看出区别。</p>
 </details>
 </section>
+<!--REPLAY_TOTALS-->
 <div class="head" id="head"><h2>逐键回放</h2><div id="count" class="summary" aria-live="polite"></div></div>
 <div class="fields">
 <input id="q" type="search" aria-label="查找按键、目标词或上文" placeholder="试试 chufa、火锅或 woxianzbuyong" autocomplete="off" spellcheck="false">

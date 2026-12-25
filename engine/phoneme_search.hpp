@@ -151,14 +151,14 @@ struct Search {
     // across a longer span. This keeps 1-3 character local alternatives
     // in lexical order when the first path is uncertain.
     bool supports(const Model& m,Text prior,const Hypothesis* beam,unsigned count,
-                  bool initials,bool extended) const {
+                  bool initials,bool extended,bool localized) const {
         if(!heard || count<2) return false;
         float others=0;
         for(unsigned i=1;i<count;++i) others+=std::exp(beam[i].value-beam[0].value);
         // An unambiguous abbreviation can have little phrase coverage.
         // Mixed input has more literal evidence. Avoid a promotion if the
         // beam's own contextual score is weak or the listener disagrees.
-        if(initials && others<=.5f) return true;
+        if(initials && !localized && others<=.5f) return true;
         if(!initials && beam[0].value<0) return false;
         float contrast=0;
         unsigned changed=0;
@@ -171,7 +171,7 @@ struct Search {
             ++changed;
         }
         if(!changed) return false;
-        const float floor=initials?0.f:extended?3.f:1.f;
+        const float floor=initials?(localized && beam[0].value<0?1.f:0.f):extended?3.f:1.f;
         if(contrast<floor*changed) return false;
         return others<=.5f || (changed>=4 && contrast>=1.5f*changed);
     }
@@ -335,15 +335,22 @@ inline void suggest(const Lexicon& lex,Spelling raw,Text previous,std::vector<Ca
         // Retain a strongly supported lexical span (names, fixed terms)
         // even when a more conversational reading scores well in the beam.
         if(i==0 && aligned) {
-            // A bare final initial often admits several perfectly fluent
-            // endings. If the assembled phrase already reached the lexical
-            // ceiling, a small frequency advantage alone must not change it.
-            const bool samePrefix=mostlyInitials && base>=14.5f &&
-                text.compare(0,keys.n-1,text0,0,keys.n-1)==0;
-            if(samePrefix || (fill>=-5.f && margin<.18f)) {
-                if(search->supports(m,text0,beam,n,mostlyInitials,joint==lex.expandedWriting())) {
+            // Most of a well supported phrase may agree. Replacing a single
+            // term between unchanged neighbours, or guessing its last letter,
+            // then needs support from the actual differing positions. The
+            // frequency of an unrelated but common substring is not enough.
+            bool localized=false;
+            if(base>=14.5f) {
+                unsigned left=0,right=keys.n;
+                while(left<right && text[left]==text0[left]) ++left;
+                while(right>left && text[right-1]==text0[right-1]) --right;
+                localized=right-left==1 ||
+                    (left && right<keys.n && right-left<=3 && coverage>=keys.n);
+            }
+            if(localized || (fill>=-5.f && margin<.18f)) {
+                if(search->supports(m,text0,beam,n,mostlyInitials,joint==lex.expandedWriting(),localized)) {
                     if(fill>=-5.f) margin=std::max(margin,.18f);
-                } else if(samePrefix) margin=std::min(margin,-.36f);
+                } else if(localized) margin=std::min(margin,-.36f);
             }
         }
         float value=base+(i==0?std::max(margin,-.48f):std::min(-.36f,margin));
